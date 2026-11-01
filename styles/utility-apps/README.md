@@ -4,16 +4,17 @@
 
 ## Character
 
-Quiet and dense. Flat surfaces separated by 1px borders, 6px radius, 14px text, and the theme's accent (ink in `neutral`, teal in `teal-warm`) used only where there is interaction. Information is the decoration: numbers in mono, state chips, a strip of color where something needs attention.
+Quiet and dense. Flat surfaces separated by 1px borders and distinct surface steps, 4px radius, 14px text, and the theme's accent (ink in `neutral`, teal in `teal-warm`) used only where there is interaction. Information is the decoration: numbers in mono, state chips, a strip of color where something needs attention.
 
 ## Inherits from the common DNA
 
-Everything in [README.md](../README.md). The utility values apply here: `--radius-ctl` (6px) on controls and cards, `text-body` (14px) for body text, pills only for chips and counters.
+Everything in [README.md](../README.md). The utility values apply here: `--radius-ctl` (4px) on controls and cards, `text-body` (14px) for body text, pills only for chips and counters.
 
 ## Doctrines and examples
 
 - [doctrines.md](doctrines.md): structure, components, states, responsiveness, internationalization.
-- [examples.jsx](examples.jsx): Button, Chip, Notice, ErrorBlock, Connection, DataCard, NavItem, Empty, Segmented (picker for theme, mode and language). Real Tailwind code, verified in English, Arabic (right-to-left) and the pseudo-locale.
+- [examples.jsx](examples.jsx): Button, Notice, ErrorBlock, Connection, DataCard, NavItem, Empty, AppShell; the shared pieces (Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences) are in [../common/examples.jsx](../common/examples.jsx).
+- [scenarios.jsx](scenarios.jsx): whole screens: a live WebSocket telemetry view, a DevOps dashboard, an infra dashboard and a stock exchange view. [live-socket.js](live-socket.js) is the framework-agnostic socket they use. Real Tailwind code, verified in English, Arabic (right-to-left) and the pseudo-locale.
 
 ## When not to use
 

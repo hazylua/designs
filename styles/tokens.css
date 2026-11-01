@@ -15,11 +15,17 @@
 @import "./themes/teal-warm.css";
 /* New theme: add `@import "./themes/<name>.css";` here (see themes/_template.css). */
 
-/* Tokens that depend only on the mode, not the theme. */
+/*
+ * Tokens that depend only on the mode, not the theme.
+ * Shadows are hard: zero blur, offset on the block axis only, semi-transparent black. Never a blurred or diffuse shadow.
+ *   --edge-shadow  the bottom edge of a band (header, status footer, sticky table header) so it reads as a layer over the content.
+ *   --pop-shadow   a layer that floats over content (menu, popover).
+ */
 :root {
   color-scheme: light dark;
   --scrim: rgb(0 0 0 / 0.45);
-  --pop-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+  --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.1);
+  --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.16);
 }
 
 :root[data-mode="light"] {
@@ -28,13 +34,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) {
-    --pop-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+    --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
+    --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
   }
 }
 
 :root[data-mode="dark"] {
   color-scheme: dark;
-  --pop-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+  --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
+  --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
 }
 
 /*
@@ -62,6 +70,7 @@
   --color-focus: var(--focus);
   --color-scrim: var(--scrim);
 
+  --shadow-edge: var(--edge-shadow);
   --shadow-pop: var(--pop-shadow);
 }
 
@@ -71,13 +80,15 @@
    * back to the platform font. A theme or locale that needs another family overrides this token.
    */
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  /* Technical text (numbers, ids, paths, hosts, versions, timestamps, codes, log lines) is always set in this family. */
   --font-mono: "Cascadia Mono", Consolas, monospace;
 
-  /* Radii: ctl = controls and utility cards; card/bubble = conversational category. */
-  --radius-sm: 4px;
-  --radius-ctl: 6px;
-  --radius-card: 12px;
-  --radius-bubble: 20px;
+  /* Radii are small: light rounding only. ctl = controls and utility cards; card/bubble = conversational category.
+     Pill (rounded-full) is only for chips, dots and tiny tags, never for buttons, fields or cards. */
+  --radius-sm: 3px;
+  --radius-ctl: 4px;
+  --radius-card: 8px;
+  --radius-bubble: 12px;
 
   /* Typography: five steps. Replaces Tailwind's default scale. Line heights leave room for taller scripts. */
   --text-*: initial;

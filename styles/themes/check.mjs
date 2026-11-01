@@ -57,6 +57,11 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".css") && !f.start
       for (const t of ["success", "warning", "danger"]) add(`${t} (text) on ${base}`, v[t], v[base], 4.5);
     }
     add("text-muted on surface-2", v["text-muted"], v["surface-2"], 4.5);
+    // A band must never blend into the content beside it: the three surface steps and the border stay visibly apart.
+    add("surface vs bg (band against content)", v.surface, v.bg, 1.08);
+    add("surface-2 vs surface (hover, bubble, header)", v["surface-2"], v.surface, 1.08);
+    add("border vs bg", v.border, v.bg, 1.1);
+    add("border vs surface", v.border, v.surface, 1.2);
     add("accent-contrast on accent (button)", v["accent-contrast"], v.accent, 4.5);
     add("accent-contrast on accent-hover", v["accent-contrast"], v["accent-hover"], 4.5);
     add("surface on danger (danger button)", v.surface, v.danger, 4.5);

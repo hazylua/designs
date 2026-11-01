@@ -5,6 +5,7 @@
 - **Before creating or modifying any interface, read [STYLES.md](STYLES.md) in full and consult the references for the relevant category in `/styles`, relative to the project root.** Do not assume these documents were loaded automatically.
 - `STYLES.md` is the normative source of design and user-experience principles, agnostic to frameworks and languages. Keep the doctrine in that document, without duplicating it here.
 - `/styles` is the primary reference for the parent styles, examples and doctrines specific to each category. These references refine the principles of `STYLES.md` without contradicting its mandatory rules.
+- Each category holds whole-screen scenarios (`scenarios.jsx`). When building a screen that resembles one (live data over a socket, a chat with meta-information, a DevOps or infra dashboard, a market view), start from that scenario and adapt it.
 - If `/styles` or the relevant category does not exist, follow `STYLES.md`. Do not invent missing references.
 - Before concluding, apply the verification section of `STYLES.md` to the implemented interface.
 
@@ -18,6 +19,7 @@
 - **Every app and every design system must support internationalization.** `STYLES.md` holds the doctrine; this section holds the technology choices.
 - Do not write user-visible text inline. Put it in the message catalog and refer to it by identifier, with named placeholders and plural rules. Include accessible names, placeholders, titles and alternative text.
 - For JavaScript frontends, use **i18next** as the message engine. Its core is framework-agnostic, so reach it only through a thin local wrapper: the framework-independent logic lives in a plain module and the framework binding is one small file. The reference implementation is in `/styles/i18n` (`core.js` and `react.jsx`). Components import the wrapper, never `i18next`. Do not write your own message engine; write only the binding.
+- Set technical text (ids, hosts, paths, numbers, times, codes) in monospace, always left-to-right. In catalog messages mark it with the `<m>…</m>` tag, which the wrapper renders as mono; the tag stays inside the message so a translator can move it.
 - Plural forms use CLDR categories as i18next key suffixes (`key_one`, `key_other`, and for languages such as Arabic `key_zero`, `key_two`, `key_few`, `key_many`). Never assume two forms.
 - Use `Intl` for dates, numbers, currency, units, lists and relative time, with the user's locale and never a fixed one.
 - Set `lang` and `dir` on `<html>` from the active locale, and update them when the locale changes.

@@ -4,7 +4,7 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 
 ## Structure
 
-- **Bands.** Header and a status footer (12px, `--text-muted`) on `--surface` with a 1px border facing the content; the content on `--bg`, with its own scroll. *Why:* the content settles on the background and the fixed bands read as a frame, without shadow.
+- **Bands.** Header and a status footer (12px, `--text-muted`) on `--surface` with a 1px border facing the content; the content on `--bg`, with its own scroll. The header also casts the hard `shadow-edge` and sits above the content (`relative z-10`). *Why:* the bands must read as layers over the content, never blend into it; the surface step, the border and the crisp edge together do that, and a blurred shadow would not.
 - **Spacing.** Scale 4/8/12/16/24. Header `px-3 py-2` to `px-4 py-3`; content `p-3` on small windows and `p-6` on large ones; `gap-4` between blocks, `gap-6` between section blocks.
 - **Sidebar.** A fixed 240px column on the inline-start side with a list of items (see List). Below ~768px it becomes a drawer opened by a header button; no sidebar action disappears.
 
@@ -12,7 +12,7 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 
 - Body 14px (`text-body`). Screen title 18px (`text-title`, 600). Card title 14–16px (600). Metadata 12px (`text-meta`).
 - Table and section headers: 12px, 600, `--text-muted`. For a group label in the sidebar, 12px with `tracking-[0.06em]`. Use uppercase only for scripts that have case, and never rely on it for meaning.
-- Mono (`font-mono`) for values, paths, keys and totals, always with `tabular-nums` and aligned to the inline-end side in numeric columns.
+- **Technical text is always mono** (`font-mono`, `tabular-nums`, `dir="ltr"`): numbers and quantities, ids, hosts, paths, URLs, versions, hashes, timestamps, tickers, log lines, locale and theme codes. Use `Mono`, `mono` columns in `Table`, `mono` on `Chip` and `<m>` in catalog messages. Numeric columns align to the inline-end side. Prose, names and labels are never mono. *Why:* it makes values scannable and comparable, and keeps digits and identifiers from reordering inside a right-to-left sentence.
 - Avoid a sixth size. If one seems needed, the hierarchy is asking for weight or space, not size.
 
 ## Buttons
@@ -20,12 +20,13 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 | Variant | Look | Use |
 |---|---|---|
 | Primary | `--accent` background, `--accent-contrast` text, 600 | One main action per region |
-| Secondary | `--border` border, `--surface-2` background; hover: `--accent` border | Other actions |
+| Secondary | `--border` border, `--surface-2` background (close in contrast); hover: `--border-strong` border | Other actions |
 | Small | like secondary, 12px, `px-2 py-0.5` | Row action in a table |
-| Danger | `--danger` background, `--surface` text | Destructive action; ask for confirmation first |
+| Danger | `--danger` background, `--surface` text, `px-3 py-1` | Destructive action; ask for confirmation first |
 | Link | `--accent` text, **always underlined** | Navigation and light actions |
 | Icon | square, no border, hover `--surface-2` | Close, reveal, open |
 
+- Padding is light (`px-3 py-1`, never more) and the radius is `--radius-ctl` (4px). Buttons are never pills.
 - Disabled: 55% opacity, default cursor. While sending, the button that fired the action is disabled and its label changes ("Saving…").
 - **Touch target.** With a fine pointer, 28px height is the minimum for row controls. With `@media (pointer: coarse)`, 40px. Icon buttons are at least 32px.
 - **Labels size to their content.** Never a fixed width; a translated label can be 40% longer or wrap. An icon button has an accessible name from the catalog.
@@ -39,7 +40,7 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 
 ## Chips and state
 
-- Pill, 12px, 600, `px-2`. In `neutral` the accent is ink, so the *active* tone barely differs from *neutral* by color: the chip's text and its context (progress bar, position) carry the state. Tones: neutral (`bg-surface-2 text-muted`), active (accent), success, warning, danger (color at 12% + text in the color).
+- Pill, a fixed 20px box, 12px, 600, `px-2`, the label centered on both axes (`inline-flex items-center justify-center leading-none`, plus `text-box: trim-both cap alphabetic` where supported). Technical labels (versions, log levels, codes) add `mono`. In `neutral` the accent is ink, so the *active* tone barely differs from *neutral* by color: the chip's text and its context (progress bar, position) carry the state. Tones: neutral (`bg-surface-2 text-muted`), active (accent), success, warning, danger (color at 12% + text in the color).
 - Task state vocabulary: *waiting* (neutral), *active* (accent), *done* (success), *problem* (danger). When progress is real, show a 6px bar; without measurable progress, only the chip.
 - Connection: an 8px dot plus text (`live`, `connecting`, `reconnecting`). Never only the dot.
 - Stale data (reconnecting): keep the numbers on screen at 70% opacity with the state label visible. At that level main text is still 5.6:1, but secondary text drops to about 2.9:1, so the state label, not the faded text, carries the information. At 50% (dd2-companion's current value) main text drops to 3.1:1. *Why:* seeing the last values is useful, but they must not look current.
@@ -55,8 +56,8 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 
 ## Tables
 
-- `border border-border rounded-ctl bg-surface`, header `bg-surface-2` 12px/600 `--text-muted`, cells `px-3 py-2` (compact: `px-2 py-1`), 1px border between rows, no border on the last row.
-- Text columns align to `text-start`, numeric columns to `text-end` in mono with `tabular-nums`. A total footer: 600, `--text-muted`, top border. Numbers, compact numbers, dates and times are formatted with the user's locale; sorting text uses `Intl.Collator`.
+- `border border-border rounded-ctl bg-surface`, header `bg-surface-2` 12px/600 `--text-muted`, cells `px-3 py-1.5` (compact: `px-2 py-1`), 1px border between rows, no border on the last row.
+- Text columns align to `text-start`; numeric columns to `text-end` in mono with `tabular-nums`; columns of technical text (ids, hosts, hashes) are `mono` and left-to-right. A cell that mixes a bar and its number (`Meter` plus a percentage) is `mono` too: the number is the data and the bar a hint. A total footer: 600, `--text-muted`, top border. Numbers, compact numbers, dates and times are formatted with the user's locale; sorting text uses `Intl.Collator`.
 - A proportion bar inside the name cell: `accent/16` background, `inset-y-[3px] start-0`, behind the text, growing from the inline-start edge; "you" at 28%. Width animation only at 200ms and under reduced motion.
 - Horizontal scroll stays inside the table container (`overflow-x-auto`), with a `min-width` that preserves the main column. On narrow screens, hide secondary columns first with a container query (`@container`), and let the detailed view scroll sideways without hiding anything.
 - Names that come from data (players, files, hosts) are rendered with `dir="auto"` so mixed-direction names do not scramble the row.
@@ -91,6 +92,18 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 - Small windows: a single column, critical information first, secondary in expandable details. Large windows: use the space to compare (grids of `repeat(auto-fill,minmax(260px,1fr))` for history, sidebar + content).
 - Prefer container queries (`@container`) to media queries when the component appears in containers of varying width.
 - No horizontal page scroll; only in tables, inside the container.
+
+## Live data
+
+- Keep the socket in a plain module (`live-socket.js`): state (`connecting`, `live`, `reconnecting`), exponential backoff, bad-frame reporting and staleness derived from the time of the last frame. The framework binding (a hook) is a dozen lines.
+- On loss, keep the last values on screen at `opacity-stale` (70%), show the connection word, and show a persistent `ErrorBlock` with the endpoint as a mono line, retry and close. Never blank the screen and never toast.
+- A frame that does not match the expected schema version is a `Notice` with both versions in mono, not an error: the screen still works.
+- Pause and clear act on the visible log only; pausing the log does not pause the socket.
+- Quantities that change direction use `Delta`: a glyph, the sign in the text and a screen-reader label, with the tone saying whether the change is good (an error rate falling is `success`). Never color alone.
+
+## Scenarios
+
+[scenarios.jsx](scenarios.jsx) assembles the building blocks into whole screens, each with its data simulated: `LiveStream` (a WebSocket to another service, live program data), `DevOps` (delivery: pipelines, environments, incidents, review queue), `Infra` (capacity: clusters, busiest nodes, alerts) and `Market` (stock exchange: watchlist, order book, trade tape). Start from the nearest one.
 
 ## Quick check
 

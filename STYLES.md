@@ -8,7 +8,7 @@ This document is the normative source of design doctrine. Technology choices and
 
 ## References and organization
 
-- Use the `/styles` folder, relative to the project root, as the primary reference for visual application by category. It organizes a parent style, examples and doctrines specific to the preferred style.
+- Use the `/styles` folder, relative to the project root, as the primary reference for visual application by category. It organizes a parent style, examples, whole-screen scenarios and doctrines specific to the preferred style.
 - Consult the relevant category and identify the parent style and its doctrines. Derive components and their variations from those references, avoiding disconnected visual decisions.
 - Category references refine the principles in this document; they cannot contradict its mandatory rules. If there is a conflict, preserve those rules and flag the divergence.
 - If `/styles` or a category does not exist yet, follow the guidelines in this document. Do not assume references or doctrines that are not documented.
@@ -28,6 +28,15 @@ This document is the normative source of design doctrine. Technology choices and
 - Use [the Tailwind CSS website](https://tailwindcss.com/) as a complementary visual reference for this balance between sobriety and visual accents, regardless of the technology used. Do not copy it literally or let this reference override the doctrines in `/styles` or the mandatory rules of this document.
 - Avoid excessive gradients. When used, they must be occasional, discreet and must not harm legibility.
 - Soft pulses and glows are desirable accents when used sparingly and with purpose. They must not compete with the content, distract continuously or suggest activity that does not exist.
+- **Shadows are hard.** A shadow has no blur: a crisp, semi-transparent offset along the block axis, such as the bottom edge of a header. Never use a diffuse or blurred drop shadow. Use shadows only on bands that sit over content and on layers that float; everything else is delimited by a border and by a step in surface color.
+- **A band never blends into the content beside it.** A header, footer or message field is visibly a different surface from the page it frames (a distinct surface step, a border and a hard edge shadow), not only a hairline on the same color.
+- **Light rounding, light padding, quiet borders.** Corners use small radii; full rounding (pills) is only for tiny elements such as chips and status dots, never for buttons, fields or cards. Controls take compact padding. A secondary control's border sits close to its background in contrast, and strengthens only on hover or focus; a text-field outline is the exception and stays clearly visible.
+
+## Technical text
+
+- **Technical text is always set in a monospaced typeface**, in every component and language: numbers and quantities, identifiers, file paths, hosts and URLs, versions, hashes, timestamps, tickers, codes (including locale and theme codes), commands, and log lines. Prose, names and labels are never monospaced.
+- Technical text is left-to-right and uses tabular figures, even inside a right-to-left sentence. Numeric columns align to the inline-end side.
+- Mark technical text in the message catalog (a tag the translator can move), so a translated sentence still sets its values in monospace.
 
 ## Motion and interaction feedback
 
@@ -80,6 +89,8 @@ This document is the normative source of design doctrine. Technology choices and
 - Do all relevant requests have progress and result feedback, including failure and empty result when applicable?
 - Do errors remain visible until explicitly closed, without using toasts?
 - Is the composition compact and does it work on small and large screens, with priorities appropriate to each?
-- Do the visual accents avoid skeuomorphism and excess gradients?
+- Do the visual accents avoid skeuomorphism and excess gradients, with hard shadows only, and does every band read as a different surface from its content?
+- Are corners lightly rounded, controls compactly padded, and secondary control borders quiet?
+- Is all technical text monospaced?
 - Are animations minimal, fast, functional and compatible with reduced motion?
 - Is all text served from a message catalog, with locale-aware formatting, logical (not physical) layout properties, room for text expansion, and a right-to-left locale and a pseudo-locale checked?

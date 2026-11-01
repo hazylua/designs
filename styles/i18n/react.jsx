@@ -24,12 +24,16 @@ export function I18nProvider({ initialLocale = "en", children }) {
 
   const value = useMemo(() => {
     const t = (key, values) => i18n.t(key, values);
-    /** Text with <b>…</b> rendered as <strong>. */
+    /** Text with <b>…</b> rendered as <strong> and <m>…</m> (technical text) as mono, left-to-right <code>. */
     const rich = (key, values) =>
       createElement(
         Fragment,
         null,
-        parseRich(t(key, values)).map((run, i) => (run.bold ? createElement("strong", { key: i }, run.text) : run.text)),
+        parseRich(t(key, values)).map((run, i) => {
+          if (run.bold) return createElement("strong", { key: i }, run.text);
+          if (run.mono) return createElement("code", { key: i, dir: "ltr", className: "font-mono tabular-nums" }, run.text);
+          return run.text;
+        }),
       );
     return { locale, setLocale: (next) => i18n.changeLanguage(next), dir: i18n.dir(locale), t, rich, format: createFormat(locale) };
   }, [i18n, locale]);

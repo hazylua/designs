@@ -12,7 +12,7 @@ A comparison of four sources: [STYLES.md](../STYLES.md) and [AGENTS.md](../AGENT
 
 - **Both repositories already follow most of STYLES.md**: no skeuomorphism, no gradients, no toasts, almost no motion, well-resolved borders. dd2's `theme.css` is an identical copy of fluffy's (verified with `diff`), so the two already are one system.
 - **What diverges most from what you described:** (a) technology, since both use CSS Modules and neither uses Tailwind; (b) errors without a close button; (c) controls that are too small; (d) contrast of chips and of the "stale" state; and now (e) **internationalization: neither repository has any.** Their text is inline in the components, sentences are assembled by concatenation, and layout uses physical CSS properties.
-- **The image is another category, not a variation.** It is roomier (16px, 20px radius, pills) and less dense than the apps (14px, 6px radius). So the system has two categories with a common DNA, instead of one set of values.
+- **The image is another category, not a variation.** It is roomier (16px, 20px radius, pills) and less dense than the apps (14px, 6px radius). After revision 2 both categories share the same light rounding and compact padding; the image keeps its larger type and spacing. So the system has two categories with a common DNA, instead of one set of values.
 - **The color difference between the image and the apps became a theme, not a conflict.** Neutral greys and ink (image) are the default; warm greys and teal (apps) are the `teal-warm` theme.
 - **The image does not contradict STYLES.md, but covers half of it:** it shows no loading, error, empty or large-screen states, and no right-to-left layout. Those parts were derived from STYLES.md and are marked as such.
 - **What "no message catalog" means.** A message catalog is a set of per-language files that map a stable identifier to the text shown, for example `en.json` holding `"version.mismatch": "Plugin/UI version mismatch…"`. The code then says which message to show (`t("version.mismatch")`), and each language's file says what it reads. Both repositories instead type the English text directly into the components (for instance dd2's `App.tsx` contains the literal sentence "Plugin/UI version mismatch: the game sends snapshot version…"). Without a catalog, adding a second language means editing every component and hunting for strings.
@@ -26,14 +26,14 @@ A comparison of four sources: [STYLES.md](../STYLES.md) and [AGENTS.md](../AGENT
 | Spacing | n/a | 4/8/12/16/24 | same | 12–16 | 4/8/12/16/24 and 32 (Tailwind's scale) |
 | Body | compact | 14px | 14px | ~16px | 14px utility, 16px conversational |
 | Sizes in use | n/a | 11,12,13,14,15,16,18,20 | same | ~13, 15–17 | 12/13/14/16/18 |
-| Radius | n/a | 6px; pill (999px) | same | ~20px bubble, ~12px card, pill | 4 / 6 / 12 / 20 / pill |
-| Page background | n/a | `#f6f5f2` | same | white | `--bg` in utility (`#fafafa` in `neutral`, `#f6f5f2` in `teal-warm`); `--surface` (white) in chat |
+| Radius | n/a; light rounding (feedback) | 6px; pill (999px) | same | ~20px bubble, ~12px card, pill | **3 / 4 / 8 / 12**, pill only for chips and dots (revision 2: smaller than every source) |
+| Page background | bands must not blend (feedback) | `#f6f5f2` | same | white | `--bg` in utility (`#f1f1f1` in `neutral`, `#ece9e3` in `teal-warm`, darker than the sources so the step to `--surface` is visible); `--surface` (white) in chat, with the header and field bands on `--bg` |
 | Surface / card | n/a | `#fff` | same | card `#fafafa`, bubble `#f0f0f0` | `--surface`; chat card on `--bg`; bubble on `--surface-2` |
 | Border | well resolved | 1px `#d9d6cf` | same | 1px light grey | 1px `--border`; fields use `--border-strong` |
 | Accent | sober | `#2f6f8f` | same | black (send, emphasis) | Per theme: `neutral` `#111111` (default), `teal-warm` `#2e6c8b` |
 | Status (green/amber/red) | n/a | `#2e7d4f` / `#9a6a00` / `#b3261e` | same | amber in the notice | Light: `neutral` `#2a7449` / `#8a5f00`, `teal-warm` `#297248` / `#875d00`; red `#b3261e` in both; dark as in the apps |
 | Chip tint | n/a | 16% and 18% | 16%, 18%, 20% | n/a | 12% |
-| Shadow | subtle allowed | one inset strip and one ring | none | none | none; `shadow-pop` only for layers |
+| Shadow | subtle allowed; hard, not soft (feedback) | one inset strip and one ring | none | none | **hard** (no blur): `shadow-edge` under the header band, `shadow-pop` on floating layers; nothing else |
 | Gradient | avoid | none | none | none | none |
 | State edge | discreet accents | `border-left` 3px (notice), 4px (banner) | 3px (card) | inset rounded 4px bar; 4px strip on top of the card | 3px/4px on the inline-start border in utility; inset and top in chat |
 | Motion | minimal, fast | none | 200, 260 and 320ms | n/a | 120ms response, 200ms entry, nothing above |
@@ -123,10 +123,24 @@ The physical-declaration counts come from a search for `border-left`, `border-ri
 **Still open**, each one a line in `tokens.css`, the themes or the examples:
 
 1. **Font.** The image looks like Inter; the apps use the system stack. Adding Inter means packaging it in the Tauri apps. A theme could override `--font-sans`, but none does today. Fonts for CJK, Thai and Indic scripts rely on platform fallbacks.
-2. **Button shape.** Pill in chat, 6px in utility. It could be unified, but the 6px button is part of the apps' dense character.
+2. ~~**Button shape.**~~ Resolved in revision 2: no pills for buttons or fields; one 4px radius everywhere.
 3. **The 200ms ceiling.** A number I chose; STYLES.md only says "fast".
 4. **`neutral` values.** They were estimated from the image (`#fafafa`, `#f0f0f0`, `#e2e2e2`, `#111`, `#666`), not measured. If you have the original specification, replace them in `themes/neutral.css` and run `node styles/themes/check.mjs`.
 5. **Which locales to ship in a real app.** The system requires the source language and one right-to-left locale for testing; which languages users get is a product decision.
+
+## 4b. Revision 2: feedback on the book
+
+Your feedback after seeing the design system, and what changed in the repository (every item is also in the published "Self" design system):
+
+| Feedback | What changed |
+|---|---|
+| A chip's label does not look centered | `Chip` is a fixed 20px flex box with `leading-none` and cap-height trimming (`common/examples.jsx`); measured: the label box is centered on both axes |
+| Technical text should always use the monospaced font | New rule in STYLES.md ("Technical text") and DNA #6; `Mono`, `mono` table columns, `mono` chips and the `<m>` catalog tag; locale codes, ids, hosts, versions, times, numbers are all mono now |
+| Dislikes heavy padding and heavy rounding; little contrast between border and background | Radii 3/4/8/12 (were 4/6/12/20); `PillButton` is now `OutlineButton` (`px-2.5 py-1`, 4px, `--border` hairline on `--surface`); danger button `px-3 py-1`; composer is a card-radius field with a square send button; header icon buttons are squares; the session pill is a compact `SessionCounter`; secondary hover goes to `--border-strong`, not accent |
+| Header and page blend; only the bottom shadow separates them. Likes shadows that are not soft | Surface steps widened in both themes (and `check.mjs` now fails if `surface` vs `bg` or `surface-2` vs `surface` is under 1.08:1, or the border under 1.1:1 on `bg`); header and message field are bands on `--bg` over a `--surface` conversation; shadows are hard: `shadow-edge` `0 2px 0` and `shadow-pop` `0 3px 0`, no blur |
+| The reference image's content is repeated everywhere | The recipe chat, the game-fight table and the "game folder" error are gone. New examples and five scenarios: live WebSocket telemetry, chat with meta-information, DevOps dashboard, infra dashboard, stock exchange |
+
+Light-mode state colors were darkened a little more (`neutral` success `#25683f`; `teal-warm` accent `#2a6482`, success `#236540`, warning `#7a5300`, danger `#aa231c`) because the darker `--bg` lowered chip contrast, and the checker still passes at 4.5:1. The scenarios' catalogs (English, Portuguese, Arabic, pseudo) were written by me: have a native speaker review the Portuguese and Arabic.
 
 ## 5. Changes to your directives
 

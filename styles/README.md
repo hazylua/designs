@@ -1,6 +1,6 @@
 # Design system: /styles
 
-Visual reference by category, derived from [STYLES.md](../STYLES.md), `fluffy-companion`, `dd2-companion` and the reference chat image. The differences between those sources and the decisions taken are in [DIFFERENCES.md](DIFFERENCES.md).
+Visual reference by category, derived from [STYLES.md](../STYLES.md), `fluffy-companion`, `dd2-companion` and the reference chat image, then revised by your later feedback (hard shadows, distinct bands, light rounding, mono technical text). The differences between those sources and the decisions taken are in [DIFFERENCES.md](DIFFERENCES.md).
 
 ## Precedence
 
@@ -14,9 +14,10 @@ Visual reference by category, derived from [STYLES.md](../STYLES.md), `fluffy-co
 styles/
   tokens.css            tokens and Tailwind v4 theme; imports the themes
   themes/               one palette per file (neutral, teal-warm) + template + contrast checker
-  i18n/                 core.js (framework-agnostic, wraps i18next), react.jsx (thin binding), messages.js (catalogs)
-  utility-apps/         category: tools, dashboards, tables, forms
-  conversational/       category: chat and question-and-answer interfaces
+  i18n/                 core.js (framework-agnostic, wraps i18next; `format` over Intl), react.jsx (thin binding), messages.js (catalogs)
+  common/               examples.jsx: the DNA's shared pieces (Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
+  utility-apps/         category: tools, dashboards, tables, forms (examples.jsx, scenarios.jsx, live-socket.js)
+  conversational/       category: chat and question-and-answer interfaces (examples.jsx, scenarios.jsx)
   DIFFERENCES.md        changelist against the sources
 ```
 
@@ -33,17 +34,19 @@ A screen of another kind (charts, games, marketing) has no category yet. Use `ST
 
 What both categories share, and what makes the result recognizable as one family:
 
-1. **Border before shadow.** Delimit with a 1px `--border`. Depth comes from the surface step (`--bg` → `--surface` → `--surface-2`). Shadow (`shadow-pop`) only on floating layers: menus, popovers.
-2. **State edge.** A thin strip of one semantic color marks state or emphasis on notices and cards: 3px on the inline-start side (utility) or on top and inset (conversational). Width encodes severity: 3px notice, 4px error.
-3. **State tint.** Background = the semantic color at 12%, text = the full semantic color. Chips are 12px/600 pills. The text always says the state; color only reinforces it.
-4. **One accent color.** `--accent` serves interaction: link, selection, progress, primary action. Green, amber and red exist only for state. The accent belongs to the theme: ink in `neutral`, teal in `teal-warm`. That is why code uses `bg-accent` and never a fixed color.
-5. **Numbers and identifiers in mono.** Values, paths, ledgers and totals use `font-mono` and `tabular-nums`, aligned to the inline-end side.
-6. **Secondary text is `--text-muted`, never lighter.** Metadata 12px, supporting text 13px.
-7. **Theme and mode are separate axes.** Theme is the palette (`data-theme`); mode is light, dark or system (`data-mode`). Every theme exists in both modes. Apps offer both pickers; "system" removes `data-mode`.
-8. **Minimal motion.** 120ms for touch and hover response, 200ms for an element entering, always under `prefers-reduced-motion` (see [tokens.css](tokens.css)). No continuous motion without real activity.
-9. **Focus always visible.** `outline: 2px solid var(--focus)` with `offset 2px`, on everything that takes focus.
-10. **Persistent, closable error.** A block or notice in the affected region, with `role="alert"`, a close button, a recovery path, and no toast or automatic removal. Details in each category.
-11. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
+1. **Border before shadow, and shadows are hard.** Delimit with a 1px `--border`. Depth comes from the surface step (`--bg` → `--surface` → `--surface-2`), and the three steps are visibly apart in every theme (`check.mjs` enforces it). Shadows have no blur: `shadow-edge` is the hard bottom edge of a band (header), `shadow-pop` the hard offset of a floating layer (menu, popover). Nothing else casts a shadow.
+2. **A band never blends into its content.** Utility screens: header and footer on `--surface`, content on `--bg`. Conversational: the conversation on `--surface`, the header and the message field on `--bg`. In both, the band also has a border and, for the header, `shadow-edge`.
+3. **State edge.** A thin strip of one semantic color marks state or emphasis on notices and cards: 3px on the inline-start side (utility) or on top and inset (conversational). Width encodes severity: 3px notice, 4px error.
+4. **State tint.** Background = the semantic color at 12%, text = the full semantic color. Chips are 12px/600 pills, 20px tall, their label centered on both axes (flex centering, `leading-none`, cap-height trim). The text always says the state; color only reinforces it.
+5. **One accent color.** `--accent` serves interaction: link, selection, progress, primary action. Green, amber and red exist only for state. The accent belongs to the theme: ink in `neutral`, teal in `teal-warm`. That is why code uses `bg-accent` and never a fixed color.
+6. **Technical text is always mono.** Numbers and quantities, identifiers, paths, hosts, URLs, versions, hashes, timestamps, tickers, locale and theme codes, commands and log lines use `font-mono` (the `Mono` component, a `mono` column in `Table`, `mono` on `Chip`, `<m>` in catalog messages), always `dir="ltr"` and `tabular-nums`, numeric columns aligned to the inline-end side. Prose, names and labels never are.
+7. **Secondary text is `--text-muted`, never lighter.** Metadata 12px, supporting text 13px.
+8. **Theme and mode are separate axes.** Theme is the palette (`data-theme`); mode is light, dark or system (`data-mode`). Every theme exists in both modes. Apps offer both pickers; "system" removes `data-mode`.
+9. **Minimal motion.** 120ms for touch and hover response, 200ms for an element entering, always under `prefers-reduced-motion` (see [tokens.css](tokens.css)). No continuous motion without real activity.
+10. **Focus always visible.** `outline: 2px solid var(--focus)` with `offset 2px`, on everything that takes focus.
+11. **Persistent, closable error.** A block or notice in the affected region, with `role="alert"`, a close button, a recovery path, and no toast or automatic removal. Details in each category.
+12. **Light rounding, light padding, quiet borders.** Radii are small (`--radius-sm` 3, `--radius-ctl` 4, `--radius-card` 8, `--radius-bubble` 12px); pills only for chips and dots. Buttons take `px-3 py-1` (outline buttons `px-2.5 py-1`). A secondary control's border is `--border`, close to its background, and strengthens to `--border-strong` on hover; only text fields use `--border-strong` at rest.
+13. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
 
 ## Themes
 
@@ -72,7 +75,7 @@ Rules for whoever designs a theme: a theme does not change structure (radius, sp
 Every app and design system built on this one supports internationalization ([STYLES.md](../STYLES.md) holds the doctrine, [AGENTS.md](../AGENTS.md) the technology). What that means for the system:
 
 - **Three attributes on `<html>`:** `data-theme`, `data-mode`, and the pair `lang` and `dir`, set from the active locale and updated when it changes. The locale picker lists each language by its own name.
-- **No text in components.** Every example reads text from a catalog through `t()`; the system ships no fixed-language text. The engine is i18next, reached only through a wrapper in two parts: [i18n/core.js](i18n/core.js) is framework-agnostic (it runs in plain Node and in any UI framework) and [i18n/react.jsx](i18n/react.jsx) is the only React-specific file, about 40 lines. [i18n/messages.js](i18n/messages.js) holds catalogs with CLDR plural forms, rich text and an accented pseudo-locale (`en-XA`) generated from English. Components import the wrapper, never `i18next`.
+- **No text in components.** Every example reads text from a catalog through `t()`; the system ships no fixed-language text. The engine is i18next, reached only through a wrapper in two parts: [i18n/core.js](i18n/core.js) is framework-agnostic (it runs in plain Node and in any UI framework) and [i18n/react.jsx](i18n/react.jsx) is the only React-specific file, about 40 lines. [i18n/messages.js](i18n/messages.js) holds catalogs with CLDR plural forms, rich text (`<b>` bold, `<m>` technical text rendered mono and left-to-right) and an accented pseudo-locale (`en-XA`) generated from English. Components import the wrapper, never `i18next`.
 - **Logical utilities only.** The layout mirrors by itself in right-to-left locales.
 
 | Use | Never |
@@ -85,7 +88,7 @@ Every app and design system built on this one supports internationalization ([ST
 
 - **Directional icons and motion mirror.** A back arrow, a progress direction or a wipe from the start edge flips with `rtl:`. Icons of real objects, logos and media controls do not.
 - **Data is not translated.** Names, ids and enum values show as they are, with `dir="auto"` so their own direction is respected. Localization happens at presentation.
-- **Formats come from the user's locale.** Numbers, compact numbers, dates, times, currency, units and lists use `Intl`; ordering of text uses `Intl.Collator`.
+- **Formats come from the user's locale.** Numbers, compact numbers, percentages, signed changes, dates, times, currency, units and lists use `Intl`, through the `format` object of [i18n/core.js](i18n/core.js) (`number`, `compact`, `decimal`, `signed`, `signedPercent`, `percent`, `currency`, `unit`, `time`); ordering of text uses `Intl.Collator`.
 - **Expansion.** Controls size to their content; nothing that holds text has a fixed width; truncation never hides essential information. Test with the pseudo-locale (about 40% longer).
 - **Test set.** English, one right-to-left locale (the examples use Arabic) and the pseudo-locale, at 390px and on a large screen.
 
@@ -93,10 +96,10 @@ Every app and design system built on this one supports internationalization ([ST
 
 The system is framework-agnostic at its base: tokens are CSS variables, themes are plain CSS, and the i18n core has no UI dependency. React and Tailwind sit on top, as `AGENTS.md` defines for JavaScript frontends. [tokens.css](tokens.css) is a Tailwind v4 theme (`@theme`) that also works as plain CSS: the variable names are those of `fluffy-companion` and `dd2-companion`. On Tailwind's default scale, `p-1`=4px, `p-2`=8px, `p-3`=12px, `p-4`=16px, `p-6`=24px, `p-8`=32px: that is the system's spacing scale.
 
-To use it: `@import "tailwindcss"; @import "<path>/styles/tokens.css";`, and apply `data-theme`, `data-mode`, `lang` and `dir` on `<html>` according to the user's choices (store the choices as local preferences; see `useThemeAttributes` in [utility-apps/examples.jsx](utility-apps/examples.jsx)). In the legacy apps, `data-theme` held the mode; here that role belongs to `data-mode`.
+To use it: `@import "tailwindcss"; @import "<path>/styles/tokens.css";`, and apply `data-theme`, `data-mode`, `lang` and `dir` on `<html>` according to the user's choices (store the choices as local preferences; see `useThemeAttributes` and `Preferences` in [common/examples.jsx](common/examples.jsx)). In the legacy apps, `data-theme` held the mode; here that role belongs to `data-mode`.
 
 A grid rule that has bitten twice: a card with `overflow-hidden` inside a grid with automatic rows shrinks below its content and clips the end. Use `auto-rows-max` (or `grid-auto-rows: max-content`) on the container.
 
 ## How to add a category
 
-Create `styles/<category>/` with `README.md` (parent style: what it is, when to use it, what it inherits from the DNA and what changes), `doctrines.md` (specific rules, each with its reason) and `examples.jsx` (real, verified code that reads its text from the catalog and uses logical utilities). Record the sources and the differences in [DIFFERENCES.md](DIFFERENCES.md).
+Create `styles/<category>/` with `README.md` (parent style: what it is, when to use it, what it inherits from the DNA and what changes), `doctrines.md` (specific rules, each with its reason) `examples.jsx` (building blocks) and `scenarios.jsx` (whole screens that use them): real, verified code that reads its text from the catalog, sets technical text in mono and uses logical utilities. Record the sources and the differences in [DIFFERENCES.md](DIFFERENCES.md).

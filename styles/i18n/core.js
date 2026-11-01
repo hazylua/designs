@@ -39,20 +39,48 @@ export function applyDocumentLocale(i18n, root = document.documentElement) {
 }
 
 /**
- * Splits catalog text into plain and bold runs: "a <b>b</b> c" → [{text:"a "},{text:"b",bold:true},{text:" c"}].
- * The UI layer decides how to render a bold run; the catalog only marks it.
+ * Splits catalog text into runs: plain, bold (`<b>`) and technical (`<m>`, for ids, hosts, paths, numbers):
+ * "a <b>b</b> <m>c</m>" → [{text:"a "},{text:"b",bold:true},{text:" "},{text:"c",mono:true}].
+ * The UI layer decides how to render a run; the catalog only marks it, so a translator can move the tags.
  */
 export function parseRich(text) {
   return text
-    .split(/(<b>.*?<\/b>)/)
+    .split(/(<b>.*?<\/b>|<m>.*?<\/m>)/)
     .filter(Boolean)
-    .map((part) => (part.startsWith("<b>") ? { text: part.slice(3, -4), bold: true } : { text: part }));
+    .map((part) => {
+      if (part.startsWith("<b>")) return { text: part.slice(3, -4), bold: true };
+      if (part.startsWith("<m>")) return { text: part.slice(3, -4), mono: true };
+      return { text: part };
+    });
 }
 
-/** Number formats for a locale, from Intl. The pseudo-locale formats like English. */
+/**
+ * Formats for a locale, all from Intl. The pseudo-locale formats like English. Every function takes a raw value and
+ * returns display text, so a component never formats by hand:
+ *   number(n)          grouping and decimal mark          compact(n)         12.4K, 1.2M
+ *   decimal(n, d)      fixed digits (d defaults to 2)     signed(n, d)       +1.25, -0.40 (zero has no sign)
+ *   signedPercent(f)   0.0125 -> +1.25%
+ *   percent(fraction)  0.054 -> 5.4%                      currency(n, code)  USD 1,234.50 in the locale's own order
+ *   unit(n, unit)      12 ms, 3 h, 2.4 GB/s (Intl unit ids) time(date)       14:02:07, 24-hour
+ */
 export function createFormat(locale) {
-  const intlLocale = locale === "en-XA" ? "en" : locale;
-  const number = new Intl.NumberFormat(intlLocale);
-  const compact = new Intl.NumberFormat(intlLocale, { notation: "compact", maximumFractionDigits: 1 });
-  return { number: (n) => number.format(n), compact: (n) => compact.format(n) };
+  const l = locale === "en-XA" ? "en" : locale;
+  const nf = (options) => new Intl.NumberFormat(l, options);
+  const number = nf();
+  const compact = nf({ notation: "compact", maximumFractionDigits: 1 });
+  const time = new Intl.DateTimeFormat(l, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  return {
+    number: (n) => number.format(n),
+    compact: (n) => compact.format(n),
+    decimal: (n, digits = 2) => nf({ minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n),
+    signed: (n, digits = 2) => nf({ minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "exceptZero" }).format(n),
+    signedPercent: (fraction, digits = 2) =>
+      nf({ style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "exceptZero" }).format(fraction),
+    percent: (fraction, digits = 1) => nf({ style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(fraction),
+    currency: (n, currency, digits = 2) =>
+      nf({ style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n),
+    unit: (n, unit, digits = 0) =>
+      nf({ style: "unit", unit, unitDisplay: "narrow", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n),
+    time: (date) => time.format(date),
+  };
 }
