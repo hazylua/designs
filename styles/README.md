@@ -2,6 +2,10 @@
 
 Visual reference by category, derived from [STYLES.md](../STYLES.md), `fluffy-companion`, `dd2-companion` and the reference chat image, then revised by your later feedback (hard shadows, distinct bands, light rounding, mono technical text). The differences between those sources and the decisions taken are in [DIFFERENCES.md](DIFFERENCES.md).
 
+## Versioning
+
+The system is at the version in [VERSION](VERSION) (also `--ds-version` in [tokens.css](tokens.css)); [CHANGELOG.md](CHANGELOG.md) lists every version. Apps record the last version they follow in a `DESIGN_SYSTEM_VERSION` file at their root, so that someone (or an agent) updating them reads only the entries newer than that, applies the **Breaking** items and writes the new version back: `node styles/check-version.mjs <app-folder>`. Rules for bumping the version and for apps are in [AGENTS.md](../AGENTS.md), "Versioning".
+
 ## Precedence
 
 1. [STYLES.md](../STYLES.md): mandatory rules. Nothing here contradicts them.
@@ -18,6 +22,8 @@ styles/
   common/               examples.jsx and icons.js: the DNA's shared pieces (Icon, Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
   utility-apps/         category: tools, dashboards, tables, forms (examples.jsx, scenarios.jsx, live-socket.js, html-first.html)
   conversational/       category: chat and question-and-answer interfaces (examples.jsx, scenarios.jsx)
+  VERSION, CHANGELOG.md the version (semantic) and what changed in each one, with a "Do:" for every breaking item
+  check-version.mjs     checks the system's own version files and, given an app folder, prints what the app has to apply
   DIFFERENCES.md        changelist against the sources
 ```
 

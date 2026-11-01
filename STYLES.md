@@ -8,6 +8,7 @@ This document is the normative source of design doctrine. Technology choices and
 
 ## References and organization
 
+- The system is versioned (`/styles/VERSION`, `/styles/CHANGELOG.md`). Every app records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root; see [AGENTS.md](AGENTS.md), "Versioning".
 - Use the `/styles` folder, relative to the project root, as the primary reference for visual application by category. It organizes a parent style, examples, whole-screen scenarios and doctrines specific to the preferred style.
 - Consult the relevant category and identify the parent style and its doctrines. Derive components and their variations from those references, avoiding disconnected visual decisions.
 - Category references refine the principles in this document; they cannot contradict its mandatory rules. If there is a conflict, preserve those rules and flag the divergence.

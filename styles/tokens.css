@@ -21,6 +21,8 @@
  *   --pop-shadow   a layer that floats over content (menu, popover).
  */
 :root {
+  /* The design system version (MAJOR.MINOR.PATCH, same as styles/VERSION). An app can read it to log which version it is running. */
+  --ds-version: "3.0.0";
   color-scheme: light dark;
   --scrim: rgb(0 0 0 / 0.45);
   --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.1);

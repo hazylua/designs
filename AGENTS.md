@@ -1,5 +1,13 @@
 # Instructions for agents
 
+## Versioning
+
+- The design system is versioned with [semantic versioning](https://semver.org): the version is in `/styles/VERSION` (repeated as `--ds-version` in `/styles/tokens.css`), every change is described in `/styles/CHANGELOG.md`, and every release is a git tag (`v3.0.0`).
+- **Every app and every design system derived from this one records the last design-system version it follows in a file named `DESIGN_SYSTEM_VERSION` at its root.** The file holds one line, `MAJOR.MINOR.PATCH` (lines starting with `#` are comments). Create it when an app first adopts the system, and keep it true.
+- **Before working on an interface in an app, read its `DESIGN_SYSTEM_VERSION` and run `node styles/check-version.mjs <app-folder>`.** It prints every changelog entry newer than the recorded version. Apply each item under **Breaking** (each ends with "Do: …"), take what is useful from **Added**, then write the new version into the file. Never write a version into the file that you have not fully applied. If the file is missing, audit the app against the current system first, then create it.
+- **When changing `/styles`, change the version.** Breaking change (a rename, a removed or changed token, component or theme, a new rule that forbids what apps did): bump MAJOR. Something that only adds: bump MINOR. A fix or a documentation change: bump PATCH. In the same change, update `VERSION`, `--ds-version` in `tokens.css` and the top of `CHANGELOG.md` (with a "Do:" for every breaking item), run `node styles/check-version.mjs` (it fails if the three disagree), republish the design-system artifact with the same version, and tag the commit.
+- Apps pin a version by tag. To see what changed between two versions: `git diff v2.1.0 v3.0.0 -- styles`.
+
 ## Before working on interfaces
 
 - **Before creating or modifying any interface, read [STYLES.md](STYLES.md) in full and consult the references for the relevant category in `/styles`, relative to the project root.** Do not assume these documents were loaded automatically.
