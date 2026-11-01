@@ -93,6 +93,13 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 - Prefer container queries (`@container`) to media queries when the component appears in containers of varying width.
 - No horizontal page scroll; only in tables, inside the container.
 
+## Without script
+
+- **HTML first.** Header, status footer, tables, filters (a GET form), disclosure (`details`) and the theme, mode and language pickers (forms that set a cookie) work with scripting disabled. The page is server-rendered or pre-rendered in the user's locale, with `lang`, `dir`, `data-theme` and `data-mode` already in the markup. See [html-first.html](html-first.html).
+- **A function that needs script** (a live view, a chart) lives in a `work-area` container: a 1px bordered area with a hatched background image (thin diagonal lines, `--text` at 9%, 8px apart) that marks "the function works here". Without script the container shows only a centered `work-area__notice` (`role="note"`, on `--surface`): "Sorry, but JavaScript is needed for this functionality.", written in a `<noscript>` and localized from the catalog at render time. When the function starts, set `data-ready` on the container: the hatch and padding go and the function fills the area.
+- The notice is information, not an error: no toast, no close button. Only the container is affected; never blank the page or leave an empty container.
+- The `LiveStream`, `DevOps`, `Infra` and `Market` scenarios are client-rendered React demos. In an app, their tables and stats are server-rendered, and only the live updates sit in a work area.
+
 ## Live data
 
 - Keep the socket in a plain module (`live-socket.js`): state (`connecting`, `live`, `reconnecting`), exponential backoff, bad-frame reporting and staleness derived from the time of the last frame. The framework binding (a hook) is a dozen lines.

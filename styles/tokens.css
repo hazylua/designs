@@ -116,6 +116,48 @@
   }
 }
 
+/*
+ * HTML first, script second. The working area of a function that needs script: a container with a hatched background image
+ * (thin diagonal lines in the text color at 9%, 8px apart) that says "the function works here", and a centered message for
+ * when script is not there. Plain CSS on purpose: it works without Tailwind and without script. See html-first.html.
+ *   <section class="work-area">
+ *     <noscript><p class="work-area__notice" role="note">Sorry, but JavaScript is needed for this functionality.</p></noscript>
+ *     <div id="the-function" hidden>…</div>
+ *   </section>
+ * The message is catalog text rendered into the HTML by the server or at build time, in the user's locale. Once the function runs,
+ * set `data-ready` on the container: the hatch and the padding go away and the function fills the area. The hatch is a pattern
+ * of lines, not a color gradient. Radii carry fallbacks so the rule also works where the Tailwind @theme is not compiled.
+ */
+@layer components {
+  .work-area {
+    display: grid;
+    place-items: center;
+    min-block-size: 12rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-ctl, 4px);
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--text) 9%, transparent) 7px 8px);
+  }
+
+  .work-area[data-ready] {
+    display: block;
+    padding: 0;
+    background-image: none;
+  }
+
+  .work-area__notice {
+    max-inline-size: 36ch;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-ctl, 4px);
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+  }
+}
+
 @layer base {
   *,
   *::before,

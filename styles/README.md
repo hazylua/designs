@@ -16,7 +16,7 @@ styles/
   themes/               one palette per file (neutral, teal-warm) + template + contrast checker
   i18n/                 core.js (framework-agnostic, wraps i18next; `format` over Intl), react.jsx (thin binding), messages.js (catalogs)
   common/               examples.jsx: the DNA's shared pieces (Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
-  utility-apps/         category: tools, dashboards, tables, forms (examples.jsx, scenarios.jsx, live-socket.js)
+  utility-apps/         category: tools, dashboards, tables, forms (examples.jsx, scenarios.jsx, live-socket.js, html-first.html)
   conversational/       category: chat and question-and-answer interfaces (examples.jsx, scenarios.jsx)
   DIFFERENCES.md        changelist against the sources
 ```
@@ -46,7 +46,8 @@ What both categories share, and what makes the result recognizable as one family
 10. **Focus always visible.** `outline: 2px solid var(--focus)` with `offset 2px`, on everything that takes focus.
 11. **Persistent, closable error.** A block or notice in the affected region, with `role="alert"`, a close button, a recovery path, and no toast or automatic removal. Details in each category.
 12. **Light rounding, light padding, quiet borders.** Radii are small (`--radius-sm` 3, `--radius-ctl` 4, `--radius-card` 8, `--radius-bubble` 12px); pills only for chips and dots. Buttons take `px-3 py-1` (outline buttons `px-2.5 py-1`). A secondary control's border is `--border`, close to its background, and strengthens to `--border-strong` on hover; only text fields use `--border-strong` at rest.
-13. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
+13. **HTML first, script second.** Content, navigation, tables, filters, forms and preferences are plain HTML and CSS and work with scripting disabled; script enhances. A function that truly needs script shows, inside its own container, a centered "Sorry, but JavaScript is needed for this functionality." over the hatched `work-area` background (plain CSS in [tokens.css](tokens.css), reference page [utility-apps/html-first.html](utility-apps/html-first.html)). The message is localized catalog text rendered into the HTML by the server or at build time. Only that region is affected.
+14. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
 
 ## Themes
 
@@ -93,6 +94,8 @@ Every app and design system built on this one supports internationalization ([ST
 - **Test set.** English, one right-to-left locale (the examples use Arabic) and the pseudo-locale, at 390px and on a large screen.
 
 ## Technology
+
+HTML first, script second ([STYLES.md](../STYLES.md), [AGENTS.md](../AGENTS.md)): pages render real content as HTML and use script only as an enhancement. The React examples in this folder are the enhancement layer and are client-rendered for brevity; in an app, render the content on the server or at build time and hydrate only the interactive regions. [utility-apps/html-first.html](utility-apps/html-first.html) is the plain-HTML reference.
 
 The system is framework-agnostic at its base: tokens are CSS variables, themes are plain CSS, and the i18n core has no UI dependency. React and Tailwind sit on top, as `AGENTS.md` defines for JavaScript frontends. [tokens.css](tokens.css) is a Tailwind v4 theme (`@theme`) that also works as plain CSS: the variable names are those of `fluffy-companion` and `dd2-companion`. On Tailwind's default scale, `p-1`=4px, `p-2`=8px, `p-3`=12px, `p-4`=16px, `p-6`=24px, `p-8`=32px: that is the system's spacing scale.
 

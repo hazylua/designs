@@ -34,7 +34,17 @@
 - Design assets follow the same rule: tokens are CSS variables, not a framework's theme objects.
 - If a framework-specific option is clearly better, use it and record why next to the choice.
 
+## HTML first, script second
+
+- **Directive:** if a page, view or function can be served with plain HTML and no scripting, serve it that way. A user must be able to browse with scripting disabled without losing much. `STYLES.md` holds the doctrine; this section holds the technology choices.
+- Send real content in the first HTML response: server-rendered or pre-rendered at build time, in the user's locale, with `lang`, `dir`, `data-theme` and `data-mode` already set. The message catalog is used on the server or at build time, so text does not depend on script.
+- Use native elements before script: links, forms with a working `action` and `method`, `details`, `dialog`, CSS for state (`:target`, `:has`, `:focus-within`, `prefers-color-scheme`). A form works without script and script enhances it (for example with `fetch`); it does not replace it.
+- Theme, mode and language pickers are forms that set a cookie the server reads. Script may apply the choice instantly, but the choice must not require it.
+- Where a function truly needs script, render this, localized and from the catalog, inside the container that would hold the function: `<noscript>` with a centered `role="note"` message ("Sorry, but JavaScript is needed for this functionality.") over the `work-area` hatched background (see `/styles/tokens.css` and `/styles/utility-apps/html-first.html`). Only that region is affected; the rest of the page still works.
+- Test every screen with scripting disabled before concluding.
+
 ## Implementing JavaScript frontends
 
 - For every JavaScript frontend, use **React** and **Tailwind CSS** for styling.
+- React is the enhancement layer, not the foundation: render the screen's content to HTML on the server or at build time and hydrate only the interactive regions. A client-only React screen is acceptable only where the whole screen needs script (a live view, an editor), and then the page shell, navigation and the script-required notice are still plain HTML. Tailwind is build-time CSS and costs nothing without script.
 - React is the UI layer; the section above governs everything beneath it. This technology choice is specific to JavaScript frontends. When deriving rules for other languages or platforms, preserve the principles of `STYLES.md` and use the appropriate native capabilities, without imposing React or Tailwind outside that context.

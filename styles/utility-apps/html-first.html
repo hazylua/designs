@@ -1,0 +1,127 @@
+<!doctype html>
+<!--
+  Reference page for "HTML first, script second" (STYLES.md). Plain HTML and CSS, no framework, no build step.
+  Everything here works with scripting disabled except the live view, which shows the script-required message in its working area.
+  In a real app the server (or the build) writes this HTML in the user's locale from the message catalog: `lang`, `dir`, `data-theme`
+  and `data-mode` come from the user's cookie, and every string below is a catalog message rendered into the markup.
+  Open it from this folder, with and without scripting, to compare.
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delivery overview</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <style>
+    /* This page does not use Tailwind, so the non-color tokens of tokens.css's @theme are repeated here. */
+    :root {
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, monospace;
+      --radius-ctl: 4px;
+    }
+    body { display: grid; grid-template-rows: auto 1fr auto; min-block-size: 100dvh; }
+    header, footer { background: var(--surface); padding: 0.5rem 1rem; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; border-block-end: 1px solid var(--border); box-shadow: var(--edge-shadow); position: relative; z-index: 1; }
+    footer { border-block-start: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted); }
+    main { display: grid; align-content: start; gap: 1rem; padding: 0.75rem; }
+    @media (min-width: 64rem) { main { padding: 1.5rem; } }
+    h1 { font-size: 1.125rem; line-height: 1.3; }
+    h2 { font-size: 0.875rem; }
+    code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    form.prefs, form.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    select, button { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-ctl); padding: 0.125rem 0.5rem; min-block-size: 28px; }
+    button { cursor: pointer; }
+    button:hover, select:hover { border-color: var(--border-strong); }
+    .panel { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: var(--surface); }
+    .panel > h2 { margin: 0; padding: 0.25rem 0.75rem; min-block-size: 36px; display: flex; align-items: center; border-block-end: 1px solid var(--border); background: var(--surface-2); }
+    .panel > .body { padding: 0.75rem; }
+    .scroll { overflow-x: auto; }
+    table { inline-size: 100%; border-collapse: collapse; }
+    th { background: var(--surface-2); color: var(--text-muted); font-size: 0.75rem; font-weight: 600; text-align: start; padding: 0.25rem 0.5rem; }
+    td { padding: 0.25rem 0.5rem; border-block-start: 1px solid var(--border); }
+    td.num { text-align: end; }
+    .chip { display: inline-flex; align-items: center; justify-content: center; block-size: 20px; padding-inline: 8px; border-radius: 9999px; font-size: 0.75rem; line-height: 1; font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text-muted); }
+    .chip.ok { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
+    .chip.bad { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+    .chip.run { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+    summary { cursor: pointer; }
+    #live-view { padding: 0.75rem; background: var(--surface); }
+    #live-view p { margin: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Delivery overview</h1>
+    <!-- Preferences are an ordinary form: the server sets a cookie and renders the page again. No script needed. -->
+    <form class="prefs" method="post" action="/preferences">
+      <label>Theme
+        <select name="theme"><option value="neutral" selected>Neutral</option><option value="teal-warm">Teal and warm</option></select>
+      </label>
+      <label>Mode
+        <select name="mode"><option value="system" selected>System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      <label>Language
+        <select name="lang"><option value="en" selected>English</option><option value="pt-BR">Português (Brasil)</option><option value="ar">العربية</option></select>
+      </label>
+      <button type="submit">Apply</button>
+    </form>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="pipelines">
+      <h2 id="pipelines">Pipelines</h2>
+      <div class="body">
+        <!-- A filter is a GET form: it works as a link with a query string, and a script may enhance it later. -->
+        <form class="filter" method="get" action="">
+          <label>Status
+            <select name="status"><option value="">All</option><option value="failed">Failed</option><option value="passed">Passed</option></select>
+          </label>
+          <button type="submit">Filter</button>
+        </form>
+      </div>
+      <div class="scroll">
+        <!-- Server-rendered data: the table is in the HTML. Technical text is mono, statuses say their state in words. -->
+        <table>
+          <thead><tr><th>Repository</th><th>Branch</th><th>Status</th><th class="num">Duration</th><th>Commit</th></tr></thead>
+          <tbody>
+            <tr><td><code>billing-api</code></td><td><code>main</code></td><td><span class="chip run">Running</span></td><td class="num"><code>5m</code></td><td><code>9f8e7d6</code></td></tr>
+            <tr><td><code>web-checkout</code></td><td><code>feat/promo-codes</code></td><td><span class="chip bad">Failed</span></td><td class="num"><code>10m</code></td><td><code>3c1a0be</code></td></tr>
+            <tr><td><code>auth-service</code></td><td><code>main</code></td><td><span class="chip ok">Passed</span></td><td class="num"><code>7m</code></td><td><code>b72e419</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="body">
+        <details>
+          <summary>Show failure details</summary>
+          <p>Tests failed in <code>web-checkout</code>: <code>promo.spec.ts</code> expected <code>2</code> items, received <code>3</code>.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- A function that needs script: the live view. Its container is the working area. Without script, only this region shows the message. -->
+    <section class="panel" aria-labelledby="live-title">
+      <h2 id="live-title">Live deploy log</h2>
+      <div class="work-area" id="live-area">
+        <noscript><p class="work-area__notice" role="note">Sorry, but JavaScript is needed for this functionality.</p></noscript>
+        <div id="live-view" hidden><p><code id="live-line">Waiting for events…</code></p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Updated <code>13:05:12</code></footer>
+
+  <script>
+    // Enhancement: runs only with script. It reveals the live view and fills the working area.
+    (function () {
+      var area = document.getElementById("live-area");
+      var view = document.getElementById("live-view");
+      var line = document.getElementById("live-line");
+      var n = 0;
+      var events = ["billing-api: image pushed", "billing-api: rollout 1/3", "billing-api: rollout 2/3", "billing-api: rollout 3/3", "billing-api: healthy"];
+      view.hidden = false;
+      area.setAttribute("data-ready", "");
+      setInterval(function () { line.textContent = events[n++ % events.length]; }, 1500);
+    })();
+  </script>
+</body>
+</html>

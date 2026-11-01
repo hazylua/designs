@@ -69,6 +69,15 @@ This document is the normative source of design doctrine. Technology choices and
 - Avoid horizontal page scroll. When a dense structure, such as a table, genuinely requires it, contain it in the appropriate region and make it understandable.
 - Preserve legibility, contrast, keyboard navigation, visible focus and adequate interaction areas. The preference for compact interfaces does not justify compromising accessibility.
 
+## HTML first, script second
+
+- **If something can be served as a plain HTML page without scripting, serve it that way.** Content, navigation, tables, filters, forms, disclosure and preferences are HTML and CSS. Script is an enhancement layer on top: live updates, richer interaction, instant feedback.
+- **A user can always browse with scripting disabled and lose little.** Content is in the first HTML response, in the right language and direction, with a real heading structure. Links are links and forms are forms (a working `action` and `method`); script improves them, it does not replace them. Prefer native elements (`details`, `dialog`, anchors, form controls) and CSS over script.
+- **Preferences work without script too.** Theme, mode and language are chosen with ordinary forms, stored where the server can read them (a cookie), and written into the HTML it sends; "system" mode is resolved by CSS (`prefers-color-scheme`).
+- **When a feature truly needs script** (a live stream, a chart, an editor), only that region is affected, never the page. In the container that would hold the feature, show a centered, persistent message such as "Sorry, but JavaScript is needed for this functionality." The container is marked as the functionality's working area with a hatched background image, and the rest of the page keeps working. The message is localized text from the catalog, rendered into the HTML by the server or at build time, because script is not there to translate it.
+- The message is informational, not an error: it is not a toast and has no close button, because nothing failed that the user could dismiss or retry; it disappears only when the feature runs. Never blank the page, block content behind script, or leave an empty container with no explanation.
+- Enhancing a page must not move what is already there and must not remove a function that worked without script.
+
 ## Internationalization
 
 - **Every application and every design system must support internationalization from the start.** It is not a later add-on. English is the source language, not an assumption about the user.
@@ -92,5 +101,6 @@ This document is the normative source of design doctrine. Technology choices and
 - Do the visual accents avoid skeuomorphism and excess gradients, with hard shadows only, and does every band read as a different surface from its content?
 - Are corners lightly rounded, controls compactly padded, and secondary control borders quiet?
 - Is all technical text monospaced?
+- Does the page work with scripting disabled (content, navigation, forms, preferences), and does every script-only region show the localized "JavaScript is needed" message in its hatched working area?
 - Are animations minimal, fast, functional and compatible with reduced motion?
 - Is all text served from a message catalog, with locale-aware formatting, logical (not physical) layout properties, room for text expansion, and a right-to-left locale and a pseudo-locale checked?

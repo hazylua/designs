@@ -4,6 +4,8 @@
 //   DevOps      delivery dashboard for a DevOps team
 //   Infra       capacity and health dashboard for an infrastructure team
 //   Market      stock exchange view with live quotes
+// HTML first, script second: these are client-rendered demos for brevity. In an app, server-render the tables and stats and keep only
+// the live updates in a `work-area` with a <noscript> notice (see ./html-first.html).
 // Text rules: UI text (labels, headings, states, sentences) comes from the catalog; data (host names, tickers, commit
 // messages, log lines, people) is shown as it is. Technical text is mono. Numbers, times and money go through `format`.
 import { useEffect, useMemo, useState } from "react";

@@ -142,6 +142,17 @@ Your feedback after seeing the design system, and what changed in the repository
 
 Light-mode state colors were darkened a little more (`neutral` success `#25683f`; `teal-warm` accent `#2a6482`, success `#236540`, warning `#7a5300`, danger `#aa231c`) because the darker `--bg` lowered chip contrast, and the checker still passes at 4.5:1. The scenarios' catalogs (English, Portuguese, Arabic, pseudo) were written by me: have a native speaker review the Portuguese and Arabic.
 
+### Revision 3: HTML first, script second
+
+New directive: serve plain HTML wherever possible, keep the page usable with scripting disabled, and where script is unavoidable show a script-required message in the function's own container.
+
+| Directive | What changed |
+|---|---|
+| HTML first, script second | New section in STYLES.md (doctrine) and AGENTS.md (technology: server or build-time rendering, React as the enhancement layer, forms and cookies for preferences, test with scripting disabled); DNA #13 in the README; "Without script" in the utility doctrines |
+| A centered "JavaScript is needed" message over a hatched working area | `.work-area` and `.work-area__notice` in `tokens.css` (plain CSS, `data-ready` removes the hatch); the hatch is thin diagonal lines in the text color at 9%, matching the pattern you attached; reference page `utility-apps/html-first.html`, checked with and without script |
+
+The existing React scenarios are client-rendered demos and were not converted to server rendering. The two apps in the reference folders were not audited for this directive.
+
 ## 5. Changes to your directives
 
 **Applied in this pass** (your original `STYLES.md` and `AGENTS.md` were backed up outside the project before editing):
