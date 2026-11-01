@@ -1,0 +1,39 @@
+/*
+ * Template for a new theme. It is not imported.
+ * 1. Copy it to themes/<name>.css and replace <name> below (3 places).
+ * 2. Fill in the 14 colors in both modes (hex, #rrggbb).
+ * 3. Add `@import "./themes/<name>.css";` at the top of tokens.css and a row to the themes table in README.md.
+ * 4. Run `node styles/themes/check.mjs` and fix whatever it reports.
+ * A theme defines color only. If it must, it may override another token (radius, font) inside the first block.
+ * Nothing in a theme may depend on a language.
+ */
+
+/* Light */
+:root[data-theme="<name>"] {
+  --bg: #;
+  --surface: #;
+  --surface-2: #;
+  --border: #;
+  --border-strong: #;
+  --text: #;
+  --text-muted: #;
+  --accent: #;
+  --accent-hover: #;
+  --accent-contrast: #;
+  --success: #;
+  --warning: #;
+  --danger: #;
+  --focus: #;
+}
+
+/* Dark, from the system */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="<name>"]:not([data-mode="light"]) {
+    /* the same 14 variables, in dark */
+  }
+}
+
+/* Dark, pinned by the user */
+:root[data-theme="<name>"][data-mode="dark"] {
+  /* the same 14 variables, in dark */
+}

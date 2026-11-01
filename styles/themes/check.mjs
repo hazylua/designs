@@ -1,0 +1,70 @@
+// Checks the contrast of every theme in themes/*.css (files that start with "_" are skipped).
+// Usage: node styles/themes/check.mjs   (exits with code 1 if any pair fails)
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const dir = dirname(fileURLToPath(import.meta.url));
+const REQUIRED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover",
+  "accent-contrast", "success", "warning", "danger", "focus"];
+
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (h) => {
+  const [r, g, b] = rgb(h).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const tint = (color, base, p = 0.12) =>
+  "#" + rgb(color).map((c, i) => Math.round(c * p + rgb(base)[i] * (1 - p)).toString(16).padStart(2, "0")).join("");
+
+/** `selector { ... }` blocks that define --bg: one per mode. */
+function blocks(css) {
+  const out = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*--bg:[^{}]*)\}/g)) {
+    const vars = Object.fromEntries([...m[2].matchAll(/--([\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
+    out.push({ selector: m[1].trim().split("\n").pop().trim(), vars });
+  }
+  return out;
+}
+
+let failed = 0;
+for (const file of readdirSync(dir).filter((f) => f.endsWith(".css") && !f.startsWith("_"))) {
+  const found = blocks(readFileSync(join(dir, file), "utf8"));
+  console.log(`\n${file}: ${found.length} block(s)`);
+  if (found.length !== 3) {
+    console.log("  FAIL: expected 3 blocks (light, dark from the system, dark pinned)");
+    failed++;
+  }
+  for (const { selector, vars: v } of found) {
+    const missing = REQUIRED.filter((k) => !/^#[0-9a-f]{6}$/i.test(v[k] ?? ""));
+    if (missing.length) {
+      console.log(`  FAIL ${selector}: missing or not #rrggbb: ${missing.join(", ")}`);
+      failed++;
+      continue;
+    }
+    const checks = [];
+    const add = (name, fg, bg, min) => checks.push({ name, r: ratio(fg, bg), min });
+    for (const base of ["bg", "surface"]) {
+      add(`text on ${base}`, v.text, v[base], 4.5);
+      add(`text-muted on ${base}`, v["text-muted"], v[base], 4.5);
+      add(`accent (link) on ${base}`, v.accent, v[base], 4.5);
+      add(`border-strong on ${base}`, v["border-strong"], v[base], 3);
+      add(`focus on ${base}`, v.focus, v[base], 3);
+      for (const t of ["accent", "success", "warning", "danger"]) add(`${t} in a 12% chip over ${base}`, v[t], tint(v[t], v[base]), 4.5);
+      for (const t of ["success", "warning", "danger"]) add(`${t} (text) on ${base}`, v[t], v[base], 4.5);
+    }
+    add("text-muted on surface-2", v["text-muted"], v["surface-2"], 4.5);
+    add("accent-contrast on accent (button)", v["accent-contrast"], v.accent, 4.5);
+    add("accent-contrast on accent-hover", v["accent-contrast"], v["accent-hover"], 4.5);
+    add("surface on danger (danger button)", v.surface, v.danger, 4.5);
+    const bad = checks.filter((c) => c.r < c.min);
+    console.log(`  ${bad.length ? "FAIL" : "ok  "} ${selector}  (${checks.length - bad.length}/${checks.length})`);
+    for (const c of bad) console.log(`        ${c.name}: ${c.r.toFixed(2)}:1, minimum ${c.min}:1`);
+    failed += bad.length;
+  }
+}
+console.log(failed ? `\n${failed} problem(s).` : "\nAll themes passed.");
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,160 @@
+/*
+ * Design system tokens. Single source for every category in /styles.
+ * Tailwind v4: `@import "tailwindcss"; @import "<path>/styles/tokens.css";`
+ * Plain CSS (no Tailwind): import the themes and copy the `base` layer; the variable names are the same.
+ *
+ * Three independent attributes on <html>:
+ *   data-theme  palette. Absent = "neutral" (the default). Others: "teal-warm". List and how to add one: README.md.
+ *   data-mode   "light" | "dark". Absent = follows the system.
+ *   lang, dir   language and direction, set from the active locale. Nothing in these tokens assumes a language.
+ * Variable names are inherited from fluffy-companion/dd2-companion (theme.css). In those apps `data-theme` held the
+ * mode ("light" | "dark"); here that role belongs to `data-mode`.
+ */
+
+@import "./themes/neutral.css";
+@import "./themes/teal-warm.css";
+/* New theme: add `@import "./themes/<name>.css";` here (see themes/_template.css). */
+
+/* Tokens that depend only on the mode, not the theme. */
+:root {
+  color-scheme: light dark;
+  --scrim: rgb(0 0 0 / 0.45);
+  --pop-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+}
+
+:root[data-mode="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) {
+    --pop-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+  }
+}
+
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --pop-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+}
+
+/*
+ * Maps the tokens to Tailwind utilities (bg-surface, text-muted, border-border, rounded-ctl...).
+ * `inline` makes utilities read the variable at use time, so theme and mode switch without a `dark:` variant.
+ * Spacing has no token: Tailwind's default scale is the system's (1=4px, 2=8px, 3=12px, 4=16px, 6=24px, 8=32px).
+ * Direction: use logical utilities only (ms-, me-, ps-, pe-, start-, end-, text-start, text-end, border-s, border-e).
+ */
+@theme inline {
+  /* Removes the default palette: only the system's colors exist. */
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-contrast);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+  --color-scrim: var(--scrim);
+
+  --shadow-pop: var(--pop-shadow);
+}
+
+@theme {
+  /*
+   * Segoe UI Variable and system-ui cover Latin, Cyrillic, Greek, Arabic and Hebrew; CJK, Thai and Indic scripts fall
+   * back to the platform font. A theme or locale that needs another family overrides this token.
+   */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+
+  /* Radii: ctl = controls and utility cards; card/bubble = conversational category. */
+  --radius-sm: 4px;
+  --radius-ctl: 6px;
+  --radius-card: 12px;
+  --radius-bubble: 20px;
+
+  /* Typography: five steps. Replaces Tailwind's default scale. Line heights leave room for taller scripts. */
+  --text-*: initial;
+  --text-meta: 0.75rem; /* 12px: table headers, chips, metadata */
+  --text-meta--line-height: 1.4;
+  --text-small: 0.8125rem; /* 13px: supporting text, dense fields */
+  --text-small--line-height: 1.45;
+  --text-body: 0.875rem; /* 14px: body of utility apps */
+  --text-body--line-height: 1.45;
+  --text-prose: 1rem; /* 16px: running text (conversation) and fields on touch screens */
+  --text-prose--line-height: 1.55;
+  --text-title: 1.125rem; /* 18px: section and dialog titles */
+  --text-title--line-height: 1.3;
+
+  /* Motion: fast and functional. The default of the `transition` utility becomes 120ms. */
+  --default-transition-duration: 120ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-enter: enter 200ms var(--ease-out);
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Native controls follow the document direction; user-entered text picks its own. */
+  input,
+  textarea {
+    text-align: start;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  /* 1ms, not 0: anything that waits for `animationend` (layer exit) keeps working. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}

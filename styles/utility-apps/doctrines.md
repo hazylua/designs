@@ -1,0 +1,97 @@
+# Doctrines: utility apps
+
+Each rule carries its reason. Values come from [tokens.css](../tokens.css). Every rule here holds in every locale and in both text directions: edges are *start* and *end*, never *left* and *right*.
+
+## Structure
+
+- **Bands.** Header and a status footer (12px, `--text-muted`) on `--surface` with a 1px border facing the content; the content on `--bg`, with its own scroll. *Why:* the content settles on the background and the fixed bands read as a frame, without shadow.
+- **Spacing.** Scale 4/8/12/16/24. Header `px-3 py-2` to `px-4 py-3`; content `p-3` on small windows and `p-6` on large ones; `gap-4` between blocks, `gap-6` between section blocks.
+- **Sidebar.** A fixed 240px column on the inline-start side with a list of items (see List). Below ~768px it becomes a drawer opened by a header button; no sidebar action disappears.
+
+## Typography
+
+- Body 14px (`text-body`). Screen title 18px (`text-title`, 600). Card title 14–16px (600). Metadata 12px (`text-meta`).
+- Table and section headers: 12px, 600, `--text-muted`. For a group label in the sidebar, 12px with `tracking-[0.06em]`. Use uppercase only for scripts that have case, and never rely on it for meaning.
+- Mono (`font-mono`) for values, paths, keys and totals, always with `tabular-nums` and aligned to the inline-end side in numeric columns.
+- Avoid a sixth size. If one seems needed, the hierarchy is asking for weight or space, not size.
+
+## Buttons
+
+| Variant | Look | Use |
+|---|---|---|
+| Primary | `--accent` background, `--accent-contrast` text, 600 | One main action per region |
+| Secondary | `--border` border, `--surface-2` background; hover: `--accent` border | Other actions |
+| Small | like secondary, 12px, `px-2 py-0.5` | Row action in a table |
+| Danger | `--danger` background, `--surface` text | Destructive action; ask for confirmation first |
+| Link | `--accent` text, **always underlined** | Navigation and light actions |
+| Icon | square, no border, hover `--surface-2` | Close, reveal, open |
+
+- Disabled: 55% opacity, default cursor. While sending, the button that fired the action is disabled and its label changes ("Saving…").
+- **Touch target.** With a fine pointer, 28px height is the minimum for row controls. With `@media (pointer: coarse)`, 40px. Icon buttons are at least 32px.
+- **Labels size to their content.** Never a fixed width; a translated label can be 40% longer or wrap. An icon button has an accessible name from the catalog.
+- A button that points somewhere (back, next) mirrors its arrow in right-to-left locales.
+
+## Theme, mode and language
+
+- Three segmented pickers (`Segmented`): **Theme** (one option per theme in [README.md](../README.md)), **Mode** (System, Light, Dark) and **Language**. They live in settings or in the header, near the end of the action bar; they do not compete with the main action.
+- Real radios with visible labels; the selected option gets `--surface` and a 1px ring, the others `--text-muted`. The change is immediate and does not animate.
+- Option labels come from the catalog, except languages, which are written in their own language so a user can always find theirs. The choice persists as a local preference and applies on first paint (set the attributes before rendering to avoid a flash of the wrong theme). A language change applies without reload and without losing entered data.
+
+## Chips and state
+
+- Pill, 12px, 600, `px-2`. In `neutral` the accent is ink, so the *active* tone barely differs from *neutral* by color: the chip's text and its context (progress bar, position) carry the state. Tones: neutral (`bg-surface-2 text-muted`), active (accent), success, warning, danger (color at 12% + text in the color).
+- Task state vocabulary: *waiting* (neutral), *active* (accent), *done* (success), *problem* (danger). When progress is real, show a 6px bar; without measurable progress, only the chip.
+- Connection: an 8px dot plus text (`live`, `connecting`, `reconnecting`). Never only the dot.
+- Stale data (reconnecting): keep the numbers on screen at 70% opacity with the state label visible. At that level main text is still 5.6:1, but secondary text drops to about 2.9:1, so the state label, not the faded text, carries the information. At 50% (dd2-companion's current value) main text drops to 3.1:1. *Why:* seeing the last values is useful, but they must not look current.
+
+## Notices and errors
+
+- **Notice** (`Notice`): `border-s-[3px]` in the tone's color, `--surface` background, `role="status"`. For a card's state (live, ended) the same strip goes on the card's edge.
+- **Error** (`ErrorBlock`): `--danger` border with `border-s-4`, title in `--danger`, message in clear language, `role="alert"`. It has a close button (32px, with an accessible name) and, when there is a path, "Try again". Persistent; no toast, no auto-dismiss.
+- Closing only dismisses the message. Typed data and the previous result stay. A new failure creates a new message.
+- A field error sits next to its field (`aria-invalid` + `--danger` border + `--danger` text below). It also clears when the field is corrected; it is not an operation error.
+- Failure to load ≠ empty. Empty is `--text-muted` text that says what is missing and what the user can do.
+- Error text comes from the catalog with named placeholders for the details (a path, a count). Never concatenate a translated sentence with raw technical text; show the technical detail in its own mono line, `dir="ltr"`.
+
+## Tables
+
+- `border border-border rounded-ctl bg-surface`, header `bg-surface-2` 12px/600 `--text-muted`, cells `px-3 py-2` (compact: `px-2 py-1`), 1px border between rows, no border on the last row.
+- Text columns align to `text-start`, numeric columns to `text-end` in mono with `tabular-nums`. A total footer: 600, `--text-muted`, top border. Numbers, compact numbers, dates and times are formatted with the user's locale; sorting text uses `Intl.Collator`.
+- A proportion bar inside the name cell: `accent/16` background, `inset-y-[3px] start-0`, behind the text, growing from the inline-start edge; "you" at 28%. Width animation only at 200ms and under reduced motion.
+- Horizontal scroll stays inside the table container (`overflow-x-auto`), with a `min-width` that preserves the main column. On narrow screens, hide secondary columns first with a container query (`@container`), and let the detailed view scroll sideways without hiding anything.
+- Names that come from data (players, files, hosts) are rendered with `dir="auto"` so mixed-direction names do not scramble the row.
+- Truncation (`truncate`) is only for secondary text, and the full text is reachable (title, expansion or detail).
+
+## Side list
+
+- Item: a full-width button, `ps-[9px] pe-3 py-2` with a `border-s-[3px]` that is transparent by default, name 600 and metadata 12px `--text-muted`. Hover: `--surface-2`. Selected (`aria-current`): `--surface-2` and the strip turns `--accent`, without changing the item's size.
+
+## Dialogs
+
+- Native `<dialog>`. `w-[min(520px,calc(100vw-32px))]`, `p-6`, `border border-border rounded-ctl bg-surface`, `--scrim` backdrop. Header with an 18px title and a 32px close button. Actions in the footer, on the inline-end side: secondary, then primary. In right-to-left locales the whole footer mirrors, so the primary action stays last in reading order.
+- For a dialog that floats over content (menu, popover), add `shadow-pop`.
+- Long dialogs scroll in the body; the header and actions stay visible.
+
+## Forms
+
+- Label 600 above the field, `gap-1`. Field: `px-3 py-2`, `border border-border-strong`, `rounded-ctl`, `bg-bg`; mono for paths, keys and numbers. Help 13px `--text-muted`.
+- `--border` is only for separating; fields use `--border-strong` (3:1).
+- Sensitive values have a reveal button (32×28 icon), never the browser's.
+- A field that holds user text uses `dir="auto"`; a field for a path, key, URL or number is `dir="ltr"` even in a right-to-left locale, and aligns to the inline-start side.
+- Do not build sentences from fields ("Delete [n] items"): the catalog message takes the number as a placeholder so each language orders it correctly.
+- Placeholders are not labels: a placeholder never replaces a visible label.
+
+## Layers and inner navigation
+
+- A detail screen covers the content area (`absolute inset-0`) while the main view stays mounted and live underneath. It enters with a wipe from the inline-start edge (≤200ms) and leaves with the same wipe reversed. In right-to-left locales the wipe starts from the right edge: write the clip with logical values or flip it under `rtl:`, because `clip-path: inset(0 100% 0 0)` is physical. Back closes it, and so do the browser history and Esc; focus returns to the button that opened it.
+- Under reduced motion the animation drops to 1ms, not zero, because the exit waits for the animation to end.
+
+## Responsiveness
+
+- Small windows: a single column, critical information first, secondary in expandable details. Large windows: use the space to compare (grids of `repeat(auto-fill,minmax(260px,1fr))` for history, sidebar + content).
+- Prefer container queries (`@container`) to media queries when the component appears in containers of varying width.
+- No horizontal page scroll; only in tables, inside the container.
+
+## Quick check
+
+Before concluding a screen, besides the verification in [STYLES.md](../../STYLES.md): is there a single primary action per region? Does every state have text besides color? Does every error close and none vanish by itself? Are row targets ≥28px (≥40px on touch)? Do fields use `--border-strong`? Is all text read from the catalog, with only logical utilities, and does the screen hold up in the pseudo-locale and in a right-to-left locale?

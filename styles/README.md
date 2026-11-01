@@ -1,0 +1,102 @@
+# Design system: /styles
+
+Visual reference by category, derived from [STYLES.md](../STYLES.md), `fluffy-companion`, `dd2-companion` and the reference chat image. The differences between those sources and the decisions taken are in [DIFFERENCES.md](DIFFERENCES.md).
+
+## Precedence
+
+1. [STYLES.md](../STYLES.md): mandatory rules. Nothing here contradicts them.
+2. The relevant category (parent style and doctrines).
+3. [tokens.css](tokens.css), the themes and the `examples.jsx` files.
+
+## Layout
+
+```
+styles/
+  tokens.css            tokens and Tailwind v4 theme; imports the themes
+  themes/               one palette per file (neutral, teal-warm) + template + contrast checker
+  i18n/                 core.js (framework-agnostic, wraps i18next), react.jsx (thin binding), messages.js (catalogs)
+  utility-apps/         category: tools, dashboards, tables, forms
+  conversational/       category: chat and question-and-answer interfaces
+  DIFFERENCES.md        changelist against the sources
+```
+
+## Categories
+
+| Category | What for | Sources |
+|---|---|---|
+| [utility-apps](utility-apps/README.md) | Tools, dashboards, managers, tables and forms; mouse and keyboard first | fluffy-companion, dd2-companion |
+| [conversational](conversational/README.md) | Chat and question-and-answer interfaces; phone first | reference chat image |
+
+A screen of another kind (charts, games, marketing) has no category yet. Use `STYLES.md` and the common DNA below, and create the category when the pattern repeats.
+
+## Common DNA
+
+What both categories share, and what makes the result recognizable as one family:
+
+1. **Border before shadow.** Delimit with a 1px `--border`. Depth comes from the surface step (`--bg` → `--surface` → `--surface-2`). Shadow (`shadow-pop`) only on floating layers: menus, popovers.
+2. **State edge.** A thin strip of one semantic color marks state or emphasis on notices and cards: 3px on the inline-start side (utility) or on top and inset (conversational). Width encodes severity: 3px notice, 4px error.
+3. **State tint.** Background = the semantic color at 12%, text = the full semantic color. Chips are 12px/600 pills. The text always says the state; color only reinforces it.
+4. **One accent color.** `--accent` serves interaction: link, selection, progress, primary action. Green, amber and red exist only for state. The accent belongs to the theme: ink in `neutral`, teal in `teal-warm`. That is why code uses `bg-accent` and never a fixed color.
+5. **Numbers and identifiers in mono.** Values, paths, ledgers and totals use `font-mono` and `tabular-nums`, aligned to the inline-end side.
+6. **Secondary text is `--text-muted`, never lighter.** Metadata 12px, supporting text 13px.
+7. **Theme and mode are separate axes.** Theme is the palette (`data-theme`); mode is light, dark or system (`data-mode`). Every theme exists in both modes. Apps offer both pickers; "system" removes `data-mode`.
+8. **Minimal motion.** 120ms for touch and hover response, 200ms for an element entering, always under `prefers-reduced-motion` (see [tokens.css](tokens.css)). No continuous motion without real activity.
+9. **Focus always visible.** `outline: 2px solid var(--focus)` with `offset 2px`, on everything that takes focus.
+10. **Persistent, closable error.** A block or notice in the affected region, with `role="alert"`, a close button, a recovery path, and no toast or automatic removal. Details in each category.
+11. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
+
+## Themes
+
+A theme is only a palette of 14 colors, in light and dark modes, in `themes/<name>.css`. Without `data-theme` the default, `neutral`, applies.
+
+| Theme | `data-theme` | Character | Source |
+|---|---|---|---|
+| Neutral (default) | absent or `neutral` | Neutral greys, ink accent (near black) | Reference chat image |
+| Teal and warm | `teal-warm` | Warm greys, teal accent | fluffy-companion, dd2-companion |
+
+```html
+<html data-theme="teal-warm" data-mode="dark" lang="en" dir="ltr">   <!-- data-mode absent = follows the system -->
+```
+
+**To add a theme:**
+
+1. Copy [themes/_template.css](themes/_template.css) to `themes/<name>.css` and fill in the 14 colors in both modes.
+2. Import it at the top of [tokens.css](tokens.css).
+3. Add a row to the table above and an option to the app's theme picker.
+4. Run `node styles/themes/check.mjs`. It fails the theme if a color is missing, if text is under 4.5:1, if the field outline or the focus color is under 3:1, or if chip text (color over its 12% tint) is under 4.5:1 over `--bg` and `--surface`.
+
+Rules for whoever designs a theme: a theme does not change structure (radius, spacing, typography, motion); `--success`, `--warning` and `--danger` keep their meaning; `--accent` must work both as link text and as a button background; the theme works without `dark:` in code, through the tokens only. A theme depends on no language. If a theme ever needs its own radius or font, override the token inside the theme's first block and record it here.
+
+## Internationalization
+
+Every app and design system built on this one supports internationalization ([STYLES.md](../STYLES.md) holds the doctrine, [AGENTS.md](../AGENTS.md) the technology). What that means for the system:
+
+- **Three attributes on `<html>`:** `data-theme`, `data-mode`, and the pair `lang` and `dir`, set from the active locale and updated when it changes. The locale picker lists each language by its own name.
+- **No text in components.** Every example reads text from a catalog through `t()`; the system ships no fixed-language text. The engine is i18next, reached only through a wrapper in two parts: [i18n/core.js](i18n/core.js) is framework-agnostic (it runs in plain Node and in any UI framework) and [i18n/react.jsx](i18n/react.jsx) is the only React-specific file, about 40 lines. [i18n/messages.js](i18n/messages.js) holds catalogs with CLDR plural forms, rich text and an accented pseudo-locale (`en-XA`) generated from English. Components import the wrapper, never `i18next`.
+- **Logical utilities only.** The layout mirrors by itself in right-to-left locales.
+
+| Use | Never |
+|---|---|
+| `ps-*`, `pe-*`, `ms-*`, `me-*` | `pl-*`, `pr-*`, `ml-*`, `mr-*` |
+| `start-*`, `end-*` | `left-*`, `right-*` |
+| `text-start`, `text-end` | `text-left`, `text-right` |
+| `border-s-*`, `border-e-*`, `rounded-s-*`, `rounded-e-*` | `border-l-*`, `border-r-*`, `rounded-l-*`, `rounded-r-*` |
+| `justify-start` / `justify-end` (flex follows direction) | `float-left`, `float-right` |
+
+- **Directional icons and motion mirror.** A back arrow, a progress direction or a wipe from the start edge flips with `rtl:`. Icons of real objects, logos and media controls do not.
+- **Data is not translated.** Names, ids and enum values show as they are, with `dir="auto"` so their own direction is respected. Localization happens at presentation.
+- **Formats come from the user's locale.** Numbers, compact numbers, dates, times, currency, units and lists use `Intl`; ordering of text uses `Intl.Collator`.
+- **Expansion.** Controls size to their content; nothing that holds text has a fixed width; truncation never hides essential information. Test with the pseudo-locale (about 40% longer).
+- **Test set.** English, one right-to-left locale (the examples use Arabic) and the pseudo-locale, at 390px and on a large screen.
+
+## Technology
+
+The system is framework-agnostic at its base: tokens are CSS variables, themes are plain CSS, and the i18n core has no UI dependency. React and Tailwind sit on top, as `AGENTS.md` defines for JavaScript frontends. [tokens.css](tokens.css) is a Tailwind v4 theme (`@theme`) that also works as plain CSS: the variable names are those of `fluffy-companion` and `dd2-companion`. On Tailwind's default scale, `p-1`=4px, `p-2`=8px, `p-3`=12px, `p-4`=16px, `p-6`=24px, `p-8`=32px: that is the system's spacing scale.
+
+To use it: `@import "tailwindcss"; @import "<path>/styles/tokens.css";`, and apply `data-theme`, `data-mode`, `lang` and `dir` on `<html>` according to the user's choices (store the choices as local preferences; see `useThemeAttributes` in [utility-apps/examples.jsx](utility-apps/examples.jsx)). In the legacy apps, `data-theme` held the mode; here that role belongs to `data-mode`.
+
+A grid rule that has bitten twice: a card with `overflow-hidden` inside a grid with automatic rows shrinks below its content and clips the end. Use `auto-rows-max` (or `grid-auto-rows: max-content`) on the container.
+
+## How to add a category
+
+Create `styles/<category>/` with `README.md` (parent style: what it is, when to use it, what it inherits from the DNA and what changes), `doctrines.md` (specific rules, each with its reason) and `examples.jsx` (real, verified code that reads its text from the catalog and uses logical utilities). Record the sources and the differences in [DIFFERENCES.md](DIFFERENCES.md).

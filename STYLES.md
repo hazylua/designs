@@ -1,0 +1,85 @@
+# Guidelines for interfaces and user experience
+
+## Scope and application
+
+These guidelines express this project's design preferences. The principles of communication, interaction, responsiveness, internationalization and visual language are framework- and language-agnostic: apply them when deriving rules for other systems and platforms as well.
+
+This document is the normative source of design doctrine. Technology choices and execution instructions for agents live in [AGENTS.md](AGENTS.md).
+
+## References and organization
+
+- Use the `/styles` folder, relative to the project root, as the primary reference for visual application by category. It organizes a parent style, examples and doctrines specific to the preferred style.
+- Consult the relevant category and identify the parent style and its doctrines. Derive components and their variations from those references, avoiding disconnected visual decisions.
+- Category references refine the principles in this document; they cannot contradict its mandatory rules. If there is a conflict, preserve those rules and flag the divergence.
+- If `/styles` or a category does not exist yet, follow the guidelines in this document. Do not assume references or doctrines that are not documented.
+- When applying these rules to other technologies, translate the visual and behavioral intent into the platform's native capabilities.
+
+## Visual doctrine: sleek
+
+- Adopt a **sleek** style: refined, compact, precise and oriented toward communication efficiency.
+- Prioritize specific information that is useful for the task. Reduce visual noise, ornamentation without function and redundant content.
+- Establish a clear hierarchy through typography, spacing, contrast and grouping, to support fast reading and comparison of information.
+- Keep components, states and screens consistent. Equivalent elements must communicate equivalent functions.
+
+## Visual language and accents
+
+- **Never use skeuomorphism**: do not imitate physical materials or objects through textures, embossing, reflections or realistic controls.
+- Do not confuse this restriction with adherence to pure flat design. Discreet accents, well-resolved borders, subtle shadows, contained depth and finishing details that improve hierarchy and the perception of interaction are welcome.
+- Use [the Tailwind CSS website](https://tailwindcss.com/) as a complementary visual reference for this balance between sobriety and visual accents, regardless of the technology used. Do not copy it literally or let this reference override the doctrines in `/styles` or the mandatory rules of this document.
+- Avoid excessive gradients. When used, they must be occasional, discreet and must not harm legibility.
+- Soft pulses and glows are desirable accents when used sparingly and with purpose. They must not compete with the content, distract continuously or suggest activity that does not exist.
+
+## Motion and interaction feedback
+
+- Use the minimum amount of animation necessary. Prefer immediate responses to decorative transitions.
+- When there is animation, it must be fast, efficient and communicate mainly the interface's responsiveness to the user's action or a change of state.
+- Avoid long transitions, sequences that delay tasks and continuous motion without a clear function.
+- Soft pulses and glows are a possibility, not an obligation. Reserve them for highlights or relevant states.
+- Respect the platform's reduced-motion preferences, such as `prefers-reduced-motion` on the web. No information may depend exclusively on animation.
+
+## Request states and error communication
+
+- Every request must have an explicit state in the application and corresponding visible feedback when it affects the experience. The user must never be left in the dark about what is happening.
+- Model, as applicable: initial state, loading or submitting, success, empty result and error. Distinguish the absence of data from a failure to load it.
+- Show feedback next to the action or the affected region. For background updates, prefer discreet indicators that preserve usable content.
+- During pending operations, make clear what is being processed and prevent duplicate submissions. Do not block the whole screen if only one region or action needs to wait.
+- For long operations, show progress when it is measurable; otherwise, indicate activity without inventing percentages or estimates.
+- **Do not communicate errors through toasts.** Show them persistently on screen, in a contextual message, error block or appropriate banner.
+- Every error message must offer an explicit option to close it. Do not remove it automatically after a period of time.
+- Closing a message only dismisses its display: it does not turn the operation into a success and does not erase filled-in data. A new failure must be able to produce a new message.
+- Explain what failed in clear language and, when possible, offer a recovery path, such as retrying or correcting a field. Preserve inputs and context whenever possible.
+- Make sure the final state of the operation is perceivable. Do not rely only on color, animation or transient notifications to communicate important results.
+
+## Density and responsiveness
+
+- Build **compact and responsive** screens, useful on both small and large screens.
+- Compactness means good information density and little wasted space, not illegible text, cramped controls or the absence of hierarchy.
+- On large screens, use the space for comparison, context and efficient task execution; avoid simply scaling up a phone composition.
+- On small screens, prioritize critical information, quick lookups and essential actions. Recognize that dense or complex tasks will naturally be less efficient in that format.
+- Reorganize and progressively reveal secondary information when necessary, without silently removing indispensable information or essential paths of action.
+- Avoid horizontal page scroll. When a dense structure, such as a table, genuinely requires it, contain it in the appropriate region and make it understandable.
+- Preserve legibility, contrast, keyboard navigation, visible focus and adequate interaction areas. The preference for compact interfaces does not justify compromising accessibility.
+
+## Internationalization
+
+- **Every application and every design system must support internationalization from the start.** It is not a later add-on. English is the source language, not an assumption about the user.
+- **No user-visible text is hard-coded** in a component, style or asset. All text comes from a message catalog, addressed by identifier, with named placeholders. A message catalog is a set of per-language files that map stable identifiers to message text: the code says *which* message to show, and each language's catalog says *what it reads*. This includes labels, errors, status text, placeholders, tooltips, accessible names and alternative text.
+- Never build a sentence by concatenating fragments. Handle plurals, gender and ordinals through the catalog's rules, using CLDR plural categories (for example ICU MessageFormat, i18next plural forms or the platform's equivalent), because word order and grammar differ between languages.
+- Format dates, times, numbers, currency, units, lists and relative time with the platform's locale-aware facilities (`Intl` on the web), using the user's locale. Never hard-code separators, symbol positions, date order or measurement units.
+- The locale is selectable by the user and defaults to the platform's preference. Declare the document language and direction (`lang` and `dir` on the web), persist the choice, and apply a change without losing data the user has entered.
+- Layouts must tolerate text expansion and different scripts: no fixed widths on containers that hold text, no essential information truncated without a way to read it in full, and line height and font fallbacks that cover non-Latin scripts. Design for at least 40% longer text than English.
+- Support right-to-left languages. Use logical properties (start and end, inline and block) instead of physical ones (left and right). Mirror directional layout and icons that imply direction, such as back arrows and progress. Do not mirror icons of real objects, logos or media-control conventions. Isolate user-generated and mixed-direction text.
+- Do not put text in images or graphics, and avoid idioms, puns and abbreviations that do not translate. Keep identifiers, enum values and API codes stable: localize at presentation, never in data.
+- A design system ships no fixed-language text of its own. Its components accept localized content, and its tokens and themes make no language-specific assumptions.
+- Test at least two locales, one of them right-to-left, and a pseudo-locale with expanded text, before concluding.
+
+## Verification before concluding
+
+- Does the interface follow the category and parent style in `/styles`, when available, without contradicting the mandatory rules of this document?
+- Is the necessary information easy to find and understand, without unnecessary noise?
+- Do all relevant requests have progress and result feedback, including failure and empty result when applicable?
+- Do errors remain visible until explicitly closed, without using toasts?
+- Is the composition compact and does it work on small and large screens, with priorities appropriate to each?
+- Do the visual accents avoid skeuomorphism and excess gradients?
+- Are animations minimal, fast, functional and compatible with reduced motion?
+- Is all text served from a message catalog, with locale-aware formatting, logical (not physical) layout properties, room for text expansion, and a right-to-left locale and a pseudo-locale checked?

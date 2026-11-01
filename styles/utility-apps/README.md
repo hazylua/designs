@@ -1,0 +1,20 @@
+# Utility apps
+
+**Parent style: sleek utility.** Working tools (managers, dashboards, meters, tables, forms) where the user compares, decides and acts fast. Derived from `fluffy-companion` (Tauri + React) and `dd2-companion` (a React page served by a plugin).
+
+## Character
+
+Quiet and dense. Flat surfaces separated by 1px borders, 6px radius, 14px text, and the theme's accent (ink in `neutral`, teal in `teal-warm`) used only where there is interaction. Information is the decoration: numbers in mono, state chips, a strip of color where something needs attention.
+
+## Inherits from the common DNA
+
+Everything in [README.md](../README.md). The utility values apply here: `--radius-ctl` (6px) on controls and cards, `text-body` (14px) for body text, pills only for chips and counters.
+
+## Doctrines and examples
+
+- [doctrines.md](doctrines.md): structure, components, states, responsiveness, internationalization.
+- [examples.jsx](examples.jsx): Button, Chip, Notice, ErrorBlock, Connection, DataCard, NavItem, Empty, Segmented (picker for theme, mode and language). Real Tailwind code, verified in English, Arabic (right-to-left) and the pseudo-locale.
+
+## When not to use
+
+Conversation screens (use [conversational](../conversational/README.md)). Dense charts and metric dashboards have no category yet.
