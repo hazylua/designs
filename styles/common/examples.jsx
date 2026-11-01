@@ -35,6 +35,27 @@ export function Icon({ name, size = 16, title, className = "" }) {
 }
 
 /**
+ * The wordmark: hazylua:// followed by the tool's name (`name`), as in https://host. "hazy" and "://" are neutral gray, "lua" is the
+ * theme's accent, the name is the text color (the `.brand` rules in ../tokens.css). It is a proper name, not catalog text: it is never
+ * translated, mirrored or set in mono. With `href` it is the link home. It inherits the font size of its parent.
+ */
+export function Brand({ name, href, className = "" }) {
+  const parts = (
+    <>
+      <span className="brand__hazy">hazy</span>
+      <span className="brand__lua">lua</span>
+      <span className="brand__proto">://</span>
+      {name && <span className="brand__name">{name}</span>}
+    </>
+  );
+  return href ? (
+    <a href={href} className={`brand rounded-sm ${focus} ${className}`}>{parts}</a>
+  ) : (
+    <span className={`brand ${className}`}>{parts}</span>
+  );
+}
+
+/**
  * Technical text: numbers, ids, paths, hosts, versions, timestamps, codes, log lines, tickers. Always mono, always
  * left-to-right (even inside a right-to-left sentence), always tabular. Prose is never mono.
  */

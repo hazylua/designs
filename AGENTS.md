@@ -17,6 +17,13 @@
 - If `/styles` or the relevant category does not exist, follow `STYLES.md`. Do not invent missing references.
 - Before concluding, apply the verification section of `STYLES.md` to the implemented interface.
 
+## Branding
+
+- **Every app shows the `hazylua://<tool name>` wordmark in its header.** `STYLES.md` ("Branding") holds the doctrine; `/styles/brand` holds the assets and rules. In HTML use the `.brand` markup from `/styles/brand/README.md` (plain HTML and CSS, no script, no image); in React use `Brand` from `/styles/common/examples.jsx`; for a standalone file use `/styles/brand/hazylua-logo.svg` (editable `<text>`).
+- "lua" is `var(--accent)` (the theme's accent), "hazy" and "://" are `var(--brand-haze)`, the tool name is `var(--text)`. Never hard-code these colors or the deep purple `#6D28D9` in an app; that purple is only the standalone file's fallback.
+- The typeface is Ubuntu (open source), weight 500, through the `--font-brand` token. Self-host the font with the app; do not link a third-party font host.
+- The tool name is a proper name passed in as data. It is not catalog text and is not translated; the wordmark is always left-to-right.
+
 ## Language
 
 - Write everything in English: code, comments, identifiers, documentation, commit messages and the files in this repository, including file and folder names.

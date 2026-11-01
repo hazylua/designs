@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="220" viewBox="0 0 1000 220" role="img" aria-labelledby="title desc">
+  <title id="title">hazylua://</title>
+  <desc id="desc">Wordmark: hazy in neutral gray, lua in the accent color, then ://, written like the start of an address.</desc>
+  <!--
+    The wordmark of hazylua, written as a protocol so that any tool name fits after it: hazylua://telemetry.
+    Everything is live text (Ubuntu, medium), so it is editable, and the background is transparent.
+    Colors come from the page when the SVG is inlined in HTML (the brand-haze, accent and text variables of styles/tokens.css) and
+    fall back to the values below when it is opened on its own or used as an img: hazy and :// neutral gray (#D1D5DB on dark,
+    #6B7280 on light, following the system), lua deep purple #6D28D9. "lua" is the accent of whatever theme the app uses.
+    (No double hyphens in this comment: XML forbids them.)
+    To write a tool name, add it after the last tspan, inside the same text element:
+      <tspan class="name">telemetry</tspan>
+    and widen the viewBox if the name needs room.
+  -->
+  <style>
+    text { font-family: var(--font-brand, Ubuntu, "Segoe UI", system-ui, sans-serif); font-size: 150px; font-weight: 500; letter-spacing: -5px; }
+    .hazy, .proto { fill: var(--brand-haze, #D1D5DB); }
+    .proto { letter-spacing: -3px; }
+    .lua { fill: var(--accent, #6D28D9); }
+    .name { fill: var(--text, #F3F4F6); }
+    @media (prefers-color-scheme: light) {
+      .hazy, .proto { fill: var(--brand-haze, #6B7280); }
+      .name { fill: var(--text, #111827); }
+    }
+  </style>
+  <text x="40" y="163"><tspan class="hazy">hazy</tspan><tspan class="lua">lua</tspan><tspan class="proto">://</tspan></text>
+</svg>

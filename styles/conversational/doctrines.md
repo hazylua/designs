@@ -5,7 +5,7 @@ Values from [tokens.css](../tokens.css). Where a rule comes from the image, the 
 ## Structure
 
 - Three vertical bands: header (56px, `--bg`, bottom border and the hard `shadow-edge`), conversation (scrolls, `--surface`), message field (fixed at the bottom, `--bg`, top border). 16px side margin. *Why:* the header and the field are bands over the page, and a band that shares the page's color is only a hairline; the `--bg` step against the white page, the border and the crisp edge make them read as separate layers.
-- Header: menu button on the inline-start side, centered title (18px, 600) with the locale or context code as a neutral mono chip, new-conversation button on the inline-end side. Icon buttons are 40px squares with `--radius-ctl`, not circles.
+- Header: menu button on the inline-start side, centered title (18px, 600) under the wordmark `hazylua://<tool>` (12px, the link home; [brand](../brand/README.md)), with the locale or context code as a neutral mono chip, new-conversation button on the inline-end side. Icon buttons are 40px squares with `--radius-ctl`, not circles.
 - Between messages, `gap-4`. Between a message and a piece attached to it, `gap-3`.
 - On large screens (*derived*): the conversation sits in a centered column up to 720px, a reading measure. The conversation list stops being a drawer and becomes a fixed sidebar from ~1024px. Do not stretch the bubble or the text to full width.
 

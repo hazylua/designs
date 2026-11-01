@@ -17,6 +17,7 @@
     :root {
       --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
       --font-mono: "Cascadia Mono", Consolas, monospace;
+      --font-brand: "Ubuntu", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
       --radius-ctl: 4px;
     }
     body { display: grid; grid-template-rows: auto 1fr auto; min-block-size: 100dvh; }
@@ -25,7 +26,10 @@
     footer { border-block-start: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted); }
     main { display: grid; align-content: start; gap: 1rem; padding: 0.75rem; }
     @media (min-width: 64rem) { main { padding: 1.5rem; } }
-    h1 { font-size: 1.125rem; line-height: 1.3; }
+    h1 { font-size: 0.875rem; line-height: 1.3; }
+    .title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+    .title .brand { font-size: 1.125rem; }
+    .title .sep { inline-size: 1px; block-size: 1rem; background: var(--border-strong); }
     h2 { font-size: 0.875rem; }
     code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     form.prefs, form.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
@@ -51,7 +55,12 @@
 </head>
 <body>
   <header>
-    <h1>Delivery overview</h1>
+    <!-- The wordmark: hazylua:// + the tool's name, as the link home. Plain text styled by .brand in tokens.css; it needs no script and no image. -->
+    <div class="title">
+      <a class="brand" href="/"><span class="brand__hazy">hazy</span><span class="brand__lua">lua</span><span class="brand__proto">://</span><span class="brand__name">deploys</span></a>
+      <span class="sep" aria-hidden="true"></span>
+      <h1>Delivery overview</h1>
+    </div>
     <!-- Preferences are an ordinary form: the server sets a cookie and renders the page again. No script needed. (A theme select returns here when a second palette exists.) -->
     <form class="prefs" method="post" action="/preferences">
       <label>Mode

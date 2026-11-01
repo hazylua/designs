@@ -169,6 +169,14 @@ The two apps in the reference folders were not audited for this directive.
 
 The `teal-warm` theme (warm greys and a teal accent, from the two apps) is deleted: `themes/teal-warm.css`, its import, its catalog keys and its picker option. `neutral` is the only palette; the theme picker is hidden until a second one exists, and `_template.css`, `check.mjs` and the "to add a theme" steps still work. Rows and notes elsewhere in this file that mention `teal-warm` describe the apps' own palette or earlier revisions. Migrating the apps onto the system would now also mean moving them to neutral.
 
+### Revision 6: the hazylua:// wordmark
+
+| You asked | Applied |
+|---|---|
+| Add the logo as branding for the apps: Ubuntu, "hazy" and "://" neutral gray, "lua" the theme's accent (deep purple as given), transparent, editable text | `brand/hazylua-logo.svg` (one `<text>` with a `<tspan>` per part), `.brand` classes and `--brand-haze`, `--font-brand` in `tokens.css`, `Brand` in `common/examples.jsx`, a "Branding" section in `STYLES.md` and `AGENTS.md`, the wordmark in every scenario header (`AppShell` and `ChatHeader` take `brand`) and in `html-first.html` |
+
+Decisions: in apps "lua" is `var(--accent)`, which is ink in `neutral`; the purple is only the standalone file's fallback. The gray is `#d1d5db` on dark and a darker `#6b7280` on light, because `#d1d5db` on white is about 1.5:1 and the handle would disappear. The font is not bundled (see brand/README.md).
+
 ## 5. Changes to your directives
 
 **Applied in this pass** (your original `STYLES.md` and `AGENTS.md` were backed up outside the project before editing):

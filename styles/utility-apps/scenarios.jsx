@@ -112,6 +112,7 @@ export function LiveStream() {
 
   return (
     <AppShell
+      brand="telemetry"
       title={t("live.title")}
       actions={
         <>
@@ -238,6 +239,7 @@ export function DevOps() {
   const [selected, setSelected] = useState("r1");
   return (
     <AppShell
+      brand="deploys"
       title={t("devops.title")}
       actions={<Preferences />}
       status={
@@ -347,7 +349,7 @@ function Load({ value, label, format }) {
 export function Infra() {
   const { t, rich, format } = useI18n();
   return (
-    <AppShell title={t("infra.title")} actions={<Preferences />} status={<span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>}>
+    <AppShell brand="fleet" title={t("infra.title")} actions={<Preferences />} status={<span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("infra.stat.nodes")} value={t("infra.nodesValue", { ready: 48, total: 52 })} />
         <Stat label={t("infra.stat.cpu")} value={format.percent(0.61, 0)}><Meter value={0.61} label={t("infra.stat.cpu")} tone={loadTone(0.61)} marks={[0.75, 0.9]} /></Stat>
@@ -486,6 +488,7 @@ export function Market() {
 
   return (
     <AppShell
+      brand="ticker"
       title={t("market.title")}
       actions={
         <>

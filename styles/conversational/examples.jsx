@@ -5,11 +5,14 @@
 // Surfaces: the conversation sits on `surface`; the header and the message field are bands on `bg` with a hard edge shadow,
 // so they never blend into the page behind them.
 import { useState } from "react";
-import { Chip, Icon, focus } from "../common/examples.jsx";
+import { Brand, Chip, Icon, focus } from "../common/examples.jsx";
 import { useI18n } from "../i18n/react.jsx";
 
-/** `tag` is the active locale code, a technical label shown as a mono chip. Icon buttons are square, 40px and named by `t()`. */
-export function ChatHeader({ title, tag, onMenu, onNew }) {
+/**
+ * `brand` is the tool's name for the wordmark (hazylua://name), a small line above the conversation title, centered between the
+ * two icon buttons. `tag` is the active locale code, a technical label shown as a mono chip. Icon buttons are square, 40px and named by `t()`.
+ */
+export function ChatHeader({ brand, title, tag, onMenu, onNew }) {
   const { t } = useI18n();
   const icon = `grid size-10 place-items-center rounded-ctl text-fg hover:bg-surface-2 ${focus}`;
   return (
@@ -17,10 +20,13 @@ export function ChatHeader({ title, tag, onMenu, onNew }) {
       <button type="button" aria-label={t("chat.menu")} onClick={onMenu} className={icon}>
         <Icon name="menu" size={20} />
       </button>
-      <h1 className="flex items-center gap-2 text-title">
-        {title}
-        {tag && <Chip mono>{tag}</Chip>}
-      </h1>
+      <div className="grid justify-items-center gap-0.5">
+        <Brand name={brand} href="/" className="text-meta" />
+        <h1 className="flex items-center gap-2 text-title leading-none">
+          {title}
+          {tag && <Chip mono>{tag}</Chip>}
+        </h1>
+      </div>
       <button type="button" aria-label={t("chat.new")} onClick={onNew} className={icon}>
         <Icon name="newChat" size={20} />
       </button>

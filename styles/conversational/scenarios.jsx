@@ -49,7 +49,7 @@ export function ChatMeta() {
   return (
     <div className="mx-auto grid h-dvh max-w-[1040px] grid-cols-1 bg-bg text-fg lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-4 lg:p-4">
       <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-surface lg:rounded-card lg:border lg:border-border">
-        <ChatHeader title="Billing refactor" tag={locale.split("-")[0].toUpperCase()} />
+        <ChatHeader brand="chat" title="Billing refactor" tag={locale.split("-")[0].toUpperCase()} />
         <main role="log" aria-live="polite" className="grid auto-rows-max content-start gap-4 overflow-y-auto px-4 py-4">
           <MetaMessage>{rich("meta.model", { name: "aurora-2", time: format.time(new Date("2026-11-01T14:02:07")) })}</MetaMessage>
           {/* The conversation is content, not UI text: it is shown as written. */}

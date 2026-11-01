@@ -1,6 +1,6 @@
 # Changelog
 
-The design system in `/styles` follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated as `--ds-version` in [tokens.css](tokens.css). Every released version is a git tag (`v3.0.0`).
+The design system in `/styles` follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated as `--ds-version` in [tokens.css](tokens.css). Every released version is a git tag (`v3.1.0`).
 
 - **MAJOR**: something an app must change to keep working or looking right (a rename, a removed token, component or theme, a changed value such as a radius, a rule that now forbids what an app did).
 - **MINOR**: something new that changes nothing existing (a component, a token, an option, a rule that only adds).
@@ -9,6 +9,19 @@ The design system in `/styles` follows [semantic versioning](https://semver.org)
 How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root ([AGENTS.md](../AGENTS.md), "Versioning"). To update, read every entry **newer than that version**, apply each item under **Breaking** (each one says what to do), take what you want from **Added**, then write the new version into the file. `node styles/check-version.mjs <app-folder>` prints exactly those entries.
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
+
+## [3.1.0] - 2026-11-01
+
+### Added
+
+- **The `hazylua://` wordmark** (STYLES.md "Branding", AGENTS.md "Branding", `brand/README.md`): the owner's handle written as a protocol, followed by the tool's name. "hazy" and "://" use `--brand-haze`, "lua" uses the theme's `--accent`, the name uses `--text`; Ubuntu 500 through `--font-brand`; text, never an image; not translated, not mirrored. Do: show it at the inline-start of every app's header (`.brand` markup in `brand/README.md`, or `Brand` from `common/examples.jsx`) and self-host Ubuntu. Existing apps are not out of date until they next touch their header.
+- `brand/hazylua-logo.svg`: the standalone, editable wordmark (live text, transparent background).
+- `--brand-haze` (`#d1d5db` on dark, `#6b7280` on light), `--font-brand` and the `.brand`, `.brand__hazy`, `.brand__lua`, `.brand__proto`, `.brand__name` rules in `tokens.css`.
+- `Brand` in `common/examples.jsx`; `AppShell` and `ChatHeader` take a `brand` prop (the tool's name).
+
+### Changed
+
+- `AppShell`'s page title is now 14px/600 after the wordmark and a divider (it was an 18px title); `ChatHeader` stacks the wordmark above the conversation title.
 
 ## [3.0.0] - 2026-11-01
 

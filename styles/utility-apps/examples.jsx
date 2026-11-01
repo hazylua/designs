@@ -2,7 +2,7 @@
 // They are the building blocks of the scenarios in ./scenarios.jsx. Copy and adapt; do not import into an app.
 // Rules every example follows: text comes from the message catalog through the wrapper in ../i18n, never inline; only logical
 // utilities (ps-, pe-, border-s-, text-start, text-end...) so the layout mirrors in right-to-left locales; technical text is mono.
-import { Chip, Icon, Table, focus } from "../common/examples.jsx";
+import { Brand, Chip, Icon, Table, focus } from "../common/examples.jsx";
 import { useI18n } from "../i18n/react.jsx";
 
 /** Buttons. Primary: the region's main action (one per region). Secondary: the rest. Small: row action. Light padding, 4px radius. */
@@ -127,12 +127,18 @@ export function Empty({ children }) {
 /**
  * The frame of a utility screen: a header band and a status footer on `surface`, the content on `bg` with its own scroll.
  * The header casts a hard edge shadow (`shadow-edge`) so it reads as a layer over the content, never blending into it.
+ * `brand` is the tool's name for the wordmark (hazylua://name), at the start of the header as the link home; the screen's title
+ * follows it as the page heading, after a divider.
  */
-export function AppShell({ title, actions, status, children }) {
+export function AppShell({ brand, title, actions, status, children }) {
   return (
     <div className="grid min-h-dvh grid-rows-[auto_minmax(0,1fr)_auto] bg-bg text-fg">
       <header className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-surface px-4 py-2 shadow-edge">
-        <h1 className="text-title">{title}</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Brand name={brand} href="/" className="text-title" />
+          <span aria-hidden className="h-4 w-px bg-border-strong" />
+          <h1 className="text-body font-semibold">{title}</h1>
+        </div>
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
       </header>
       <main className="grid auto-rows-max content-start gap-4 overflow-y-auto p-3 lg:p-6">{children}</main>

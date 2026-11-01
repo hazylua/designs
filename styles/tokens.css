@@ -22,11 +22,13 @@
  */
 :root {
   /* The design system version (MAJOR.MINOR.PATCH, same as styles/VERSION). An app can read it to log which version it is running. */
-  --ds-version: "3.0.0";
+  --ds-version: "3.1.0";
   color-scheme: light dark;
   --scrim: rgb(0 0 0 / 0.45);
   --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.1);
   --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.16);
+  /* Brand: the neutral gray of "hazy" and "://" in the wordmark (see .brand below). #d1d5db on dark; a darker gray on light, where #d1d5db would vanish. */
+  --brand-haze: #6b7280;
 }
 
 :root[data-mode="light"] {
@@ -37,6 +39,7 @@
   :root:not([data-mode="light"]) {
     --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
     --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
+    --brand-haze: #d1d5db;
   }
 }
 
@@ -44,6 +47,7 @@
   color-scheme: dark;
   --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
   --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
+  --brand-haze: #d1d5db;
 }
 
 /*
@@ -83,6 +87,8 @@
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   /* Technical text (numbers, ids, paths, hosts, versions, timestamps, codes, log lines) is always set in this family. */
   --font-mono: "Cascadia Mono", Consolas, monospace;
+  /* The wordmark only (Ubuntu, open source; self-host it, weight 500). Everything else stays in --font-sans. */
+  --font-brand: "Ubuntu", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 
   /* Radii are small: light rounding only. ctl = controls and utility cards; card/bubble = conversational category.
      Pill (rounded-full) is only for chips, dots and tiny tags, never for buttons, fields or cards. */
@@ -156,6 +162,45 @@
     background: var(--surface);
     color: var(--text);
     text-align: center;
+  }
+}
+
+/*
+ * The wordmark: the owner's handle written as a protocol, followed by the tool's name, as in https://host. Plain CSS, usable with or
+ * without Tailwind or script. "hazy" and "://" take --brand-haze, "lua" takes the theme's --accent, the tool name takes --text.
+ *   <a class="brand" href="/">
+ *     <span class="brand__hazy">hazy</span><span class="brand__lua">lua</span><span class="brand__proto">://</span><span class="brand__name">telemetry</span>
+ *   </a>
+ * It inherits the font size of the element it sits in. It is text, never an image, and always left-to-right (it is not mirrored or
+ * translated: it is a name). Ubuntu is the brand typeface and the only exception to "technical text is mono" and to --font-sans.
+ * The standalone, editable SVG is brand/hazylua-logo.svg.
+ */
+@layer components {
+  .brand {
+    display: inline-flex;
+    align-items: baseline;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--font-brand, Ubuntu, "Segoe UI", system-ui, sans-serif);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand__hazy,
+  .brand__proto {
+    color: var(--brand-haze, #d1d5db);
+  }
+  .brand__proto {
+    letter-spacing: -0.02em;
+  }
+  .brand__lua {
+    color: var(--accent);
+  }
+  .brand__name {
+    color: var(--text);
   }
 }
 

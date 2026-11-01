@@ -19,7 +19,8 @@ styles/
   tokens.css            tokens and Tailwind v4 theme; imports the themes
   themes/               one palette per file (neutral) + template + contrast checker
   i18n/                 core.js (framework-agnostic, wraps i18next; `format` over Intl), react.jsx (thin binding), messages.js (catalogs)
-  common/               examples.jsx and icons.js: the DNA's shared pieces (Icon, Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
+  brand/                the hazylua:// wordmark: README.md (rules) and hazylua-logo.svg (editable text)
+  common/               examples.jsx and icons.js: the DNA's shared pieces (Brand, Icon, Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
   utility-apps/         category: tools, dashboards, tables, forms (examples.jsx, scenarios.jsx, live-socket.js, html-first.html)
   conversational/       category: chat and question-and-answer interfaces (examples.jsx, scenarios.jsx)
   VERSION, CHANGELOG.md the version (semantic) and what changed in each one, with a "Do:" for every breaking item
@@ -57,7 +58,8 @@ What both categories share, and what makes the result recognizable as one family
 15. **Same color, dotted border.** A box with no fill of its own, or the same color as what it sits on, is delimited with a dotted `--border-strong`; a box of a different color uses the solid `--border` hairline. The ledger card is the reference.
 16. **Text has hierarchy and accent; things on a line align.** Small muted label over a heavy mono value, tone color on state-bearing values, dotted leaders from label to value, meters with a caption row; dots, icons, chips and text share a vertical center.
 17. **Motion and glow accents, as options.** `.pulse-dot` (a soft halo, paced by state: 2.4s live, 1.2s connecting, 0.9s reconnecting), `.wave-text` and `.wave-border` (a highlight waving across text or a border while loading), and `data-glow` (a soft colored halo, off by default). Plain CSS in [tokens.css](tokens.css); all stop under reduced motion.
-18. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
+18. **The wordmark.** `hazylua://` + the tool's name in every header: "hazy" and "://" in `--brand-haze`, "lua" in the theme's `--accent`, the name in `--text`; Ubuntu 500 (`--font-brand`); text, never an image; never translated or mirrored. Plain CSS `.brand` in [tokens.css](tokens.css); rules and the editable SVG in [brand/](brand/README.md).
+19. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
 
 ## Themes
 

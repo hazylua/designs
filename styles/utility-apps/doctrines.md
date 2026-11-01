@@ -4,7 +4,7 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 
 ## Structure
 
-- **Bands.** Header and a status footer (12px, `--text-muted`) on `--surface` with a 1px border facing the content; the content on `--bg`, with its own scroll. The header also casts the hard `shadow-edge` and sits above the content (`relative z-10`). *Why:* the bands must read as layers over the content, never blend into it; the surface step, the border and the crisp edge together do that, and a blurred shadow would not.
+- **Bands.** Header and a status footer (12px, `--text-muted`) on `--surface` with a 1px border facing the content; the content on `--bg`, with its own scroll. The header also casts the hard `shadow-edge` and sits above the content (`relative z-10`). At its inline-start side it carries the wordmark `hazylua://<tool>` (18px, the link home) and, after a divider, the screen title as the page heading ([brand](../brand/README.md)). *Why:* the bands must read as layers over the content, never blend into it; the surface step, the border and the crisp edge together do that, and a blurred shadow would not.
 - **Spacing.** Scale 4/8/12/16/24. Header `px-3 py-2` to `px-4 py-3`; content `p-3` on small windows and `p-6` on large ones; `gap-4` between blocks, `gap-6` between section blocks.
 - **Sidebar.** A fixed 240px column on the inline-start side with a list of items (see List). Below ~768px it becomes a drawer opened by a header button; no sidebar action disappears.
 

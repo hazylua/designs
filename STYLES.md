@@ -37,6 +37,14 @@ This document is the normative source of design doctrine. Technology choices and
 - **A band never blends into the content beside it.** A header, footer or message field is visibly a different surface from the page it frames (a distinct surface step, a border and a hard edge shadow), not only a hairline on the same color.
 - **Light rounding, light padding, quiet borders.** Corners use small radii; full rounding (pills) is only for tiny elements such as chips and status dots, never for buttons, fields or cards. Controls take compact padding. A secondary control's border sits close to its background in contrast, and strengthens only on hover or focus; a text-field outline is the exception and stays clearly visible.
 
+## Branding
+
+- **Every app carries the owner's wordmark: `hazylua://` followed by the tool's name**, in the header (or the equivalent place of a non-web interface). The handle is written as a protocol, as `https://` starts an address, so that any tool's name fits after it and the tool reads as part of "hazylua's stuff".
+- **"lua" is the accent color of the theme in use**; "hazy" and "://" are a neutral gray; the tool name takes the text color. The deep purple (`#6D28D9`) is only the fallback for when the wordmark is shown outside an app, with no theme to follow. Never fix the color of "lua" inside an app.
+- The wordmark is set in **Ubuntu** (open source), medium weight, on a transparent background. It is the one place the interface leaves its own typeface and the monospace rule: it is a name, not technical text.
+- It is **text, not an image**, so it stays editable, accessible and themeable. It is never translated, never mirrored in right-to-left locales, never set in mono and never broken across lines.
+- Details, files and markup are in `/styles/brand`.
+
 ## Icons
 
 - **Never use Unicode characters as icons** (triangles, arrows, crosses, hamburgers, bullets, check marks). Use an SVG icon, or no icon at all. An icon stands for data or an action; if it only decorates, leave it out.
@@ -116,6 +124,7 @@ This document is the normative source of design doctrine. Technology choices and
 - Do the visual accents avoid skeuomorphism and excess gradients, with hard shadows only, and does every band read as a different surface from its content?
 - Are corners lightly rounded, controls compactly padded, and secondary control borders quiet?
 - Is all technical text monospaced?
+- Does the header carry the `hazylua://` wordmark with the tool's name, with "lua" in the theme's accent, as text?
 - Are there no Unicode icon-characters (only SVG icons or none), and do marks and text on a line share one vertical center?
 - Does every same-color box use a dotted border, does text have hierarchy and accent, and do live and loading states pulse or wave only while real, with reduced motion respected?
 - Does the page work with scripting disabled (content, navigation, forms, preferences), and does every script-only region show the localized "JavaScript is needed" message in its hatched working area?
