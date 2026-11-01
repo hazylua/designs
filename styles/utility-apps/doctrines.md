@@ -42,7 +42,7 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 
 - Pill, a fixed 20px box, 12px, 600, `px-2`, the label centered on both axes (`inline-flex items-center justify-center leading-none`, plus `text-box: trim-both cap alphabetic` where supported). Technical labels (versions, log levels, codes) add `mono`. In `neutral` the accent is ink, so the *active* tone barely differs from *neutral* by color: the chip's text and its context (progress bar, position) carry the state. Tones: neutral (`bg-surface-2 text-muted`), active (accent), success, warning, danger (color at 12% + text in the color).
 - Task state vocabulary: *waiting* (neutral), *active* (accent), *done* (success), *problem* (danger). When progress is real, show a 6px bar; without measurable progress, only the chip.
-- Connection: an 8px dot plus text (`live`, `connecting`, `reconnecting`). Never only the dot.
+- Connection: an 8px dot with a soft pulsing halo plus text (`live`, `connecting`, `reconnecting`), the dot and the word centered on one line. The pulse is paced by the state (2.4s live, 1.2s connecting with a waving word, 0.9s reconnecting). Never only the dot.
 - Stale data (reconnecting): keep the numbers on screen at 70% opacity with the state label visible. At that level main text is still 5.6:1, but secondary text drops to about 2.9:1, so the state label, not the faded text, carries the information. At 50% (dd2-companion's current value) main text drops to 3.1:1. *Why:* seeing the last values is useful, but they must not look current.
 
 ## Notices and errors
@@ -92,6 +92,13 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 - Small windows: a single column, critical information first, secondary in expandable details. Large windows: use the space to compare (grids of `repeat(auto-fill,minmax(260px,1fr))` for history, sidebar + content).
 - Prefer container queries (`@container`) to media queries when the component appears in containers of varying width.
 - No horizontal page scroll; only in tables, inside the container.
+
+## Meters, deltas and text
+
+- **Meter:** an 8px inset track, a fill with fine diagonal hatching (the work area's pattern), a bright cap on the leading edge, optional tick marks at thresholds (75%, 90%) and an optional glow. With `caption` and `display` it draws its own label row: the caption muted at the start, the number in mono at the end, in the tone color for warning and danger. In a table cell it is the bare bar with the number beside it.
+- **Delta:** an SVG triangle (never a Unicode one) centered with the sign and the value; the icon, the sign and a screen-reader label carry direction, the tone says good or bad.
+- **Hierarchy:** stat labels are 12px muted with slight tracking, values are the heaviest element in their tile and take the tone color when they carry state; ledgers and key-value lists use dotted leaders; panel and card titles are 600 over muted metadata.
+- **Loading and flair options:** `loading` on a Button or Panel waves the border, `loading` on a Stat waves the value, and `glow` adds the optional halo to a Stat, Chip, Button or Panel.
 
 ## Without script
 

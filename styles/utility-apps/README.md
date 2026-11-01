@@ -4,7 +4,7 @@
 
 ## Character
 
-Quiet and dense. Flat surfaces separated by 1px borders and distinct surface steps, 4px radius, 14px text, and the theme's accent (ink in `neutral`, teal in `teal-warm`) used only where there is interaction. Information is the decoration: numbers in mono, state chips, a strip of color where something needs attention.
+Quiet and dense. Flat surfaces separated by 1px borders and distinct surface steps, 4px radius, 14px text, and the theme's accent (ink in `neutral`) used only where there is interaction. Information is the decoration: numbers in mono, state chips, a strip of color where something needs attention.
 
 ## Inherits from the common DNA
 

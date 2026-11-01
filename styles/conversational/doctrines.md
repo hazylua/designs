@@ -25,9 +25,9 @@ A quiet, centered line (12px, `--text-muted`) between two hairlines that says so
 
 A piece that shows cost, usage or a result tied to the answer.
 
-- `rounded-card border border-border`, `--bg` background, `overflow-hidden`, `p-4`, `gap-3`.
+- `rounded-card border border-dotted border-border-strong`, no fill of its own (it shares the background of what it sits on, so a same-color box gets a dotted border, never a flat color block), `overflow-hidden`, `p-3`, `gap-3`.
 - **State edge on top:** a 4px strip (`h-1`) in one semantic color, clipped by the radius. The image uses three colors as a brand; in the system, one color per card.
-- Header (16px, 600) with the source; a 13px sentence in `--text-muted`; a 1px dashed separator (`--border-strong`); a mono 13px ledger with labels in `--text-muted` on the inline-start side and values on the inline-end side (`tabular-nums`); the total in bold.
+- Header (16px, 600) with the source; a 13px sentence in `--text-muted`; a 1px dashed separator (`--border-strong`); a mono 13px ledger with dotted leaders from each label (`--text-muted`, inline-start side) to its value (600, inline-end side), and values on the inline-end side (`tabular-nums`); the total in bold.
 - Every value is formatted for the user's locale (number grouping, decimal mark, currency symbol position, unit). A value is passed already formatted: the card never formats or concatenates.
 - Optional action as an outline button (`OutlineButton`): 13px, `px-2.5 py-1`, `--radius-ctl`, a `--border` hairline on `--surface` that strengthens to `--border-strong` on hover. Never a pill, never heavy padding.
 - Ledger values are mono (they are quantities). Recurring information (cost per answer, for example) appears **once** as a card and afterwards only in the session counter. Repeating the card on every answer is redundancy; [STYLES.md](../../STYLES.md) asks for the opposite.
@@ -45,8 +45,8 @@ A piece that shows cost, usage or a result tied to the answer.
 
 ## Message field
 
-- A `--radius-card` field with `border border-border-strong`, `py-1 pe-1 ps-3`, `--surface` background, on a `--bg` band with a hairline above; focus ring on the container (`focus-within`). Text 16px (prevents zoom on phones), placeholder in `--text-muted`. The input is `dir="auto"`. A placeholder never replaces the accessible name.
-- Square send button (36px, 40px on touch screens, `--radius-ctl`), `--accent` background and `--accent-contrast` icon, on the inline-end side, inset 4px. In `neutral` it is ink (black in light, near white in dark, as in the image); in other themes it follows the accent. Disabled (empty field or sending in progress): 40% opacity.
+- One `--radius-card` field with `border border-border-strong` and a `--surface` background, on a `--bg` band with a hairline above; focus ring on the container (`focus-within`). The send button is the field's end cap, not a separate object inside it: full height, divided from the input by one `border-s` rule, sharing the field's rounded corners, so field and button read as one control. Text 16px (prevents zoom on phones), placeholder in `--text-muted`. The input is `dir="auto"`. A placeholder never replaces the accessible name.
+- Send button: 48px wide (56px on touch screens), `--accent` background with an `--accent-contrast` SVG arrow at 20px; when disabled (empty field or sending) it drops to `--surface-2` with a muted icon rather than fading. In `neutral` it is ink (black in light, near white in dark, as in the image); in other themes it follows the accent. Disabled (empty field or sending in progress): 40% opacity.
 - A footnote below, 12px, centered, `--text-muted`. Keep it short: one sentence.
 - If the send icon is directional (an arrow pointing forward), it mirrors under `rtl:`. An up arrow does not.
 

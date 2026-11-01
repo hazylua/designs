@@ -19,6 +19,7 @@
 - **Every app and every design system must support internationalization.** `STYLES.md` holds the doctrine; this section holds the technology choices.
 - Do not write user-visible text inline. Put it in the message catalog and refer to it by identifier, with named placeholders and plural rules. Include accessible names, placeholders, titles and alternative text.
 - For JavaScript frontends, use **i18next** as the message engine. Its core is framework-agnostic, so reach it only through a thin local wrapper: the framework-independent logic lives in a plain module and the framework binding is one small file. The reference implementation is in `/styles/i18n` (`core.js` and `react.jsx`). Components import the wrapper, never `i18next`. Do not write your own message engine; write only the binding.
+- Icons are inline SVG with path data kept in a plain module (`/styles/common/icons.js`), rendered with `currentColor`. Never a Unicode character as an icon.
 - Set technical text (ids, hosts, paths, numbers, times, codes) in monospace, always left-to-right. In catalog messages mark it with the `<m>…</m>` tag, which the wrapper renders as mono; the tag stays inside the message so a translator can move it.
 - Plural forms use CLDR categories as i18next key suffixes (`key_one`, `key_other`, and for languages such as Arabic `key_zero`, `key_two`, `key_few`, `key_many`). Never assume two forms.
 - Use `Intl` for dates, numbers, currency, units, lists and relative time, with the user's locale and never a fixed one.

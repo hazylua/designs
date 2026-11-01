@@ -2,11 +2,11 @@
 // They are the building blocks of the scenarios in ./scenarios.jsx. Copy and adapt; do not import into an app.
 // Rules every example follows: text comes from the message catalog through the wrapper in ../i18n, never inline; only logical
 // utilities (ps-, pe-, border-s-, text-start, text-end...) so the layout mirrors in right-to-left locales; technical text is mono.
-import { Chip, Table, focus } from "../common/examples.jsx";
+import { Chip, Icon, Table, focus } from "../common/examples.jsx";
 import { useI18n } from "../i18n/react.jsx";
 
 /** Buttons. Primary: the region's main action (one per region). Secondary: the rest. Small: row action. Light padding, 4px radius. */
-export function Button({ variant = "secondary", className = "", ...props }) {
+export function Button({ variant = "secondary", loading = false, glow, className = "", ...props }) {
   const base = `inline-flex items-center justify-center gap-2 rounded-ctl text-body cursor-pointer transition-colors
     disabled:opacity-55 disabled:cursor-default ${focus}`;
   const variants = {
@@ -16,7 +16,8 @@ export function Button({ variant = "secondary", className = "", ...props }) {
     small: "border border-border bg-surface-2 text-meta px-2 py-0.5 hover:enabled:border-border-strong",
     link: "text-accent px-0 underline underline-offset-2 hover:enabled:no-underline",
   };
-  return <button type="button" className={`${base} ${variants[variant]} ${className}`} {...props} />;
+  // `loading` waves the border while the request runs; the caller also disables the button and changes its label. `glow` is the optional halo.
+  return <button type="button" data-glow={glow} aria-busy={loading || undefined} className={`${base} ${variants[variant]} ${loading ? "wave-border" : ""} ${className}`} {...props} />;
 }
 
 // The state edge sits on the inline-start side, so it follows the reading direction.
@@ -52,7 +53,7 @@ export function ErrorBlock({ title, children, detail, onRetry, onClose }) {
           aria-label={t("action.closeError")}
           className={`grid size-8 place-items-center rounded-ctl text-muted hover:bg-surface-2 hover:text-fg ${focus}`}
         >
-          ×
+          <Icon name="close" size={16} />
         </button>
       </div>
       <p className="m-0">{children}</p>
@@ -66,14 +67,22 @@ export function ErrorBlock({ title, children, detail, onRetry, onClose }) {
   );
 }
 
-/** Connection: dot + word. The dot is never the only signal. `state` is an identifier, not display text. */
+/**
+ * Connection: a pulsing dot and a word, centered on one line. The dot is never the only signal. `state` is an identifier, not
+ * display text. The halo pulses at a pace that matches the state: slow and calm when live, quicker while connecting (the word
+ * waves too), quickest when reconnecting. Under reduced motion the pulse stops and the word still says the state.
+ */
 export function Connection({ state }) {
   const { t } = useI18n();
-  const dot = { live: "bg-success", connecting: "bg-muted", reconnecting: "bg-danger" }[state];
+  const dot = {
+    live: "[--pulse:var(--success)] [--pulse-duration:2.4s]",
+    connecting: "[--pulse:var(--text-muted)] [--pulse-duration:1.2s]",
+    reconnecting: "[--pulse:var(--danger)] [--pulse-duration:0.9s]",
+  }[state];
   return (
-    <span className="inline-flex items-center gap-1.5 text-meta text-muted">
-      <span aria-hidden className={`size-2 rounded-full ${dot}`} />
-      {t(`conn.${state}`)}
+    <span className="inline-flex h-5 items-center gap-2 text-meta leading-none text-muted">
+      <span aria-hidden className={`pulse-dot ${dot}`} />
+      <span className={state === "connecting" ? "wave-text" : ""}>{t(`conn.${state}`)}</span>
     </span>
   );
 }

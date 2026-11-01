@@ -338,7 +338,7 @@ const nodes = [
 function Load({ value, label, format }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="w-16"><Meter value={value} label={label} tone={loadTone(value)} /></span>
+      <span className="w-16"><Meter value={value} label={label} tone={loadTone(value)} marks={[0.75, 0.9]} /></span>
       {format.percent(value, 0)}
     </span>
   );
@@ -350,9 +350,9 @@ export function Infra() {
     <AppShell title={t("infra.title")} actions={<Preferences />} status={<span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("infra.stat.nodes")} value={t("infra.nodesValue", { ready: 48, total: 52 })} />
-        <Stat label={t("infra.stat.cpu")} value={format.percent(0.61, 0)}><Meter value={0.61} label={t("infra.stat.cpu")} tone={loadTone(0.61)} /></Stat>
-        <Stat label={t("infra.stat.memory")} value={format.percent(0.74, 0)}><Meter value={0.74} label={t("infra.stat.memory")} tone={loadTone(0.74)} /></Stat>
-        <Stat label={t("infra.stat.storage")} value={format.percent(0.82, 0)}><Meter value={0.82} label={t("infra.stat.storage")} tone={loadTone(0.82)} /></Stat>
+        <Stat label={t("infra.stat.cpu")} value={format.percent(0.61, 0)}><Meter value={0.61} label={t("infra.stat.cpu")} tone={loadTone(0.61)} marks={[0.75, 0.9]} /></Stat>
+        <Stat label={t("infra.stat.memory")} value={format.percent(0.74, 0)}><Meter value={0.74} label={t("infra.stat.memory")} tone={loadTone(0.74)} marks={[0.75, 0.9]} /></Stat>
+        <Stat label={t("infra.stat.storage")} value={format.percent(0.82, 0)}><Meter value={0.82} label={t("infra.stat.storage")} tone={loadTone(0.82)} marks={[0.75, 0.9]} /></Stat>
       </div>
 
       <Panel title={t("infra.clusters")} flush>

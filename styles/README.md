@@ -13,9 +13,9 @@ Visual reference by category, derived from [STYLES.md](../STYLES.md), `fluffy-co
 ```
 styles/
   tokens.css            tokens and Tailwind v4 theme; imports the themes
-  themes/               one palette per file (neutral, teal-warm) + template + contrast checker
+  themes/               one palette per file (neutral) + template + contrast checker
   i18n/                 core.js (framework-agnostic, wraps i18next; `format` over Intl), react.jsx (thin binding), messages.js (catalogs)
-  common/               examples.jsx: the DNA's shared pieces (Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
+  common/               examples.jsx and icons.js: the DNA's shared pieces (Icon, Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
   utility-apps/         category: tools, dashboards, tables, forms (examples.jsx, scenarios.jsx, live-socket.js, html-first.html)
   conversational/       category: chat and question-and-answer interfaces (examples.jsx, scenarios.jsx)
   DIFFERENCES.md        changelist against the sources
@@ -38,7 +38,7 @@ What both categories share, and what makes the result recognizable as one family
 2. **A band never blends into its content.** Utility screens: header and footer on `--surface`, content on `--bg`. Conversational: the conversation on `--surface`, the header and the message field on `--bg`. In both, the band also has a border and, for the header, `shadow-edge`.
 3. **State edge.** A thin strip of one semantic color marks state or emphasis on notices and cards: 3px on the inline-start side (utility) or on top and inset (conversational). Width encodes severity: 3px notice, 4px error.
 4. **State tint.** Background = the semantic color at 12%, text = the full semantic color. Chips are 12px/600 pills, 20px tall, their label centered on both axes (flex centering, `leading-none`, cap-height trim). The text always says the state; color only reinforces it.
-5. **One accent color.** `--accent` serves interaction: link, selection, progress, primary action. Green, amber and red exist only for state. The accent belongs to the theme: ink in `neutral`, teal in `teal-warm`. That is why code uses `bg-accent` and never a fixed color.
+5. **One accent color.** `--accent` serves interaction: link, selection, progress, primary action. Green, amber and red exist only for state. The accent belongs to the theme (ink in `neutral`). That is why code uses `bg-accent` and never a fixed color.
 6. **Technical text is always mono.** Numbers and quantities, identifiers, paths, hosts, URLs, versions, hashes, timestamps, tickers, locale and theme codes, commands and log lines use `font-mono` (the `Mono` component, a `mono` column in `Table`, `mono` on `Chip`, `<m>` in catalog messages), always `dir="ltr"` and `tabular-nums`, numeric columns aligned to the inline-end side. Prose, names and labels never are.
 7. **Secondary text is `--text-muted`, never lighter.** Metadata 12px, supporting text 13px.
 8. **Theme and mode are separate axes.** Theme is the palette (`data-theme`); mode is light, dark or system (`data-mode`). Every theme exists in both modes. Apps offer both pickers; "system" removes `data-mode`.
@@ -47,19 +47,22 @@ What both categories share, and what makes the result recognizable as one family
 11. **Persistent, closable error.** A block or notice in the affected region, with `role="alert"`, a close button, a recovery path, and no toast or automatic removal. Details in each category.
 12. **Light rounding, light padding, quiet borders.** Radii are small (`--radius-sm` 3, `--radius-ctl` 4, `--radius-card` 8, `--radius-bubble` 12px); pills only for chips and dots. Buttons take `px-3 py-1` (outline buttons `px-2.5 py-1`). A secondary control's border is `--border`, close to its background, and strengthens to `--border-strong` on hover; only text fields use `--border-strong` at rest.
 13. **HTML first, script second.** Content, navigation, tables, filters, forms and preferences are plain HTML and CSS and work with scripting disabled; script enhances. A function that truly needs script shows, inside its own container, a centered "Sorry, but JavaScript is needed for this functionality." over the hatched `work-area` background (plain CSS in [tokens.css](tokens.css), reference page [utility-apps/html-first.html](utility-apps/html-first.html)). The message is localized catalog text rendered into the HTML by the server or at build time. Only that region is affected.
-14. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
+14. **SVG icons only.** Never a Unicode character as an icon: [common/icons.js](common/icons.js) holds the path data and `Icon` renders it (`currentColor`, 2px round stroke). A mark that does not stand for data or an action is left out.
+15. **Same color, dotted border.** A box with no fill of its own, or the same color as what it sits on, is delimited with a dotted `--border-strong`; a box of a different color uses the solid `--border` hairline. The ledger card is the reference.
+16. **Text has hierarchy and accent; things on a line align.** Small muted label over a heavy mono value, tone color on state-bearing values, dotted leaders from label to value, meters with a caption row; dots, icons, chips and text share a vertical center.
+17. **Motion and glow accents, as options.** `.pulse-dot` (a soft halo, paced by state: 2.4s live, 1.2s connecting, 0.9s reconnecting), `.wave-text` and `.wave-border` (a highlight waving across text or a border while loading), and `data-glow` (a soft colored halo, off by default). Plain CSS in [tokens.css](tokens.css); all stop under reduced motion.
+18. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
 
 ## Themes
 
-A theme is only a palette of 14 colors, in light and dark modes, in `themes/<name>.css`. Without `data-theme` the default, `neutral`, applies.
+A theme is only a palette of 14 colors, in light and dark modes, in `themes/<name>.css`. Without `data-theme` the default, `neutral`, applies. `neutral` is the only palette today; the apps' warm teal palette was removed. The theme picker stays hidden until a second palette exists.
 
 | Theme | `data-theme` | Character | Source |
 |---|---|---|---|
 | Neutral (default) | absent or `neutral` | Neutral greys, ink accent (near black) | Reference chat image |
-| Teal and warm | `teal-warm` | Warm greys, teal accent | fluffy-companion, dd2-companion |
 
 ```html
-<html data-theme="teal-warm" data-mode="dark" lang="en" dir="ltr">   <!-- data-mode absent = follows the system -->
+<html data-theme="neutral" data-mode="dark" lang="en" dir="ltr">   <!-- data-mode absent = follows the system -->
 ```
 
 **To add a theme:**

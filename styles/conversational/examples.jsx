@@ -5,7 +5,7 @@
 // Surfaces: the conversation sits on `surface`; the header and the message field are bands on `bg` with a hard edge shadow,
 // so they never blend into the page behind them.
 import { useState } from "react";
-import { Chip, focus } from "../common/examples.jsx";
+import { Chip, Icon, focus } from "../common/examples.jsx";
 import { useI18n } from "../i18n/react.jsx";
 
 /** `tag` is the active locale code, a technical label shown as a mono chip. Icon buttons are square, 40px and named by `t()`. */
@@ -15,14 +15,14 @@ export function ChatHeader({ title, tag, onMenu, onNew }) {
   return (
     <header className="relative z-10 flex h-14 items-center justify-between border-b border-border bg-bg px-2 shadow-edge">
       <button type="button" aria-label={t("chat.menu")} onClick={onMenu} className={icon}>
-        ☰
+        <Icon name="menu" size={20} />
       </button>
       <h1 className="flex items-center gap-2 text-title">
         {title}
         {tag && <Chip mono>{tag}</Chip>}
       </h1>
       <button type="button" aria-label={t("chat.new")} onClick={onNew} className={icon}>
-        ✎
+        <Icon name="newChat" size={20} />
       </button>
     </header>
   );
@@ -57,26 +57,30 @@ export function MetaMessage({ children }) {
 }
 
 /**
- * Ledger card: a state edge on top (one semantic color, clipped by the radius), header, sentence, and a mono ledger
- * with values on the inline-end side. The total is bold. Values arrive already formatted for the locale.
+ * Ledger card: a state edge on top (one semantic color, clipped by the radius), header, sentence, and a mono ledger with dotted
+ * leaders from each label to its value, like a receipt. The card has no fill of its own: it shares the background of what it sits
+ * on, so it is delimited with a dotted border (a box the same color as its background never gets a solid hairline). The total is
+ * bold. Values arrive already formatted for the locale and sit at the inline-end side in mono.
  */
 export function LedgerCard({ tone = "accent", source, children, rows, total, action }) {
   const edge = { accent: "bg-accent", warning: "bg-warning", danger: "bg-danger", success: "bg-success" }[tone];
   return (
-    <section className="animate-enter overflow-hidden rounded-card border border-border bg-bg">
+    <section className="animate-enter overflow-hidden rounded-card border border-dotted border-border-strong bg-transparent">
       <div aria-hidden className={`h-1 ${edge}`} />
       <div className="grid gap-3 p-3">
         <h3 className="text-prose">{source}</h3>
         <p className="m-0 text-small text-muted">{children}</p>
-        <dl className="m-0 grid gap-1 border-t border-dashed border-border-strong pt-3 font-mono text-small tabular-nums">
+        <dl className="m-0 grid gap-1.5 border-t border-dashed border-border-strong pt-3 font-mono text-small tabular-nums">
           {rows.map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4">
+            <div key={k} className="flex items-end gap-2">
               <dt className="text-muted">{k}</dt>
-              <dd className="m-0" dir="ltr">{v}</dd>
+              <span aria-hidden className="mb-[0.3em] flex-1 border-b border-dotted border-border-strong" />
+              <dd className="m-0 font-semibold" dir="ltr">{v}</dd>
             </div>
           ))}
-          <div className="flex justify-between gap-4 font-bold">
+          <div className="flex items-end gap-2 pt-1 font-bold">
             <dt>{total[0]}</dt>
+            <span aria-hidden className="mb-[0.3em] flex-1 border-b border-dotted border-border-strong" />
             <dd className="m-0" dir="ltr">{total[1]}</dd>
           </div>
         </dl>
@@ -128,7 +132,7 @@ export function ErrorNotice({ children, onRetry, onClose }) {
         onClick={onClose}
         className={`absolute top-1 end-1 grid size-10 place-items-center rounded-ctl hover:bg-danger/10 ${focus}`}
       >
-        ×
+        <Icon name="close" size={16} />
       </button>
     </div>
   );
@@ -138,16 +142,18 @@ export function ErrorNotice({ children, onRetry, onClose }) {
 export function SessionCounter({ children }) {
   return (
     <p className="m-0 mx-auto flex w-fit items-center gap-2 rounded-ctl bg-surface-2 px-2 py-0.5 text-small text-muted">
-      <span aria-hidden>▤</span>
+      <Icon name="stack" size={14} />
       {children}
     </p>
   );
 }
 
 /**
- * Message field band: a square-cornered field with a strong outline and a send button in the theme's accent color (ink in
- * `neutral`), on a `bg` band with a hairline above. `sending` blocks duplicate sends and swaps the label; typed text stays
- * in the field until sending succeeds.
+ * Message field band: one bordered field on a `bg` band with a hairline above. The send button is not a separate object inside
+ * the field: it is its end cap, full height, divided from the input by a single rule and sharing the field's rounded corners, so
+ * field and button read as one control. Enabled, it takes the accent; disabled (empty field or sending), it drops to the quiet
+ * `surface-2` with a muted icon instead of fading. The icon is an SVG arrow (20px). `sending` blocks duplicate sends and swaps the
+ * label; typed text stays in the field until sending succeeds.
  */
 export function Composer({ placeholder, footnote, sending, onSend }) {
   const { t } = useI18n();
@@ -161,22 +167,22 @@ export function Composer({ placeholder, footnote, sending, onSend }) {
         if (!empty && !sending) onSend(text, () => setText(""));
       }}
     >
-      <div className="flex items-center gap-2 rounded-card border border-border-strong bg-surface py-1 pe-1 ps-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+      <div className="flex items-stretch overflow-hidden rounded-card border border-border-strong bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
           dir="auto"
-          className="min-w-0 flex-1 bg-transparent py-1.5 text-prose outline-none placeholder:text-muted"
+          className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-prose outline-none placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={empty || sending}
           aria-label={sending ? t("composer.sending") : t("composer.send")}
-          className={`grid size-9 shrink-0 place-items-center rounded-ctl bg-accent text-accent-fg disabled:opacity-40 pointer-coarse:size-10 ${focus}`}
+          className="grid w-12 shrink-0 place-items-center border-s border-border-strong bg-accent text-accent-fg transition-colors enabled:hover:bg-accent-hover disabled:bg-surface-2 disabled:text-muted focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:w-14"
         >
-          {sending ? <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-accent-fg border-t-transparent" /> : "↑"}
+          {sending ? <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <Icon name="send" size={20} />}
         </button>
       </div>
       {footnote && <p className="m-0 text-center text-meta text-muted">{footnote}</p>}

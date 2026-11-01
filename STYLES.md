@@ -28,9 +28,20 @@ This document is the normative source of design doctrine. Technology choices and
 - Use [the Tailwind CSS website](https://tailwindcss.com/) as a complementary visual reference for this balance between sobriety and visual accents, regardless of the technology used. Do not copy it literally or let this reference override the doctrines in `/styles` or the mandatory rules of this document.
 - Avoid excessive gradients. When used, they must be occasional, discreet and must not harm legibility.
 - Soft pulses and glows are desirable accents when used sparingly and with purpose. They must not compete with the content, distract continuously or suggest activity that does not exist.
+- **Glow is an opt-in flair, off by default.** A glow is a soft, colored halo around a box (tone: accent, success, warning or danger). It is separate from shadows, which stay hard, and it never replaces a border. Offer it as an option for when a screen wants more flair; use it on a few key elements, never on everything.
+- **A box the same color as what it sits on gets a dotted border.** When a card, panel or field has no fill of its own (or shares the background color), delimit it with a dotted border instead of a solid hairline. A box that differs in color from its surroundings uses the solid hairline.
+- **Text is never just sitting there.** Give it hierarchy and accent: a muted, small label over a heavy value; state-bearing values in their tone color; leaders (dotted rules) from a label to its value in ledgers and key-value lists; meters with a caption row; emphasis by weight rather than size. Avoid a flat run of same-weight text.
+- **Things on one line share a vertical center.** Dots, icons, chips and text align on the middle of the line (flex centering, `line-height: 1`), figures align by tabular numerals, and text of different sizes aligns on its baseline. Misaligned marks and labels are a defect.
 - **Shadows are hard.** A shadow has no blur: a crisp, semi-transparent offset along the block axis, such as the bottom edge of a header. Never use a diffuse or blurred drop shadow. Use shadows only on bands that sit over content and on layers that float; everything else is delimited by a border and by a step in surface color.
 - **A band never blends into the content beside it.** A header, footer or message field is visibly a different surface from the page it frames (a distinct surface step, a border and a hard edge shadow), not only a hairline on the same color.
 - **Light rounding, light padding, quiet borders.** Corners use small radii; full rounding (pills) is only for tiny elements such as chips and status dots, never for buttons, fields or cards. Controls take compact padding. A secondary control's border sits close to its background in contrast, and strengthens only on hover or focus; a text-field outline is the exception and stays clearly visible.
+
+## Icons
+
+- **Never use Unicode characters as icons** (triangles, arrows, crosses, hamburgers, bullets, check marks). Use an SVG icon, or no icon at all. An icon stands for data or an action; if it only decorates, leave it out.
+- Icons are inline SVG that take the text color (`currentColor`), a 2px round stroke, and the size of the text they sit with (10px beside small data, 16px in controls, 20px for primary glyphs such as send). They are decorative (`aria-hidden`) unless they stand alone, and then they carry a name from the catalog.
+- Directional icons mirror in right-to-left locales; icons of objects, logos and vertical arrows do not.
+- Icons never carry state by color alone: pair them with text or a sign.
 
 ## Technical text
 
@@ -41,6 +52,9 @@ This document is the normative source of design doctrine. Technology choices and
 ## Motion and interaction feedback
 
 - Use the minimum amount of animation necessary. Prefer immediate responses to decorative transitions.
+- **Pulses mark live state.** A status dot (live, connecting, reconnecting) has a soft pulsing halo whose pace matches the state: slow and calm when live, quicker while connecting, quickest when reconnecting. The word beside it always says the state.
+- **A waving pulse marks loading.** While content is loading, a soft highlight may wave along text or along a border. It is available as an option for both, runs only while the loading is real, and stops when it ends.
+- Pulses, waves and glows stop under the platform's reduced-motion preference, and nothing depends on them to be understood.
 - When there is animation, it must be fast, efficient and communicate mainly the interface's responsiveness to the user's action or a change of state.
 - Avoid long transitions, sequences that delay tasks and continuous motion without a clear function.
 - Soft pulses and glows are a possibility, not an obligation. Reserve them for highlights or relevant states.
@@ -101,6 +115,8 @@ This document is the normative source of design doctrine. Technology choices and
 - Do the visual accents avoid skeuomorphism and excess gradients, with hard shadows only, and does every band read as a different surface from its content?
 - Are corners lightly rounded, controls compactly padded, and secondary control borders quiet?
 - Is all technical text monospaced?
+- Are there no Unicode icon-characters (only SVG icons or none), and do marks and text on a line share one vertical center?
+- Does every same-color box use a dotted border, does text have hierarchy and accent, and do live and loading states pulse or wave only while real, with reduced motion respected?
 - Does the page work with scripting disabled (content, navigation, forms, preferences), and does every script-only region show the localized "JavaScript is needed" message in its hatched working area?
 - Are animations minimal, fast, functional and compatible with reduced motion?
 - Is all text served from a message catalog, with locale-aware formatting, logical (not physical) layout properties, room for text expansion, and a right-to-left locale and a pseudo-locale checked?

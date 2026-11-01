@@ -4,7 +4,7 @@
  * Plain CSS (no Tailwind): import the themes and copy the `base` layer; the variable names are the same.
  *
  * Three independent attributes on <html>:
- *   data-theme  palette. Absent = "neutral" (the default). Others: "teal-warm". List and how to add one: README.md.
+ *   data-theme  palette. Absent = "neutral" (the only palette today). How to add one: README.md.
  *   data-mode   "light" | "dark". Absent = follows the system.
  *   lang, dir   language and direction, set from the active locale. Nothing in these tokens assumes a language.
  * Variable names are inherited from fluffy-companion/dd2-companion (theme.css). In those apps `data-theme` held the
@@ -12,7 +12,6 @@
  */
 
 @import "./themes/neutral.css";
-@import "./themes/teal-warm.css";
 /* New theme: add `@import "./themes/<name>.css";` here (see themes/_template.css). */
 
 /*
@@ -156,6 +155,78 @@
     color: var(--text);
     text-align: center;
   }
+}
+
+/*
+ * Motion and glow accents. Plain CSS, usable with or without Tailwind. All of them run only while the state they show is real
+ * (live, loading) and stop under prefers-reduced-motion (the global rule below sets every duration to 1ms and one iteration), so the
+ * word or value that carries the state is always there without the animation.
+ *   .pulse-dot   a status dot whose halo pulses softly. Set `--pulse` (a color) and optionally `--pulse-duration`.
+ *   .wave-text   loading text: a soft highlight waves across the letters.
+ *   .wave-border loading border: a highlight waves along the 1px border (set `--wave`, default the accent).
+ *   [data-glow]  an opt-in soft glow around any box; the value picks the tone: accent (default), success, warning, danger.
+ *                A glow is a colored halo, not a shadow: it never replaces the hard shadows and is used sparingly.
+ */
+@layer components {
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse, currentColor) 55%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 6px transparent; }
+  }
+  @keyframes wave {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes glow-breathe {
+    50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow, var(--accent)) 55%, transparent), 0 0 20px color-mix(in srgb, var(--glow, var(--accent)) 45%, transparent); }
+  }
+
+  .pulse-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: var(--pulse, currentColor);
+    animation: pulse-ring var(--pulse-duration, 1.8s) ease-out infinite;
+  }
+
+  .wave-text {
+    background-image: linear-gradient(100deg, var(--text-muted) 38%, var(--text) 50%, var(--text-muted) 62%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    /* The background paints only inside the box: pad it so descenders are not clipped, and cancel the padding with a negative margin. */
+    padding-block: 0.25em;
+    margin-block: -0.25em;
+    animation: wave 2s linear infinite;
+  }
+
+  .wave-border {
+    position: relative;
+  }
+  .wave-border::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 35%, var(--wave, var(--accent)) 50%, transparent 65%) 0 0 / 200% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: wave 1.8s linear infinite;
+  }
+
+  [data-glow] {
+    --glow: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 35%, transparent), 0 0 14px color-mix(in srgb, var(--glow) 30%, transparent);
+  }
+  [data-glow="success"] { --glow: var(--success); }
+  [data-glow="warning"] { --glow: var(--warning); }
+  [data-glow="danger"] { --glow: var(--danger); }
+  [data-glow="pulse"] { animation: glow-breathe 2.4s ease-in-out infinite; }
 }
 
 @layer base {

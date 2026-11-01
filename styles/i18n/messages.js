@@ -20,7 +20,6 @@ export const locales = {
 const en = {
   "theme.label": "Theme",
   "theme.neutral": "Neutral",
-  "theme.tealWarm": "Teal and warm",
   "mode.label": "Mode",
   "mode.system": "System",
   "mode.light": "Light",
@@ -191,7 +190,6 @@ const en = {
 const ptBR = {
   "theme.label": "Tema",
   "theme.neutral": "Neutro",
-  "theme.tealWarm": "Petróleo e quente",
   "mode.label": "Modo",
   "mode.system": "Sistema",
   "mode.light": "Claro",
@@ -355,7 +353,6 @@ const ptBR = {
 const ar = {
   "theme.label": "السمة",
   "theme.neutral": "محايد",
-  "theme.tealWarm": "بترولي ودافئ",
   "mode.label": "الوضع",
   "mode.system": "النظام",
   "mode.light": "فاتح",
