@@ -34,7 +34,7 @@ This document is the normative source of design doctrine. Technology choices and
 - **Text is never just sitting there.** Give it hierarchy and accent: a muted, small label over a heavy value; state-bearing values in their tone color; leaders (dotted rules) from a label to its value in ledgers and key-value lists; meters with a caption row; emphasis by weight rather than size. Avoid a flat run of same-weight text.
 - **Things on one line share a vertical center.** Dots, icons, chips and text align on the middle of the line (flex centering, `line-height: 1`), figures align by tabular numerals, and text of different sizes aligns on its baseline. Misaligned marks and labels are a defect.
 - **Shadows are hard.** A shadow has no blur: a crisp, semi-transparent offset along the block axis, such as the bottom edge of a header. Never use a diffuse or blurred drop shadow. Use shadows only on bands that sit over content and on layers that float; everything else is delimited by a border and by a step in surface color.
-- **A band never blends into the content beside it.** A header, footer or message field is visibly a different surface from the page it frames (a distinct surface step, a border and a hard edge shadow), not only a hairline on the same color.
+- **A band never blends into the content beside it.** A header, footer or message field is visibly a different surface from the page it frames (a distinct surface step, a border and a hard edge shadow), not only a hairline on the same color. Each band casts its edge shadow toward the content: a header downward, a footer or a message field at the bottom of the screen upward.
 - **Light rounding, light padding, quiet borders.** Corners use small radii; full rounding (pills) is only for tiny elements such as chips and status dots, never for buttons, fields or cards. Controls take compact padding. A secondary control's border sits close to its background in contrast, and strengthens only on hover or focus; a text-field outline is the exception and stays clearly visible.
 
 ## Branding
@@ -92,6 +92,23 @@ This document is the normative source of design doctrine. Technology choices and
 - Avoid horizontal page scroll. When a dense structure, such as a table, genuinely requires it, contain it in the appropriate region and make it understandable.
 - Preserve legibility, contrast, keyboard navigation, visible focus and adequate interaction areas. The preference for compact interfaces does not justify compromising accessibility.
 
+## Component conventions (after Catalyst)
+
+The structure of components follows [Tailwind Catalyst](https://catalyst.tailwindui.com), Tailwind Labs' component kit: its conventions, not its look. The look stays this document's (hard shadows, light rounding, mono technical text, tokens). The conventions apply to any component model, in any framework or none; [AGENTS.md](AGENTS.md) names the pieces that implement them.
+
+- **One element per component.** A component renders one main element and is named after what it is. A piece made of several parts is several components that the caller composes, not one component with a property for each part.
+- **Composition over configuration.** A field is a field container holding a label, a description, a control and an error message as children, not a control with `label`, `help` and `error` properties. Properties exist for variations of the component itself (variant, size, tone), not for content that could be a child.
+- **Parts declare their role; parents do the spacing.** Each part marks its role with a slot (`control`, `label`, `description`, `error`, `legend`, `icon`). The parent spaces its children by slot, and children carry no outer margins of their own, so a part moves between parents without bringing spacing with it.
+- **The caller places, the component styles.** Every component accepts a class from its caller and applies it last, on its outermost element, so it wins. That class is for layout only: placement, width, margins, grid position. A different look is a variant of the component, never a class override.
+- **One link seam.** All navigation goes through a single link component that renders an ordinary anchor; an app connects its router there and nowhere else. A button given a destination (`href`) becomes a link with the button's look, so the element always matches what happens: going somewhere is a link, acting is a button.
+- **Variant colors are variables.** A variant only sets a few color variables (background, text, border, hover); one shared structure consumes them. Adding a variant adds a set of values, never a second structure.
+- **Variant and size are separate axes.** The variant says what a control is (for a button: primary, secondary, danger, ghost, link, icon); the size says how big it is. At a given size every variant has the same height: a variant without a visible border keeps a transparent one, so neighbors line up.
+- **One focus ring.** Every focusable element shows the same ring (2px, the focus color, offset 2px), defined once and reused. A control made of parts (a message field with its send button) shows the ring on the whole.
+- **Touch targets do not change the look.** With a coarse pointer every interactive element offers at least 40×40px through an invisible hit area that extends beyond its visible box, so compact controls stay compact and a finger still hits them. With a fine pointer, row controls are at least 28px tall.
+- **A closed tone vocabulary.** State and emphasis use five tones and no others: `neutral`, `accent`, `success`, `warning`, `danger`, with the same names in every component (chips, rails, meters, notices, cards, deltas) and in data. No synonyms such as "active", "muted" or "info".
+- **Glow is a tone.** A glow is requested by naming one of the tones (or none), never switched on as a yes/no, so its color always says something.
+- **State lives in attributes; hover and focus need no script.** Hover and focus are the platform's native states (CSS pseudo-classes on the web). Application state is written in standard attributes (current, invalid, disabled, tone) that the styles read, so a page rendered without script shows every state correctly.
+
 ## HTML first, script second
 
 - **If something can be served as a plain HTML page without scripting, serve it that way.** Content, navigation, tables, filters, forms, disclosure and preferences are HTML and CSS. Script is an enhancement layer on top: live updates, richer interaction, instant feedback.
@@ -117,6 +134,7 @@ This document is the normative source of design doctrine. Technology choices and
 ## Verification before concluding
 
 - Does the interface follow the category and parent style in `/styles`, when available, without contradicting the mandatory rules of this document?
+- Do components follow the conventions: one element each, composed from parts, spacing set by the parent with no margins on children, the caller's class used for layout only, every navigation through the one link seam, a single focus ring, at least 40px touch targets on coarse pointers, equal heights across variants, and only the five tones?
 - Is the necessary information easy to find and understand, without unnecessary noise?
 - Do all relevant requests have progress and result feedback, including failure and empty result when applicable?
 - Do errors remain visible until explicitly closed, without using toasts?

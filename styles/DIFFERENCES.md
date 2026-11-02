@@ -33,15 +33,15 @@ A comparison of four sources: [STYLES.md](../STYLES.md) and [AGENTS.md](../AGENT
 | Accent | sober | `#2f6f8f` | same | black (send, emphasis) | `neutral` `#111111` (ink) |
 | Status (green/amber/red) | n/a | `#2e7d4f` / `#9a6a00` / `#b3261e` | same | amber in the notice | Light: `neutral` `#25683f` / `#835a00`; red `#b3261e`; dark as in the apps |
 | Chip tint | n/a | 16% and 18% | 16%, 18%, 20% | n/a | 12% |
-| Shadow | subtle allowed; hard, not soft (feedback) | one inset strip and one ring | none | none | **hard** (no blur): `shadow-edge` under the header band, `shadow-pop` on floating layers; nothing else |
+| Shadow | subtle allowed; hard, not soft (feedback) | one inset strip and one ring | none | none | **hard** (no blur): `shadow-edge` under the header band, `--edge-shadow-up` over the footer and the message field, `shadow-pop` on floating layers; nothing else |
 | Gradient | avoid | none | none | none | none |
 | State edge | discreet accents | `border-left` 3px (notice), 4px (banner) | 3px (card) | inset rounded 4px bar; 4px strip on top of the card | 3px/4px on the inline-start border in utility; inset and top in chat |
-| Motion | minimal, fast | none | 200, 260 and 320ms | n/a | 120ms response, 200ms entry, nothing above |
+| Motion | minimal, fast | none | 200, 260 and 320ms | n/a | transitions at most 200ms (120ms response, 200ms entry); continuous accents (pulse, wave, glow, spinner) only while the state they show is real |
 | Reduced motion | mandatory | n/a (no animation) | handled in 3 files | n/a | global rule in `tokens.css` |
 | Error | persistent, closable, no toast | `role="alert"`; close in 1 of 12 places | notice with no `role` and no close | not shown | `ErrorBlock` / `ErrorNotice` with close and try again |
 | Minimum target | "adequate" | 22–28px | 22px | 40px (send) | 28px fine pointer, 40px touch |
 | Theme and mode | n/a | one picker: system / light / dark (`data-theme`) | same | light only | two axes: theme (`data-theme`) and mode (`data-mode`) |
-| Font | n/a | Segoe UI Variable, Cascadia Mono | same | neutral sans + mono | the apps' stack; no webfont |
+| Font | n/a | Segoe UI Variable, Cascadia Mono | same | neutral sans + mono | the apps' stack for all interface text; Ubuntu 500, self-hosted, for the wordmark only |
 | Message catalog | **mandatory** | none, text inline in `.tsx` | none | not visible (shows a `DE` tag) | `t()` from a catalog; examples ship en, pt-BR, ar and a pseudo-locale |
 | Number/date formats | locale-aware | `Intl` with the runtime locale (`undefined`) | `Intl` plus a hard-coded `k`/`M` suffix and `%` | English style next to German labels | `Intl` with the active locale, never a fixed one |
 | `lang` / `dir` | declared | `lang="en"` fixed, no `dir` | same | n/a | set from the active locale and updated on change |
@@ -93,7 +93,7 @@ The physical-declaration counts come from a search for `border-left`, `border-ri
 
 | Change | Detail | Why |
 |---|---|---|
-| Darker field border | `--border-strong` (`#8a8a8a` in `neutral`) instead of the image's light grey | A field outline needs 3:1 |
+| Darker field border | `--border-strong` (`#858585` in `neutral` light) instead of the image's light grey | A field outline needs 3:1 |
 | 40px targets on header icons | The image shows ~24px icons | Touch |
 | Ledger card in one color only | The image uses a three-color strip on top of the card | The strip is content identity, not system; one semantic color per card |
 | Ledger card once, then only the counter | The image repeats a notice after every answer | STYLES.md: reduce redundant content |
@@ -112,7 +112,7 @@ The physical-declaration counts come from a search for `border-left`, `border-ri
 
 **Consequences already handled:**
 
-- The accent is ink in `neutral`, so **links are always underlined** (otherwise they blend with text) and the *active* chip barely differs from the *neutral* one by color; the chip's text and context say the state.
+- The accent is ink in `neutral`, so **links are always underlined**, at rest and on hover (otherwise they blend with text), and the `accent` chip barely differs from the `neutral` one by color; the chip's text and context say the state.
 - The chat send button uses `--accent`: ink in `neutral`.
 - Theme and mode became separate axes; the apps' `data-theme` attribute (which held light/dark) becomes `data-mode`.
 - Layout uses logical properties only; the state edge sits on the inline-start side and mirrors in right-to-left locales.
@@ -125,7 +125,7 @@ The physical-declaration counts come from a search for `border-left`, `border-ri
 1. **Font.** The image looks like Inter; the apps use the system stack. Adding Inter means packaging it in the Tauri apps. A theme could override `--font-sans`, but none does today. Fonts for CJK, Thai and Indic scripts rely on platform fallbacks.
 2. ~~**Button shape.**~~ Resolved in revision 2: no pills for buttons or fields; one 4px radius everywhere.
 3. **The 200ms ceiling.** A number I chose; STYLES.md only says "fast".
-4. **`neutral` values.** They were estimated from the image (`#fafafa`, `#f0f0f0`, `#e2e2e2`, `#111`, `#666`), not measured. If you have the original specification, replace them in `themes/neutral.css` and run `node styles/themes/check.mjs`.
+4. **`neutral` values.** They were estimated from the image, not measured. The first estimates (`#fafafa`, `#f0f0f0`, `#e2e2e2`, `#111`, `#666`) are historical: revision 2 widened the surface steps, and the current values are in `themes/neutral.css`. If you have the original specification, replace them in `themes/neutral.css` and run `node styles/themes/check.mjs`.
 5. **Which locales to ship in a real app.** The system requires the source language and one right-to-left locale for testing; which languages users get is a product decision.
 
 ## 4b. Revision 2: feedback on the book
@@ -175,7 +175,25 @@ The `teal-warm` theme (warm greys and a teal accent, from the two apps) is delet
 |---|---|
 | Add the logo as branding for the apps: Ubuntu, "hazy" and "://" neutral gray, "lua" the theme's accent (deep purple as given), transparent, editable text | `brand/hazylua-logo.svg` (one `<text>` with a `<tspan>` per part), `.brand` classes and `--brand-haze`, `--font-brand` in `tokens.css`, `Brand` in `common/examples.jsx`, a "Branding" section in `STYLES.md` and `AGENTS.md`, the wordmark in every scenario header (`AppShell` and `ChatHeader` take `brand`) and in `html-first.html` |
 
-Decisions: in apps "lua" is `var(--accent)`, which is ink in `neutral`; the purple is only the standalone file's fallback. The gray is `#d1d5db` on dark and a darker `#6b7280` on light, because `#d1d5db` on white is about 1.5:1 and the handle would disappear. The font is not bundled (see brand/README.md).
+Decisions: in apps "lua" is `var(--accent)`, which is ink in `neutral`; the purple is only the standalone file's fallback. The gray is `#d1d5db` on dark and a darker `#6b7280` on light, because `#d1d5db` on white is about 1.5:1 and the handle would disappear. The font is not bundled (see brand/README.md). (Revision 7 moved `--brand-haze` into the themes and darkened the light value again.)
+
+### Revision 7: fine-tune and Catalyst conventions
+
+You asked to fine-tune the system, remove its inconsistencies and root it in how Tailwind Catalyst works. An audit of every file in `/styles` found drift between the docs and the code and a few visible bugs; the look stays (hard shadows, mono technical text, tokens, HTML first) and the structure follows Catalyst.
+
+| Found | What changed |
+|---|---|
+| Components were shaped ad hoc: mega-props, mixed `className` handling, buttons and links mixed | New "Component conventions (after Catalyst)" in STYLES.md (doctrine) and "Components" in AGENTS.md (implementation): one element per component, composition with `data-slot` parts spaced by the parent, `className` for layout merged last with `cx`, one `Link` seam with `href` turning a Button into a link, variant colors as CSS variables, one focus ring (`focusRing`), `TouchTarget` for 40px coarse-pointer targets, split `variant`/`size` |
+| Catalyst takes `data-hover`/`data-focus` from Headless UI, which needs script | Recorded deviation: hover and focus stay native pseudo-classes, app state uses `aria-*` and `data-*` attributes, no Headless UI dependency |
+| `Chip` called its accent tone `active` while rails, `Meter`, `LedgerCard` and `data-glow` said `accent`; `glow` was sometimes a boolean | One closed vocabulary, `TONES` (`neutral`, `accent`, `success`, `warning`, `danger`); `glow` is a tone string or empty; `loadTone(ratio)` for loads |
+| Buttons of different heights (small 23px, primary and secondary 2px apart); no `ghost` or `icon` variant | `Button` takes `variant` (`primary`, `secondary`, `danger`, `ghost`, `link`, `icon`) and `size` (`sm`, `md`); every variant has a border, transparent where invisible, so all are `--control-h` (28px) tall |
+| Forms were loose markup | The field family: `Field`, `Label`, `Description`, `ErrorMessage`, `Fieldset`, `Legend`, `Input`, `Select`, `Textarea` |
+| Only the header cast a shadow, though STYLES.md asked every band for one | Header, footer and message field all cast a hard edge shadow toward the content; bottom bands use `--edge-shadow-up` |
+| Magic values: 3px/4px rails, 70% stale opacity, the meter's hatch and cap, `--ease-out` overriding Tailwind's `ease-out`, Tailwind's default radii and blurred shadows still available | Tokens `--rail`, `--rail-strong`, `--opacity-stale`, `--hatch`, `--meter-cap`, `--control-h`; `--ease-out` renamed `--ease-enter`; Tailwind's default `--radius-*`, `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*` reset |
+| `--brand-haze` lived outside the themes and its light value was under 4.5:1 on `--bg` | It moved into the themes, darker on light; `check.mjs` also checks it, `--scrim` and that the two dark blocks are equal |
+| Tints of 10% in the conversational notice, focus offsets of 1px and 2px, a 40% opacity rule that contradicted the send button's disabled look, title, meter and send-button sizes that differed between docs and code | 12% tint everywhere, one 2px focus offset, the contradictory rule removed, docs matched to the code (14px screen title, 8px meter, 48px send button, 16px side padding, 1040px frame with a 280px aside) |
+| Table cells drifted from their headers in Arabic; counts were not mono; the script-required notice and the plain-HTML page had text outside the catalog | Cells wrap values in `bdi` instead of `dir` on the `td`, headers have `scope="col"`; counts and ages sit in `<m>`; new catalog keys (`noscript.notice`, `value.none`, `version.label`, `composer.label`, `prefs.apply`, `filter.*`, `html.*`, `range.lastHours`) |
+| No automated check besides contrast and version | `npm test` at the root runs plain-Node checks: catalog and plural parity, placeholders and `<m>` tags, no physical utilities, no Unicode icons, no white/black utilities or hex colors in JSX, tone names, themes and version |
 
 ## 5. Changes to your directives
 
