@@ -16,6 +16,7 @@
 - Each category holds whole-screen scenarios (`scenarios.jsx`). When building a screen that resembles one (live data over a socket, a chat with meta-information, a DevOps or infra dashboard, a market view), start from that scenario and adapt it.
 - If `/styles` or the relevant category does not exist, follow `STYLES.md`. Do not invent missing references.
 - Before concluding, apply the verification section of `STYLES.md` to the implemented interface.
+- **Before concluding any change to this repository, run `npm test` at the root and fix what it reports.** It runs every check in plain Node with no dependencies: key and plural parity across the catalogs, matching placeholders and `<m>` tags per key, no physical utilities, no Unicode icons, no `text-white`/`bg-white`/`black` utilities or hard-coded hex colors in JSX, tone names limited to `TONES`, the theme contrast check (`styles/themes/check.mjs`) and the version check (`styles/check-version.mjs`).
 
 ## Branding
 
@@ -64,3 +65,20 @@
 - For every JavaScript frontend, use **React** and **Tailwind CSS** for styling.
 - React is the enhancement layer, not the foundation: render the screen's content to HTML on the server or at build time and hydrate only the interactive regions. A client-only React screen is acceptable only where the whole screen needs script (a live view, an editor), and then the page shell, navigation and the script-required notice are still plain HTML. Tailwind is build-time CSS and costs nothing without script.
 - React is the UI layer; the section above governs everything beneath it. This technology choice is specific to JavaScript frontends. When deriving rules for other languages or platforms, preserve the principles of `STYLES.md` and use the appropriate native capabilities, without imposing React or Tailwind outside that context.
+
+## Components
+
+- **Components follow the conventions in `STYLES.md` ("Component conventions (after Catalyst)").** That section holds the doctrine; this one holds the implementation. Adopt [Catalyst](https://catalyst.tailwindui.com)'s structure, not its look.
+- The shared pieces are in `/styles/common/examples.jsx`. Use them instead of writing new ones:
+  - `cx(...classes)` joins class names, skipping falsy values. It has no dependency; do not add `clsx` or `tailwind-merge`.
+  - `focusRing` is the only focus-ring string (`focus-visible:` outline, 2px, `--focus`, offset 2px). Never write another.
+  - `control` is the base of every interactive element: cursor, transition, the disabled state, and hover written as `enabled:hover:` so a disabled control does not react.
+  - `TouchTarget` is an `aria-hidden` span centered on its control and sized `max(100%, 2.5rem)`, shown only under `pointer-coarse:`. Put it inside every button and link-like control that can be smaller than 40px.
+  - `Link` renders a plain `<a>` and is the one routing seam: connect the app's router there and nowhere else.
+  - `TONES` (`neutral`, `accent`, `success`, `warning`, `danger`) and `loadTone(ratio)`, which maps a load ratio to a tone. Tone props accept only these names; `glow` is a tone string or empty, never a boolean, and reaches the CSS as `data-glow`.
+  - `Heading` and `Subheading`, with a `level` prop for the heading element.
+  - The field family: `Field`, `Label`, `Description`, `ErrorMessage`, `Fieldset`, `Legend`, `Input`, `Select`, `Textarea`. Each part sets `data-slot` (`control`, `label`, `description`, `error`, `legend`, `icon`); the `[data-slot]` rules in `/styles/tokens.css` space the children from the parent, and no part carries a margin.
+- **Signature of a component.** Pull out the component's own props, spread the rest onto its one element with `...props`, and merge classes with `cx(base, variant, size, className)`, the caller's `className` last, on the outermost element. `className` is for layout; a new look is a new variant.
+- **`href` switches the element.** A component that can navigate checks `'href' in props` and renders `Link` with the same classes; otherwise it renders a `<button type="button">`.
+- **Variant colors are CSS-variable maps.** As in Catalyst, a variant sets arbitrary properties (for example `[--btn-bg:var(--accent)] [--btn-fg:var(--accent-contrast)]`) and one shared class string reads them. `Button` takes `variant` (`primary`, `secondary`, `danger`, `ghost`, `link`, `icon`) and `size` (`sm`, `md`); every variant has a border (transparent where it is not visible), so all of them are `--control-h` (28px) tall, and `sm` is never under 28px.
+- **Recorded deviation from Catalyst.** Catalyst styles hover, focus and active through the `data-hover`, `data-focus` and `data-active` attributes that Headless UI sets with script. "HTML first, script second" forbids depending on that, so here hover and focus stay native pseudo-classes (`hover:`, `enabled:hover:`, `focus-visible:`, `focus-within:`), and application state uses standard attributes the server can render: `aria-current`, `aria-invalid`, `disabled` or `data-disabled`, `data-tone`, `data-glow`. There is no Headless UI dependency: menus, dialogs and disclosure use native `dialog`, `details` and form controls.

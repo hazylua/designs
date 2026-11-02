@@ -8,7 +8,7 @@ Calm and roomy with light rounding, in neutral greys with ink as the only accent
 
 ## Inherits from the common DNA
 
-Everything in [README.md](../README.md), with these conversational values: body `text-prose` (16px), radii `--radius-bubble` (12px) and `--radius-card` (8px), 40px touch targets, the page on `--surface` (white in light), with `--bg` on cards and on the bands (header, message field) and `--surface-2` on the user's bubble and on the counter.
+Everything in [README.md](../README.md), with these conversational values: body `text-prose` (16px), radii `--radius-bubble` (12px) and `--radius-card` (8px), 40px touch targets, the page on `--surface` (white in light), with `--bg` on the bands (header, message field) and `--surface-2` on the user's bubble and on the counter. The ledger card has no fill of its own: it is transparent with a dotted border, because it shares the color of what it sits on.
 
 ## Doctrines and examples
 

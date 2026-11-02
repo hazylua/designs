@@ -13,7 +13,7 @@ Everything in [README.md](../README.md). The utility values apply here: `--radiu
 ## Doctrines and examples
 
 - [doctrines.md](doctrines.md): structure, components, states, responsiveness, internationalization.
-- [examples.jsx](examples.jsx): Button, Notice, ErrorBlock, Connection, DataCard, NavItem, Empty, AppShell; the shared pieces (Mono, Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences) are in [../common/examples.jsx](../common/examples.jsx).
+- [examples.jsx](examples.jsx): Button, Notice, ErrorBlock, Connection, DataCard, NavItem, Empty, AppShell; the shared pieces are in [../common/examples.jsx](../common/examples.jsx): the helpers `cx`, `focusRing`, `control`, `TONES`, `loadTone` and `useThemeAttributes`, and the components `TouchTarget`, `Link`, `Brand`, `Icon`, `Mono`, `Heading`, `Subheading`, the field family (`Field`, `Label`, `Description`, `ErrorMessage`, `Fieldset`, `Legend`, `Input`, `Select`, `Textarea`), `Chip`, `Delta`, `Stat`, `Meter`, `Panel`, `Table`, `Segmented` and `Preferences`.
 - [html-first.html](html-first.html): the plain-HTML reference (no framework, no build): server-style table, GET filter, preferences form, `details`, and a live region with the script-required message in its hatched working area.
 - [scenarios.jsx](scenarios.jsx): whole screens: a live WebSocket telemetry view, a DevOps dashboard, an infra dashboard and a stock exchange view. [live-socket.js](live-socket.js) is the framework-agnostic socket they use. Real Tailwind code, verified in English, Arabic (right-to-left) and the pseudo-locale.
 

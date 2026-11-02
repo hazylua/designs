@@ -4,10 +4,11 @@
   <!--
     The wordmark of hazylua, written as a protocol so that any tool name fits after it: hazylua://telemetry.
     Everything is live text (Ubuntu, medium), so it is editable, and the background is transparent.
-    Colors come from the page when the SVG is inlined in HTML (the brand-haze, accent and text variables of styles/tokens.css) and
-    fall back to the values below when it is opened on its own or used as an img: hazy and :// neutral gray (#D1D5DB on dark,
-    #6B7280 on light, following the system), lua deep purple #6D28D9. "lua" is the accent of whatever theme the app uses.
-    (No double hyphens in this comment: XML forbids them.)
+    Colors come from the page when the SVG is inlined in HTML (the brand-haze, accent and text variables of the theme in use) and
+    fall back to the neutral theme's values when it is opened on its own or used as an img, following the system's light or dark
+    preference: hazy and :// #D1D5DB on dark and #5F6672 on light (the neutral brand-haze), the tool name #EDEDED on dark and
+    #111111 on light (the neutral text), lua deep purple #6D28D9. Inside an app "lua" is the accent of whatever theme it uses.
+    No double hyphens anywhere in this comment: XML forbids them, so the variables above are named without their leading dashes.
     To write a tool name, add it after the last tspan, inside the same text element:
       <tspan class="name">telemetry</tspan>
     and widen the viewBox if the name needs room.
@@ -17,10 +18,10 @@
     .hazy, .proto { fill: var(--brand-haze, #D1D5DB); }
     .proto { letter-spacing: -3px; }
     .lua { fill: var(--accent, #6D28D9); }
-    .name { fill: var(--text, #F3F4F6); }
+    .name { fill: var(--text, #EDEDED); }
     @media (prefers-color-scheme: light) {
-      .hazy, .proto { fill: var(--brand-haze, #6B7280); }
-      .name { fill: var(--text, #111827); }
+      .hazy, .proto { fill: var(--brand-haze, #5F6672); }
+      .name { fill: var(--text, #111111); }
     }
   </style>
   <text x="40" y="163"><tspan class="hazy">hazy</tspan><tspan class="lua">lua</tspan><tspan class="proto">://</tspan></text>
