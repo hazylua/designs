@@ -12,13 +12,15 @@
  */
 
 @import "./themes/neutral.css";
-/* New theme: add `@import "./themes/<name>.css";` here (see themes/_template.css). */
+/* New theme: add `@import "./themes/<id>.css";` here (every step: themes/_template.css). */
 
 /*
- * Tokens that depend only on the mode, not the theme.
+ * Tokens that depend only on the mode, not the theme. Colors that depend on the theme (including --brand-haze, the gray of "hazy"
+ * and "://" in the wordmark) live in themes/*.css.
  * Shadows are hard: zero blur, offset on the block axis only, semi-transparent black. Never a blurred or diffuse shadow.
- *   --edge-shadow  the bottom edge of a band (header, status footer, sticky table header) so it reads as a layer over the content.
- *   --pop-shadow   a layer that floats over content (menu, popover).
+ *   --edge-shadow     the bottom edge of a band at the top (header, sticky table header) so it reads as a layer over the content.
+ *   --edge-shadow-up  the same edge cast upward, for a band at the bottom (status footer, composer).
+ *   --pop-shadow      a layer that floats over content (menu, popover).
  */
 :root {
   /* The design system version (MAJOR.MINOR.PATCH, same as styles/VERSION). An app can read it to log which version it is running. */
@@ -26,9 +28,28 @@
   color-scheme: light dark;
   --scrim: rgb(0 0 0 / 0.45);
   --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.1);
+  --edge-shadow-up: 0 -2px 0 rgb(0 0 0 / 0.1);
   --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.16);
-  /* Brand: the neutral gray of "hazy" and "://" in the wordmark (see .brand below). #d1d5db on dark; a darker gray on light, where #d1d5db would vanish. */
-  --brand-haze: #6b7280;
+
+  /*
+   * Sizes shared by components, used as arbitrary values: h-(--control-h), border-s-(--rail), opacity-(--opacity-stale).
+   *   --control-h      height of every control (button, input, select, segmented); pointer-coarse targets grow past it.
+   *   --rail           the inline-start rail of a notice or the current nav item; --rail-strong for an error.
+   *   --opacity-stale  last values kept on screen after the data stopped arriving (70%: main text stays above 4.5:1).
+   */
+  --control-h: 28px;
+  --rail: 3px;
+  --rail-strong: 4px;
+  --opacity-stale: 0.7;
+
+  /*
+   * --hatch      the hatched background image: thin diagonal lines, 8px apart, in the element's own `color` at 9%
+   *              (currentColor resolves where the image is used). For the work area and the meter fill (Meter sets the
+   *              fill's `color` to --accent-contrast, so the lines read on the tone).
+   * --meter-cap  the cap on the leading edge of a meter fill: the color that reads on the accent, at 70%.
+   */
+  --hatch: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, currentColor 9%, transparent) 7px 8px);
+  --meter-cap: color-mix(in srgb, var(--accent-contrast) 70%, transparent);
 }
 
 :root[data-mode="light"] {
@@ -38,16 +59,16 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) {
     --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
+    --edge-shadow-up: 0 -2px 0 rgb(0 0 0 / 0.6);
     --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
-    --brand-haze: #d1d5db;
   }
 }
 
 :root[data-mode="dark"] {
   color-scheme: dark;
   --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
+  --edge-shadow-up: 0 -2px 0 rgb(0 0 0 / 0.6);
   --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
-  --brand-haze: #d1d5db;
 }
 
 /*
@@ -75,7 +96,13 @@
   --color-focus: var(--focus);
   --color-scrim: var(--scrim);
 
+  /* Removes Tailwind's default shadows (shadow-sm, inset-shadow-xs, drop-shadow-md...): only the system's hard shadows exist. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
   --shadow-edge: var(--edge-shadow);
+  --shadow-edge-up: var(--edge-shadow-up);
   --shadow-pop: var(--pop-shadow);
 }
 
@@ -91,7 +118,9 @@
   --font-brand: "Ubuntu", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 
   /* Radii are small: light rounding only. ctl = controls and utility cards; card/bubble = conversational category.
-     Pill (rounded-full) is only for chips, dots and tiny tags, never for buttons, fields or cards. */
+     Pill (rounded-full) is only for chips, dots and tiny tags, never for buttons, fields or cards.
+     The reset removes Tailwind's defaults (rounded-md, rounded-lg...): only these four radii exist. */
+  --radius-*: initial;
   --radius-sm: 3px;
   --radius-ctl: 4px;
   --radius-card: 8px;
@@ -110,10 +139,11 @@
   --text-title: 1.125rem; /* 18px: section and dialog titles */
   --text-title--line-height: 1.3;
 
-  /* Motion: fast and functional. The default of the `transition` utility becomes 120ms. */
+  /* Motion: fast and functional. The default of the `transition` utility becomes 120ms.
+     `ease-enter` is the system's entrance curve; it has its own name so Tailwind's `ease-out` keeps its standard meaning. */
   --default-transition-duration: 120ms;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --animate-enter: enter 200ms var(--ease-out);
+  --ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-enter: enter 200ms var(--ease-enter);
 
   @keyframes enter {
     from {
@@ -144,7 +174,8 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-ctl, 4px);
     background-color: var(--bg);
-    background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--text) 9%, transparent) 7px 8px);
+    color: var(--text);
+    background-image: var(--hatch);
   }
 
   .work-area[data-ready] {
@@ -162,6 +193,73 @@
     background: var(--surface);
     color: var(--text);
     text-align: center;
+  }
+}
+
+/*
+ * The field family (after Catalyst): the parent spaces its children, the children carry no margins of their own. Components mark
+ * their parts with `data-slot`; these rules depend only on the order of siblings, so they work with any markup, without Tailwind and
+ * without script. Gaps stay on Tailwind's spacing scale (--spacing = 0.25rem).
+ *   <div>                                   Field
+ *     <label data-slot="label">             Label
+ *     <p data-slot="description">           Description
+ *     <input data-slot="control">           Input, Select, Textarea (or a wrapper span marked as the control)
+ *     <p data-slot="error">                 ErrorMessage
+ *   <fieldset>                              Fieldset
+ *     <legend data-slot="legend">           Legend
+ *     <p data-slot="description">
+ *     <div data-slot="field-group">         FieldGroup: its fields sit 16px apart
+ *   [data-slot="icon"]                      an icon inside a control or button: 16px
+ * Label to control 6px, label to description 2px, description to control 6px, control to description or error 6px;
+ * legend to what follows 8px (to its description 2px), description to a field group 8px. The gaps are block margins, so the control
+ * is a block box (display block or grid, full width), as Input, Select and Textarea render it; a label stays inline.
+ * A control is --control-h tall at least (a textarea grows), with a clearly
+ * visible --border-strong outline, the --radius-ctl corner, and --danger when it is invalid.
+ */
+@layer components {
+  [data-slot="label"] + [data-slot="control"],
+  [data-slot="description"] + [data-slot="control"],
+  [data-slot="control"] + [data-slot="description"],
+  [data-slot="control"] + [data-slot="error"] {
+    margin-block-start: calc(var(--spacing, 0.25rem) * 1.5);
+  }
+  [data-slot="label"] + [data-slot="description"],
+  [data-slot="description"] + [data-slot="error"],
+  [data-slot="legend"] + [data-slot="description"] {
+    margin-block-start: calc(var(--spacing, 0.25rem) * 0.5);
+  }
+  [data-slot="legend"] + :not([data-slot="description"]),
+  [data-slot="description"] + [data-slot="field-group"] {
+    margin-block-start: calc(var(--spacing, 0.25rem) * 2);
+  }
+  /* Children carry no margins of their own (this also clears the browser's default margins on p and legend without preflight). */
+  [data-slot="label"],
+  [data-slot="description"],
+  [data-slot="error"],
+  [data-slot="legend"],
+  [data-slot="field-group"],
+  [data-slot="control"] {
+    margin: 0;
+  }
+  [data-slot="field-group"] {
+    display: grid;
+    gap: calc(var(--spacing, 0.25rem) * 4);
+  }
+
+  [data-slot="control"] {
+    min-block-size: var(--control-h);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-ctl, 4px);
+  }
+  [data-slot="control"][aria-invalid="true"],
+  [data-slot="control"]:has([aria-invalid="true"]) {
+    border-color: var(--danger);
+  }
+
+  [data-slot="icon"] {
+    inline-size: 16px;
+    block-size: 16px;
+    flex-shrink: 0;
   }
 }
 
@@ -191,7 +289,7 @@
   }
   .brand__hazy,
   .brand__proto {
-    color: var(--brand-haze, #d1d5db);
+    color: var(--brand-haze, var(--text-muted));
   }
   .brand__proto {
     letter-spacing: -0.02em;
@@ -288,8 +386,8 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.45;
+    font-size: var(--text-body, 0.875rem);
+    line-height: var(--text-body--line-height, 1.45);
   }
 
   button,
@@ -306,6 +404,10 @@
     text-align: start;
   }
 
+  /*
+   * The one focus ring. `focusRing` in common/examples.jsx (focus-visible:outline-2 outline-offset-2 outline-focus) mirrors it
+   * exactly, so a component that sets it explicitly looks the same as one that relies on this rule. Change both together.
+   */
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
