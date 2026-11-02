@@ -175,7 +175,7 @@ The `teal-warm` theme (warm greys and a teal accent, from the two apps) is delet
 |---|---|
 | Add the logo as branding for the apps: Ubuntu, "hazy" and "://" neutral gray, "lua" the theme's accent (deep purple as given), transparent, editable text | `brand/hazylua-logo.svg` (one `<text>` with a `<tspan>` per part), `.brand` classes and `--brand-haze`, `--font-brand` in `tokens.css`, `Brand` in `common/examples.jsx`, a "Branding" section in `STYLES.md` and `AGENTS.md`, the wordmark in every scenario header (`AppShell` and `ChatHeader` take `brand`) and in `html-first.html` |
 
-Decisions: in apps "lua" is `var(--accent)`, which is ink in `neutral`; the purple is only the standalone file's fallback. The gray is `#d1d5db` on dark and a darker `#6b7280` on light, because `#d1d5db` on white is about 1.5:1 and the handle would disappear. The font is not bundled (see brand/README.md). (Revision 7 moved `--brand-haze` into the themes and darkened the light value again.)
+Decisions: in apps "lua" is `var(--accent)`, which is ink in `neutral`; the purple is only the standalone file's fallback. The gray is `#d1d5db` on dark and a darker `#6b7280` on light, because `#d1d5db` on white is about 1.5:1 and the handle would disappear. The font is not bundled (see brand/README.md). (Revision 7 moved `--brand-haze` into the themes and darkened the light value again, to `#5b6270`, which keeps 4.5:1 on `--bg`, `--surface` and `--surface-2`.)
 
 ### Revision 7: fine-tune and Catalyst conventions
 

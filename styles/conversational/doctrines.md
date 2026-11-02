@@ -5,7 +5,7 @@ Values from [tokens.css](../tokens.css). Where a rule comes from the image, the 
 ## Structure
 
 - Three vertical bands: header (56px, `--bg`, bottom border and the hard `shadow-edge` cast downward), conversation (scrolls, `--surface`), message field (fixed at the bottom, `--bg`, top border and the hard `--edge-shadow-up` cast upward). Every band and the conversation use the same 16px side padding (`px-4`), so the header, the messages and the field line up on one edge. *Why:* the header and the field are bands over the page, and a band that shares the page's color is only a hairline; the `--bg` step against the white page, the border and the crisp edge make them read as separate layers.
-- Header: menu button on the inline-start side, centered title (18px, 600) under the wordmark `hazylua://<tool>` (12px, the link home; [brand](../brand/README.md)), with the locale or context code as a neutral mono chip, new-conversation button on the inline-end side. Icon buttons are 40px squares with `--radius-ctl`, not circles.
+- Header: menu button on the inline-start side (a native `<details>` disclosure when it holds content, such as Preferences on a phone, so it opens without script), centered title (18px, 600) under the wordmark `hazylua://<tool>` (12px, the link home; [brand](../brand/README.md)), with the locale or context code as a neutral mono chip, new-conversation button on the inline-end side. Icon buttons are 40px squares with `--radius-ctl`, not circles.
 - Between messages, `gap-4`. Between a message and a piece attached to it, `gap-3`.
 - On large screens (*derived*): the screen is a centered frame of at most 1040px. From ~1024px (`lg`) it splits into the conversation column and a 280px details aside (`grid-cols-[minmax(0,1fr)_280px]`), which carries the facts the meta lines tell on a phone; the conversation column stays a reading measure (about 710px at the frame's full width). Do not stretch the bubble or the text beyond it. A conversation list, where a screen has one, is a drawer opened from the header's menu button.
 
@@ -47,7 +47,7 @@ A piece that shows cost, usage or a result tied to the answer.
 
 - The composer is a real form (`action` and `method`), so a message can be sent without script; script enhances it. Its field has a label of its own (`composer.label`, visually hidden if the design wants), separate from the placeholder.
 - One `--radius-card` field with `border border-border-strong` and a `--surface` background, on a `--bg` band with a hairline and `--edge-shadow-up` above; a single focus ring, on the container (`focus-within`), never a second one on the button inside it. The send button is the field's end cap, not a separate object inside it: full height, divided from the input by one `border-s` rule, sharing the field's rounded corners, so field and button read as one control. Text 16px (prevents zoom on phones), placeholder in `--text-muted`. The input is `dir="auto"`. A placeholder never replaces the accessible name.
-- Send button: 48px wide with every pointer (it already exceeds the 40px touch target), `--accent` background with an `--accent-contrast` SVG arrow at 20px; when disabled (empty field or sending) it drops to `--surface-2` with a muted icon rather than fading. In `neutral` it is ink (black in light, near white in dark, as in the image); in other themes it follows the accent.
+- Send button: 48px wide with every pointer (it already exceeds the 40px touch target), `--accent` background with an `--accent-contrast` SVG arrow at 20px; when the field is empty (`:invalid`) or a message is sending it drops to `--surface-2` with a muted icon rather than fading. It is never disabled in the server HTML, so the form sends before and without script. In `neutral` it is ink (black in light, near white in dark, as in the image); in other themes it follows the accent.
 - A footnote below, 12px, centered, `--text-muted`. Keep it short: one sentence.
 - If the send icon is directional (an arrow pointing forward), it mirrors under `rtl:`. An up arrow does not.
 
@@ -62,7 +62,7 @@ A piece that shows cost, usage or a result tied to the answer.
 ## Targets, text and accessibility
 
 - Touch targets of at least 40px on touch screens (menu, new conversation, send, close), through `TouchTarget` where the visible control is smaller. The send button is 48px wide everywhere. The error's close glyph may be small as long as its area is 40px.
-- Icons in the header and in pieces are 16px; the send arrow is 20px.
+- Icons in the header and in pieces are 16px (the menu and new-conversation glyphs inside their 40px squares); the send arrow is 20px.
 - Minimum contrast 4.5:1 for text; the placeholder and the footnote use `--text-muted` (≥5:1 in both themes).
 - The message list is a `role="log"` region with `aria-live="polite"`, on an inner element that holds only the messages (not on `main`, which is a landmark); errors use `role="alert"`.
 - Preferences (theme, mode, language) stay reachable on a phone: when the details aside is hidden, the screen still offers a path to them; no setting lives only in the aside.

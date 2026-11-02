@@ -64,10 +64,10 @@ export function ChatMeta() {
             <LedgerCard
               source={t("usage.title")}
               rows={[
-                [t("usage.input"), t("usage.tokens", { count: 1820 })],
-                [t("usage.output"), t("usage.tokens", { count: 460 })],
+                [t("usage.input"), rich("usage.tokens", { count: 1820 })],
+                [t("usage.output"), rich("usage.tokens", { count: 460 })],
               ]}
-              total={[t("usage.total"), t("usage.tokens", { count: 2280 })]}
+              total={[t("usage.total"), rich("usage.tokens", { count: 2280 })]}
               action={<OutlineButton>{t("usage.details")}</OutlineButton>}
             >
               {t("usage.note")}

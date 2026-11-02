@@ -127,7 +127,7 @@ export function LiveStream() {
   const seconds = lastAt === null ? 0 : Math.round((now - lastAt) / 1000);
   const none = t("value.none");
   // "v4", localized, with its own <m> tag; the messages that embed it leave that placeholder untagged, so tags never nest.
-  const version = (v) => t("version.label", { v });
+  const version = (v) => t("version.label", { v }); // check-ignore: t-tagged the tagged string is embedded in rich() messages
 
   return (
     <AppShell
@@ -226,7 +226,7 @@ export function LiveStream() {
               ]}
               rows={shown.slice(0, 8).map((r) => ({
                 id: r.id,
-                time: format.time(new Date(r.at)),
+                time: format.timestamp(new Date(r.at)),
                 level: <Chip mono tone={levelTone[r.level]}>{r.level}</Chip>,
                 msg: r.msg,
               }))}
@@ -345,7 +345,7 @@ export function DevOps() {
                 id: e.id,
                 name: t(`env.${e.name}`),
                 version: e.version,
-                at: format.time(e.at),
+                at: format.timestamp(e.at),
                 state: <Chip tone={stateTone[e.state]}>{t(`state.${e.state}`)}</Chip>,
               }))}
             />
@@ -605,7 +605,7 @@ export function Market() {
             ]}
             rows={tape.map((r) => ({
               id: r.id,
-              time: format.time(new Date(r.at)),
+              time: format.timestamp(new Date(r.at)),
               price: usd(r.price),
               size: format.number(r.size),
               // A side is not a state: buy takes the accent, sell stays neutral, and the word carries the meaning.

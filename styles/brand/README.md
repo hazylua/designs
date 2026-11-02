@@ -9,7 +9,7 @@ The owner's handle, `hazylua`, written as a protocol the way `https://` starts a
 | Protocol | `://` | neutral gray | `--brand-haze` |
 | Tool name | `telemetry` | text color | `--text` |
 
-- **`--brand-haze` belongs to the theme.** Each theme file defines it in both modes, next to its other colors, and `node styles/themes/check.mjs` fails the theme if it is under 4.5:1 on `--bg` or `--surface`. In `neutral` it is `#d1d5db` on dark and a darker gray on light (see [../themes/neutral.css](../themes/neutral.css)), because `#d1d5db` on white is about 1.5:1 and even `#6b7280` falls under 4.5:1 on the light `--bg`.
+- **`--brand-haze` belongs to the theme.** Each theme file defines it in both modes, next to its other colors, and `node styles/themes/check.mjs` fails the theme if it is under 4.5:1 on `--bg` or `--surface`. In `neutral` it is `#d1d5db` on dark and `#5b6270` on light (see [../themes/neutral.css](../themes/neutral.css)), because `#d1d5db` on white is about 1.5:1 and even `#6b7280` falls under 4.5:1 on the light `--bg`.
 
 - **Deep purple `#6D28D9` is only the fallback** of `lua` when the wordmark is used outside an app, with no theme to ask (the standalone SVG opened on its own). Inside an app, `lua` is always `var(--accent)`, so it follows the active theme and mode. Never hard-code a color for it.
 - **Typeface: Ubuntu**, weight 500, open source (Ubuntu Font Licence). The token is `--font-brand`. It is the only text in the system that is neither `--font-sans` nor mono. Self-host it (for example the `@fontsource/ubuntu` package, weight 500) instead of linking a third-party font host, so the page needs nothing external; the fallback is the system sans.

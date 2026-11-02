@@ -1,6 +1,6 @@
 # Changelog
 
-The design system in `/styles` follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated as `--ds-version` in [tokens.css](tokens.css). Every released version is a git tag (`v3.1.0`).
+The design system in `/styles` follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated as `--ds-version` in [tokens.css](tokens.css). Every released version is a git tag (`v4.0.0`).
 
 - **MAJOR**: something an app must change to keep working or looking right (a rename, a removed token, component or theme, a changed value such as a radius, a rule that now forbids what an app did).
 - **MINOR**: something new that changes nothing existing (a component, a token, an option, a rule that only adds).
@@ -9,6 +9,44 @@ The design system in `/styles` follows [semantic versioning](https://semver.org)
 How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root ([AGENTS.md](../AGENTS.md), "Versioning"). To update, read every entry **newer than that version**, apply each item under **Breaking** (each one says what to do), take what you want from **Added**, then write the new version into the file. `node styles/check-version.mjs <app-folder>` prints exactly those entries.
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
+
+## [4.0.0] - 2026-11-02
+
+Components now follow Tailwind Catalyst's conventions while keeping this system's look (STYLES.md "Component conventions (after Catalyst)", AGENTS.md "Components"): one element per component, `data-slot` composition, `className` merged last with `cx`, one `Link` seam, variant colors as CSS variables, one focus ring, `TouchTarget`, split `variant`/`size`. Hover and focus stay native CSS (no Headless UI), so nothing needs script.
+
+### Breaking
+
+- **Tones are `neutral | accent | success | warning | danger` everywhere** (`TONES`). `Chip`'s `active` is now `accent`, `Delta`'s `muted` is now `neutral`. Do: replace `tone="active"` with `tone="accent"` and `tone="muted"` with `tone="neutral"`.
+- **`glow` is a tone name or empty, never a boolean** (components and `data-glow`). Do: replace `glow` / `glow={true}` with `glow="accent"` (or the tone the halo should carry) and `data-glow=""` with `data-glow="accent"`.
+- **`Button` splits `variant` and `size`.** Variants are `primary | secondary | danger | ghost | link | icon`; sizes are `md` (default) and `sm`. The `small` variant is gone, and every variant is at least `--control-h` (28px) tall. Do: replace `variant="small"` with `size="sm"` (secondary is the default variant); give icon-only buttons `variant="icon"` and an `aria-label`; pass `href` to get a link instead of wrapping a button in `<a>`.
+- **`--ease-out` is renamed `--ease-enter`**, so Tailwind's `ease-out` keeps its standard curve. Do: replace `var(--ease-out)` with `var(--ease-enter)`.
+- **Tailwind's default `--radius-*`, `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*` and `--text-shadow-*` scales are reset**; only the system's radii (`rounded-sm`, `rounded-ctl`, `rounded-card`, `rounded-bubble`, `rounded-full`) and hard shadows (`shadow-edge`, `shadow-edge-up`) exist. Do: replace `rounded`, `rounded-md`, `rounded-lg`, `shadow`, `shadow-md` and similar with the system's names.
+- **`--brand-haze` moves into the themes** and its light value is now `#5b6270` (4.5:1 on `--bg`, `--surface` and `--surface-2`). Do: a custom theme must define `--brand-haze` in both modes (see `themes/_template.css`); remove any override of it from `tokens.css`.
+- **`Mono` and the `<m>` tag render a `<span dir="ltr">`**, not `<code>`. Do: update selectors and tests that look for `code` inside messages or `Mono`.
+- **Counts, ages and percentiles in messages are wrapped in `<m>`**, and those messages render with `rich()`. Do: render `usage.tokens`, `usage.session`, `devops.reviewCount`, `devops.reviewMeta`, `live.stat.latency`, `range.lastHours`, `version.label` and `html.failureBody` with `rich()`; `npm test` reports any `t()` left on a tagged message.
+- **Catalog keys renamed or merged.** `live.error.body` and `live.error.hint` are one plural message, `live.error.detail`; `devops.incident` is `devops.incidentSummary` (with `{{title}}`); `devops.window` is replaced by the plural `range.lastHours`; `live.schema` and `live.schemaMismatch` take an already tagged version (`version.label`). Do: update the keys you copied, and run `npm test`.
+- **`DataCard` takes `status`** (the chip's text) instead of `state`. Do: rename the prop.
+- **`Composer` is a form**: it takes `action` (required for HTML first), `method` (default `post`) and `name` (default `message`) and sends without script; the send button is never disabled in the server HTML. Do: pass the endpoint as `action` and handle the POST on the server.
+- **`Notice` (utility) has a border, a radius and a `--rail` edge**; `ErrorNotice` (conversational) takes a `tone` prop instead of a class override. Do: remove class overrides that drew these.
+- **Field spacing lives in `tokens.css` under `[data-slot]`** (label to control 6px, label to description 2px, control to description or error 6px, field group 16px). Do: build fields from `Field`, `Label`, `Description`, `ErrorMessage`, `Input`, `Select`, `Textarea`, `Fieldset`, `Legend` and `FieldGroup`, or mark plain HTML with the same `data-slot` values, and remove margins between those parts.
+
+### Added
+
+- `common/examples.jsx`: `cx`, `focusRing` (and `peerFocusRing`), `control`, `TouchTarget`, `Link`, `TONES`, `LOAD_MARKS` and `loadTone(ratio)`, `Heading` and `Subheading` (with `level`), `panelHeader`, and the field family. Every component takes `className` (appended last) and spreads other props.
+- Tokens: `--control-h` (28px), `--rail` (3px), `--rail-strong` (4px), `--opacity-stale`, `--hatch`, `--meter-cap`, `shadow-edge-up`. Write a rail as `border-s-(length:--rail)`; a bare variable after `border-s-` is read as a color.
+- `AppShell` and `ChatHeader` take `homeHref`; `ChatHeader` takes `menu` (a native `<details>` menu, used for Preferences on phones); `ErrorBlock`, `Panel` and `LedgerCard` take `level`.
+- `Preferences` is a POST form that works without script (an Apply button shows until script runs); the pseudo-locale is offered only in development.
+- i18n core: `format.timestamp` (24-hour technical times), `format.list`, `format.relative`, `format.date`, `format.compare`; `react.jsx` has a server snapshot for rendering on the server.
+- Catalog keys: `noscript.notice`, `value.none`, `version.label`, `composer.label`, `prefs.apply`, `filter.*`, `range.lastHours`, `action.retrying`, `live.stat.capacity`, `html.*` for the plain-HTML page. pt-BR has the CLDR `_many` form for every plural.
+- `npm test` at the root (`package.json`, `styles/checks/`): catalog parity and plurals, placeholders and tags, keys used by components, physical utilities, Unicode icons, black and white utilities, hex colors in JSX, tone names, the theme contrast check and the version check. `check-version.mjs` prints Breaking items first and requires "Do:" on each.
+
+### Changed
+
+- Tables set `scope="col"` and wrap cell values in `bdi`, so Arabic cells line up with their headers.
+- Technical times (log lines, events, trades) use `format.timestamp`; times people read use `format.time`.
+- The conversational send button is 48px wide with every pointer; header icons are 16px.
+- `.work-area[data-ready]` resets `place-items`, so a live function fills its area.
+- Docs: STYLES.md "Component conventions (after Catalyst)", AGENTS.md "Components", and the drift between docs and code fixed (title size, meter height, tints, focus offsets, brand values).
 
 ## [3.1.0] - 2026-11-01
 
@@ -69,7 +107,7 @@ Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends 
 - **Buttons are lighter**: `px-3 py-1` (outline buttons `px-2.5 py-1`), secondary hover goes to `--border-strong` (was `--accent`), the composer field is card-radius with a square send button, header icon buttons are squares. Do: replace copies of the old classes.
 - **Technical text must be monospaced** (new rule). Do: set ids, numbers, hosts, paths, times and codes in `font-mono` (`Mono`, `mono` table columns, `<m>` in catalog messages).
 - **Catalog keys removed** with the old demos (`card.state.fight`, `table.damage`, `chat.user1`, `chat.assistant1`, `error.gameFolder`, `notice.versionMismatch`, …). Do: replace with your own keys.
-- **`DataCard` takes `columns` and `rows`** instead of fixed game columns.
+- **`DataCard` takes `columns` and `rows`** instead of fixed game columns. Do: pass `columns` (key, label, alignment) and `rows` (objects with an `id` and one field per column key) where the card listed game data.
 
 ### Added
 

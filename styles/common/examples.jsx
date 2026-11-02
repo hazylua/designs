@@ -6,8 +6,8 @@
 // Component conventions (after Tailwind Catalyst, keeping this system's look):
 // - One element per component. Every component accepts `className`, appended last on its outermost element through `cx`,
 //   and spreads the remaining props (`...props`) on that element.
-// - Composition with `data-slot` (`control`, `label`, `description`, `error`, `legend`, `icon`): the parent spaces its
-//   children with `[&>[data-slot=…]+[data-slot=…]]:mt-*` selectors; children carry no margins of their own.
+// - Composition with `data-slot` (`control`, `label`, `description`, `error`, `legend`, `field-group`, `icon`): the
+//   spacing between siblings is one set of rules in tokens.css; children carry no margins of their own.
 // - Tones are `TONES`, everywhere. `glow` is a tone string or empty, never a boolean.
 // - Hover and focus are native pseudo-classes (`hover:`, `focus-visible:`), not Headless UI's `data-hover`/`data-focus`:
 //   HTML first means no state may need script. App state uses `aria-*` and `data-*` attributes.
@@ -80,13 +80,13 @@ export function Link({ className, ...props }) {
 /** Page or dialog title. `level` picks the element (h1–h6); the look stays the same. */
 export function Heading({ level = 1, className, ...props }) {
   const Tag = `h${level}`;
-  return <Tag {...props} className={cx("text-title font-semibold text-fg", className)} />;
+  return <Tag {...props} className={cx("m-0 text-title font-semibold", className)} />;
 }
 
 /** Section title (panels, groups). `level` picks the element (h2 by default). */
 export function Subheading({ level = 2, className, ...props }) {
   const Tag = `h${level}`;
-  return <Tag {...props} className={cx("text-body font-semibold text-fg", className)} />;
+  return <Tag {...props} className={cx("m-0 text-body font-semibold", className)} />;
 }
 
 /**
@@ -353,7 +353,7 @@ export function Table({ columns, rows, rowKey = "id", compact = false, className
 /* ------------------------------------------------------------------ Fields */
 // Catalyst-style composition, one element each, no dependency. Field gives its label, description, error and control linked ids
 // through context (Catalyst gets this from Headless UI), so `for` and `aria-describedby` work in server-rendered HTML with no script.
-// The parent spaces its children through `data-slot`; children carry no margins.
+// The parent spaces its children through `data-slot`: the sibling rules live once, in tokens.css, so plain HTML gets them too.
 
 const FieldContext = createContext(null);
 
@@ -367,7 +367,6 @@ export function Fieldset({ className, ...props }) {
       {...props}
       className={cx(
         "m-0 min-w-0 border-0 p-0",
-        "[&>[data-slot=legend]+[data-slot=description]]:mt-1 [&>*+[data-slot=control]]:mt-4",
         className,
       )}
     />
@@ -380,7 +379,7 @@ export function Legend({ className, ...props }) {
 
 /** Stacks fields with one shared gap. */
 export function FieldGroup({ className, ...props }) {
-  return <div data-slot="control" {...props} className={cx("grid gap-4", className)} />;
+  return <div data-slot="field-group" {...props} className={className} />;
 }
 
 const isSlot = (children, type) => Children.toArray(children).some((c) => isValidElement(c) && c.type === type);
@@ -409,9 +408,6 @@ export function Field({ disabled = false, className, children, ...props }) {
         {...props}
         className={cx(
           "grid min-w-0",
-          "[&>[data-slot=label]+[data-slot=control]]:mt-1.5 [&>[data-slot=label]+[data-slot=description]]:mt-0.5",
-          "[&>[data-slot=description]+[data-slot=control]]:mt-1.5 [&>[data-slot=control]+[data-slot=description]]:mt-1.5",
-          "[&>[data-slot=control]+[data-slot=error]]:mt-1.5 [&>[data-slot=description]+[data-slot=error]]:mt-1",
           className,
         )}
       >

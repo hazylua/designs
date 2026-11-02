@@ -7,7 +7,7 @@
 // Surfaces: the conversation sits on `surface`; the header and the message field are bands on `bg` with a hard edge shadow,
 // so they never blend into the page behind them. Every band and the conversation share one 16px side gutter (`px-4`).
 import { useId, useState } from "react";
-import { Brand, Chip, Heading, Icon, TouchTarget, cx, focusRing } from "../common/examples.jsx";
+import { Brand, Chip, Icon, TouchTarget, cx, focusRing } from "../common/examples.jsx";
 import { useI18n } from "../i18n/react.jsx";
 
 /** Square 40px icon button of the header: muted glyph, quiet hover, the shared focus ring, a 40px+ target on touch. */
@@ -28,14 +28,14 @@ export function ChatHeader({ brand, homeHref, title, tag, menu, onMenu, onNew, c
   const { t } = useI18n();
   return (
     <header
-      className={cx("relative z-10 flex h-14 items-center justify-between gap-2 border-b border-border bg-bg px-4 shadow-edge", className)}
       {...props}
+      className={cx("relative z-10 flex h-14 items-center justify-between gap-2 border-b border-border bg-bg px-4 shadow-edge", className)}
     >
       {menu ? (
         <details className="relative">
           <summary aria-label={t("chat.menu")} className={cx(iconButton, "list-none [&::-webkit-details-marker]:hidden")}>
             <TouchTarget />
-            <Icon name="menu" size={20} />
+            <Icon name="menu" size={16} />
           </summary>
           <div className="absolute top-full start-0 z-20 mt-1 grid w-max max-w-[calc(100vw-2rem)] gap-3 rounded-card border border-border bg-surface p-3 shadow-pop">
             {menu}
@@ -44,7 +44,7 @@ export function ChatHeader({ brand, homeHref, title, tag, menu, onMenu, onNew, c
       ) : (
         <button type="button" aria-label={t("chat.menu")} onClick={onMenu} className={iconButton}>
           <TouchTarget />
-          <Icon name="menu" size={20} />
+          <Icon name="menu" size={16} />
         </button>
       )}
       <div className="grid min-w-0 justify-items-center gap-0.5">
@@ -56,7 +56,7 @@ export function ChatHeader({ brand, homeHref, title, tag, menu, onMenu, onNew, c
       </div>
       <button type="button" aria-label={t("chat.new")} onClick={onNew} className={iconButton}>
         <TouchTarget />
-        <Icon name="newChat" size={20} />
+        <Icon name="newChat" size={16} />
       </button>
     </header>
   );
@@ -119,16 +119,15 @@ export const leader =
  * `level` is the heading level of `source` in the page's outline (2 under the page's h1).
  */
 export function LedgerCard({ tone = "accent", level = 2, source, children, rows, total, action, className, ...props }) {
+  const Tag = `h${level}`;
   return (
     <section
-      className={cx("animate-enter overflow-hidden rounded-card border border-dotted border-border-strong bg-transparent", className)}
       {...props}
+      className={cx("animate-enter overflow-hidden rounded-card border border-dotted border-border-strong bg-transparent", className)}
     >
       <div aria-hidden className={cx("h-1", solid[tone])} />
       <div className="grid gap-3 p-3">
-        <Heading level={level} className="text-prose font-semibold">
-          {source}
-        </Heading>
+        <Tag className="m-0 text-prose font-semibold">{source}</Tag>
         <p className="m-0 text-small text-muted">{children}</p>
         <dl className="m-0 grid gap-1.5 border-t border-dashed border-border-strong pt-3 text-small">
           {rows.map(([k, v]) => (
@@ -224,8 +223,8 @@ export function ErrorNotice({ tone = "danger", children, onRetry, onClose, class
 export function SessionCounter({ children, className, ...props }) {
   return (
     <p
-      className={cx("m-0 mx-auto flex w-fit items-center gap-2 rounded-ctl bg-surface-2 px-2 py-0.5 text-small text-muted", className)}
       {...props}
+      className={cx("m-0 mx-auto flex w-fit items-center gap-2 rounded-ctl bg-surface-2 px-2 py-0.5 text-small text-muted", className)}
     >
       <Icon name="stack" size={16} />
       {children}
@@ -235,7 +234,7 @@ export function SessionCounter({ children, className, ...props }) {
 
 /**
  * Message field band: one bordered field on a `bg` band with a hairline and an upward edge shadow above. The send button is not a
- * separate object inside the field: it is its end cap, 48px wide (56px on touch), full height, divided from the input by a single
+ * separate object inside the field: it is its end cap, 48px wide with every pointer (already past the 40px touch target), full height, divided from the input by a single
  * rule and sharing the field's rounded corners, so field and button read as one control.
  * HTML first: it is a real `<form method="post" action>` with a named, required field, so it sends without script; script
  * enhances it (`onSend`) and stays on the page. The label (`composer.label`) is separate from the placeholder, visually hidden.
@@ -280,7 +279,7 @@ export function Composer({ action, method = "post", name = "message", placeholde
           disabled={sending}
           aria-label={sending ? t("composer.sending") : t("composer.send")}
           className={cx(
-            "grid w-12 shrink-0 cursor-pointer place-items-center rounded-e-[calc(var(--radius-card)-1px)] border-s border-border-strong bg-accent text-accent-fg transition-colors pointer-coarse:w-14",
+            "grid w-12 shrink-0 cursor-pointer place-items-center rounded-e-[calc(var(--radius-card)-1px)] border-s border-border-strong bg-accent text-accent-fg transition-colors",
             "enabled:hover:bg-accent-hover disabled:cursor-default disabled:bg-surface-2 disabled:text-muted",
             "group-has-[input:invalid]:bg-surface-2 group-has-[input:invalid]:text-muted group-has-[input:invalid]:hover:bg-surface-2",
             focusRing,

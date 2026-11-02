@@ -24,7 +24,7 @@
  */
 :root {
   /* The design system version (MAJOR.MINOR.PATCH, same as styles/VERSION). An app can read it to log which version it is running. */
-  --ds-version: "3.1.0";
+  --ds-version: "4.0.0";
   color-scheme: light dark;
   --scrim: rgb(0 0 0 / 0.45);
   --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.1);
@@ -32,7 +32,7 @@
   --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.16);
 
   /*
-   * Sizes shared by components, used as arbitrary values: h-(--control-h), border-s-(--rail), opacity-(--opacity-stale).
+   * Sizes shared by components, used as arbitrary values: h-(--control-h), border-s-(length:--rail) (a bare variable after border-s- is read as a color), opacity-(--opacity-stale).
    *   --control-h      height of every control (button, input, select, segmented); pointer-coarse targets grow past it.
    *   --rail           the inline-start rail of a notice or the current nav item; --rail-strong for an error.
    *   --opacity-stale  last values kept on screen after the data stopped arriving (70%: main text stays above 4.5:1).
@@ -180,6 +180,7 @@
 
   .work-area[data-ready] {
     display: block;
+    place-items: normal;
     padding: 0;
     background-image: none;
   }

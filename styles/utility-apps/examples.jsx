@@ -5,7 +5,7 @@
 // Component conventions (after Catalyst): every component takes `className`, appended last on its outermost element through `cx`,
 // pulls out its own props and spreads the rest (`...props`). Hover and focus are native pseudo-classes, not script-set attributes,
 // so everything works with scripting disabled; app state rides on `aria-*` attributes (`aria-current`, `aria-busy`).
-import { Brand, Chip, Heading, Icon, Link, Mono, Table, TouchTarget, control, cx, focusRing, panelHeader } from "../common/examples.jsx";
+import { Brand, Chip, Icon, Link, Mono, Subheading, Table, TouchTarget, control, cx, focusRing, panelHeader } from "../common/examples.jsx";
 import { useI18n } from "../i18n/react.jsx";
 
 /*
@@ -116,8 +116,8 @@ export function Notice({ tone = "warning", className, ...props }) {
   return (
     <p
       role="status"
-      className={cx("m-0 rounded-ctl border border-border border-s-(length:--rail) px-3 py-2 text-fg", rails[tone], noticeTints[tone], className)}
       {...props}
+      className={cx("m-0 rounded-ctl border border-border border-s-(length:--rail) px-3 py-2 text-fg", rails[tone], noticeTints[tone], className)}
     />
   );
 }
@@ -132,13 +132,13 @@ export function ErrorBlock({ title, level = 2, children, detail, onRetry, onClos
   return (
     <section
       role="alert"
-      className={cx("grid gap-2 rounded-ctl border border-danger border-s-(length:--rail-strong) bg-surface p-3", className)}
       {...props}
+      className={cx("grid gap-2 rounded-ctl border border-danger border-s-(length:--rail-strong) bg-surface p-3", className)}
     >
       <div className="flex items-start justify-between gap-3">
-        <Heading level={level} className="text-body font-semibold text-danger">
+        <Subheading level={level} className="text-danger">
           {title}
-        </Heading>
+        </Subheading>
         {onClose && (
           <Button variant="icon" onClick={onClose} aria-label={t("action.closeError")}>
             <Icon name="close" size={16} />
@@ -185,8 +185,8 @@ export function Connection({ state, className, ...props }) {
 export function DataCard({ title, status, tone = "success", columns, rows, className, ...props }) {
   return (
     <article
-      className={cx("animate-enter overflow-hidden rounded-ctl border border-border border-s-(length:--rail) bg-surface", rails[tone], className)}
       {...props}
+      className={cx("animate-enter overflow-hidden rounded-ctl border border-border border-s-(length:--rail) bg-surface", rails[tone], className)}
     >
       <header className={panelHeader}>
         <h2 className="min-w-0 truncate text-body font-semibold" title={typeof title === "string" ? title : undefined}>
@@ -244,9 +244,7 @@ export function AppShell({ brand, homeHref = "/", title, actions, status, childr
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <Brand name={brand} href={homeHref} className="text-title" />
           <span aria-hidden className="h-4 w-px bg-border-strong" />
-          <Heading level={1} className="text-body font-semibold">
-            {title}
-          </Heading>
+          <Subheading level={1}>{title}</Subheading>
         </div>
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
       </header>
