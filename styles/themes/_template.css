@@ -1,15 +1,21 @@
 /*
- * Template for a new theme. It is not imported.
- * 1. Copy it to themes/<name>.css and replace <name> below (3 places).
- * 2. Fill in the 14 colors in both modes (hex, #rrggbb).
- * 3. Add `@import "./themes/<name>.css";` at the top of tokens.css and a row to the themes table in README.md.
- * 4. Run `node styles/themes/check.mjs` and fix whatever it reports.
+ * Template for a new theme. It is not imported (files that start with "_" are skipped by check.mjs).
  * A theme defines color only. If it must, it may override another token (radius, font) inside the first block.
  * Nothing in a theme may depend on a language.
+ *
+ * Adding a theme takes every step below; a theme missing any of them is incomplete.
+ * 1. Theme file: copy this file to themes/<id>.css (<id> is lowercase, e.g. "harbor") and replace <id> below (3 places).
+ * 2. Colors: fill in the 15 colors in all three blocks (hex, #rrggbb). The two dark blocks hold identical values.
+ * 3. Import: add `@import "./themes/<id>.css";` at the top of tokens.css, under the neutral import.
+ * 4. Catalog: add a `theme.<id>` key (the palette's display name) to every hand-written locale in i18n/messages.js
+ *    (en, pt-BR, ar), so the picker can name it. The en-XA pseudo-locale is generated from en and needs no edit.
+ * 5. Picker: add "<id>" to the `themes` array in common/examples.jsx. With two or more entries the theme picker appears.
+ * 6. Docs: add the theme to the themes list in styles/README.md ("Themes").
+ * 7. Check: run `node styles/themes/check.mjs` and fix whatever it reports (contrast, missing colors, unequal dark blocks).
  */
 
 /* Light */
-:root[data-theme="<name>"] {
+:root[data-theme="<id>"] {
   --bg: #;
   --surface: #;
   --surface-2: #;
@@ -24,16 +30,20 @@
   --warning: #;
   --danger: #;
   --focus: #;
+  /* The wordmark's "hazy" and "://": a neutral gray, at least 4.5:1 on --bg, --surface and --surface-2. */
+  --brand-haze: #;
 }
 
 /* Dark, from the system */
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="<name>"]:not([data-mode="light"]) {
-    /* the same 14 variables, in dark */
+  :root[data-theme="<id>"]:not([data-mode="light"]) {
+    /* the same 15 variables, in dark */
+    --brand-haze: #d1d5db;
   }
 }
 
-/* Dark, pinned by the user */
-:root[data-theme="<name>"][data-mode="dark"] {
-  /* the same 14 variables, in dark */
+/* Dark, pinned by the user (identical to the block above) */
+:root[data-theme="<id>"][data-mode="dark"] {
+  /* the same 15 variables, in dark */
+  --brand-haze: #d1d5db;
 }

@@ -4,6 +4,9 @@
  * Applies when <html> has no `data-theme` or has data-theme="neutral".
  * Mode: without `data-mode` it follows the system; data-mode="light" | "dark" pins it.
  * Surfaces are three clearly separated steps (--bg, --surface, --surface-2): a band never blends into the content next to it.
+ * --brand-haze is the gray of "hazy" and "://" in the wordmark: #d1d5db in dark; in light a darker gray that keeps 4.5:1 on
+ * --bg and --surface-2 (#d1d5db would vanish there).
+ * The two dark blocks are identical (check.mjs enforces it): one applies when the system is dark, the other when the user pins dark.
  */
 
 /* Light */
@@ -23,6 +26,7 @@
   --warning: #835a00;
   --danger: #b3261e;
   --focus: #111111;
+  --brand-haze: #5b6270;
 }
 
 /* Dark, from the system */
@@ -43,6 +47,7 @@
     --warning: #e0b24d;
     --danger: #f0807a;
     --focus: #f5f5f5;
+  --brand-haze: #d1d5db;
   }
 }
 
@@ -63,4 +68,5 @@
   --warning: #e0b24d;
   --danger: #f0807a;
   --focus: #f5f5f5;
+  --brand-haze: #d1d5db;
 }
