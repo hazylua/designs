@@ -9,7 +9,7 @@
 // Text rules: UI text (labels, headings, states, sentences) comes from the catalog; data (host names, tickers, commit
 // messages, log lines, people) is shown as it is. Technical text is mono. Numbers, times and money go through `format`.
 import { useEffect, useMemo, useState } from "react";
-import { Chip, Delta, Mono, Meter, Panel, Preferences, Stat, Table } from "../common/examples.jsx";
+import { Chip, Delta, Mono, Meter, Panel, Preferences, Stat, Table, cx, loadTone } from "../common/examples.jsx";
 import { I18nProvider, useI18n } from "../i18n/react.jsx";
 import { AppShell, Button, Connection, ErrorBlock, Empty, NavItem, Notice } from "./examples.jsx";
 import { createDemoSocket, createLiveSocket, isStale } from "./live-socket.js";
@@ -34,10 +34,27 @@ function seeded(seed) {
   };
 }
 
+/** Threshold ticks drawn on every load bar; they match the steps of `loadTone` (warning, then danger). */
+const LOAD_MARKS = [0.75, 0.9];
+
+/**
+ * A proportion bar with its number beside it, for a table cell: the number is the data, the bar is a hint. Every bar in a table
+ * has the same width (`w-16`), so bars in neighbouring rows and tables compare at a glance. `tone` defaults to the load tone.
+ */
+function CellBar({ value, max = 1, label, tone = loadTone(value / max), marks = LOAD_MARKS, children }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="inline-block w-16 shrink-0"><Meter value={value} max={max} label={label} tone={tone} marks={marks} /></span>
+      {children}
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ LiveStream */
 
 const ENDPOINT = "ws://127.0.0.1:7421/telemetry";
 const SCHEMA_EXPECTED = 3;
+const QUEUE_CAPACITY = 64;
 
 /** What the program sends, one JSON frame per second. In a real app this arrives over the socket. */
 function frameFactory() {
@@ -90,7 +107,7 @@ function useLiveSocket(url, WebSocketImpl, attempt) {
 }
 
 const levelTone = { info: "neutral", warn: "warning", error: "danger" };
-const threadTone = { running: "active", waiting: "neutral", blocked: "warning" };
+const threadTone = { running: "accent", waiting: "neutral", blocked: "warning" };
 
 export function LiveStream() {
   const { t, rich, format } = useI18n();
@@ -108,7 +125,9 @@ export function LiveStream() {
 
   const shown = paused ? frozen : log;
   const seconds = lastAt === null ? 0 : Math.round((now - lastAt) / 1000);
-  const cpuTone = (v) => (v > 0.9 ? "danger" : v > 0.75 ? "warning" : "accent");
+  const none = t("value.none");
+  // "v4", localized, with its own <m> tag; the messages that embed it leave that placeholder untagged, so tags never nest.
+  const version = (v) => t("version.label", { v });
 
   return (
     <AppShell
@@ -117,35 +136,47 @@ export function LiveStream() {
       actions={
         <>
           <Connection state={state} />
-          <Button variant="small" onClick={() => Socket.dropAll()}>{t("live.simulateDrop")}</Button>
+          <Button size="sm" onClick={() => Socket.dropAll()}>{t("live.simulateDrop")}</Button>
           <Preferences />
         </>
       }
       status={
         <>
           <span>{rich("live.endpoint", { url: ENDPOINT })}</span>
-          <span>{rich("live.schema", { version: frame ? `v${frame.v}` : "–" })}</span>
+          <span>{rich("live.schema", { version: frame ? version(frame.v) : none })}</span>
           <span>{lastAt === null ? t("live.noMessage") : rich("live.lastMessage", { time: format.time(new Date(lastAt)) })}</span>
         </>
       }
     >
       {state === "reconnecting" && !closed && (
-        <ErrorBlock title={t("live.error.title")} detail={ENDPOINT} onRetry={() => setAttempt((n) => n + 1)} onClose={() => setClosed(true)}>
-          {t("live.error.body", { count: seconds })} {t("live.error.hint")}
+        <ErrorBlock level={2} title={t("live.error.title")} detail={ENDPOINT} onRetry={() => setAttempt((n) => n + 1)} onClose={() => setClosed(true)}>
+          {rich("live.error.detail", { count: seconds })}
         </ErrorBlock>
       )}
-      {frame && frame.v !== SCHEMA_EXPECTED && <Notice>{rich("live.schemaMismatch", { remote: `v${frame.v}`, local: `v${SCHEMA_EXPECTED}` })}</Notice>}
+      {frame && frame.v !== SCHEMA_EXPECTED && <Notice>{rich("live.schemaMismatch", { remote: version(frame.v), local: version(SCHEMA_EXPECTED) })}</Notice>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat stale={stale} label={t("live.stat.rate")} value={frame ? format.number(frame.rate) : "–"} />
-        <Stat stale={stale} label={t("live.stat.latency")} value={frame ? format.unit(frame.p95, "millisecond") : "–"} />
-        <Stat stale={stale} label={t("live.stat.dropped")} value={frame ? format.number(frame.dropped) : "–"} />
-        <Stat stale={stale} label={t("live.stat.queue")} value={frame ? format.number(frame.queue) : "–"} />
+        {/* The halo marks the one figure that is live; it goes the moment the data stops being current. */}
+        <Stat stale={stale} glow={stale ? "" : "accent"} label={t("live.stat.rate")} value={frame ? format.number(frame.rate) : none} />
+        <Stat stale={stale} label={rich("live.stat.latency")} value={frame ? format.unit(frame.p95, "millisecond") : none} />
+        <Stat stale={stale} label={t("live.stat.dropped")} value={frame ? format.number(frame.dropped) : none} />
+        <Stat stale={stale} label={t("live.stat.queue")} value={frame ? format.number(frame.queue) : none}>
+          {frame && (
+            <Meter
+              value={frame.queue}
+              max={QUEUE_CAPACITY}
+              tone={loadTone(frame.queue / QUEUE_CAPACITY)}
+              marks={LOAD_MARKS}
+              caption={t("live.stat.capacity")}
+              display={format.percent(frame.queue / QUEUE_CAPACITY, 0)}
+            />
+          )}
+        </Stat>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Panel title={t("live.threads")} flush>
-          <div className={stale ? "opacity-70" : ""}>
+          <div className={cx(stale && "opacity-(--opacity-stale)")}>
             <Table
               compact
               columns={[
@@ -157,12 +188,7 @@ export function LiveStream() {
               rows={(frame?.threads ?? []).map((th) => ({
                 id: th.id,
                 state: <Chip tone={threadTone[th.state]}>{t(`thread.${th.state}`)}</Chip>,
-                cpu: (
-                  <span className="inline-flex items-center justify-end gap-2">
-                    <span className="w-12"><Meter value={th.cpu} label={t("table.cpu")} tone={cpuTone(th.cpu)} /></span>
-                    {format.percent(th.cpu, 0)}
-                  </span>
-                ),
+                cpu: <CellBar value={th.cpu} label={t("table.cpu")}>{format.percent(th.cpu, 0)}</CellBar>,
                 heap: format.unit(th.heap, "megabyte"),
               }))}
             />
@@ -175,7 +201,7 @@ export function LiveStream() {
           actions={
             <>
               <Button
-                variant="small"
+                size="sm"
                 onClick={() => {
                   setFrozen(log);
                   setPaused((p) => !p);
@@ -183,7 +209,7 @@ export function LiveStream() {
               >
                 {paused ? t("live.resume") : t("live.pause")}
               </Button>
-              <Button variant="small" onClick={clearLog}>{t("live.clear")}</Button>
+              <Button size="sm" onClick={clearLog}>{t("live.clear")}</Button>
             </>
           }
         >
@@ -221,7 +247,7 @@ const pipelines = [
   { id: "p4", repo: "search-indexer", branch: "fix/backfill-lag", stage: "build", status: "queued", seconds: 0, sha: "e0d54a8" },
   { id: "p5", repo: "notifications", branch: "main", stage: "deploy", status: "passed", seconds: 238, sha: "5a9c2f1" },
 ];
-const pipelineTone = { running: "active", failed: "danger", passed: "success", queued: "neutral" };
+const pipelineTone = { running: "accent", failed: "danger", passed: "success", queued: "neutral" };
 const environments = [
   { id: "prod", name: "production", version: "2024.11.3", at: new Date("2026-11-01T09:14:40"), state: "healthy" },
   { id: "stage", name: "staging", version: "2024.11.4-rc1", at: new Date("2026-11-01T11:02:05"), state: "healthy" },
@@ -237,6 +263,17 @@ const reviews = [
 export function DevOps() {
   const { t, rich, format } = useI18n();
   const [selected, setSelected] = useState("r1");
+  // Re-running a failed pipeline: the button is `loading` only while the (simulated) request runs, then the row is running again.
+  const [retrying, setRetrying] = useState(null);
+  const [rerun, setRerun] = useState({});
+  useEffect(() => {
+    if (!retrying) return;
+    const id = setTimeout(() => {
+      setRerun((r) => ({ ...r, [retrying]: true }));
+      setRetrying(null);
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [retrying]);
   return (
     <AppShell
       brand="deploys"
@@ -244,14 +281,13 @@ export function DevOps() {
       actions={<Preferences />}
       status={
         <>
-          <span>{t("devops.window")}</span>
+          <span>{rich("range.lastHours", { count: 24 })}</span>
           <span>{rich("devops.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>
         </>
       }
     >
-      <Notice tone="danger">
-        {rich("devops.incident", { id: "INC-2041" })} <span dir="auto">Elevated 5xx on payments-gateway</span>
-      </Notice>
+      {/* The title is data, not catalog text: FSI...PDI isolate it so its direction never reorders the sentence around it. */}
+      <Notice tone="danger">{rich("devops.incidentSummary", { id: "INC-2041", title: "\u2068Elevated 5xx on payments-gateway\u2069" })}</Notice>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("devops.stat.deploys")} value={format.number(14)} delta={<Delta direction="up" label={t("delta.up")}>{format.signed(3, 0)}</Delta>} />
@@ -271,14 +307,27 @@ export function DevOps() {
               { key: "duration", label: t("table.duration"), numeric: true },
               { key: "sha", label: t("table.commit"), mono: true },
             ]}
-            rows={pipelines.map((p) => ({
-              id: p.id,
-              repo: p.repo,
-              branch: p.branch,
-              status: <Chip tone={pipelineTone[p.status]}>{t(`pipeline.${p.status}`)}</Chip>,
-              duration: p.seconds ? format.unit(Math.round(p.seconds / 60), "minute") : "–",
-              sha: p.sha,
-            }))}
+            rows={pipelines.map((p) => {
+              const status = rerun[p.id] ? "running" : p.status;
+              const busy = retrying === p.id;
+              return {
+                id: p.id,
+                repo: p.repo,
+                branch: p.branch,
+                status: (
+                  <span className="inline-flex items-center gap-2">
+                    <Chip tone={pipelineTone[status]}>{t(`pipeline.${status}`)}</Chip>
+                    {status === "failed" && (
+                      <Button size="sm" loading={busy} disabled={retrying !== null} onClick={() => setRetrying(p.id)}>
+                        {busy ? t("action.retrying") : t("action.retry")}
+                      </Button>
+                    )}
+                  </span>
+                ),
+                duration: p.seconds ? format.unit(Math.round(p.seconds / 60), "minute") : t("value.none"),
+                sha: p.sha,
+              };
+            })}
           />
         </Panel>
 
@@ -302,7 +351,7 @@ export function DevOps() {
             />
           </Panel>
 
-          <Panel title={t("devops.reviews")} actions={<Chip>{t("devops.reviewCount", { count: reviews.length })}</Chip>}>
+          <Panel title={t("devops.reviews")} actions={<Chip>{rich("devops.reviewCount", { count: reviews.length })}</Chip>}>
             <div className="grid gap-0.5">
               {reviews.map((r) => (
                 <NavItem
@@ -310,7 +359,7 @@ export function DevOps() {
                   current={selected === r.id}
                   onClick={() => setSelected(r.id)}
                   name={<span dir="auto">{r.title}</span>}
-                  meta={t("devops.reviewMeta", { author: r.author, age: format.unit(r.hours, "hour") })}
+                  meta={rich("devops.reviewMeta", { author: r.author, age: format.unit(r.hours, "hour") })}
                 />
               ))}
             </div>
@@ -323,7 +372,6 @@ export function DevOps() {
 
 /* ------------------------------------------------------------------ Infra */
 
-const loadTone = (v) => (v >= 0.9 ? "danger" : v >= 0.75 ? "warning" : "accent");
 const clusters = [
   { id: "c1", name: "prod-eu-1", region: "eu-west-1", ready: 18, total: 18, cpu: 0.58, mem: 0.71, state: "healthy" },
   { id: "c2", name: "prod-us-1", region: "us-east-1", ready: 21, total: 22, cpu: 0.67, mem: 0.78, state: "degraded" },
@@ -336,14 +384,9 @@ const nodes = [
   { id: "n4", host: "ip-10-0-4-31", role: "worker", cpu: 0.64, mem: 0.74, disk: 0.58 },
 ];
 
-/** A proportion bar with its number beside it: the number is the data, the bar is a hint. */
+/** A load cell: the shared table bar with the percentage beside it. */
 function Load({ value, label, format }) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className="w-16"><Meter value={value} label={label} tone={loadTone(value)} marks={[0.75, 0.9]} /></span>
-      {format.percent(value, 0)}
-    </span>
-  );
+  return <CellBar value={value} label={label}>{format.percent(value, 0)}</CellBar>;
 }
 
 export function Infra() {
@@ -351,10 +394,17 @@ export function Infra() {
   return (
     <AppShell brand="fleet" title={t("infra.title")} actions={<Preferences />} status={<span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t("infra.stat.nodes")} value={t("infra.nodesValue", { ready: 48, total: 52 })} />
-        <Stat label={t("infra.stat.cpu")} value={format.percent(0.61, 0)}><Meter value={0.61} label={t("infra.stat.cpu")} tone={loadTone(0.61)} marks={[0.75, 0.9]} /></Stat>
-        <Stat label={t("infra.stat.memory")} value={format.percent(0.74, 0)}><Meter value={0.74} label={t("infra.stat.memory")} tone={loadTone(0.74)} marks={[0.75, 0.9]} /></Stat>
-        <Stat label={t("infra.stat.storage")} value={format.percent(0.82, 0)}><Meter value={0.82} label={t("infra.stat.storage")} tone={loadTone(0.82)} marks={[0.75, 0.9]} /></Stat>
+        <Stat label={t("infra.stat.nodes")} value={rich("infra.nodesValue", { ready: 48, total: 52 })} />
+        {/* A load figure takes its tone color once it crosses a threshold; the bar under it shares the tone. */}
+        {[
+          ["cpu", 0.61],
+          ["memory", 0.74],
+          ["storage", 0.82],
+        ].map(([key, v]) => (
+          <Stat key={key} label={t(`infra.stat.${key}`)} value={format.percent(v, 0)} tone={loadTone(v)}>
+            <Meter value={v} label={t(`infra.stat.${key}`)} tone={loadTone(v)} marks={LOAD_MARKS} />
+          </Stat>
+        ))}
       </div>
 
       <Panel title={t("infra.clusters")} flush>
@@ -364,15 +414,15 @@ export function Infra() {
             { key: "name", label: t("table.cluster"), mono: true },
             { key: "region", label: t("table.region"), mono: true },
             { key: "nodes", label: t("table.nodes"), numeric: true },
-            { key: "cpu", label: t("table.cpu"), mono: true },
-            { key: "mem", label: t("table.memory"), mono: true },
+            { key: "cpu", label: t("table.cpu"), numeric: true },
+            { key: "mem", label: t("table.memory"), numeric: true },
             { key: "state", label: t("table.state") },
           ]}
           rows={clusters.map((c) => ({
             id: c.id,
             name: c.name,
             region: c.region,
-            nodes: t("infra.nodesValue", { ready: c.ready, total: c.total }),
+            nodes: rich("infra.nodesValue", { ready: c.ready, total: c.total }),
             cpu: <Load value={c.cpu} label={t("table.cpu")} format={format} />,
             mem: <Load value={c.mem} label={t("table.memory")} format={format} />,
             state: <Chip tone={stateTone[c.state]}>{t(`state.${c.state}`)}</Chip>,
@@ -387,9 +437,9 @@ export function Infra() {
             columns={[
               { key: "host", label: t("table.host"), mono: true },
               { key: "role", label: t("table.role"), mono: true },
-              { key: "cpu", label: t("table.cpu"), mono: true },
-              { key: "mem", label: t("table.memory"), mono: true },
-              { key: "disk", label: t("table.disk"), mono: true },
+              { key: "cpu", label: t("table.cpu"), numeric: true },
+              { key: "mem", label: t("table.memory"), numeric: true },
+              { key: "disk", label: t("table.disk"), numeric: true },
             ]}
             rows={nodes.map((n) => ({
               id: n.id,
@@ -402,8 +452,9 @@ export function Infra() {
           />
         </Panel>
 
-        <Panel title={t("infra.alerts")}>
-          <div className="grid gap-2">
+        {/* Notices are surface boxes: they sit in a bg well, never directly on the panel's own surface (same color, no edge). */}
+        <Panel title={t("infra.alerts")} flush>
+          <div className="grid gap-2 bg-bg p-3">
             <Notice tone="danger">{rich("infra.alert.node", { host: "ip-10-0-9-3" })}</Notice>
             <Notice tone="warning">{rich("infra.alert.disk", { host: "ip-10-0-4-17", percent: format.percent(0.91, 0) })}</Notice>
             <Notice tone="warning">{rich("infra.alert.cert", { host: "api.internal", count: 9 })}</Notice>
@@ -478,12 +529,13 @@ export function Market() {
     { key: "size", label: t("table.size"), numeric: true },
     { key: "depth", label: label, numeric: true },
   ];
-  const bookRows = (rows, tone) =>
+  // Depth is a quantity, not a state: both sides use the accent, and the panel title says which side it is.
+  const bookRows = (rows) =>
     rows.map((r) => ({
       id: r.id,
       price: usd(r.price),
       size: format.number(r.size),
-      depth: <span className="inline-block w-16 align-middle"><Meter value={r.total} max={depthMax} label={t("table.depth")} tone={tone} /></span>,
+      depth: <CellBar value={r.total} max={depthMax} label={t("table.depth")} tone="accent" marks={[]} />,
     }));
 
   return (
@@ -528,8 +580,9 @@ export function Market() {
           />
         </Panel>
 
-        <Panel title={sym} actions={<Delta direction={dir} label={t(`delta.${dir}`)}>{format.signedPercent(change / q.open)}</Delta>}>
-          <div className="grid grid-cols-2 gap-3">
+        <Panel title={<Mono>{sym}</Mono>} actions={<Delta direction={dir} label={t(`delta.${dir}`)}>{format.signedPercent(change / q.open)}</Delta>}>
+          {/* Stat tiles are surface boxes: they sit in a bg well, never directly on the panel's own surface (same color, no edge). */}
+          <div className="grid grid-cols-2 gap-3 bg-bg p-3">
             <Stat label={t("table.last")} value={usd(q.last)} />
             <Stat label={t("market.openPrice")} value={usd(q.open)} />
             <Stat label={t("table.volume")} value={format.compact(q.vol)} />
@@ -539,8 +592,8 @@ export function Market() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title={t("market.bids")} flush><Table compact columns={bookColumns(t("table.depth"))} rows={bookRows(bids, "success")} /></Panel>
-        <Panel title={t("market.asks")} flush><Table compact columns={bookColumns(t("table.depth"))} rows={bookRows(asks, "danger")} /></Panel>
+        <Panel title={t("market.bids")} flush><Table compact columns={bookColumns(t("table.depth"))} rows={bookRows(bids)} /></Panel>
+        <Panel title={t("market.asks")} flush><Table compact columns={bookColumns(t("table.depth"))} rows={bookRows(asks)} /></Panel>
         <Panel title={t("market.tape")} flush>
           <Table
             compact
@@ -555,7 +608,8 @@ export function Market() {
               time: format.time(new Date(r.at)),
               price: usd(r.price),
               size: format.number(r.size),
-              side: <Chip tone={r.side === "buy" ? "success" : "danger"}>{t(`side.${r.side}`)}</Chip>,
+              // A side is not a state: buy takes the accent, sell stays neutral, and the word carries the meaning.
+              side: <Chip tone={r.side === "buy" ? "accent" : "neutral"}>{t(`side.${r.side}`)}</Chip>,
             }))}
           />
         </Panel>
