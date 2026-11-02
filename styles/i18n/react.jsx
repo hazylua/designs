@@ -18,20 +18,26 @@ export function I18nProvider({ initialLocale = "en", children }) {
     },
     [i18n],
   );
-  const locale = useSyncExternalStore(subscribe, () => i18n.language);
+  // The same getter is the server snapshot, so server rendering and hydration see the locale the instance was created with.
+  const getLocale = useMemo(() => () => i18n.language, [i18n]);
+  const locale = useSyncExternalStore(subscribe, getLocale, getLocale);
 
   useEffect(() => applyDocumentLocale(i18n), [i18n, locale]);
 
   const value = useMemo(() => {
     const t = (key, values) => i18n.t(key, values);
-    /** Text with <b>…</b> rendered as <strong> and <m>…</m> (technical text) as mono, left-to-right <code>. */
+    /**
+     * Text with <b>…</b> rendered as <strong> and <m>…</m> (technical text) as a mono, left-to-right, isolated <span>:
+     * the same element and classes as `Mono` in common/examples.jsx, so the two always look alike.
+     */
     const rich = (key, values) =>
       createElement(
         Fragment,
         null,
         parseRich(t(key, values)).map((run, i) => {
           if (run.bold) return createElement("strong", { key: i }, run.text);
-          if (run.mono) return createElement("code", { key: i, dir: "ltr", className: "font-mono tabular-nums" }, run.text);
+          if (run.mono)
+            return createElement("span", { key: i, dir: "ltr", className: "font-mono tabular-nums [unicode-bidi:isolate]" }, run.text);
           return run.text;
         }),
       );

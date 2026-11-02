@@ -55,32 +55,50 @@ export function parseRich(text) {
 }
 
 /**
- * Formats for a locale, all from Intl. The pseudo-locale formats like English. Every function takes a raw value and
- * returns display text, so a component never formats by hand:
- *   number(n)          grouping and decimal mark          compact(n)         12.4K, 1.2M
- *   decimal(n, d)      fixed digits (d defaults to 2)     signed(n, d)       +1.25, -0.40 (zero has no sign)
- *   signedPercent(f)   0.0125 -> +1.25%
- *   percent(fraction)  0.054 -> 5.4%                      currency(n, code)  USD 1,234.50 in the locale's own order
- *   unit(n, unit)      12 ms, 3 h, 2.4 GB/s (Intl unit ids) time(date)       14:02:07, 24-hour
+ * Formats for a locale, all from Intl with the active locale (never a fixed one). The pseudo-locale formats like English.
+ * Every function takes a raw value and returns display text, so a component never formats by hand:
+ *   number(n)            grouping and decimal mark              compact(n)          12.4K, 1.2M
+ *   decimal(n, d)        fixed digits (d defaults to 2)         signed(n, d)        +1.25, -0.40 (zero has no sign)
+ *   signedPercent(f)     0.0125 -> +1.25%                       percent(fraction)   0.054 -> 5.4%
+ *   currency(n, code)    $1,234.50 in en, US$ 1.234,50 in pt-BR (the locale picks the symbol and its position)
+ *   unit(n, unit)        12 ms, 3 h, 2.4 GB/s (Intl unit ids)
+ *   time(date)           the locale's own clock: 2:02:07 PM in en, 14:02:07 in pt-BR
+ *   timestamp(date)      technical time, always 24-hour: 14:02:07 (see the note on it below)
+ *   date(value, opts)    Intl.DateTimeFormat options; defaults to { dateStyle: "medium" }: Nov 1, 2026
+ *   relative(n, unit)    yesterday, in 3 hours, 5 minutes ago (numeric: "auto"; unit is "second" ... "year")
+ *   list(items, opts)    a, b, and c; opts are Intl.ListFormat's: { type: "conjunction" | "disjunction" | "unit", style }
+ *   compare(a, b)        locale-aware string order, for sorting: names.sort(format.compare)
  */
 export function createFormat(locale) {
   const l = locale === "en-XA" ? "en" : locale;
-  const nf = (options) => new Intl.NumberFormat(l, options);
-  const number = nf();
-  const compact = nf({ notation: "compact", maximumFractionDigits: 1 });
-  const time = new Intl.DateTimeFormat(l, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  // One formatter per distinct set of options, built on first use: Intl constructors are costly and values change often.
+  const cache = new Map();
+  const memo = (Ctor, options = {}) => {
+    const key = `${Ctor.name}:${JSON.stringify(options)}`;
+    if (!cache.has(key)) cache.set(key, new Ctor(l, options));
+    return cache.get(key);
+  };
+  const nf = (options) => memo(Intl.NumberFormat, options);
+  const fixed = (digits) => ({ minimumFractionDigits: digits, maximumFractionDigits: digits });
   return {
-    number: (n) => number.format(n),
-    compact: (n) => compact.format(n),
-    decimal: (n, digits = 2) => nf({ minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n),
-    signed: (n, digits = 2) => nf({ minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "exceptZero" }).format(n),
-    signedPercent: (fraction, digits = 2) =>
-      nf({ style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "exceptZero" }).format(fraction),
-    percent: (fraction, digits = 1) => nf({ style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(fraction),
-    currency: (n, currency, digits = 2) =>
-      nf({ style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n),
-    unit: (n, unit, digits = 0) =>
-      nf({ style: "unit", unit, unitDisplay: "narrow", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n),
-    time: (date) => time.format(date),
+    number: (n) => nf().format(n),
+    compact: (n) => nf({ notation: "compact", maximumFractionDigits: 1 }).format(n),
+    decimal: (n, digits = 2) => nf(fixed(digits)).format(n),
+    signed: (n, digits = 2) => nf({ ...fixed(digits), signDisplay: "exceptZero" }).format(n),
+    signedPercent: (fraction, digits = 2) => nf({ style: "percent", ...fixed(digits), signDisplay: "exceptZero" }).format(fraction),
+    percent: (fraction, digits = 1) => nf({ style: "percent", ...fixed(digits) }).format(fraction),
+    currency: (n, currency, digits = 2) => nf({ style: "currency", currency, ...fixed(digits) }).format(n),
+    unit: (n, unit, digits = 0) => nf({ style: "unit", unit, unitDisplay: "narrow", ...fixed(digits) }).format(n),
+    // A time of day a person reads: the locale decides between a 12- and a 24-hour clock.
+    time: (date) => memo(Intl.DateTimeFormat, { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(date),
+    // Technical timestamps (log lines, event and trade times) are data, not prose: they are compared with server logs and
+    // other machines and sit in fixed-width mono columns, so they keep one 24-hour shape in every locale. The digits still
+    // follow the locale. Use `time` for anything that is not technical text.
+    timestamp: (date) =>
+      memo(Intl.DateTimeFormat, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(date),
+    date: (value, options = { dateStyle: "medium" }) => memo(Intl.DateTimeFormat, options).format(value),
+    relative: (value, unit) => memo(Intl.RelativeTimeFormat, { numeric: "auto" }).format(value, unit),
+    list: (items, options = {}) => memo(Intl.ListFormat, { type: "conjunction", style: "long", ...options }).format(items),
+    compare: (a, b) => memo(Intl.Collator).compare(a, b),
   };
 }
