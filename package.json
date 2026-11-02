@@ -1,0 +1,12 @@
+{
+  "name": "self",
+  "private": true,
+  "type": "module",
+  "description": "Design system checks. No dependencies: plain Node 20 or later.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node styles/checks/run.mjs"
+  }
+}
