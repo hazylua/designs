@@ -6,6 +6,9 @@
  * Adding a theme takes every step below; a theme missing any of them is incomplete.
  * 1. Theme file: copy this file to themes/<id>.css (<id> is lowercase, e.g. "harbor") and replace <id> below (3 places).
  * 2. Colors: fill in the 15 colors in all three blocks (hex, #rrggbb). The two dark blocks hold identical values.
+ *    Charts: add --series-1 to --series-6 in every block, or charts fall back to the accent (check.mjs warns). Six hues in a fixed
+ *    order, none of them green, amber or red. check.mjs validates contrast and color-blind separation on your surfaces.
+ *    Dark band (optional): repeat the dark values in the [data-band="dark"] block at the end, or leave it out to not offer the option.
  * 3. Import: add `@import "./themes/<id>.css";` at the top of tokens.css, under the neutral import.
  * 4. Catalog: add a `theme.<id>` key (the palette's display name) to every hand-written locale in i18n/messages.js
  *    (en, pt-BR, ar), so the picker can name it. The en-XA pseudo-locale is generated from en and needs no edit.
@@ -32,6 +35,13 @@
   --focus: #;
   /* The wordmark's "hazy" and "://": a neutral gray, at least 4.5:1 on --bg, --surface and --surface-2. */
   --brand-haze: #;
+  /* Chart series: identity, not state. At least 3:1 on --bg and --surface; neighbors stay apart for color-blind readers. */
+  --series-1: #;
+  --series-2: #;
+  --series-3: #;
+  --series-4: #;
+  --series-5: #;
+  --series-6: #;
 }
 
 /* Dark, from the system */
@@ -46,4 +56,9 @@
 :root[data-theme="<id>"][data-mode="dark"] {
   /* the same 15 variables, in dark */
   --brand-haze: #d1d5db;
+}
+
+/* Optional: a dark band in light mode (identical to the dark blocks). */
+:root[data-theme="<id>"] [data-band="dark"] {
+  /* the same variables, in dark */
 }

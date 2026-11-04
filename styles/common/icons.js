@@ -15,4 +15,8 @@ export const icons = {
   deltaUp: { d: "M12 5l8 14H4z", fill: true },
   deltaDown: { d: "M12 19L4 5h16z", fill: true },
   deltaFlat: { d: "M5 12h14" },
+  chevronDown: { d: "M6 9l6 6 6-6" },
+  arrowUp: { d: "M12 20V4M6 10l6-6 6 6" },
+  arrowDown: { d: "M12 4v16M6 14l6 6 6-6" },
+  help: { d: "M9 9a3 3 0 1 1 4.5 2.5c-1 .5-1.5 1-1.5 2.5M12 17.5v.5" },
 };

@@ -13,6 +13,7 @@
 //   HTML first means no state may need script. App state uses `aria-*` and `data-*` attributes.
 import { Children, createContext, isValidElement, useContext, useEffect, useId, useState } from "react";
 import { locales, useI18n } from "../i18n/react.jsx";
+import { areaPath, chartScale, labelsCollide, lastPoint, linePath, nearestIndex, pointsOf, sparkPaths, trendOf, xAt, xTickIndexes, yAt } from "./chart.js";
 import { icons } from "./icons.js";
 
 /* ------------------------------------------------------------------ Helpers */
@@ -75,6 +76,16 @@ export function Link({ className, ...props }) {
   return <a {...props} className={cx(focusRing, className)} />;
 }
 
+/**
+ * False in the server's HTML and on the first render, true once script runs. For what only script can do (a Copy button) and for what
+ * only matters without it (an Apply button): the two renders match, so hydration is clean.
+ */
+export function useEnhanced() {
+  const [enhanced, setEnhanced] = useState(false);
+  useEffect(() => setEnhanced(true), []);
+  return enhanced;
+}
+
 /* ------------------------------------------------------------------ Text */
 
 /** Page or dialog title. `level` picks the element (h1–h6); the look stays the same. */
@@ -95,6 +106,20 @@ export function Subheading({ level = 2, className, ...props }) {
  */
 export function Mono({ className, ...props }) {
   return <span dir="ltr" {...props} className={cx("font-mono tabular-nums [unicode-bidi:isolate]", className)} />;
+}
+
+/**
+ * A long and a short form of the same text, chosen by the width of the nearest `@container`: `full` from 32rem up, `short` below it.
+ * Only one is displayed, so assistive technology reads one. Both come from the catalog as separate keys: an abbreviation does not
+ * translate by cutting a word. For names whose prefix a group row already shows, `short` drops the prefix.
+ */
+export function Compact({ full, short, className, ...props }) {
+  return (
+    <span {...props} className={className}>
+      <span className="hidden @lg:inline">{full}</span>
+      <span className="@lg:hidden">{short}</span>
+    </span>
+  );
 }
 
 /* ------------------------------------------------------------------ Icon and brand */
@@ -167,7 +192,7 @@ const chipTones = {
  * box, flex centering, line-height 1, and (where supported) the line trimmed to cap height so Latin text sits optically
  * centered. `mono` for technical labels (versions, locale codes, log levels). `tone` is one of `TONES`.
  */
-export function Chip({ tone = "neutral", mono = false, glow, className, ...props }) {
+export function Chip({ tone = "neutral", mono = false, glow, className, children, ...props }) {
   return (
     <span
       data-tone={tone}
@@ -177,9 +202,14 @@ export function Chip({ tone = "neutral", mono = false, glow, className, ...props
         "inline-flex h-5 items-center justify-center rounded-full px-2 text-meta leading-none font-semibold whitespace-nowrap [text-box:trim-both_cap_alphabetic]",
         mono && "font-mono tabular-nums",
         chipTones[tone] ?? chipTones.neutral,
+        // On a row tinted by its verdict a second tint drops under 4.5:1, so the chip sits on the surface there.
+        "in-[tr[data-tone]]:bg-surface",
         className,
       )}
-    />
+    >
+      {/* One flex item: without it each run of a rich message is its own item and the spaces between them collapse. */}
+      <span>{children}</span>
+    </span>
   );
 }
 
@@ -212,9 +242,10 @@ export function Delta({ direction, tone, label, className, children, ...props })
  * One key figure: a muted label, the value in mono at full strength, an optional unit and change. Hierarchy does the work: the
  * label is small and muted, the value is the heaviest thing in the tile, a state-bearing value may take its tone color.
  * `stale` keeps the last value on screen at `--opacity-stale`; `loading` waves the value; `glow` (a tone) adds the optional halo;
- * `children` goes below (a Meter, for example).
+ * `children` goes below (a Meter, for example). `empty` is a tile with no value yet: `value` is the word (`value.none`), not mono and
+ * not heavy, and `children` says what to do next, so the tile keeps its place and leads somewhere.
  */
-export function Stat({ label, value, unit, delta, tone, stale = false, loading = false, glow, className, children, ...props }) {
+export function Stat({ label, value, unit, delta, tone, stale = false, loading = false, empty = false, glow, className, children, ...props }) {
   const valueTone = tone && tone !== "neutral" ? textTones[tone] : "text-fg";
   return (
     <div
@@ -226,11 +257,15 @@ export function Stat({ label, value, unit, delta, tone, stale = false, loading =
     >
       <span className="text-meta tracking-[0.02em] text-muted">{label}</span>
       <span className="flex items-baseline gap-1.5">
-        <Mono className={cx("text-title leading-none font-semibold", loading ? "wave-text" : valueTone)}>{value}</Mono>
+        {empty ? (
+          <span className="text-title leading-none text-muted">{value}</span>
+        ) : (
+          <Mono className={cx("text-title leading-none font-semibold", loading ? "wave-text" : valueTone)}>{value}</Mono>
+        )}
         {unit && <Mono className="text-small text-muted">{unit}</Mono>}
       </span>
       {delta && <span className="text-small">{delta}</span>}
-      {children}
+      {empty ? <span className="text-small text-muted">{children}</span> : children}
     </div>
   );
 }
@@ -311,43 +346,367 @@ export function Panel({ title, actions, flush = false, loading = false, glow, le
 }
 
 /**
- * Table. `columns`: [{ key, label, numeric?, mono? }]. Cell values arrive already formatted for the locale. Text aligns to
- * the start; numeric columns to the end, in mono. A column marked `mono` holds technical text (ids, hosts, hashes); mono cells
- * never wrap (a host broken at its hyphens misreads). Cells keep
- * the document direction (so the columns line up with their headers in right-to-left); a mono value is wrapped in `Mono`, which
- * isolates it left-to-right, and a text value in `bdi`, which lets data pick its own direction.
- * The table scrolls sideways inside its own container, never the page.
+ * Table. `columns`: [{ key, label, numeric?, mono?, short?, secondary?, sortHref?, onSort? }]. Cell values arrive already formatted for
+ * the locale. Text aligns to the start; numeric columns to the end, in mono. A column marked `mono` holds technical text (ids, hosts,
+ * hashes); mono cells never wrap (a host broken at its hyphens misreads). Cells keep the document direction (so the columns line up with
+ * their headers in right-to-left); a mono value is wrapped in `Mono`, which isolates it left-to-right, and a text value in `bdi`,
+ * which lets data pick its own direction. The table scrolls sideways inside its own container, never the page.
+ *
+ * What helps a decision, all optional:
+ * - `caption`: says in words how the table is ordered or scoped (native `<caption>`).
+ * - `sort` { key, direction: "ascending" | "descending" } with `sortHref` on a column: its header is a link (the server sorts, so it works
+ *   without script), `aria-sort` states the order and an arrow shows it. `onSort` lets script sort in place; it runs on the same link.
+ * - `rowProps(row)`: attributes for the row. `data-tone` tints it with its verdict (one tone per row); `data-dimmed` marks one left out of a what-if.
+ * - `groups` instead of `rows`: [{ id, label, count, summary, toggleLabel, rows }]. Each is a <tbody> whose header row names the group, counts
+ *   it and shows its rollup, so the table can be read closed. A real checkbox collapses it (`.table-group` in tokens.css), so no script.
+ * - `secondary` on a column hides it below 32rem of the table's own width; `short` is its shorter header there (see `Compact`).
  */
-export function Table({ columns, rows, rowKey = "id", compact = false, className, ...props }) {
+export function Table({ columns, rows, groups, rowKey = "id", compact = false, caption, sort, rowProps, className, ...props }) {
   const pad = compact ? "px-2 py-1" : "px-3 py-1.5";
+  const narrow = columns.some((c) => c.secondary || c.short);
   const cell = (c, v) => {
     if (typeof v !== "string" && typeof v !== "number") return v;
     return c.mono || c.numeric ? <Mono>{v}</Mono> : <bdi>{v}</bdi>;
   };
+  const head = (c) => {
+    const label = c.short ? <Compact full={c.label} short={c.short} /> : c.label;
+    if (c.sortHref == null) return label;
+    const active = sort?.key === c.key;
+    return (
+      <Link
+        href={c.sortHref}
+        onClick={c.onSort && ((e) => { e.preventDefault(); c.onSort(); })}
+        className={cx("relative inline-flex items-center gap-1 rounded-sm underline-offset-2 hover:text-fg hover:underline", active && "text-fg")}
+      >
+        <TouchTarget />
+        {label}
+        {active && <Icon name={sort.direction === "ascending" ? "arrowUp" : "arrowDown"} size={10} />}
+      </Link>
+    );
+  };
+  const hide = (c) => c.secondary && "hidden @lg:table-cell";
+  const row = (r) => (
+    <tr key={r[rowKey]} {...rowProps?.(r)} className="border-t border-border">
+      {columns.map((c) => (
+        <td key={c.key} className={cx(pad, c.numeric ? "text-end" : "text-start", (c.mono || c.numeric) && "font-mono text-small whitespace-nowrap tabular-nums", hide(c))}>
+          {cell(c, r[c.key])}
+        </td>
+      ))}
+    </tr>
+  );
   return (
-    <div {...props} className={cx("overflow-x-auto", className)}>
+    <div {...props} className={cx("overflow-x-auto", narrow && "@container", className)}>
       <table className="w-full border-collapse">
+        {caption && <caption className="px-3 py-1 text-start text-small text-muted">{caption}</caption>}
         <thead>
           <tr className="bg-surface-2 text-meta font-semibold text-muted">
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cx(pad, c.numeric ? "text-end" : "text-start")}>{c.label}</th>
+              <th
+                key={c.key}
+                scope="col"
+                aria-sort={sort?.key === c.key ? sort.direction : undefined}
+                className={cx(pad, c.numeric ? "text-end" : "text-start", hide(c))}
+              >
+                {head(c)}
+              </th>
             ))}
           </tr>
         </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r[rowKey]} className="border-t border-border">
-              {columns.map((c) => (
-                <td key={c.key} className={cx(pad, c.numeric ? "text-end" : "text-start", (c.mono || c.numeric) && "font-mono text-small whitespace-nowrap tabular-nums")}>
-                  {cell(c, r[c.key])}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
+        {groups ? (
+          groups.map((g) => (
+            <tbody key={g.id} className="table-group">
+              <tr data-tone="neutral" className="table-group__row border-t border-border">
+                <th colSpan={columns.length} scope="rowgroup" className={pad}>
+                  <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <label className="table-group__toggle">
+                        <input type="checkbox" defaultChecked aria-label={g.toggleLabel} />
+                        <Icon name="chevronDown" size={16} />
+                        <bdi>{g.label}</bdi>
+                      </label>
+                      {g.count != null && <Chip mono>{g.count}</Chip>}
+                    </span>
+                    {g.summary}
+                  </span>
+                </th>
+              </tr>
+              {g.rows.map(row)}
+            </tbody>
+          ))
+        ) : (
+          <tbody>{rows.map(row)}</tbody>
+        )}
       </table>
     </div>
   );
+}
+
+/**
+ * A dot before a name, carrying a row's verdict. `label` is the verdict in words for assistive technology: color is never alone, so on a
+ * narrow table, where the action column is hidden, the word also stays visible beside the name.
+ */
+export function Dot({ tone = "neutral", label, className, ...props }) {
+  return (
+    <span data-tone={tone} {...props} className={cx("inline-block size-2 shrink-0 rounded-full", meterFills[tone] ?? meterFills.neutral, className)}>
+      {label && <span className="sr-only">{label}</span>}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ Trends and charts */
+
+/**
+ * A sparkline: a 2px line and a 10% wash, 56x28, newest at the inline-end edge. Decorative (`aria-hidden`): it always sits beside the
+ * value it trends, so the number is the data and the shape a hint. Plain SVG, so the server can draw it. `tone` is one of `TONES`.
+ */
+export function Spark({ values, tone = "neutral", className, ...props }) {
+  const { line, area } = sparkPaths(values);
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" data-tone={tone} {...props} className={cx("spark", className)}>
+      <path className="spark__area" d={area} />
+      <path className="spark__line" d={line} />
+    </svg>
+  );
+}
+
+/**
+ * A sparkline with its signed change, for a table cell. One tone colors both, so they cannot disagree. `good` says which way is good:
+ * `up` (default), `down` (cost, latency, errors) or `none` (a change that is neither).
+ */
+export function Trend({ values, good = "up", className, ...props }) {
+  const { t, format } = useI18n();
+  const { change, direction } = trendOf(values);
+  const tone = direction === "flat" || good === "none" ? "neutral" : direction === good ? "success" : "danger";
+  return (
+    <span {...props} className={cx("inline-flex items-center gap-2", className)}>
+      <Spark values={values} tone={tone} />
+      <Delta direction={direction} tone={tone} label={t(`delta.${direction}`)}>{format.signedPercent(change, 1)}</Delta>
+    </span>
+  );
+}
+
+/** Names the series of a chart with a short line in the series color. The text stays in text tokens; the mark carries the identity. */
+export function SeriesKey({ series, className, ...props }) {
+  return (
+    <ul {...props} className={cx("m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-small text-muted", className)}>
+      {series.map((s) => (
+        <li key={s.id} data-series={s.color} className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="series-key" data-dashed={s.dashed || undefined} />
+          <bdi>{s.label}</bdi>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const PLOT_HEIGHT = 160;
+
+/**
+ * A line chart that is plain HTML and SVG: the server can render all of it, so it needs no work area and no script. Script adds only the
+ * crosshair and the tooltip, on pointer and on keyboard (focus the plot, then arrow keys, Home, End, Esc).
+ * - `x`: the positions, in time order and evenly spaced. `formatX` turns one into mono text.
+ * - `series`: [{ id, label, values, color, dashed? }]. `color` stays with the entity, whatever the filter: a number from 1 to 6, or a state
+ *   tone only when the series itself means good or bad. `values` holds `null` for a gap, and the line breaks there. `dashed` is a projection.
+ * - `formatValue`: formats axis values, end labels and the tooltip. `zero` keeps zero on the single value axis (there is never a second one).
+ * - `children` is the caption: what a point means and when it was taken.
+ * - `tableLabel` names the table twin in a native `details`: every value is reachable without hovering, also with script off.
+ * The time axis mirrors in right-to-left locales: the marks flip through CSS and every label is laid out in HTML, so text is never flipped.
+ */
+export function Chart({ label, x, series, formatX = String, formatValue, xLabel, tableLabel, zero = true, ticks: tickCount = 4, className, children, ...props }) {
+  const { t, format } = useI18n();
+  const [active, setActive] = useState(null);
+  const fmt = formatValue ?? format.number;
+  const { min, max, ticks } = chartScale(series, { zero, count: tickCount });
+  const drawn = series.map((s) => ({ ...s, points: pointsOf(s.values, min, max), end: lastPoint(pointsOf(s.values, min, max)) }));
+  const base = yAt(Math.max(min, 0), min, max);
+  const atEdge = drawn.filter((s) => s.end?.index === x.length - 1);
+  const showEndLabels = series.length <= 4 && !labelsCollide(atEdge.map((s) => s.end.y), PLOT_HEIGHT);
+  const axisWidth = ticks.map((v) => fmt(v)).sort((a, b) => b.length - a.length)[0];
+  const endWidth = showEndLabels && atEdge.length ? atEdge.map((s) => fmt(s.values[s.end.index])).sort((a, b) => b.length - a.length)[0] : null;
+  const shown = active == null ? null : xAt(active, x.length);
+
+  const fromPointer = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    setActive(nearestIndex((rtl ? box.right - e.clientX : e.clientX - box.left) / box.width, x.length));
+  };
+  const onKeyDown = (e) => {
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+    if (step) setActive((i) => Math.max(0, Math.min(x.length - 1, (i ?? x.length - 1) + step)));
+    else if (e.key === "Home") setActive(0);
+    else if (e.key === "End") setActive(x.length - 1);
+    else if (e.key === "Escape") setActive(null);
+    else return;
+    e.preventDefault();
+  };
+
+  return (
+    <figure {...props} className={cx("m-0 grid min-w-0 gap-2", className)}>
+      {series.length > 1 && <SeriesKey series={series} />}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-2">
+        <div aria-hidden="true" className="relative" style={{ blockSize: PLOT_HEIGHT }}>
+          <Mono className="invisible block text-meta">{axisWidth}</Mono>
+          {ticks.map((v) => (
+            <Mono key={v} className="absolute end-0 -translate-y-1/2 text-meta leading-none text-muted" style={{ insetBlockStart: `${yAt(v, min, max)}%` }}>
+              {fmt(v)}
+            </Mono>
+          ))}
+        </div>
+        <div
+          role="group"
+          aria-label={label}
+          tabIndex={0}
+          onPointerMove={fromPointer}
+          onPointerLeave={() => setActive(null)}
+          onKeyDown={onKeyDown}
+          onBlur={() => setActive(null)}
+          className={cx("relative touch-pan-y rounded-sm", focusRing)}
+          style={{ blockSize: PLOT_HEIGHT }}
+        >
+          <svg className="chart__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {ticks.map((v) => (
+              <line key={v} className="chart__grid" x1="0" x2="100" y1={yAt(v, min, max)} y2={yAt(v, min, max)} />
+            ))}
+            {drawn.length === 1 && <path className="chart__area" data-series={drawn[0].color} d={areaPath(drawn[0].points, base)} />}
+            {drawn.map((s) => (
+              <path key={s.id} className="chart__line" data-series={s.color} data-dashed={s.dashed || undefined} d={linePath(s.points)} />
+            ))}
+          </svg>
+          {drawn.map(
+            (s) =>
+              s.end && (
+                <span
+                  key={s.id}
+                  aria-hidden="true"
+                  className="chart__dot"
+                  data-series={s.color}
+                  style={{ insetInlineStart: `${s.end.x}%`, insetBlockStart: `${s.end.y}%` }}
+                />
+              ),
+          )}
+          {shown != null && (
+            <>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-px bg-border-strong" style={{ insetInlineStart: `${shown}%` }} />
+              {/* One tooltip, every series. The value leads; the name follows. Past the middle it flips to stay inside the plot. */}
+              <div
+                role="status"
+                className="pointer-events-none absolute top-1 z-10 grid gap-1 rounded-ctl border border-border-strong bg-surface px-2 py-1 text-meta whitespace-nowrap shadow-pop"
+                style={shown > 55 ? { insetInlineEnd: `calc(${100 - shown}% + 8px)` } : { insetInlineStart: `calc(${shown}% + 8px)` }}
+              >
+                <Mono className="text-muted">{formatX(x[active])}</Mono>
+                {series.map((s) => (
+                  <span key={s.id} data-series={s.color} className="flex items-center gap-1.5">
+                    <span aria-hidden="true" className="series-key" data-dashed={s.dashed || undefined} />
+                    {s.values[active] == null ? <span className="text-muted">{t("value.none")}</span> : <Mono className="font-semibold">{fmt(s.values[active])}</Mono>}
+                    <bdi className="text-muted">{s.label}</bdi>
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <div aria-hidden="true" className="relative" style={{ blockSize: PLOT_HEIGHT }}>
+          {endWidth && <Mono className="invisible block text-meta">{endWidth}</Mono>}
+          {endWidth &&
+            atEdge.map((s) => (
+              <Mono key={s.id} className="absolute start-0 -translate-y-1/2 text-meta leading-none font-semibold" style={{ insetBlockStart: `${s.end.y}%` }}>
+                {fmt(s.values[s.end.index])}
+              </Mono>
+            ))}
+        </div>
+        <div />
+        <div aria-hidden="true" className="relative mt-1 h-4">
+          {xTickIndexes(x.length).map((i, n, all) => (
+            <Mono
+              key={i}
+              className={cx(
+                "absolute text-meta leading-none whitespace-nowrap text-muted",
+                n > 0 && n < all.length - 1 && "-translate-x-1/2 rtl:translate-x-1/2",
+                n === all.length - 1 && all.length > 1 && "end-0",
+              )}
+              style={n === all.length - 1 && all.length > 1 ? undefined : { insetInlineStart: `${xAt(i, x.length)}%` }}
+            >
+              {formatX(x[i])}
+            </Mono>
+          ))}
+        </div>
+        <div />
+      </div>
+      {children && <figcaption className="text-small text-muted">{children}</figcaption>}
+      <details className="text-small">
+        <summary className={cx("cursor-pointer rounded-sm text-muted hover:text-fg", focusRing)}>{tableLabel}</summary>
+        <Table
+          compact
+          className="mt-2 max-h-64 overflow-y-auto rounded-ctl border border-border"
+          columns={[{ key: "x", label: xLabel, mono: true }, ...series.map((s) => ({ key: s.id, label: s.label, numeric: true }))]}
+          rows={x.map((v, i) => ({
+            id: i,
+            x: formatX(v),
+            ...Object.fromEntries(series.map((s) => [s.id, s.values[i] == null ? t("value.none") : fmt(s.values[i])])),
+          }))}
+        />
+      </details>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------ Trust in a number */
+
+/**
+ * A figure the app estimated, not measured: mono with a tilde, read aloud as "about". Never give an estimate more digits than it has.
+ * `children` is the value, already formatted for the locale.
+ */
+export function Estimate({ className, children, ...props }) {
+  const { t, rich } = useI18n();
+  return (
+    <span {...props} className={className}>
+      <span aria-hidden="true">{rich("estimate.value", { value: children })}</span>
+      <span className="sr-only">{t("estimate.spoken", { value: children })}</span>
+    </span>
+  );
+}
+
+/**
+ * A short explanation behind a small button: a native popover, so it opens with no script, works on touch where a hover tooltip cannot,
+ * and is not clipped by the panel it sits in. `label` names the button; `children` is the text, from the catalog.
+ */
+export function Help({ label, className, children, ...props }) {
+  const id = useId();
+  const anchor = `--help-${id.replace(/\W/g, "")}`;
+  return (
+    <>
+      <button type="button" popoverTarget={id} aria-label={label} {...props} className={cx("help-toggle", focusRing, className)} style={{ anchorName: anchor }}>
+        <Icon name="help" size={10} />
+      </button>
+      <span id={id} popover="auto" role="note" className="help-pop" style={{ positionAnchor: anchor }}>
+        {children}
+      </span>
+    </>
+  );
+}
+
+/**
+ * A count against a limit: "188 / 250". The chip takes its tone from `loadTone`, so it warns from 75% and turns critical from 90%,
+ * and the numbers carry the state. Over the limit it also says by how much, in words.
+ */
+export function Counter({ used, max, className, ...props }) {
+  const { rich } = useI18n();
+  const over = used - max;
+  return (
+    <span {...props} className={cx("inline-flex flex-wrap items-center gap-2", className)}>
+      <Chip mono tone={loadTone(used / max, "neutral")}>{rich("limit.used", { used, max })}</Chip>
+      {over > 0 && <span className="text-small text-danger">{rich("limit.over", { count: over })}</span>}
+    </span>
+  );
+}
+
+/**
+ * Generated text for the user to take away: mono, left-to-right, selected as a whole with one click, so it works without script. It does
+ * not wrap: a long line scrolls inside it, so it is focusable for the keyboard.
+ */
+export function Output({ className, ...props }) {
+  return <output tabIndex={0} {...props} className={cx("output", focusRing, className)} />;
 }
 
 /* ------------------------------------------------------------------ Fields */
@@ -473,6 +832,79 @@ export function Textarea({ className, rows = 3, ...props }) {
   return <textarea data-slot="control" rows={rows} {...useFieldControl(props)} className={cx(fieldControl, "min-h-(--control-h) py-1", className)} />;
 }
 
+/**
+ * A native range inside a Field, with an optional tick at the recommended value (`marker`, in the same units as `value`). It works in a
+ * form without script. Show the current value beside it in an `output`, in mono: a slider alone cannot be read exactly.
+ */
+export function Slider({ marker, className, ...props }) {
+  const { min = 0, max = 100 } = props;
+  const at = marker == null ? null : (Number(marker) - Number(min)) / (Number(max) - Number(min));
+  return (
+    <span data-slot="slider" className={cx("slider", className)}>
+      <input type="range" {...useFieldControl(props)} />
+      {at != null && <span aria-hidden="true" className="slider__marker" style={{ "--at": at }} />}
+    </span>
+  );
+}
+
+/** On or off, applied at once with script and with the form's button without it: a native checkbox with `role="switch"`. It needs a name. */
+export function Switch({ className, ...props }) {
+  return <input type="checkbox" role="switch" data-slot="switch" {...useFieldControl(props)} className={cx("switch", className)} />;
+}
+
+/**
+ * A native file input, so choosing and dropping a file both work without script; the whole box is the input. Dotted at rest (it has no
+ * fill of its own), solid on hover and focus, solid success once `loaded`. `children` is the status row: the loaded file, or where an
+ * automatic value came from. The browser writes "No file chosen" in its own language.
+ */
+export function Upload({ loaded = false, className, children, ...props }) {
+  return (
+    <div data-slot="upload" data-loaded={loaded || undefined} className={cx("upload", className)}>
+      <input type="file" {...useFieldControl(props)} />
+      {children && <div className="upload__status">{children}</div>}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Navigation */
+
+/** The views of a tool, as links in a top band: each view has its own address. Pass `Tab` children. It scrolls inside itself, never the page. */
+export function Tabs({ label, className, ...props }) {
+  return <nav aria-label={label} {...props} className={cx("tabs", className)} />;
+}
+
+export function Tab({ current = false, className, children, ...props }) {
+  return (
+    <Link aria-current={current ? "page" : undefined} {...props} className={cx("tab", className)}>
+      <TouchTarget />
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * A small set of exclusive views, as links that look like `Segmented`: a time range, for one. `options`: [[value, label, href]].
+ * The links work without script; `onSelect` lets script apply the choice in place. Place it above everything it scopes.
+ */
+export function SegmentedLinks({ label, value, options, onSelect, className, ...props }) {
+  return (
+    <nav aria-label={label} {...props} className={cx("inline-flex h-(--control-h) min-w-0 rounded-ctl border border-border bg-surface-2 p-0.5", className)}>
+      {options.map(([val, text, href]) => (
+        <Link
+          key={val}
+          href={href}
+          aria-current={value === val ? "true" : undefined}
+          onClick={onSelect && ((e) => { e.preventDefault(); onSelect(val); })}
+          className="relative flex items-center rounded-sm px-3 leading-none text-muted no-underline transition-colors hover:text-fg aria-[current=true]:bg-surface aria-[current=true]:text-fg aria-[current=true]:ring-1 aria-[current=true]:ring-border"
+        >
+          <TouchTarget />
+          {text}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /* ------------------------------------------------------------------ Preferences */
 
 /**
@@ -543,8 +975,7 @@ export function Preferences({ action, theme: initialTheme = "neutral", mode: ini
   const { t, locale, setLocale } = useI18n();
   const [theme, setTheme] = useState(initialTheme);
   const [mode, setMode] = useState(initialMode);
-  const [enhanced, setEnhanced] = useState(false);
-  useEffect(() => setEnhanced(true), []);
+  const enhanced = useEnhanced();
   useThemeAttributes(theme, mode);
   const languages = Object.entries(locales).filter(([id]) => showPseudo || id !== PSEUDO_LOCALE || id === locale);
   return (

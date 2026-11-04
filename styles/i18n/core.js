@@ -66,6 +66,7 @@ export function parseRich(text) {
  *   timestamp(date)      technical time, always 24-hour: 14:02:07 (see the note on it below)
  *   date(value, opts)    Intl.DateTimeFormat options; defaults to { dateStyle: "medium" }: Nov 1, 2026
  *   relative(n, unit)    yesterday, in 3 hours, 5 minutes ago (numeric: "auto"; unit is "second" ... "year")
+ *   ago(date, now)       6 minutes ago, yesterday: relative() in the largest unit that fits
  *   list(items, opts)    a, b, and c; opts are Intl.ListFormat's: { type: "conjunction" | "disjunction" | "unit", style }
  *   compare(a, b)        locale-aware string order, for sorting: names.sort(format.compare)
  */
@@ -98,6 +99,13 @@ export function createFormat(locale) {
       memo(Intl.DateTimeFormat, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(date),
     date: (value, options = { dateStyle: "medium" }) => memo(Intl.DateTimeFormat, options).format(value),
     relative: (value, unit) => memo(Intl.RelativeTimeFormat, { numeric: "auto" }).format(value, unit),
+    // How old a moment is, in the largest unit that fits: "6 minutes ago". For a freshness line, so an age is never left to mental math.
+    ago: (date, now = Date.now()) => {
+      const seconds = (new Date(date).getTime() - new Date(now).getTime()) / 1000;
+      const abs = Math.abs(seconds);
+      const [unit, size] = abs < 60 ? ["second", 1] : abs < 3600 ? ["minute", 60] : abs < 86400 ? ["hour", 3600] : ["day", 86400];
+      return memo(Intl.RelativeTimeFormat, { numeric: "auto" }).format(Math.round(seconds / size), unit);
+    },
     list: (items, options = {}) => memo(Intl.ListFormat, { type: "conjunction", style: "long", ...options }).format(items),
     compare: (a, b) => memo(Intl.Collator).compare(a, b),
   };

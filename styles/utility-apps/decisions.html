@@ -1,0 +1,405 @@
+<!doctype html>
+<!--
+  Reference page for "Data and decisions" (STYLES.md), with no framework and no build step: everything here works with scripting disabled.
+  There is no script on this page at all. Sparklines and the chart are SVG drawn by the server (the paths come from common/chart.js, a plain
+  module that runs anywhere). Sorting and ranges are links, the threshold and the switches are forms, groups collapse through a real
+  checkbox, and the release notes and the help open through the native popover attributes.
+  In a real app the server writes this HTML in the user's locale from the message catalog (styles/i18n/messages.js). As in html-first.html,
+  the element that holds a string names its key in data-i18n, numbers and dates are formatted with Intl, and data is not in the catalog.
+-->
+<html lang="en" dir="ltr" data-theme="neutral" data-mode="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="rightsize.title">Rightsizing</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <style>
+    /* This page does not use Tailwind, so the @theme tokens of tokens.css (fonts, radii, text sizes) are repeated here, as in html-first.html. */
+    :root {
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, monospace;
+      --font-brand: "Ubuntu", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --radius-sm: 3px;
+      --radius-ctl: 4px;
+      --text-meta: 0.75rem;
+      --text-small: 0.8125rem;
+      --text-body: 0.875rem;
+      --text-title: 1.125rem;
+    }
+
+    /* AppShell. The header stays dark in light mode too: data-band="dark" (a theme option). */
+    body { display: grid; grid-template-rows: auto 1fr auto; min-block-size: 100dvh; }
+    body > header, body > footer { position: relative; z-index: 10; background: var(--surface); }
+    body > header { display: grid; gap: 0.5rem; padding: 0.5rem 1rem; border-block-end: 1px solid var(--border); box-shadow: var(--edge-shadow); }
+    body > footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.25rem 1rem; border-block-start: 1px solid var(--border); box-shadow: var(--edge-shadow-up); font-size: var(--text-meta); line-height: 1.4; color: var(--text-muted); }
+    main { display: grid; align-content: start; gap: 1rem; min-inline-size: 0; padding: 0.75rem; container-type: inline-size; }
+    @media (min-width: 64rem) { main { padding: 1.5rem; } }
+    h1, h2, h3 { font-size: var(--text-body); line-height: 1.45; }
+    .title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+    .title .brand { font-size: var(--text-title); }
+    .title .sep { inline-size: 1px; block-size: 1rem; background: var(--border-strong); }
+
+    /* Mono, Chip, Delta, Dot, Button, Panel, Stat: the same values as the React components. */
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+    .chip { display: inline-flex; align-items: center; justify-content: center; block-size: 20px; padding-inline: 0.5rem; border-radius: 9999px; font-size: var(--text-meta); line-height: 1; font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text-muted); }
+    .chip.accent { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+    .chip.success { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
+    .chip.warning { background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); }
+    .chip.danger { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+    tr[data-tone] .chip { background: var(--surface); }
+    .chip-button { padding: 0; border: 0; background: none; border-radius: 9999px; cursor: pointer; }
+    .delta { display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--font-mono); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; unicode-bidi: isolate; color: var(--text-muted); }
+    .delta[data-tone="success"] { color: var(--success); }
+    .delta[data-tone="warning"] { color: var(--warning); }
+    .dot { display: inline-block; flex-shrink: 0; inline-size: 8px; block-size: 8px; border-radius: 9999px; background: var(--text-muted); }
+    .dot[data-tone="success"] { background: var(--success); }
+    .dot[data-tone="warning"] { background: var(--warning); }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-block-size: var(--control-h); padding-inline: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: var(--surface-2); color: var(--text); font-size: var(--text-meta); cursor: pointer; text-decoration: none; }
+    .button:hover { border-color: var(--border-strong); }
+    .panel { display: grid; min-inline-size: 0; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: var(--surface); }
+    .panel > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; min-block-size: 36px; padding-block: 0.25rem; padding-inline: 0.75rem; border-block-end: 1px solid var(--border); background: var(--surface-2); }
+    .panel > .body { display: grid; gap: 0.75rem; padding: 0.75rem; min-inline-size: 0; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    @media (min-width: 64rem) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .stat { display: grid; align-content: start; gap: 0.25rem; padding-block: 0.5rem; padding-inline: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: var(--surface); }
+    .stat__label { font-size: var(--text-meta); letter-spacing: 0.02em; color: var(--text-muted); }
+    .stat__value { font-family: var(--font-mono); font-size: var(--text-title); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; text-align: start; }
+    .stat__value[data-empty] { font-family: inherit; font-weight: 400; color: var(--text-muted); }
+    .stat__note { font-size: var(--text-small); color: var(--text-muted); }
+    .notice { margin: 0; padding-block: 0.5rem; padding-inline: 0.75rem; border: 1px solid var(--border); border-inline-start: var(--rail) solid var(--border-strong); border-radius: var(--radius-ctl); background: var(--surface-2); }
+
+    /* Table: end-aligned numbers, secondary columns and long names give way on a narrow container. */
+    .scroll { overflow-x: auto; }
+    table { inline-size: 100%; border-collapse: collapse; }
+    caption { padding-block: 0.25rem; padding-inline: 0.75rem; text-align: start; font-size: var(--text-small); color: var(--text-muted); }
+    th, td { padding-block: 0.25rem; padding-inline: 0.5rem; text-align: start; }
+    thead th { background: var(--surface-2); color: var(--text-muted); font-size: var(--text-meta); line-height: 1.4; font-weight: 600; }
+    thead a { display: inline-flex; align-items: center; gap: 0.25rem; color: inherit; text-decoration: none; }
+    thead a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+    th[aria-sort] a { color: var(--text); }
+    td, .table-group__row > th { border-block-start: 1px solid var(--border); }
+    th.num, td.num { text-align: end; }
+    td.num { font-family: var(--font-mono); font-size: var(--text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
+    .trend { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .short { display: none; }
+    @container (max-width: 32rem) {
+      .secondary, .full { display: none; }
+      .short { display: inline-flex; }
+    }
+
+    /* Chart: the marks are SVG, every label is HTML, so the time axis can mirror without flipping text. */
+    .plot-grid { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.5rem; }
+    .y, .plot, .ends { position: relative; block-size: 160px; }
+    .y span, .ends span { position: absolute; transform: translateY(-50%); font-size: var(--text-meta); line-height: 1; }
+    .y span { inset-inline-end: 0; color: var(--text-muted); }
+    .ends span { inset-inline-start: 0; font-weight: 600; }
+    .sizer { visibility: hidden; font-size: var(--text-meta); line-height: 1; }
+    .x { position: relative; block-size: 1rem; margin-block-start: 0.25rem; font-size: var(--text-meta); line-height: 1; color: var(--text-muted); }
+    .x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .x span:dir(rtl) { transform: translateX(50%); }
+    .x span:first-child { transform: none; }
+    .x span:last-child { inset-inline-start: auto; inset-inline-end: 0; transform: none; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0; padding: 0; list-style: none; font-size: var(--text-small); color: var(--text-muted); }
+    .legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+    figure { display: grid; gap: 0.5rem; min-inline-size: 0; margin: 0; }
+    figcaption { font-size: var(--text-small); color: var(--text-muted); }
+    summary { cursor: pointer; font-size: var(--text-small); color: var(--text-muted); }
+    details .scroll { margin-block-start: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-ctl); }
+    .range { display: inline-flex; block-size: var(--control-h); padding: 2px; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: var(--surface-2); }
+    .range a { display: flex; align-items: center; padding-inline: 0.75rem; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; line-height: 1; }
+    .range a:hover { color: var(--text); }
+    .range a[aria-current] { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--border); }
+
+    /* Forms: a threshold and switches submit like any field. */
+    .field { display: grid; min-inline-size: 0; }
+    .field label, .label { font-size: var(--text-small); font-weight: 600; }
+    .field p { font-size: var(--text-small); color: var(--text-muted); }
+    .threshold { display: grid; align-items: start; gap: 0.75rem 1.5rem; }
+    @media (min-width: 64rem) { .threshold { grid-template-columns: minmax(0, 1fr) auto; } }
+    .threshold__result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    output.value { font-family: var(--font-mono); font-size: var(--text-title); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .plan-grid { display: grid; gap: 1rem; }
+    @media (min-width: 64rem) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    /* Release notes */
+    .drawer-head { position: sticky; inset-block-start: 0; display: flex; align-items: center; justify-content: space-between; min-block-size: 36px; padding-block: 0.25rem; padding-inline: 0.75rem; border-block-end: 1px solid var(--border); background: var(--surface-2); }
+    .drawer-body { display: grid; gap: 1rem; padding: 0.75rem; }
+    .drawer-body p { margin: 0; font-size: var(--text-small); }
+    .icon-button { display: grid; place-items: center; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-radius: var(--radius-ctl); background: none; color: var(--text-muted); cursor: pointer; }
+    .icon-button:hover { background: var(--surface-2); color: var(--text); }
+  </style>
+</head>
+<body>
+  <header data-band="dark">
+    <div class="title">
+      <a class="brand" href="/"><span class="brand__hazy">hazy</span><span class="brand__lua">lua</span><span class="brand__proto">://</span><span class="brand__name">rightsize</span></a>
+      <!-- VersionChip: the native popover opens the release notes, with no script. -->
+      <button type="button" class="chip-button" popovertarget="changes" aria-label="Show what changed in version 1.4.0" data-i18n-aria="release.open"><span class="chip mono" dir="ltr">v1.4.0</span></button>
+      <span class="sep" aria-hidden="true"></span>
+      <h1 data-i18n="rightsize.title">Rightsizing</h1>
+    </div>
+    <!-- Tabs: each view is a link with its own address. -->
+    <nav class="tabs" aria-label="Views" data-i18n-aria="rightsize.tabs">
+      <a class="tab" href="?view=pools" aria-current="page" data-i18n="rightsize.tab.pools">Recommendations</a>
+      <a class="tab" href="?view=spend" data-i18n="rightsize.tab.spend">Spend history</a>
+      <a class="tab" href="?view=plan" data-i18n="rightsize.tab.plan">Retirement plan</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="notice" role="status" data-i18n="rightsize.estimateNote">Estimates are directional, not exact. Idle time changes from week to week.</p>
+
+    <div class="stats">
+      <!-- An estimate says so in its value. -->
+      <div class="stat"><span class="stat__label" data-i18n="rightsize.stat.saving">Estimated saving per month</span><span class="stat__value" data-i18n="estimate.value">~$30,300</span></div>
+      <!-- Data health, with the reason one click away: a native popover. -->
+      <div class="stat">
+        <span class="stat__label"><span data-i18n="rightsize.stat.coverage">Metric coverage</span><button type="button" class="help-toggle" popovertarget="coverage" aria-label="Explain metric coverage" data-i18n-aria="rightsize.stat.coverageHelp"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9a3 3 0 1 1 4.5 2.5c-1 .5-1.5 1-1.5 2.5M12 17.5v.5"/></svg></button></span>
+        <span class="stat__value">88%</span>
+        <span class="stat__note" data-i18n="rightsize.stat.coverageDetail"><span class="mono" dir="ltr">7</span> of <span class="mono" dir="ltr">8</span> pools have <span class="mono" dir="ltr">14</span> days of metrics</span>
+        <span id="coverage" popover="auto" role="note" class="help-pop" data-i18n="rightsize.stat.coverageText">How many pools have enough history for the estimate to mean something. A pool without it is left out of the saving.</span>
+      </div>
+      <div class="stat"><span class="stat__label" data-i18n="rightsize.plan.gain">Saving</span><span class="stat__value" data-i18n="estimate.value">~$35,400</span></div>
+      <!-- A tile with no value keeps its place and says what to do next. -->
+      <div class="stat"><span class="stat__label" data-i18n="rightsize.stat.bill">Last bill</span><span class="stat__value" data-empty data-i18n="value.none">None</span><a class="stat__note" href="#upload" data-i18n="rightsize.stat.billHint">Import a billing export to compare.</a></div>
+    </div>
+
+    <section class="panel" aria-labelledby="threshold-title">
+      <header><h2 id="threshold-title" data-i18n="rightsize.threshold.title">Retirement threshold</h2></header>
+      <div class="body">
+        <!-- A GET form: the slider submits with Apply, and the recommended value is a submit button of its own. -->
+        <form method="get" action="" class="threshold">
+          <div class="field">
+            <label data-slot="label" for="threshold" data-i18n="rightsize.threshold">Retire pools idle at least</label>
+            <span data-slot="slider" class="slider"><input id="threshold" type="range" name="threshold" min="20" max="90" step="1" value="60" aria-describedby="threshold-help" /><span aria-hidden="true" class="slider__marker" style="--at: 0.5"></span></span>
+            <p data-slot="description" id="threshold-help" data-i18n="rightsize.threshold.help">Pools within <span class="mono" dir="ltr">3</span> points of this line are flagged for review.</p>
+          </div>
+          <div class="threshold__result">
+            <output class="value" dir="ltr" for="threshold">60%</output>
+            <button class="button" type="submit" name="threshold" value="55" data-i18n="rightsize.useRecommended">Use recommended <span class="mono" dir="ltr">55%</span></button>
+            <button class="button" type="submit" data-i18n="prefs.apply">Apply</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="pools-title">
+      <header><h2 id="pools-title" data-i18n="rightsize.tab.pools">Recommendations</h2></header>
+      <div class="scroll">
+        <table>
+          <!-- The caption says the order in words; the header link re-sorts on the server; aria-sort states it. -->
+          <caption data-i18n="sort.descending">Sorted by Cost per day, high to low</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="rightsize.col.pool">Pool</th>
+              <th scope="col" class="num"><a href="?sort=idle"><span class="full" data-i18n="rightsize.col.idle">Idle over 14 days</span><span class="short" data-i18n="rightsize.col.idle.short">Idle</span></a></th>
+              <th scope="col" class="num secondary" data-i18n="rightsize.col.trend">Last 7 days</th>
+              <th scope="col" class="num" aria-sort="descending"><a href="?sort=cost&amp;direction=ascending"><span class="full" data-i18n="rightsize.col.cost">Cost per day</span><span class="short" data-i18n="rightsize.col.cost.short">Cost</span><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></a></th>
+              <th scope="col" class="num"><span class="full" data-i18n="rightsize.col.vs">Against threshold</span><span class="short" data-i18n="rightsize.col.vs.short">Against</span></th>
+              <th scope="col" class="secondary" data-i18n="rightsize.col.action">Action</th>
+            </tr>
+          </thead>
+          <tbody class="table-group">
+            <tr class="table-group__row" data-tone="neutral">
+              <th colspan="6" scope="rowgroup">
+                <span class="group-head">
+                  <span class="name">
+                    <label class="table-group__toggle"><input type="checkbox" checked aria-label="Show or hide prod-eu-1" data-i18n-aria="table.groupToggle" /><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-slot="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span class="mono" dir="ltr">prod-eu-1</span></label>
+                    <span class="chip mono" dir="ltr">3</span>
+                  </span>
+                  <span class="chip success" data-i18n="rightsize.rollup"><span class="mono" dir="ltr">1</span> to retire</span>
+                </span>
+              </th>
+            </tr>
+            <tr data-tone="success">
+              <td><span class="name"><span class="dot" data-tone="success"></span><span class="mono" dir="ltr"><span class="full">prod-eu-1/batch</span><span class="short">batch</span></span><span class="chip short success" data-i18n="rightsize.verdict.retire">Retire</span></span></td>
+              <td class="num">71%</td>
+              <td class="num secondary"><span class="trend"><svg class="spark" data-tone="neutral" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark__area" d="M0 100L0 92L16.67 79.08L33.33 59.69L50 40.31L66.67 40.31L83.33 20.92L100 8L100 100Z"/><path class="spark__line" d="M0 92L16.67 79.08L33.33 59.69L50 40.31L66.67 40.31L83.33 20.92L100 8"/></svg><span class="delta" dir="ltr"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l8 14H4z"/></svg><span>+22.4%</span></span></span></td>
+              <td class="num">$212</td>
+              <td class="num"><span class="delta" dir="ltr" data-tone="success"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l8 14H4z"/></svg><span>+16%</span></span></td>
+              <td class="secondary"><span class="chip success" data-i18n="rightsize.verdict.retire">Retire</span></td>
+            </tr>
+            <tr>
+              <td><span class="name"><span class="dot" data-tone="neutral"></span><span class="mono" dir="ltr"><span class="full">prod-eu-1/api</span><span class="short">api</span></span><span class="chip short " data-i18n="rightsize.verdict.keep">Keep</span></span></td>
+              <td class="num">28%</td>
+              <td class="num secondary"><span class="trend"><svg class="spark" data-tone="neutral" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark__area" d="M0 100L0 8L16.67 41.6L33.33 58.4L50 58.4L66.67 75.2L83.33 92L100 92L100 100Z"/><path class="spark__line" d="M0 8L16.67 41.6L33.33 58.4L50 58.4L66.67 75.2L83.33 92L100 92"/></svg><span class="delta" dir="ltr"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19L4 5h16z"/></svg><span>-15.2%</span></span></span></td>
+              <td class="num">$340</td>
+              <td class="num"><span class="delta" dir="ltr" data-tone="neutral"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19L4 5h16z"/></svg><span>-27%</span></span></td>
+              <td class="secondary"><span class="chip " data-i18n="rightsize.verdict.keep">Keep</span></td>
+            </tr>
+            <tr data-tone="warning">
+              <td><span class="name"><span class="dot" data-tone="warning"></span><span class="mono" dir="ltr"><span class="full">prod-eu-1/cache</span><span class="short">cache</span></span><span class="chip short warning" data-i18n="rightsize.verdict.review">Review</span></span></td>
+              <td class="num">54%</td>
+              <td class="num secondary"><span class="trend"><svg class="spark" data-tone="neutral" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark__area" d="M0 100L0 92L16.67 64L33.33 8L50 36L66.67 64L83.33 36L100 36L100 100Z"/><path class="spark__line" d="M0 92L16.67 64L33.33 8L50 36L66.67 64L83.33 36L100 36"/></svg><span class="delta" dir="ltr"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l8 14H4z"/></svg><span>+3.8%</span></span></span></td>
+              <td class="num">$96</td>
+              <td class="num"><span class="delta" dir="ltr" data-tone="warning"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19L4 5h16z"/></svg><span>-1%</span></span></td>
+              <td class="secondary"><span class="chip warning" data-i18n="rightsize.verdict.review">Review</span></td>
+            </tr>
+          </tbody>
+          <tbody class="table-group">
+            <tr class="table-group__row" data-tone="neutral">
+              <th colspan="6" scope="rowgroup">
+                <span class="group-head">
+                  <span class="name">
+                    <label class="table-group__toggle"><input type="checkbox" checked aria-label="Show or hide prod-us-1" data-i18n-aria="table.groupToggle" /><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-slot="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span class="mono" dir="ltr">prod-us-1</span></label>
+                    <span class="chip mono" dir="ltr">2</span>
+                  </span>
+                  <span class="chip success" data-i18n="rightsize.rollup"><span class="mono" dir="ltr">1</span> to retire</span>
+                </span>
+              </th>
+            </tr>
+            <tr data-tone="success">
+              <td><span class="name"><span class="dot" data-tone="success"></span><span class="mono" dir="ltr"><span class="full">prod-us-1/training</span><span class="short">training</span></span><span class="chip short success" data-i18n="rightsize.verdict.retire">Retire</span></span></td>
+              <td class="num">81%</td>
+              <td class="num secondary"><span class="trend"><svg class="spark" data-tone="neutral" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark__area" d="M0 100L0 8L16.67 36L33.33 22L50 50L66.67 64L83.33 92L100 78L100 100Z"/><path class="spark__line" d="M0 8L16.67 36L33.33 22L50 50L66.67 64L83.33 92L100 78"/></svg><span class="delta" dir="ltr"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19L4 5h16z"/></svg><span>-5.8%</span></span></span></td>
+              <td class="num">$610</td>
+              <td class="num"><span class="delta" dir="ltr" data-tone="success"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l8 14H4z"/></svg><span>+26%</span></span></td>
+              <td class="secondary"><span class="chip success" data-i18n="rightsize.verdict.retire">Retire</span></td>
+            </tr>
+            <tr>
+              <td><span class="name"><span class="dot" data-tone="neutral"></span><span class="mono" dir="ltr"><span class="full">prod-us-1/web</span><span class="short">web</span></span><span class="chip short " data-i18n="rightsize.verdict.keep">Keep</span></span></td>
+              <td class="num">19%</td>
+              <td class="num secondary"><span class="trend"><svg class="spark" data-tone="neutral" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark__area" d="M0 100L0 50L16.67 8L33.33 50L50 92L66.67 50L83.33 50L100 50L100 100Z"/><path class="spark__line" d="M0 50L16.67 8L33.33 50L50 92L66.67 50L83.33 50L100 50"/></svg><span class="delta" dir="ltr"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg><span>0.0%</span></span></span></td>
+              <td class="num">$420</td>
+              <td class="num"><span class="delta" dir="ltr" data-tone="neutral"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" data-slot="icon" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19L4 5h16z"/></svg><span>-36%</span></span></td>
+              <td class="secondary"><span class="chip " data-i18n="rightsize.verdict.keep">Keep</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="spend-title">
+      <header>
+        <h2 id="spend-title" data-i18n="rightsize.spend.title">Daily spend</h2>
+        <nav class="range" aria-label="Time range" data-i18n-aria="range.label">
+          <a class="mono" dir="ltr" href="?range=7">7d</a>
+          <a class="mono" dir="ltr" href="?range=14" aria-current="true">14d</a>
+          <a class="mono" dir="ltr" href="?range=30">30d</a>
+        </nav>
+      </header>
+      <div class="body">
+        <!-- A chart the server draws: it needs no working area, and its table twin is one click away, also with script off. -->
+        <figure>
+          <ul class="legend">
+            <li data-series="1"><span aria-hidden="true" class="series-key"></span><span data-i18n="rightsize.spend.actual">Actual</span></li>
+            <li data-series="2"><span aria-hidden="true" class="series-key" data-dashed></span><span data-i18n="rightsize.spend.forecast">Forecast</span></li>
+          </ul>
+          <div class="plot-grid">
+            <div class="y" aria-hidden="true"><span class="sizer mono" dir="ltr" style="position: static; transform: none;">$2,400</span><span class="mono" dir="ltr" style="inset-block-start: 100.00%">$1,800</span><span class="mono" dir="ltr" style="inset-block-start: 66.67%">$2,000</span><span class="mono" dir="ltr" style="inset-block-start: 33.33%">$2,200</span><span class="mono" dir="ltr" style="inset-block-start: 0.00%">$2,400</span></div>
+            <div class="plot" role="img" aria-label="Daily spend, actual and forecast. The numbers are in the table below." data-i18n-aria="rightsize.spend.title">
+              <svg class="chart__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line class="chart__grid" x1="0" x2="100" y1="100.00" y2="100.00" />
+                <line class="chart__grid" x1="0" x2="100" y1="66.67" y2="66.67" />
+                <line class="chart__grid" x1="0" x2="100" y1="33.33" y2="33.33" />
+                <line class="chart__grid" x1="0" x2="100" y1="0.00" y2="0.00" />
+                <path class="chart__line" data-series="1" d="M0 18.33L5 26.67L10 48.33L15 53.33L20 28.33L25 23.33L30 31.67L35 38.33L40 35L45 46.67L50 68.33L55 70L60 50L65 68.33" />
+                <path class="chart__line" data-series="2" data-dashed d="M65 68.33L70 70L75 71.67L80 90L85 91.67L90 73.33L95 75L100 76.67" />
+              </svg>
+              <span aria-hidden="true" class="chart__dot" data-series="1" style="inset-inline-start: 65.00%; inset-block-start: 68.33%"></span>
+              <span aria-hidden="true" class="chart__dot" data-series="2" style="inset-inline-start: 100.00%; inset-block-start: 76.67%"></span>
+            </div>
+            <div class="ends" aria-hidden="true"><span class="sizer mono" dir="ltr" style="position: static; transform: none;">$1,940</span><span class="mono" dir="ltr" style="inset-block-start: 76.67%">$1,940</span></div>
+            <div></div>
+            <div class="x" aria-hidden="true"><span class="mono" dir="ltr" style="inset-inline-start: 0.00%">Oct 21</span><span class="mono" dir="ltr" style="inset-inline-start: 35.00%">Oct 28</span><span class="mono" dir="ltr" style="inset-inline-start: 70.00%">Nov 4</span><span class="mono" dir="ltr" style="inset-inline-start: 100.00%">Nov 10</span></div>
+            <div></div>
+          </div>
+          <figcaption data-i18n="rightsize.spend.caption">Daily snapshot at <span class="mono" dir="ltr">03:00</span> UTC. The forecast is an estimate.</figcaption>
+          <details>
+            <summary data-i18n="chart.table">Show the numbers</summary>
+            <div class="scroll">
+              <table>
+                <thead><tr><th scope="col" data-i18n="table.date">Date</th><th scope="col" class="num" data-i18n="rightsize.spend.actual">Actual</th><th scope="col" class="num" data-i18n="rightsize.spend.forecast">Forecast</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">Oct 21</td><td class="num">$2,290</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 22</td><td class="num">$2,240</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 23</td><td class="num">$2,110</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 24</td><td class="num">$2,080</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 25</td><td class="num">$2,230</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 26</td><td class="num">$2,260</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 27</td><td class="num">$2,210</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 28</td><td class="num">$2,170</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 29</td><td class="num">$2,190</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 30</td><td class="num">$2,120</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Oct 31</td><td class="num">$1,990</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Nov 1</td><td class="num">$1,980</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Nov 2</td><td class="num">$2,100</td><td class="num">None</td></tr>
+                  <tr><td class="mono">Nov 3</td><td class="num">$1,990</td><td class="num">$1,990</td></tr>
+                  <tr><td class="mono">Nov 4</td><td class="num">None</td><td class="num">$1,980</td></tr>
+                  <tr><td class="mono">Nov 5</td><td class="num">None</td><td class="num">$1,970</td></tr>
+                  <tr><td class="mono">Nov 6</td><td class="num">None</td><td class="num">$1,860</td></tr>
+                  <tr><td class="mono">Nov 7</td><td class="num">None</td><td class="num">$1,850</td></tr>
+                  <tr><td class="mono">Nov 8</td><td class="num">None</td><td class="num">$1,960</td></tr>
+                  <tr><td class="mono">Nov 9</td><td class="num">None</td><td class="num">$1,950</td></tr>
+                  <tr><td class="mono">Nov 10</td><td class="num">None</td><td class="num">$1,940</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </figure>
+      </div>
+    </section>
+
+    <!-- What-if: a form of switches. Without script Apply recalculates on the server. Rows left out stay readable at --opacity-stale. -->
+    <form method="get" action="" class="panel" aria-labelledby="plan-title">
+      <header>
+        <h2 id="plan-title" data-i18n="rightsize.plan.pools">Pools in the plan</h2>
+        <span class="name"><span class="stat__note" data-i18n="rightsize.plan.budget">Nodes to drain</span><span class="chip warning mono" dir="ltr" data-i18n="limit.used">32 / 40</span><button class="button" type="submit" data-i18n="prefs.apply">Apply</button></span>
+      </header>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col" data-i18n="rightsize.plan.include">Include</th><th scope="col" data-i18n="rightsize.col.pool">Pool</th><th scope="col" class="num" data-i18n="rightsize.plan.nodes">Nodes</th><th scope="col" class="num" data-i18n="rightsize.plan.saving">Saving per day</th><th scope="col" data-i18n="rightsize.col.action">Action</th></tr></thead>
+          <tbody>
+            <tr><td><input class="switch" type="checkbox" role="switch" name="include" value="eu-batch" checked aria-label="Include prod-eu-1/batch in the plan" data-i18n-aria="rightsize.plan.includePool" /></td><td class="mono"><bdi>prod-eu-1/batch</bdi></td><td class="num">14</td><td class="num">$212</td><td><span class="chip accent" data-i18n="rightsize.plan.suggested">Suggested</span></td></tr>
+            <tr data-dimmed><td><input class="switch" type="checkbox" role="switch" name="include" value="eu-api" aria-label="Include prod-eu-1/api in the plan" data-i18n-aria="rightsize.plan.includePool" /></td><td class="mono"><bdi>prod-eu-1/api</bdi></td><td class="num">18</td><td class="num">$340</td><td></td></tr>
+            <tr><td><input class="switch" type="checkbox" role="switch" name="include" value="us-training" checked aria-label="Include prod-us-1/training in the plan" data-i18n-aria="rightsize.plan.includePool" /></td><td class="mono"><bdi>prod-us-1/training</bdi></td><td class="num">6</td><td class="num">$610</td><td><span class="chip accent" data-i18n="rightsize.plan.suggested">Suggested</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    <div class="plan-grid">
+      <section class="panel" aria-labelledby="commands-title">
+        <header><h2 id="commands-title" data-i18n="rightsize.plan.commands">Commands</h2></header>
+        <!-- Output selects as a whole with one click. A Copy button appears only with script: it cannot work without it. -->
+        <div class="body"><output class="output" tabindex="0">fleet pool retire prod-eu-1/batch --drain --wait=30m
+fleet pool retire prod-us-1/training --drain --wait=30m</output></div>
+      </section>
+      <section class="panel" id="upload" aria-labelledby="upload-title">
+        <header><h2 id="upload-title" data-i18n="rightsize.plan.upload">Billing export</h2></header>
+        <div class="body">
+          <!-- A native file input: choosing a file and dropping one on the box both work without script. -->
+          <form method="post" action="" enctype="multipart/form-data" class="field">
+            <p data-slot="description" id="upload-help" style="margin: 0" data-i18n="rightsize.plan.uploadHelp">A CSV file from your provider. Drop it here or choose it.</p>
+            <div data-slot="upload" class="upload"><input type="file" name="bill" accept=".csv" aria-labelledby="upload-title" aria-describedby="upload-help" /></div>
+            <div style="margin-block-start: 0.5rem"><button class="button" type="submit" data-i18n="prefs.apply">Apply</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer><span data-i18n="fresh.loaded">Data from <span class="mono" dir="ltr">metrics.internal</span>, <span class="mono" dir="ltr">6 minutes ago</span></span></footer>
+
+  <!-- Drawer: a native popover at the inline-end edge. Esc and a click outside close it; so does this button, with no script. -->
+  <aside id="changes" popover="auto" class="drawer" aria-labelledby="changes-title">
+    <header class="drawer-head">
+      <h2 id="changes-title" data-i18n="release.title">What changed</h2>
+      <button type="button" class="icon-button" popovertarget="changes" popovertargetaction="hide" aria-label="Close release notes" data-i18n-aria="release.close"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-slot="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="drawer-body">
+      <!-- Release notes are data in the language they were written in, so they carry lang; only the frame is catalog text. -->
+      <article lang="en">
+        <h3 class="name"><span class="mono" dir="ltr">1.4.0</span> <time class="mono stat__note" dir="ltr" datetime="2026-10-28">Oct 28, 2026</time></h3>
+        <p data-i18n="release.focus"><strong>Focus:</strong> the drain budget and the commands you can copy.</p>
+      </article>
+      <article lang="en">
+        <h3 class="name"><span class="mono" dir="ltr">1.3.0</span> <time class="mono stat__note" dir="ltr" datetime="2026-09-30">Sep 30, 2026</time></h3>
+        <p data-i18n="release.focus"><strong>Focus:</strong> a spend forecast, drawn as a dashed line.</p>
+      </article>
+    </div>
+  </aside>
+</body>
+</html>

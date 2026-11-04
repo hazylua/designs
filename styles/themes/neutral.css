@@ -6,7 +6,10 @@
  * Surfaces are three clearly separated steps (--bg, --surface, --surface-2): a band never blends into the content next to it.
  * --brand-haze is the gray of "hazy" and "://" in the wordmark: #d1d5db in dark; in light a darker gray that keeps 4.5:1 on
  * --bg and --surface-2 (#d1d5db would vanish there).
+ * --series-1 to --series-6 color chart series (identity, not state): the hues avoid green, amber and red, which mean state here. The order
+ * is fixed and validated (check.mjs): keep it, and never generate a seventh.
  * The two dark blocks are identical (check.mjs enforces it): one applies when the system is dark, the other when the user pins dark.
+ * The data-band block repeats them too, so one element can stay dark while the page is light.
  */
 
 /* Light */
@@ -27,6 +30,12 @@
   --danger: #b3261e;
   --focus: #111111;
   --brand-haze: #5b6270;
+  --series-1: #2a78d6;
+  --series-2: #c23a86;
+  --series-3: #6f7d00;
+  --series-4: #6250d6;
+  --series-5: #c2570c;
+  --series-6: #008f8f;
 }
 
 /* Dark, from the system */
@@ -47,7 +56,13 @@
     --warning: #e0b24d;
     --danger: #f0807a;
     --focus: #f5f5f5;
-  --brand-haze: #d1d5db;
+    --brand-haze: #d1d5db;
+    --series-1: #3987e5;
+    --series-2: #d95c9f;
+    --series-3: #8f9e12;
+    --series-4: #9085e9;
+    --series-5: #d9711f;
+    --series-6: #00a6a6;
   }
 }
 
@@ -69,4 +84,36 @@
   --danger: #f0807a;
   --focus: #f5f5f5;
   --brand-haze: #d1d5db;
+  --series-1: #3987e5;
+  --series-2: #d95c9f;
+  --series-3: #8f9e12;
+  --series-4: #9085e9;
+  --series-5: #d9711f;
+  --series-6: #00a6a6;
+}
+
+/* A dark band (data-band="dark", a header that stays dark in light mode): the dark values again, scoped to that element. */
+:root:not([data-theme]) [data-band="dark"],
+:root[data-theme="neutral"] [data-band="dark"] {
+  --bg: #0b0b0b;
+  --surface: #181818;
+  --surface-2: #272727;
+  --border: #363636;
+  --border-strong: #7a7a7a;
+  --text: #ededed;
+  --text-muted: #a3a3a3;
+  --accent: #f5f5f5;
+  --accent-hover: #ffffff;
+  --accent-contrast: #111111;
+  --success: #6cc493;
+  --warning: #e0b24d;
+  --danger: #f0807a;
+  --focus: #f5f5f5;
+  --brand-haze: #d1d5db;
+  --series-1: #3987e5;
+  --series-2: #d95c9f;
+  --series-3: #8f9e12;
+  --series-4: #9085e9;
+  --series-5: #d9711f;
+  --series-6: #00a6a6;
 }

@@ -92,6 +92,28 @@ This document is the normative source of design doctrine. Technology choices and
 - Avoid horizontal page scroll. When a dense structure, such as a table, genuinely requires it, contain it in the appropriate region and make it understandable.
 - Preserve legibility, contrast, keyboard navigation, visible focus and adequate interaction areas. The preference for compact interfaces does not justify compromising accessibility.
 
+## Data and decisions
+
+When a screen exists to help someone decide from numbers, it says what the numbers mean, how far to trust them and what to do next. These rules apply when a screen shows the piece they name.
+
+- **A verdict has one tone.** A row or item that carries a verdict says it in words, and its tint, its mark, its word and its difference from the threshold all take that one tone, so they cannot disagree. Everything else on the row stays neutral. A narrow layout moves the word; it never removes it, because color is never alone.
+- **A control that changes a decision shows its consequence.** Beside it: the exact current value, the recommended value marked on the control, one step back to that value, and the result of the current choice.
+- **An estimate looks like one.** It carries a sign in its value (a tilde, read aloud as "about") and words around it that say it is directional. It never shows more digits than it has. A forecast is a dashed line. Do not round an estimate into looking measured, and do not present a guess as a total.
+- **Say how far to trust a result.** Where the answer depends on incomplete data or on a few inputs, show that as a figure of its own, with the reason one click away. Hover is not enough: it does not exist on touch and it hides from the keyboard.
+- **Say where data came from and how old it is.** Polled data shows its source and its age, and the age keeps counting while nothing arrives. When a refresh fails, the last good values stay on screen, visibly stale, with a persistent message and a retry.
+- **An empty figure leads somewhere.** A tile with no value keeps its place, says so in a word, and states the next step.
+- **A trend sits beside its number.** A sparkline is a hint; the number is the data. Time runs in the reading direction, so time axes mirror in right-to-left locales, and text on them never flips.
+- **A chart says what it plots.** A caption states what a point means and when it was taken. If the story is one number, show the number instead. There is one value axis, never two. Missing data breaks the line; it is never drawn through.
+- **Series colors are identity, not state.** They are their own palette, separate from the state tones, and avoid the hues that mean state. A series takes a state tone only when the series itself means good or bad. A color stays with its entity whatever the filter; past the palette's size, fold into "other" or split into small charts, and never generate another hue.
+- **Every value is reachable without pointing at it.** A chart has a table twin one click away, its tooltip also works from the keyboard, and the tooltip never holds a value found nowhere else. A chart is markup the server can draw, so it works without script; a library that needs script goes in a working area.
+- **State the order and the scope in words.** A sorted table says how it is sorted, and its headers are links. A range or filter sits in one row above everything it scopes. Grouped rows name the group, count it and summarize it, so the table can be read closed.
+- **A what-if shows the comparison.** Before, after, the gain and the change, updated with each toggle. Rows left out stay readable.
+- **A limit says how close you are.** A count against a limit uses the same thresholds as any load, and over the limit it says by how much, in words.
+- **Output is taken away whole.** Generated text selects as a whole with one click; a Copy button reports its result in its own label and is absent where it cannot work.
+- **Views have addresses.** The views of a tool are links in its top band, so each can be shared and opened in a new tab.
+- **Narrow screens shorten, they do not hide meaning.** Shorter labels are separate messages in the catalog, not truncated words. A narrow table drops secondary columns first, and names drop a prefix that a group row already shows.
+- A band may stay dark in light mode as a theme option, because it makes the surface step unmistakable; everything inside it reads the dark values.
+
 ## Component conventions (after Catalyst)
 
 The structure of components follows [Tailwind Catalyst](https://catalyst.tailwindui.com), Tailwind Labs' component kit: its conventions, not its look. The look stays this document's (hard shadows, light rounding, mono technical text, tokens). The conventions apply to any component model, in any framework or none; [AGENTS.md](AGENTS.md) names the pieces that implement them.
@@ -114,7 +136,7 @@ The structure of components follows [Tailwind Catalyst](https://catalyst.tailwin
 - **If something can be served as a plain HTML page without scripting, serve it that way.** Content, navigation, tables, filters, forms, disclosure and preferences are HTML and CSS. Script is an enhancement layer on top: live updates, richer interaction, instant feedback.
 - **A user can always browse with scripting disabled and lose little.** Content is in the first HTML response, in the right language and direction, with a real heading structure. Links are links and forms are forms (a working `action` and `method`); script improves them, it does not replace them. Prefer native elements (`details`, `dialog`, anchors, form controls) and CSS over script.
 - **Preferences work without script too.** Theme, mode and language are chosen with ordinary forms, stored where the server can read them (a cookie), and written into the HTML it sends; "system" mode is resolved by CSS (`prefers-color-scheme`).
-- **When a feature truly needs script** (a live stream, a chart, an editor), only that region is affected, never the page. In the container that would hold the feature, show a centered, persistent message such as "Sorry, but JavaScript is needed for this functionality." The container is marked as the functionality's working area with a hatched background image, and the rest of the page keeps working. The message is localized text from the catalog, rendered into the HTML by the server or at build time, because script is not there to translate it.
+- **When a feature truly needs script** (a live stream, an editor, a chart from a script library), only that region is affected, never the page. In the container that would hold the feature, show a centered, persistent message such as "Sorry, but JavaScript is needed for this functionality." The container is marked as the functionality's working area with a hatched background image, and the rest of the page keeps working. The message is localized text from the catalog, rendered into the HTML by the server or at build time, because script is not there to translate it.
 - The message is informational, not an error: it is not a toast and has no close button, because nothing failed that the user could dismiss or retry; it disappears only when the feature runs. Never blank the page, block content behind script, or leave an empty container with no explanation.
 - Enhancing a page must not move what is already there and must not remove a function that worked without script.
 
@@ -144,6 +166,7 @@ The structure of components follows [Tailwind Catalyst](https://catalyst.tailwin
 - Is all technical text monospaced?
 - Does the header carry the `hazylua://` wordmark with the tool's name, with "lua" in the theme's accent, as text?
 - Are there no Unicode icon-characters (only SVG icons or none), and do marks and text on a line share one vertical center?
+- Where the screen helps someone decide: does each verdict have one tone and a word, does every estimate look like one, is the source and age of the data stated, does an empty figure give a next step, and is every value in a chart reachable without hovering?
 - Does every same-color box use a dotted border, does text have hierarchy and accent, and do live and loading states pulse or wave only while real, with reduced motion respected?
 - Does the page work with scripting disabled (content, navigation, forms, preferences), and does every script-only region show the localized "JavaScript is needed" message in its hatched working area?
 - Are animations minimal, fast, functional and compatible with reduced motion?

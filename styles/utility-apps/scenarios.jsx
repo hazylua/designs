@@ -4,14 +4,15 @@
 //   DevOps      delivery dashboard for a DevOps team
 //   Infra       capacity and health dashboard for an infrastructure team
 //   Market      stock exchange view with live quotes
+//   Rightsize   a decision over dense numbers: which node pools to retire, with a threshold, verdicts, a spend chart and a what-if plan
 // HTML first, script second: these are client-rendered demos for brevity. In an app, server-render the tables and stats and keep only
 // the live updates in a `work-area` with a <noscript> notice (see ./html-first.html).
 // Text rules: UI text (labels, headings, states, sentences) comes from the catalog; data (host names, tickers, commit
 // messages, log lines, people) is shown as it is. Technical text is mono. Numbers, times and money go through `format`.
 import { useEffect, useMemo, useState } from "react";
-import { Chip, Delta, Mono, Meter, Panel, Preferences, Stat, Table, cx, loadTone } from "../common/examples.jsx";
+import { Chart, Chip, Compact, Counter, Delta, Description, Dot, Estimate, Field, Help, Label, Link, Mono, Meter, Output, Panel, Preferences, SegmentedLinks, Slider, Stat, Switch, Tab, Table, Tabs, Trend, Upload, cx, loadTone, useEnhanced } from "../common/examples.jsx";
 import { I18nProvider, useI18n } from "../i18n/react.jsx";
-import { AppShell, Button, Connection, ErrorBlock, Empty, NavItem, Notice } from "./examples.jsx";
+import { AppShell, Button, Connection, CopyButton, Drawer, ErrorBlock, Empty, Freshness, NavItem, Notice, Release, VersionChip } from "./examples.jsx";
 import { createDemoSocket, createLiveSocket, isStale } from "./live-socket.js";
 
 /** Re-renders every `ms`, so "how long ago" and staleness stay current without any data arriving. */
@@ -476,6 +477,18 @@ const symbols = [
   { sym: "ORBT", name: "Orbit Logistics", base: 118.9, open: 120.09, vol: 880_000 },
 ];
 
+/** Closing prices of the last ten sessions, simulated once: the sparkline of each symbol. */
+const closes = (() => {
+  const rand = seeded(29);
+  return Object.fromEntries(
+    symbols.map((s) => {
+      let price = s.open * (0.94 + rand() * 0.12);
+      const days = Array.from({ length: 9 }, () => (price *= 1 + (rand() - 0.5) * 0.04));
+      return [s.sym, [...days, s.open]];
+    }),
+  );
+})();
+
 /** Simulated quotes: a random walk every second. In a real app the same shape arrives over the socket (see LiveStream). */
 function useQuotes() {
   const rand = useMemo(() => seeded(11), []);
@@ -562,6 +575,7 @@ export function Market() {
               { key: "name", label: t("table.name") },
               { key: "last", label: t("table.last"), numeric: true },
               { key: "chg", label: t("table.change"), numeric: true },
+              { key: "trend", label: t("table.trend"), numeric: true, secondary: true },
               { key: "vol", label: t("table.volume"), numeric: true },
             ]}
             rows={symbols.map((s) => {
@@ -574,6 +588,7 @@ export function Market() {
                 name: s.name,
                 last: usd(v.last),
                 chg: <Delta direction={direction} label={t(`delta.${direction}`)}>{format.signedPercent(d / v.open)}</Delta>,
+                trend: <Trend values={closes[s.sym]} />,
                 vol: format.compact(v.vol),
               };
             })}
@@ -618,7 +633,421 @@ export function Market() {
   );
 }
 
-/** A scenario wired to the i18n wrapper. `scenario` is one of LiveStream | DevOps | Infra | Market; `locale` picks the starting language. */
+/* ------------------------------------------------------------------ Rightsize */
+
+/** Node pools by cluster. `idle` is the share of time a pool sat idle over two weeks and `days` its last seven daily values; `history` is false for a pool too new to trust. */
+const poolGroups = [
+  {
+    cluster: "prod-eu-1",
+    pools: [
+      { id: "eu-batch", short: "batch", idle: 0.71, perDay: 212, nodes: 14, days: [0.58, 0.6, 0.63, 0.66, 0.66, 0.69, 0.71] },
+      { id: "eu-api", short: "api", idle: 0.28, perDay: 340, nodes: 18, days: [0.33, 0.31, 0.3, 0.3, 0.29, 0.28, 0.28] },
+      { id: "eu-cache", short: "cache", idle: 0.54, perDay: 96, nodes: 6, days: [0.52, 0.53, 0.55, 0.54, 0.53, 0.54, 0.54] },
+    ],
+  },
+  {
+    cluster: "prod-us-1",
+    pools: [
+      { id: "us-ml", short: "training", idle: 0.81, perDay: 610, nodes: 6, days: [0.86, 0.84, 0.85, 0.83, 0.82, 0.8, 0.81] },
+      { id: "us-batch", short: "batch", idle: 0.64, perDay: 188, nodes: 12, days: [0.6, 0.61, 0.6, 0.62, 0.63, 0.63, 0.64] },
+      { id: "us-web", short: "web", idle: 0.19, perDay: 420, nodes: 22, days: [0.19, 0.2, 0.19, 0.18, 0.19, 0.19, 0.19] },
+    ],
+  },
+  {
+    cluster: "prod-ap-1",
+    pools: [
+      { id: "ap-jobs", short: "jobs", idle: 0.57, perDay: 74, nodes: 5, history: false, days: [null, null, null, 0.59, 0.58, 0.58, 0.57] },
+      { id: "ap-web", short: "web", idle: 0.33, perDay: 150, nodes: 9, days: [0.3, 0.31, 0.31, 0.32, 0.32, 0.33, 0.33] },
+    ],
+  },
+];
+const allPools = poolGroups.flatMap((g) => g.pools.map((p) => ({ ...p, cluster: g.cluster, name: `${g.cluster}/${p.short}` })));
+const RECOMMENDED = 55; // a percentage: where the saving stops growing faster than the risk, computed by the service
+const REVIEW_MARGIN = 3; // points on each side of the threshold where a person should look
+const DRAIN_BUDGET = 40; // nodes one maintenance window can drain
+const METRICS = "metrics.internal";
+
+/** One verdict per pool and one tone per verdict: the tint, the dot, the chip and the difference all read this. */
+const verdictTone = { retire: "success", review: "warning", keep: "neutral" };
+const verdictOf = (idle, threshold) => {
+  const distance = (idle - threshold / 100) * 100;
+  return Math.abs(distance) <= REVIEW_MARGIN ? "review" : distance > 0 ? "retire" : "keep";
+};
+const toneRow = (tone) => (tone === "neutral" ? undefined : tone);
+
+/** Spend per day: ninety days measured, then two weeks forecast. Simulated once; `null` is a day with no value of that kind. */
+const spendDays = (() => {
+  const rand = seeded(21);
+  const last = Date.UTC(2026, 10, 3);
+  const day = 86_400_000;
+  const measured = Array.from({ length: 90 }, (_, i) => Math.round(2360 + Math.sin(i / 8) * 150 - i * 1.6 + rand() * 70 - ((i + 2) % 7 < 2 ? 130 : 0)));
+  const end = measured[89];
+  const ahead = Array.from({ length: 14 }, (_, i) => Math.round(end - (i + 1) * 9 - ((i + 3) % 7 < 2 ? 110 : 0)));
+  return {
+    dates: Array.from({ length: 104 }, (_, i) => new Date(last + (i - 89) * day)),
+    actual: [...measured, ...ahead.map(() => null)],
+    // The forecast starts from the last measured day, so the two lines meet.
+    forecast: [...measured.slice(0, 89).map(() => null), end, ...ahead],
+  };
+})();
+
+/** The view named in the address (`#plan`), so each tab is a real link that can be shared. */
+function useHashView(views, fallback) {
+  const [view, setView] = useState(fallback);
+  useEffect(() => {
+    const read = () => {
+      const hash = window.location.hash.slice(1);
+      setView(views.includes(hash) ? hash : fallback);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [views, fallback]);
+  return view;
+}
+
+const VIEWS = ["pools", "spend", "plan"];
+
+export function Rightsize() {
+  const { t, rich, format } = useI18n();
+  const view = useHashView(VIEWS, "pools");
+  const now = useNow(30_000);
+  const [loadedAt, setLoadedAt] = useState(() => Date.now() - 6 * 60_000);
+  const [failed, setFailed] = useState(false);
+  const [closed, setClosed] = useState(false);
+  const [threshold, setThreshold] = useState(RECOMMENDED);
+  const [bill, setBill] = useState(null);
+  const usd = (n) => format.currency(n, "USD", 0);
+
+  const shell = {
+    brand: "rightsize",
+    title: t("rightsize.title"),
+    badge: <VersionChip version="1.4.0" drawer="rightsize-changes" />,
+    tabs: (
+      <Tabs label={t("rightsize.tabs")}>
+        {VIEWS.map((id) => (
+          <Tab key={id} href={`#${id}`} current={view === id}>
+            <Compact full={t(`rightsize.tab.${id}`)} short={t(`rightsize.tab.${id}.short`)} />
+          </Tab>
+        ))}
+      </Tabs>
+    ),
+    actions: (
+      <>
+        <Button size="sm" onClick={() => { setFailed(true); setClosed(false); }}>{t("rightsize.simulateFailure")}</Button>
+        <Preferences />
+      </>
+    ),
+    status: <Freshness source={METRICS} at={loadedAt} now={now} failed={failed} />,
+  };
+
+  return (
+    <AppShell {...shell}>
+      {/* A failed refresh keeps the last good values on screen at --opacity-stale, says so in the footer, and offers a retry here. */}
+      {failed && !closed && (
+        <ErrorBlock
+          title={t("rightsize.refresh.title")}
+          detail={METRICS}
+          onRetry={() => { setFailed(false); setLoadedAt(Date.now()); }}
+          onClose={() => setClosed(true)}
+        >
+          {t("rightsize.refresh.detail")}
+        </ErrorBlock>
+      )}
+      <div className={cx("grid gap-4", failed && "opacity-(--opacity-stale)")}>
+        {view === "pools" && <PoolsView threshold={threshold} onThreshold={setThreshold} usd={usd} bill={bill} />}
+        {view === "spend" && <SpendView usd={usd} />}
+        {view === "plan" && <PlanView threshold={threshold} usd={usd} onBill={setBill} bill={bill} />}
+      </div>
+
+      {/* Release notes are data in the language they were written in, so they carry `lang`; only the frame is catalog text. */}
+      <Drawer id="rightsize-changes" title={t("release.title")} closeLabel={t("release.close")}>
+        <Release lang="en" version="1.4.0" date={new Date("2026-10-28T12:00:00Z")} focus="the drain budget and the commands you can copy." />
+        <Release lang="en" version="1.3.0" date={new Date("2026-09-30T12:00:00Z")} focus="a spend forecast, drawn as a dashed line." />
+        <Release lang="en" version="1.2.0" date={new Date("2026-08-19T12:00:00Z")} focus="pools grouped by cluster, with a rollup you can read closed." />
+      </Drawer>
+    </AppShell>
+  );
+}
+
+function PoolsView({ threshold, onThreshold, usd, bill }) {
+  const { t, rich, format } = useI18n();
+  const enhanced = useEnhanced();
+  const [sort, setSort] = useState({ key: "cost", direction: "descending" });
+  const judged = allPools.map((p) => ({ ...p, verdict: verdictOf(p.idle, threshold) }));
+  const retire = judged.filter((p) => p.verdict === "retire");
+  const saving = retire.reduce((sum, p) => sum + p.perDay * 30, 0);
+  const largest = retire.reduce((top, p) => (p.perDay > (top?.perDay ?? 0) ? p : top), null);
+  const share = largest ? (largest.perDay * 30) / saving : 0;
+  const trusted = allPools.filter((p) => p.history !== false).length;
+  const sortBy = (key) => () => setSort((s) => ({ key, direction: s.key === key && s.direction === "descending" ? "ascending" : "descending" }));
+  const fields = { idle: (p) => p.idle, cost: (p) => p.perDay };
+  const order = (a, b) => (sort.direction === "ascending" ? 1 : -1) * (fields[sort.key](a) - fields[sort.key](b));
+  const sortedName = { idle: t("rightsize.col.idle"), cost: t("rightsize.col.cost") }[sort.key];
+
+  return (
+    <>
+      <Notice tone="neutral">{t("rightsize.estimateNote")}</Notice>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {/* An estimate says so, in the value and in the words around it. */}
+        <Stat label={t("rightsize.stat.saving")} value={<Estimate>{usd(saving)}</Estimate>} />
+        {/* Data health: how far to trust the figures, with the reason one click away. */}
+        <Stat
+          label={<>{t("rightsize.stat.coverage")}<Help label={t("rightsize.stat.coverageHelp")}>{t("rightsize.stat.coverageText")}</Help></>}
+          value={format.percent(trusted / allPools.length, 0)}
+        >
+          <span className="text-small text-muted">{rich("rightsize.stat.coverageDetail", { ok: trusted, total: allPools.length, days: 14 })}</span>
+        </Stat>
+        <Stat
+          label={<>{t("rightsize.stat.concentration")}<Help label={t("rightsize.stat.concentrationHelp")}>{t("rightsize.stat.concentrationText")}</Help></>}
+          value={format.percent(share, 0)}
+          tone={share >= 0.5 ? "warning" : undefined}
+        >
+          {largest && <Mono className="text-small text-muted">{largest.name}</Mono>}
+        </Stat>
+        {/* A tile with no value keeps its place and says what to do next. */}
+        {bill ? (
+          <Stat label={t("rightsize.stat.bill")} value={usd(bill.total)} />
+        ) : (
+          <Stat empty label={t("rightsize.stat.bill")} value={t("value.none")}>
+            <Link href="#plan" className="underline underline-offset-2">{t("rightsize.stat.billHint")}</Link>
+          </Stat>
+        )}
+      </div>
+
+      <Panel title={t("rightsize.threshold.title")}>
+        {/* A form, so the threshold works without script: the slider and the recommended value both submit. Script applies them at once. */}
+        <form method="get" onSubmit={(e) => e.preventDefault()} className="grid items-start gap-x-6 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <Field>
+            <Label>{t("rightsize.threshold")}</Label>
+            <Slider
+              name="threshold"
+              min={20}
+              max={90}
+              step={1}
+              value={threshold}
+              marker={RECOMMENDED}
+              aria-valuetext={format.percent(threshold / 100, 0)}
+              onChange={(e) => onThreshold(Number(e.target.value))}
+            />
+            <Description>{rich("rightsize.threshold.help", { margin: REVIEW_MARGIN })}</Description>
+          </Field>
+          <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+            <output dir="ltr" className="font-mono text-title leading-none font-semibold tabular-nums">{format.percent(threshold / 100, 0)}</output>
+            {threshold === RECOMMENDED ? (
+              <Chip tone="accent">{t("rightsize.recommended")}</Chip>
+            ) : (
+              <Button size="sm" type="submit" name="threshold" value={RECOMMENDED} onClick={() => onThreshold(RECOMMENDED)}>
+                {rich("rightsize.useRecommended", { value: format.percent(RECOMMENDED / 100, 0) })}
+              </Button>
+            )}
+            <Chip tone={retire.length ? "success" : "neutral"}>{rich("rightsize.rollup", { count: retire.length })}</Chip>
+            {!enhanced && <Button size="sm" type="submit">{t("prefs.apply")}</Button>}
+          </div>
+        </form>
+      </Panel>
+
+      <Panel title={t("rightsize.tab.pools")} flush>
+        <Table
+          compact
+          caption={t(sort.direction === "ascending" ? "sort.ascending" : "sort.descending", { column: sortedName })}
+          sort={{ key: sort.key, direction: sort.direction }}
+          columns={[
+            { key: "name", label: t("rightsize.col.pool") },
+            { key: "idle", label: t("rightsize.col.idle"), short: t("rightsize.col.idle.short"), numeric: true, sortHref: "?sort=idle", onSort: sortBy("idle") },
+            { key: "trend", label: t("rightsize.col.trend"), numeric: true, secondary: true },
+            { key: "cost", label: t("rightsize.col.cost"), short: t("rightsize.col.cost.short"), numeric: true, sortHref: "?sort=cost", onSort: sortBy("cost") },
+            { key: "vs", label: t("rightsize.col.vs"), short: t("rightsize.col.vs.short"), numeric: true },
+            { key: "action", label: t("rightsize.col.action"), secondary: true },
+          ]}
+          rowProps={(r) => ({ "data-tone": toneRow(r.tone) })}
+          groups={poolGroups.map((g) => {
+            const rows = judged.filter((p) => p.cluster === g.cluster).sort(order);
+            const toRetire = rows.filter((p) => p.verdict === "retire").length;
+            return {
+              id: g.cluster,
+              label: <Mono>{g.cluster}</Mono>,
+              toggleLabel: t("table.groupToggle", { name: g.cluster }),
+              count: format.number(rows.length),
+              summary: toRetire > 0 && <Chip tone="success">{rich("rightsize.rollup", { count: toRetire })}</Chip>,
+              rows: rows.map((p) => {
+                const tone = verdictTone[p.verdict];
+                const word = t(`rightsize.verdict.${p.verdict}`);
+                const distance = p.idle - threshold / 100;
+                const direction = Math.abs(distance) < 0.005 ? "flat" : distance > 0 ? "up" : "down";
+                return {
+                  id: p.id,
+                  tone,
+                  name: (
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Dot tone={tone} />
+                      {/* The group row already names the cluster, so a narrow table drops the prefix. */}
+                      <Mono><Compact full={p.name} short={p.short} /></Mono>
+                      {/* The action column is hidden on a narrow table: the word moves here, so the verdict is never color alone. */}
+                      <Chip tone={tone} className="@lg:hidden">{word}</Chip>
+                    </span>
+                  ),
+                  idle: format.percent(p.idle, 0),
+                  // The row's one tone is its verdict: the trend stays neutral, so nothing on the row argues with it.
+                  trend: <Trend values={p.days} good="none" />,
+                  cost: usd(p.perDay),
+                  vs: <Delta direction={direction} tone={tone} label={t(`delta.${direction}`)}>{format.signedPercent(distance, 0)}</Delta>,
+                  action: <Chip tone={tone}>{word}</Chip>,
+                };
+              }),
+            };
+          })}
+        />
+      </Panel>
+    </>
+  );
+}
+
+const RANGES = [7, 30, 90];
+
+function SpendView({ usd }) {
+  const { t, rich, format } = useI18n();
+  const [range, setRange] = useState(30);
+  const ahead = Math.min(14, Math.ceil(range / 2));
+  const from = 90 - range;
+  const to = 90 + ahead;
+  const x = spendDays.dates.slice(from, to);
+  const actual = spendDays.actual.slice(from, to);
+  const forecast = spendDays.forecast.slice(from, to);
+  const measured = actual.filter((v) => v != null);
+  const projected = forecast.filter((v) => v != null).slice(1);
+  const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
+  const change = (measured.at(-1) - measured[0]) / measured[0];
+  const direction = Math.abs(change) < 0.0005 ? "flat" : change > 0 ? "up" : "down";
+  const day = (d) => format.date(d, { month: "short", day: "numeric", timeZone: "UTC" });
+  const snapshot = format.date(new Date(Date.UTC(2026, 10, 3, 3, 0)), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+
+  return (
+    <>
+      {/* The range scopes everything below it, so it sits above all of it, in one row. */}
+      <div>
+        <SegmentedLinks
+          label={t("range.label")}
+          value={range}
+          onSelect={setRange}
+          options={RANGES.map((n) => [n, <Mono key={n}>{format.unit(n, "day")}</Mono>, `?range=${n}#spend`])}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <Stat label={t("rightsize.spend.average")} value={usd(mean(measured))} />
+        <Stat label={t("rightsize.spend.nextWeeks")} value={<Estimate>{usd(mean(projected))}</Estimate>} />
+        {/* Spend going down is good. */}
+        <Stat
+          label={t("rightsize.spend.change")}
+          value={format.signedPercent(change, 1)}
+          delta={<Delta direction={direction} tone={direction === "up" ? "danger" : direction === "down" ? "success" : "neutral"} label={t(`delta.${direction}`)}>{usd(measured.at(-1) - measured[0])}</Delta>}
+        />
+      </div>
+      <Panel title={t("rightsize.spend.title")}>
+        <Chart
+          label={t("rightsize.spend.title")}
+          x={x}
+          formatX={day}
+          xLabel={t("table.date")}
+          tableLabel={t("chart.table")}
+          formatValue={usd}
+          zero={false}
+          series={[
+            { id: "actual", label: t("rightsize.spend.actual"), values: actual, color: 1 },
+            { id: "forecast", label: t("rightsize.spend.forecast"), values: forecast, color: 2, dashed: true },
+          ]}
+        >
+          {rich("rightsize.spend.caption", { time: snapshot })}
+        </Chart>
+      </Panel>
+    </>
+  );
+}
+
+function PlanView({ threshold, usd, onBill, bill }) {
+  const { t, rich, format } = useI18n();
+  const suggested = (p) => verdictOf(p.idle, threshold) === "retire";
+  const [on, setOn] = useState(() => Object.fromEntries(allPools.map((p) => [p.id, suggested(p)])));
+  const included = allPools.filter((p) => on[p.id]);
+  const baseline = allPools.reduce((sum, p) => sum + p.perDay * 30, 0);
+  const gain = included.reduce((sum, p) => sum + p.perDay * 30, 0);
+  const change = baseline ? -gain / baseline : 0;
+  const nodes = included.reduce((sum, p) => sum + p.nodes, 0);
+  const commands = included.map((p) => `fleet pool retire ${p.name} --drain --wait=30m`).join("\n");
+  const direction = change < 0 ? "down" : "flat";
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label={t("rightsize.plan.baseline")} value={usd(baseline)} />
+        <Stat label={t("rightsize.plan.current")} value={<Estimate>{usd(baseline - gain)}</Estimate>} />
+        <Stat label={t("rightsize.plan.gain")} value={<Estimate>{usd(gain)}</Estimate>} tone={gain > 0 ? "success" : undefined} />
+        <Stat
+          label={t("rightsize.plan.change")}
+          value={<Delta direction={direction} tone={direction === "down" ? "success" : "neutral"} label={t(`delta.${direction}`)}>{format.signedPercent(change, 1)}</Delta>}
+        />
+      </div>
+
+      <Panel title={t("rightsize.plan.pools")} flush actions={<><span className="text-small text-muted">{t("rightsize.plan.budget")}</span><Counter used={nodes} max={DRAIN_BUDGET} /></>}>
+        <Table
+          compact
+          columns={[
+            { key: "on", label: t("rightsize.plan.include") },
+            { key: "name", label: t("rightsize.col.pool"), mono: true },
+            { key: "nodes", label: t("rightsize.plan.nodes"), numeric: true },
+            { key: "saving", label: t("rightsize.plan.saving"), numeric: true },
+            { key: "hint", label: t("rightsize.col.action"), secondary: true },
+          ]}
+          rowProps={(r) => ({ "data-dimmed": r.dimmed || undefined })}
+          rows={allPools.map((p) => ({
+            id: p.id,
+            dimmed: !on[p.id],
+            on: (
+              <Switch
+                name="include"
+                value={p.id}
+                checked={Boolean(on[p.id])}
+                aria-label={t("rightsize.plan.includePool", { name: p.name })}
+                onChange={(e) => setOn((state) => ({ ...state, [p.id]: e.target.checked }))}
+              />
+            ),
+            name: p.name,
+            nodes: format.number(p.nodes),
+            saving: usd(p.perDay),
+            hint: suggested(p) && <Chip tone="accent">{t("rightsize.plan.suggested")}</Chip>,
+          }))}
+        />
+      </Panel>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel title={t("rightsize.plan.commands")} actions={included.length > 0 && <CopyButton text={commands} />}>
+          {included.length ? <Output>{commands}</Output> : <Empty>{t("rightsize.plan.empty")}</Empty>}
+        </Panel>
+        <Panel title={t("rightsize.plan.upload")}>
+          <Field>
+            <Description>{t("rightsize.plan.uploadHelp")}</Description>
+            <Upload
+              name="bill"
+              accept=".csv"
+              aria-label={t("rightsize.plan.upload")}
+              loaded={Boolean(bill)}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                // A demo: a real app reads the file. Here its size stands in for the total.
+                onBill(file ? { name: file.name, size: file.size, total: 62_400 } : null);
+              }}
+            >
+              {bill && <span>{rich("upload.loaded", { name: bill.name, size: format.unit(Math.max(1, Math.round(bill.size / 1024)), "kilobyte") })}</span>}
+            </Upload>
+          </Field>
+        </Panel>
+      </div>
+    </>
+  );
+}
+
+/** A scenario wired to the i18n wrapper. `scenario` is one of LiveStream | DevOps | Infra | Market | Rightsize; `locale` picks the starting language. */
 export function Demo({ scenario: Scenario = LiveStream, locale = "en" }) {
   return (
     <I18nProvider initialLocale={locale}>

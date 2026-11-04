@@ -1,6 +1,6 @@
 # Changelog
 
-The design system in `/styles` follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated as `--ds-version` in [tokens.css](tokens.css). Every released version is a git tag (`v4.0.0`).
+The design system in `/styles` follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated as `--ds-version` in [tokens.css](tokens.css). Every released version is a git tag (`v4.1.0`).
 
 - **MAJOR**: something an app must change to keep working or looking right (a rename, a removed token, component or theme, a changed value such as a radius, a rule that now forbids what an app did).
 - **MINOR**: something new that changes nothing existing (a component, a token, an option, a rule that only adds).
@@ -9,6 +9,32 @@ The design system in `/styles` follows [semantic versioning](https://semver.org)
 How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root ([AGENTS.md](../AGENTS.md), "Versioning"). To update, read every entry **newer than that version**, apply each item under **Breaking** (each one says what to do), take what you want from **Added**, then write the new version into the file. `node styles/check-version.mjs <app-folder>` prints exactly those entries.
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
+
+## [4.1.0] - 2026-11-04
+
+"Data and decisions": what a screen needs to help someone decide from dense numbers (STYLES.md, utility-apps/doctrines.md). Patterns suggested by ScarabEV and written under this system's rules; DIFFERENCES.md lists what was not taken. Everything here is an addition: no app has to change anything, and each rule applies only to a screen that shows the piece it names.
+
+### Added
+
+- **Charts.** `Chart` (a line chart of plain HTML and SVG that the server can draw, with a caption, a table twin in `details`, end labels, gaps for missing data, dashed series for projections, and a crosshair and tooltip on pointer and keyboard when script runs) and `SeriesKey`. `common/chart.js` holds the geometry in plain functions. No chart library.
+- **Series colors.** `--series-1` to `--series-6` in the theme: their own palette, avoiding green, amber and red. `data-series` picks one. `themes/check.mjs` validates them (3:1 on the surfaces, neighbors apart for color-blind readers). A custom theme without them gets a warning and its charts fall back to the accent.
+- **Sparklines.** `Spark` and `Trend` (a sparkline with its signed change, in one tone). `Market` shows them in its watchlist.
+- **Verdict rows.** `Dot`, and `rowProps` on `Table` to set `data-tone` on a row (a 12% tint). A chip on a tinted row sits on `--surface`.
+- **Table.** `groups` (rows grouped under a header with a count and a rollup, collapsing through a checkbox), `caption`, `sort` with `sortHref` and `onSort` on a column (`aria-sort`, an SVG arrow), and `short` and `secondary` on a column for narrow tables. All optional.
+- **Controls.** `Slider` (native range with a recommended marker), `Switch` (native checkbox with `role="switch"`), `Upload` (native file input). `data-slot` values `slider`, `upload` and `switch`.
+- **Trust in a number.** `Estimate`, `Help` (a native popover), `Freshness` and `format.ago`. `Stat` takes `empty`: a tile with no value that gives the next step.
+- **Limits and output.** `Counter`, `Output`, `CopyButton`.
+- **Navigation.** `Tabs`, `Tab`, `SegmentedLinks`. `VersionChip`, `Drawer` (a native popover at the inline-end edge), `Release`. `AppShell` takes `tabs` and `badge`.
+- **Narrow screens.** `Compact` (a long and a short form, by container width). `AppShell`'s header is a size container.
+- **Dark band.** `AppShell band="dark"` and `data-band="dark"`: a header that stays dark in light mode. A theme offers it with a `[data-band]` block, which `check.mjs` compares with its dark values.
+- `useEnhanced()`. Icons `chevronDown`, `arrowUp`, `arrowDown`, `help`. Catalog keys `chart.table`, `range.label`, `sort.*`, `table.groupToggle`, `table.date`, `table.trend`, `estimate.*`, `fresh.*`, `limit.*`, `copy.*`, `upload.loaded`, `release.*`, `rightsize.*`.
+- The `Rightsize` scenario, and `utility-apps/decisions.html`, the plain-HTML reference for all of the above, with no script on the page.
+
+### Changed
+
+- **Fixed: a chip with a rich message lost its spaces** ("3to retire"), because each run was its own flex item. `Chip` wraps its content in one `span`. `devops.reviewCount` was affected.
+- **Fixed: icons ignored their size.** The `[data-slot="icon"]` rule forced 16px over `Icon`'s `width` and `height`, so the 10px icons beside small data (`Delta`) drew at 16px. The rule now applies only to an icon with no stated size, as in plain HTML.
+- `themes/check.mjs` also checks text on a row tinted by its verdict.
 
 ## [4.0.0] - 2026-11-02
 

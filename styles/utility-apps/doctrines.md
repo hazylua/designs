@@ -106,10 +106,99 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 - **Hierarchy:** stat labels are 12px muted with slight tracking, values are the heaviest element in their tile and take the tone color when they carry state; ledgers and key-value lists use dotted leaders; panel and card titles are 600 over muted metadata.
 - **Loading and flair options:** `loading` on a Button or Panel waves the border, `loading` on a Stat waves the value, and `glow` adds the optional halo to a Stat, Chip, Button, Panel or Meter. `glow` is a tone name (`glow="accent"`) or absent, never `true`.
 
+## Data and decisions
+
+[STYLES.md](../../STYLES.md) holds the principles; these are the values. Everything here works with scripting disabled ([decisions.html](decisions.html) has no script at all) unless it says otherwise. These rules apply when a screen shows the piece they name.
+
+### Verdicts in a table
+
+- **One tone per row.** `rowProps` sets `data-tone` on the row: a 12% tint of that tone. The `Dot` before the name (8px), the `Chip` with the word and the `Delta` that shows the distance from the threshold all take the same value, so they cannot disagree. Compute it once and pass it on. *Why:* a green row with a red difference tells the reader two things at once.
+- Other values on that row stay neutral: a `Trend` there takes `good="none"`.
+- A row with no verdict to act on is `neutral` and carries no `data-tone`. A chip on a tinted row sits on `--surface`, because a tint on a tint drops under 4.5:1; `Chip` does this by itself.
+- **The word never goes away.** On a narrow table the action column is `secondary` and hides, and the same `Chip` shows beside the name instead (`@lg:hidden`). *Why:* the tint and the dot alone would be color alone.
+
+### Threshold
+
+- A `Slider` in a `Field`, with `marker` at the recommended value: a 2px tick taller than the 8px track. Beside it, in this order: an `output` with the exact value (mono, 18px, 600); a `Recommended` chip when the value is the recommended one, or otherwise a button that returns to it; the outcome as a chip. Name the recommended value in the button (`Use recommended 55%`). Results update as the slider moves.
+- It is a GET form: without script the button submits, and an `Apply` button (`useEnhanced`) shows until script runs.
+
+### Honest numbers
+
+- `Estimate`: mono, with a tilde, read aloud as "about". Pair an estimated figure with a label or `Notice` that says so ("Estimates are directional, not exact"). Round it to what it is worth.
+- A forecast in a chart is `dashed`, and starts from the last measured value so the two lines meet.
+- **Data health** is a `Stat` of its own: what share of inputs meets the bar, how much rests on one input. Under the value, one mono line says it in counts ("7 of 8 pools have 14 days of metrics"). `Help` puts the reason one click away: a 16px round button, a native `popover`, so it works on touch and from the keyboard and is not clipped by its panel. Beside the button where the browser can anchor it, centered where it cannot. The hit area is 24px, 40px on a coarse pointer.
+- A health figure past its limit takes a tone (`warning`), as a load figure does.
+
+### Freshness
+
+- `Freshness` goes in the status footer: `Data from metrics.internal, 6 minutes ago`. The source is mono; the age comes from `format.ago` and keeps counting with no new data, so re-render on a timer.
+- On a failed refresh: the footer says so in `--warning`, the content stays at `--opacity-stale`, and an `ErrorBlock` offers a retry and closes. Closing it does not clear the stale state; only a good refresh does. For data pushed over a socket, see Live data.
+
+### Empty figures
+
+- `Stat empty`: `value` is the word (`value.none`), in the sans face at normal weight in `--text-muted`, never a dash; `children` is the next step, as a link when there is a place to go.
+
+### Sparklines
+
+- `Spark`: 56x28, a 2px line, a 10% wash, no dot, no axis. Decorative (`aria-hidden`), always beside the value. Scaled to its own range, so it shows shape, not size: never compare two by height.
+- `Trend` is a `Spark` with its signed change in one tone. `good` is `up` (default), `down` (cost, latency, errors) or `none`. Missing values are `null`, and the line starts where the data does.
+- Newest at the inline-end edge: it mirrors in right-to-left.
+
+### Charts
+
+- **Is it a chart?** One number is a `Stat`. A comparison of a few values is a table with `Meter` cells. Use `Chart` for change over time. Bars, areas and scatter have no reference component yet: follow these rules and the marks below when you add one.
+- **Marks.** Lines 2px with round joins. An area wash at 10%, only under a single series. The end of each line has an 8px dot with a 2px ring in `--surface`. Gridlines are 1px solid `--border`, never dashed; a dashed line means a projection. No border around a mark.
+- **Colors.** `color` on a series is a number from 1 to 6 (`--series-1` to `--series-6`), assigned to the entity and kept when a filter removes others; the order is fixed because neighbors are validated against each other. A state tone (`success`, `warning`, `danger`) only when the series itself means good or bad, and never both kinds in one chart. Past six, fold the tail into "Other" or split into small charts. Scatter-like forms, where any two marks can touch, carry three.
+- **Text.** Values, labels and legends use text tokens, never the series color; the short line or dot beside them carries the identity. Axis values, dates and end labels are mono, at 12px. Mark at most the ends and the extremes, never every point. An end label shows only when it fits: if two would overlap they all go, and the legend and the tooltip carry them.
+- **One value axis**, with clean ticks (`niceTicks`). Two measures of different scale are two charts. `zero` keeps zero on the axis; turn it off for a line about change, never for an area.
+- **Legend.** For two or more series, above the plot (`SeriesKey`); a single series needs none, because the title names it. A dashed series has a dashed key.
+- **Caption.** What a point means and when it was taken: "Daily snapshot at 03:00 UTC".
+- **Table twin.** A native `details` under the chart ("Show the numbers"), with one row per position. *Why:* it is what a screen reader and a phone get, and it is the proof that the tooltip hides nothing.
+- **Tooltip.** Script only, and only ever a copy of what the table holds. A 1px crosshair snaps to the nearest position; one tooltip lists every series at that position, the value strong and the name muted. Same on focus, with arrow keys, Home, End and Esc. In a right-to-left locale the arrow keys still move visually.
+- **Size.** The plot is 160px tall, and the container includes the axis: a chart never gets a scrollbar of its own.
+- **Without script** a chart drawn by the server is complete, so it needs no `work-area`. A chart from a script library does.
+
+### Ranges and filters
+
+- `SegmentedLinks` looks like `Segmented` and is made of links, one per value, in `aria-current`. Durations come from `format.unit` in mono: `7d`, not a hand-written abbreviation. It sits in one row above everything it scopes, and every figure and chart below re-renders against the same range.
+
+### Sorting and grouping
+
+- `Table` with `sort` and a `sortHref` on a column: the header is a link, `aria-sort` states the order, and a 10px arrow shows it. `caption` says it in words, from `sort.ascending` or `sort.descending`. The server sorts; `onSort` lets script sort in place.
+- `groups` makes one `tbody` per group: a `--surface-2` row with the name (600), a count chip and a rollup chip at the inline-end ("2 to retire"), so the table can be read closed. It collapses through a real checkbox (`.table-group`), rendered open. Sort within each group.
+
+### What-if
+
+- A row of `Stat`s: today, with this plan, saving, change. Then a table with a `Switch` per row and a chip on the rows the tool suggests. `data-dimmed` puts a row left out at `--opacity-stale`, except its switch. *Why:* a lighter value fails contrast on the rows someone may want to read before turning them on.
+- `Switch` is a native `checkbox` with `role="switch"`, 28x16, 3px corners and a square knob, never a pill. It needs an `aria-label` from the catalog. Without script a form button applies it.
+
+### Limits
+
+- `Counter`: `188 / 250` in a mono chip, toned by `loadTone` with a neutral base, so it warns from 75% and is critical from 90%. Over the limit it adds the amount in words ("3 over the limit").
+
+### Output and upload
+
+- `Output`: mono, left-to-right, dotted (it has no fill of its own), and selected as a whole with one click. `CopyButton` sits in the panel header: its own label says "Copied" for 2 seconds or "Copy failed. Select the text instead." until the next try. No toast. It does not render without script.
+- `Upload`: a native file input filling a dotted box, solid `--accent` on hover and focus, solid `--success` with a 12% tint once `loaded`, with the file name and size in mono below. Dropping a file on the input works natively. Build it in a `Field`.
+
+### Tabs and release notes
+
+- `Tabs` with `Tab` go in `AppShell`'s `tabs` slot: a second row of the header. The current one has `aria-current="page"`, 600 and a 2px `--accent` underline; hover a `--border-strong` underline. They are links with their own address, and they scroll sideways inside their row.
+- `VersionChip` sits in `AppShell`'s `badge` slot, only in tools people return to. It opens a `Drawer`: a native `popover`, 400px wide at the inline-end edge, with `--scrim` behind and `shadow-pop`; Esc and a click outside close it. A `Release` is a mono version and date, then one line that starts with "Focus:". Notes are data in the language they were written in, so they carry `lang`.
+
+### Narrow screens
+
+- A column marked `secondary` hides below 32rem of the table's own width; `short` is its shorter header there. `Compact` does the same for any text, including a name that drops the prefix its group row already shows. `AppShell`'s header is also a size container, so a `Tab` can use it.
+- Short forms are separate catalog keys (`rightsize.col.idle`, `rightsize.col.idle.short`). *Why:* cutting a word does not translate. Test the short forms in the pseudo-locale, since they are the ones with no room.
+
+### Dark band
+
+- `AppShell band="dark"` (`data-band="dark"`) keeps the header dark in light mode. The theme's `[data-band]` block repeats its dark values, and `check.mjs` verifies they match, so everything inside (wordmark, tabs, pickers, focus ring) is correct with no other code. A theme option, off by default.
+
 ## Without script
 
 - **HTML first.** Header, status footer, tables, filters (a GET form), disclosure (`details`) and the theme, mode and language pickers (forms that set a cookie) work with scripting disabled. The page is server-rendered or pre-rendered in the user's locale, with `lang`, `dir`, `data-theme` and `data-mode` already in the markup. See [html-first.html](html-first.html).
-- **A function that needs script** (a live view, a chart) lives in a `work-area` container: a 1px bordered area with a hatched background image (thin diagonal lines, `--text` at 9%, 8px apart) that marks "the function works here". Without script the container shows only a centered `work-area__notice` (`role="note"`, on `--surface`): "Sorry, but JavaScript is needed for this functionality.", written in a `<noscript>` and localized from the catalog at render time. When the function starts, set `data-ready` on the container: the hatch and padding go and the function fills the area.
+- **A function that needs script** (a live view, a chart from a script library) lives in a `work-area` container: a 1px bordered area with a hatched background image (thin diagonal lines, `--text` at 9%, 8px apart) that marks "the function works here". Without script the container shows only a centered `work-area__notice` (`role="note"`, on `--surface`): "Sorry, but JavaScript is needed for this functionality.", written in a `<noscript>` and localized from the catalog at render time. When the function starts, set `data-ready` on the container: the hatch and padding go and the function fills the area.
 - The notice is information, not an error: no toast, no close button. Only the container is affected; never blank the page or leave an empty container.
 - The `LiveStream`, `DevOps`, `Infra` and `Market` scenarios are client-rendered React demos. In an app, their tables and stats are server-rendered, and only the live updates sit in a work area.
 
@@ -123,8 +212,8 @@ Each rule carries its reason. Values come from [tokens.css](../tokens.css). Ever
 
 ## Scenarios
 
-[scenarios.jsx](scenarios.jsx) assembles the building blocks into whole screens, each with its data simulated: `LiveStream` (a WebSocket to another service, live program data), `DevOps` (delivery: pipelines, environments, incidents, review queue), `Infra` (capacity: clusters, busiest nodes, alerts) and `Market` (stock exchange: watchlist, order book, trade tape). Start from the nearest one.
+[scenarios.jsx](scenarios.jsx) assembles the building blocks into whole screens, each with its data simulated: `LiveStream` (a WebSocket to another service, live program data), `DevOps` (delivery: pipelines, environments, incidents, review queue), `Infra` (capacity: clusters, busiest nodes, alerts), `Market` (stock exchange: watchlist with sparklines, order book, trade tape) and `Rightsize` (a decision over dense numbers: a threshold, verdict rows in groups, a spend chart with a forecast, a what-if plan with a limit and commands to copy). Start from the nearest one.
 
 ## Quick check
 
-Before concluding a screen, besides the verification in [STYLES.md](../../STYLES.md): is there a single primary action per region? Does every state have text besides color? Does every error close and none vanish by itself? Are row targets ≥28px (≥40px on touch, through `TouchTarget`)? Are all buttons in a row the same height? Are fields built from the field family, with `--border-strong` outlines? Are tones only the five in `TONES`? Is all text read from the catalog, with only logical utilities, and does the screen hold up in the pseudo-locale and in a right-to-left locale?
+Before concluding a screen, besides the verification in [STYLES.md](../../STYLES.md): is there a single primary action per region? Does every state have text besides color? Does every error close and none vanish by itself? Are row targets ≥28px (≥40px on touch, through `TouchTarget`)? Are all buttons in a row the same height? Are fields built from the field family, with `--border-strong` outlines? Are tones only the five in `TONES`? Does each verdict have one tone and a word, and does each chart have a caption and a table twin? Is all text read from the catalog, with only logical utilities, and does the screen hold up in the pseudo-locale and in a right-to-left locale?

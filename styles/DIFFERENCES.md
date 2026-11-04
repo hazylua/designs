@@ -195,6 +195,27 @@ You asked to fine-tune the system, remove its inconsistencies and root it in how
 | Table cells drifted from their headers in Arabic; counts were not mono; the script-required notice and the plain-HTML page had text outside the catalog | Cells wrap values in `bdi` instead of `dir` on the `td`, headers have `scope="col"`; counts and ages sit in `<m>`; new catalog keys (`noscript.notice`, `value.none`, `version.label`, `composer.label`, `prefs.apply`, `filter.*`, `html.*`, `range.lastHours`) |
 | No automated check besides contrast and version | `npm test` at the root runs plain-Node checks: catalog and plural parity, placeholders and `<m>` tags, no physical utilities, no Unicode icons, no white/black utilities or hex colors in JSX, tone names, themes and version |
 
+### Revision 8: data and decisions, after ScarabEV (4.1.0)
+
+The patterns in "Data and decisions" were suggested by [ScarabEV](https://doobyy.github.io/ScarabEV/), a tool for deciding which Path of Exile scarabs to sell. Only the patterns were taken, written under this system's rules; no content, color or asset came with them.
+
+| ScarabEV | This system | Why |
+|---|---|---|
+| The row tint and dot could say one thing while the badge and difference said another | One tone per row, computed once | A row must not argue with itself |
+| Color and dot alone carry the verdict on phones | The word moves beside the name | Color is never alone |
+| Tabs and rows are buttons or clickable elements with no state attribute | Links with `aria-current`, real checkboxes, `aria-sort` | HTML first; state lives in attributes |
+| Content rendered by script | Sparklines and charts drawn by the server, with a table twin | HTML first |
+| Chart palettes named forest, copper and ruby | `--series-*` avoids green, amber and red and is validated for color-blind separation | Those hues mean state here |
+| Blurred shadows, a radial page gradient, a blurred header | Not taken | Shadows are hard; gradients are rare |
+| Toasts | `CopyButton` reports in its label; errors are persistent | No toasts |
+| Unicode arrows and triangles | SVG icons | Never Unicode icons |
+| Numbers in a proportional face with tabular figures | Mono | Technical text is mono |
+| Labels at 7 to 10px, heavy uppercase | 12px minimum, no uppercase for meaning | Legibility; uppercase does not translate |
+| Rows dimmed to 45% | `--opacity-stale` (70%), which keeps contrast | Rows left out must stay readable |
+| A dashed upload box | Dotted | A box the same color as what it sits on is dotted |
+| A violet color for every money value | Not taken | Five tones, one accent |
+| No `:focus-visible` or `prefers-reduced-motion` rules | The one focus ring; the reduced-motion rule | Accessibility |
+
 ## 5. Changes to your directives
 
 **Applied in this pass** (your original `STYLES.md` and `AGENTS.md` were backed up outside the project before editing):

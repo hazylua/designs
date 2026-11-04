@@ -24,7 +24,7 @@
  */
 :root {
   /* The design system version (MAJOR.MINOR.PATCH, same as styles/VERSION). An app can read it to log which version it is running. */
-  --ds-version: "4.0.0";
+  --ds-version: "4.1.0";
   color-scheme: light dark;
   --scrim: rgb(0 0 0 / 0.45);
   --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.1);
@@ -221,7 +221,15 @@
   [data-slot="label"] + [data-slot="control"],
   [data-slot="description"] + [data-slot="control"],
   [data-slot="control"] + [data-slot="description"],
-  [data-slot="control"] + [data-slot="error"] {
+  [data-slot="control"] + [data-slot="error"],
+  [data-slot="label"] + [data-slot="slider"],
+  [data-slot="description"] + [data-slot="slider"],
+  [data-slot="slider"] + [data-slot="description"],
+  [data-slot="slider"] + [data-slot="error"],
+  [data-slot="label"] + [data-slot="upload"],
+  [data-slot="description"] + [data-slot="upload"],
+  [data-slot="upload"] + [data-slot="description"],
+  [data-slot="upload"] + [data-slot="error"] {
     margin-block-start: calc(var(--spacing, 0.25rem) * 1.5);
   }
   [data-slot="label"] + [data-slot="description"],
@@ -257,9 +265,12 @@
     border-color: var(--danger);
   }
 
-  [data-slot="icon"] {
+  /* 16px unless the icon states its size (Icon sets width and height: 10px beside small data, 20px for a primary glyph). */
+  [data-slot="icon"]:not([width]) {
     inline-size: 16px;
     block-size: 16px;
+  }
+  [data-slot="icon"] {
     flex-shrink: 0;
   }
 }
@@ -373,6 +384,452 @@
   [data-glow="warning"] { --glow: var(--warning); }
   [data-glow="danger"] { --glow: var(--danger); }
   [data-glow="pulse"] { animation: glow-breathe 2.4s ease-in-out infinite; }
+}
+
+/*
+ * Data and decisions: the pieces of a screen that helps someone decide from numbers. Plain CSS, with or without Tailwind, and none
+ * of it needs script. STYLES.md ("Data and decisions") holds the doctrine; common/examples.jsx and utility-apps/decisions.html use these.
+ *   .spark            a sparkline (SVG, 56x28): a 2px line and a 10% wash, in its `data-tone` color. Always beside the value it trends.
+ *   .chart__*         the marks of a chart. Series color comes from `data-series` (1 to 6, or a state tone when the series means good or bad).
+ *   .series-key       the short line that names a series in a legend or a tooltip.
+ *   tr[data-tone]     a row that carries a verdict: 12% of its one tone. A chip on it sits on --surface (a tint on a tint is under 4.5:1).
+ *   tr[data-dimmed]   a row left out of a what-if: --opacity-stale, except its switch, which stays usable.
+ *   .table-group      a <tbody> with a header row that collapses through a real checkbox, so it needs no script.
+ *   .slider           a native range with an optional recommended marker. .switch: a native checkbox with role="switch".
+ *   .upload           a native file input: dotted at rest, solid on hover and focus, solid success once loaded.
+ *   .output           generated text to copy: mono, dotted (same color as what it sits on), selected as a whole with one click.
+ *   .tabs, .tab       links in a top band; the current one has aria-current="page" and an underline.
+ *   .help-pop         a short explanation in a native popover. .drawer: a native popover at the inline-end edge.
+ * The popovers open and close with `popovertarget`, so they work with scripting disabled, on touch and with Esc.
+ */
+@layer components {
+  .spark {
+    display: block;
+    flex-shrink: 0;
+    inline-size: 56px;
+    block-size: 28px;
+    overflow: visible;
+    color: var(--text-muted);
+  }
+  .spark[data-tone="accent"] { color: var(--accent); }
+  .spark[data-tone="success"] { color: var(--success); }
+  .spark[data-tone="warning"] { color: var(--warning); }
+  .spark[data-tone="danger"] { color: var(--danger); }
+  /* Time runs in the reading direction: the newest value is at the inline-end edge. The marks flip; text is laid out in HTML. */
+  .spark:dir(rtl),
+  .chart__marks:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .spark__line,
+  .chart__line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .spark__area,
+  .chart__area {
+    fill: currentColor;
+    fill-opacity: 0.1;
+    stroke: none;
+  }
+  .chart__marks {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+  .chart__grid {
+    stroke: var(--border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  /* A dashed line is a projection or an estimate, never just a style: gridlines stay solid. */
+  .chart__line[data-dashed] {
+    stroke-dasharray: 5 4;
+  }
+
+  [data-series="1"] { --series: var(--series-1, var(--accent)); }
+  [data-series="2"] { --series: var(--series-2, var(--accent)); }
+  [data-series="3"] { --series: var(--series-3, var(--accent)); }
+  [data-series="4"] { --series: var(--series-4, var(--accent)); }
+  [data-series="5"] { --series: var(--series-5, var(--accent)); }
+  [data-series="6"] { --series: var(--series-6, var(--accent)); }
+  [data-series="success"] { --series: var(--success); }
+  [data-series="warning"] { --series: var(--warning); }
+  [data-series="danger"] { --series: var(--danger); }
+  .chart__line,
+  .chart__area {
+    color: var(--series, currentColor);
+  }
+  /* The end of a line: 8px, with a 2px ring in the surface color so it stays clear where lines cross. */
+  .chart__dot {
+    position: absolute;
+    inline-size: 12px;
+    block-size: 12px;
+    margin-block-start: -6px;
+    margin-inline-start: -6px;
+    border: 2px solid var(--surface);
+    border-radius: 9999px;
+    background: var(--series, currentColor);
+    pointer-events: none;
+  }
+  .series-key {
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: 12px;
+    border-block-start: 2px solid var(--series, currentColor);
+  }
+  .series-key[data-dashed] {
+    border-block-start-style: dashed;
+  }
+
+  tr[data-tone="accent"] { background-color: color-mix(in srgb, var(--accent) 12%, transparent); }
+  tr[data-tone="success"] { background-color: color-mix(in srgb, var(--success) 12%, transparent); }
+  tr[data-tone="warning"] { background-color: color-mix(in srgb, var(--warning) 12%, transparent); }
+  tr[data-tone="danger"] { background-color: color-mix(in srgb, var(--danger) 12%, transparent); }
+  tr[data-dimmed] > td:not(:has([role="switch"])) {
+    opacity: var(--opacity-stale);
+  }
+
+  .table-group__row > th {
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 400;
+    text-align: start;
+  }
+  .table-group__toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: 20px;
+    border-radius: var(--radius-sm, 3px);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .table-group__toggle input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .table-group__toggle:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .table-group__toggle:has(input:not(:checked)) svg {
+    transform: rotate(-90deg);
+  }
+  .table-group__toggle:has(input:not(:checked)) svg:dir(rtl) {
+    transform: rotate(90deg);
+  }
+  .table-group:has(.table-group__toggle input:not(:checked)) > tr:not(.table-group__row) {
+    display: none;
+  }
+
+  .slider {
+    --thumb: 16px;
+    position: relative;
+    display: block;
+    block-size: var(--control-h);
+  }
+  .slider input[type="range"] {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider input[type="range"]::-webkit-slider-runnable-track {
+    block-size: 8px;
+    border-radius: var(--radius-sm, 3px);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .slider input[type="range"]::-moz-range-track {
+    block-size: 8px;
+    border-radius: var(--radius-sm, 3px);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .slider input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    margin-block-start: -4px;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-sm, 3px);
+    background: var(--accent);
+  }
+  .slider input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-sm, 3px);
+    background: var(--accent);
+  }
+  /* The recommended value: a tick taller than the track, aligned with the center of the thumb at that value. */
+  .slider__marker {
+    position: absolute;
+    inset-block: calc(50% - 8px);
+    inset-inline-start: calc(var(--thumb) / 2 - 1px + (100% - var(--thumb)) * var(--at, 0));
+    inline-size: 2px;
+    background: var(--text-muted);
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    .slider {
+      --thumb: 24px;
+      block-size: 40px;
+    }
+    .slider input[type="range"]::-webkit-slider-thumb {
+      margin-block-start: -8px;
+    }
+  }
+
+  .switch {
+    appearance: none;
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: 28px;
+    block-size: 16px;
+    margin: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm, 3px);
+    background: var(--surface-2);
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .switch::before {
+    content: "";
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: 2px;
+    inline-size: 10px;
+    border-radius: 2px;
+    background: var(--text-muted);
+    transition: inset-inline-start 120ms;
+  }
+  .switch:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .switch:checked::before {
+    inset-inline-start: 14px;
+    background: var(--accent-contrast);
+  }
+  .switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    .switch::after {
+      content: "";
+      position: absolute;
+      inset: -13px -7px;
+    }
+  }
+
+  .upload {
+    display: grid;
+    border: 1px dotted var(--border-strong);
+    border-radius: var(--radius-ctl, 4px);
+    transition: border-color 120ms;
+  }
+  .upload:hover,
+  .upload:focus-within,
+  .upload[data-dragging] {
+    border-style: solid;
+    border-color: var(--accent);
+  }
+  .upload[data-loaded] {
+    border-style: solid;
+    border-color: var(--success);
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+  }
+  .upload input[type="file"] {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0.75rem;
+    font-size: var(--text-small, 0.8125rem);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .upload input[type="file"]::file-selector-button {
+    min-block-size: var(--control-h);
+    margin-inline-end: 0.5rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-ctl, 4px);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .upload__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding-block-end: 0.75rem;
+    padding-inline: 0.75rem;
+    font-size: var(--text-small, 0.8125rem);
+  }
+
+  .output {
+    display: block;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+    border: 1px dotted var(--border-strong);
+    border-radius: var(--radius-ctl, 4px);
+    font-family: var(--font-mono);
+    font-size: var(--text-small, 0.8125rem);
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    /* Commands and regular expressions do not wrap: a line broken at a hyphen misreads. It scrolls inside itself. */
+    white-space: pre;
+    overflow-x: auto;
+    direction: ltr;
+    unicode-bidi: isolate;
+    user-select: all;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Room for the focus ring inside the scrolling box. */
+    margin: -4px;
+    padding: 4px;
+  }
+  /* And for the 40px touch target of a 28px tab, so it is not clipped and does not start a vertical scroll. */
+  @media (pointer: coarse) {
+    .tabs {
+      margin: -6px;
+      padding: 6px;
+    }
+  }
+  .tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-block-size: var(--control-h);
+    padding-inline: 0.75rem;
+    border-block-end: 2px solid transparent;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 120ms, border-color 120ms;
+  }
+  .tab:hover {
+    color: var(--text);
+    border-block-end-color: var(--border-strong);
+  }
+  .tab[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+    border-block-end-color: var(--accent);
+  }
+
+  .help-toggle {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 16px;
+    block-size: 16px;
+    padding: 0;
+    margin-inline-start: 0.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--text-muted);
+    vertical-align: middle;
+    cursor: pointer;
+    transition: color 120ms, border-color 120ms;
+  }
+  .help-toggle:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  .help-toggle svg {
+    inline-size: 10px;
+    block-size: 10px;
+  }
+  /* A hit area of 24px with a fine pointer, 40px with a coarse one, without moving the layout. */
+  .help-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  @media (pointer: coarse) {
+    .help-toggle::after {
+      inset: -12px;
+    }
+  }
+  .help-pop {
+    max-inline-size: min(36ch, calc(100vw - 32px));
+    margin: auto;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-ctl, 4px);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-small, 0.8125rem);
+    font-weight: 400;
+    box-shadow: var(--pop-shadow);
+  }
+  /* Beside the button where the browser can anchor it; centered on screen where it cannot. */
+  @supports (position-area: block-end) {
+    .help-pop {
+      inset: auto;
+      margin: 0.25rem;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline;
+    }
+  }
+
+  .drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: min(400px, 100vw);
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    overflow-y: auto;
+    box-shadow: var(--pop-shadow);
+  }
+  .drawer::backdrop {
+    background: var(--scrim);
+  }
+
+  /* A band that stays dark in light mode: the theme's [data-band] block sets the colors; this makes the element read them. */
+  [data-band="dark"] {
+    color-scheme: dark;
+    color: var(--text);
+  }
 }
 
 @layer base {

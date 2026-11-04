@@ -5,7 +5,8 @@
 // Component conventions (after Catalyst): every component takes `className`, appended last on its outermost element through `cx`,
 // pulls out its own props and spreads the rest (`...props`). Hover and focus are native pseudo-classes, not script-set attributes,
 // so everything works with scripting disabled; app state rides on `aria-*` attributes (`aria-current`, `aria-busy`).
-import { Brand, Chip, Icon, Link, Mono, Subheading, Table, TouchTarget, control, cx, focusRing, panelHeader } from "../common/examples.jsx";
+import { useEffect, useState } from "react";
+import { Brand, Chip, Icon, Link, Mono, Subheading, Table, TouchTarget, control, cx, focusRing, panelHeader, useEnhanced } from "../common/examples.jsx";
 import { useI18n } from "../i18n/react.jsx";
 
 /*
@@ -231,22 +232,128 @@ export function Empty({ className, ...props }) {
 }
 
 /**
+ * Copies `text`, with its result in its own label: no toast, and a failure stays until the next try and says what to do. Clipboard
+ * access needs script, so the button is absent without it; `Output` selects its text with one click for that case.
+ */
+export function CopyButton({ text, className, ...props }) {
+  const { t } = useI18n();
+  const enhanced = useEnhanced();
+  const [state, setState] = useState("idle");
+  useEffect(() => {
+    if (state !== "copied") return undefined;
+    const id = setTimeout(() => setState("idle"), 2000);
+    return () => clearTimeout(id);
+  }, [state]);
+  if (!enhanced) return null;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <Button size="sm" onClick={copy} {...props} className={className}>
+      <span aria-live="polite">{t(`copy.${state}`)}</span>
+    </Button>
+  );
+}
+
+/**
+ * Where the numbers on screen came from and how old they are, for data that is polled rather than pushed. It goes in the status footer.
+ * `at` is the time of the last good load and `now` the current time, so the age keeps counting with no new data. `failed` says that the
+ * last refresh failed and these are the last good values; pair it with an `ErrorBlock` that offers a retry.
+ */
+export function Freshness({ source, at, now, failed = false, className, ...props }) {
+  const { rich, format } = useI18n();
+  const values = { source, age: format.ago(at, now) };
+  return (
+    <span data-stale={failed || undefined} {...props} className={cx(failed && "text-warning", className)}>
+      {failed ? rich("fresh.failed", values) : rich("fresh.loaded", values)}
+    </span>
+  );
+}
+
+/**
+ * The version of the tool, beside the wordmark. It opens the `Drawer` with this `id` through `popovertarget`, so it needs no script. Only for
+ * tools people return to often enough to care what changed.
+ */
+export function VersionChip({ version, drawer, className, ...props }) {
+  const { t, rich } = useI18n();
+  return (
+    <button
+      type="button"
+      popoverTarget={drawer}
+      aria-label={t("release.open", { version })}
+      {...props}
+      className={cx("relative cursor-pointer rounded-full", focusRing, className)}
+    >
+      <TouchTarget />
+      <Chip mono className="hover:text-fg">{rich("version.label", { v: version })}</Chip>
+    </button>
+  );
+}
+
+/**
+ * A panel at the inline-end edge: a native popover, so it opens, closes on Esc and closes on a click outside with no script. For content that
+ * is read beside the page, not for a decision the page must wait on (that is a `dialog`). Open it with `popovertarget` set to its `id`.
+ */
+export function Drawer({ id, title, closeLabel, level = 2, className, children, ...props }) {
+  return (
+    <aside id={id} popover="auto" aria-label={typeof title === "string" ? title : undefined} {...props} className={cx("drawer", className)}>
+      <header className={cx(panelHeader, "sticky top-0 rounded-none")}>
+        <Subheading level={level}>{title}</Subheading>
+        <Button variant="icon" popoverTarget={id} popoverTargetAction="hide" aria-label={closeLabel}>
+          <Icon name="close" size={16} />
+        </Button>
+      </header>
+      <div className="grid gap-4 p-3">{children}</div>
+    </aside>
+  );
+}
+
+/**
+ * One release in a changelog drawer: its version and date in mono, what it focused on in one line, then the details. Release notes are data
+ * in the language they were written in, so pass `lang`; only the frame around them comes from the catalog.
+ */
+export function Release({ version, date, focus, level = 3, className, children, ...props }) {
+  const { rich, format } = useI18n();
+  return (
+    <article {...props} className={cx("grid gap-1", className)}>
+      <Subheading level={level} className="flex flex-wrap items-baseline gap-2">
+        <Mono>{version}</Mono>
+        <Mono className="text-meta font-normal text-muted">{format.date(date)}</Mono>
+      </Subheading>
+      {focus && <p className="m-0 text-small">{rich("release.focus", { focus })}</p>}
+      {children && <div className="text-small text-muted">{children}</div>}
+    </article>
+  );
+}
+
+/**
  * The frame of a utility screen: exactly the viewport tall (`h-dvh`), a header band and a status footer on `surface`, the content on
  * `bg` with its own scroll, so the bands never scroll away. The header casts a hard edge shadow down (`shadow-edge`) and the footer
  * one up (`shadow-edge-up`), so both read as layers over the content, never blending into it. `brand` is the tool's name for the
  * wordmark (hazylua://name), at the start of the header as the link to `homeHref`; the screen's title follows it as the page
- * heading (h1), after a divider.
+ * heading (h1), after a divider. `badge` sits right after the wordmark (a `VersionChip`). `tabs` is a second row of the band (`Tabs`).
+ * `band="dark"` keeps the header dark in light mode too: a theme option, and everything inside reads the dark values. The header is a
+ * size container, so `Compact` labels in it follow its width.
  */
-export function AppShell({ brand, homeHref = "/", title, actions, status, children, className, ...props }) {
+export function AppShell({ brand, homeHref = "/", title, badge, tabs, band, actions, status, children, className, ...props }) {
   return (
     <div className={cx("grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-bg text-fg", className)} {...props}>
-      <header className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-surface px-4 py-2 shadow-edge">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <Brand name={brand} href={homeHref} className="text-title" />
-          <span aria-hidden className="h-4 w-px bg-border-strong" />
-          <Subheading level={1}>{title}</Subheading>
+      <header data-band={band || undefined} className="@container relative z-10 grid gap-y-2 border-b border-border bg-surface px-4 py-2 shadow-edge">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Brand name={brand} href={homeHref} className="text-title" />
+            {badge}
+            <span aria-hidden className="h-4 w-px bg-border-strong" />
+            <Subheading level={1}>{title}</Subheading>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">{actions}</div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        {tabs}
       </header>
       <main className="grid min-h-0 auto-rows-max content-start gap-4 overflow-y-auto p-3 lg:p-6">{children}</main>
       <footer className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border bg-surface px-4 py-1 text-meta text-muted shadow-edge-up">

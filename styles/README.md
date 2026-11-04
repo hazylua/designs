@@ -20,11 +20,13 @@ styles/
   themes/               one palette per file (neutral) + template + contrast checker
   i18n/                 core.js (framework-agnostic, wraps i18next; `format` over Intl), react.jsx (thin binding), messages.js (catalogs)
   brand/                the hazylua:// wordmark: README.md (rules) and hazylua-logo.svg (editable text)
-  common/               examples.jsx and icons.js: the DNA's shared pieces (helpers cx, focusRing, control, TONES, loadTone, useThemeAttributes;
-                        components TouchTarget, Link, Brand, Icon, Mono, Heading, Subheading, the field family Field, Label, Description,
-                        ErrorMessage, Fieldset, Legend, Input, Select, Textarea; Chip, Delta, Stat, Meter, Panel, Table, Segmented, Preferences)
+  common/               examples.jsx, icons.js and chart.js: the DNA's shared pieces (helpers cx, focusRing, control, TONES, loadTone, useEnhanced,
+                        useThemeAttributes; components TouchTarget, Link, Compact, Brand, Icon, Mono, Heading, Subheading, the field family Field,
+                        Label, Description, ErrorMessage, Fieldset, Legend, Input, Select, Textarea, Slider, Switch, Upload; Chip, Delta, Stat,
+                        Meter, Panel, Table, Dot, Spark, Trend, Chart, SeriesKey, Estimate, Help, Counter, Output, Tabs, Tab, SegmentedLinks,
+                        Segmented, Preferences). chart.js is chart geometry in plain functions: no framework and no DOM
   checks/               plain-Node checks that `npm test` runs (catalog parity, utilities, icons, colors, tones)
-  utility-apps/         category: tools, dashboards, tables, forms (examples.jsx, scenarios.jsx, live-socket.js, html-first.html)
+  utility-apps/         category: tools, dashboards, tables, forms, charts (examples.jsx, scenarios.jsx, live-socket.js, html-first.html, decisions.html)
   conversational/       category: chat and question-and-answer interfaces (examples.jsx, scenarios.jsx)
   VERSION, CHANGELOG.md the version (semantic) and what changed in each one, with a "Do:" for every breaking item
   check-version.mjs     checks the system's own version files and, given an app folder, prints what the app has to apply
@@ -35,10 +37,10 @@ styles/
 
 | Category | What for | Sources |
 |---|---|---|
-| [utility-apps](utility-apps/README.md) | Tools, dashboards, managers, tables and forms; mouse and keyboard first | fluffy-companion, dd2-companion |
+| [utility-apps](utility-apps/README.md) | Tools, dashboards, managers, tables, forms and charts; mouse and keyboard first | fluffy-companion, dd2-companion |
 | [conversational](conversational/README.md) | Chat and question-and-answer interfaces; phone first | reference chat image |
 
-A screen of another kind (charts, games, marketing) has no category yet. Use `STYLES.md` and the common DNA below, and create the category when the pattern repeats.
+A screen of another kind (games, marketing) has no category yet. Use `STYLES.md` and the common DNA below, and create the category when the pattern repeats.
 
 ## Common DNA
 
@@ -48,7 +50,7 @@ What both categories share, and what makes the result recognizable as one family
 2. **A band never blends into its content.** Utility screens: header and footer on `--surface`, content on `--bg`. Conversational: the conversation on `--surface`, the header and the message field on `--bg`. In both, every band (header, footer, message field) has a border facing the content and a hard edge shadow toward it: down from the header, up from the footer and the message field.
 3. **State edge.** A thin strip of one semantic color marks state or emphasis on notices and cards: on the inline-start side (utility) or on top and inset (conversational). Width encodes severity, through two tokens: `--rail` (3px) for a notice or a card's state, `--rail-strong` (4px) for an error.
 4. **State tint.** Background = the semantic color at 12% in every category and component (chips, notices, error blocks), text = the full semantic color. Chips are 12px/600 pills, 20px tall, their label centered on both axes (flex centering, `leading-none`, cap-height trim). The text always says the state; color only reinforces it.
-5. **One accent color.** `--accent` serves interaction: link, selection, progress, primary action. Green, amber and red exist only for state. The accent belongs to the theme (ink in `neutral`). That is why code uses `bg-accent` and never a fixed color.
+5. **One accent color.** `--accent` serves interaction: link, selection, progress, primary action. Green, amber and red exist only for state, so chart series use their own palette (`--series-1` to `--series-6`), which avoids those hues. The accent belongs to the theme (ink in `neutral`). That is why code uses `bg-accent` and never a fixed color.
 6. **Technical text is always mono.** Numbers and quantities, identifiers, paths, hosts, URLs, versions, hashes, timestamps, tickers, locale and theme codes, commands and log lines use `font-mono` (the `Mono` component, a `mono` column in `Table`, `mono` on `Chip`, `<m>` in catalog messages), always `dir="ltr"` and `tabular-nums`, numeric columns aligned to the inline-end side. Prose, names and labels never are.
 7. **Secondary text is `--text-muted`, never lighter.** Metadata 12px, supporting text 13px.
 8. **Theme and mode are separate axes.** Theme is the palette (`data-theme`); mode is light, dark or system (`data-mode`). Every theme exists in both modes. Apps offer both pickers; "system" removes `data-mode`.
@@ -64,11 +66,12 @@ What both categories share, and what makes the result recognizable as one family
 18. **The wordmark.** `hazylua://` + the tool's name in every header: "hazy" and "://" in `--brand-haze`, "lua" in the theme's `--accent`, the name in `--text`; Ubuntu 500 (`--font-brand`); text, never an image; never translated or mirrored. Plain CSS `.brand` in [tokens.css](tokens.css); rules and the editable SVG in [brand/](brand/README.md).
 19. **Internationalization built in.** No inline text, locale-aware formatting, logical layout properties, room for expansion. See the next section.
 20. **Five tones, one vocabulary.** `neutral`, `accent`, `success`, `warning`, `danger` (`TONES` in [common/examples.jsx](common/examples.jsx)) name every tone prop, rail, meter, chip, notice and glow. There is no `active` or `muted` tone.
-21. **Component conventions (after Catalyst).** One element per component, composition with `data-slot` parts spaced by their parent, `className` for layout merged last with `cx`, one `Link` seam (`href` turns a Button into a link), variant colors as CSS variables, one focus ring, `TouchTarget` for 40px coarse-pointer targets, split `variant`/`size`. Doctrine in [STYLES.md](../STYLES.md), implementation and the recorded deviation (no Headless UI, native hover and focus) in [AGENTS.md](../AGENTS.md), "Components".
+21. **Data and decisions.** A screen that helps someone decide says what the numbers mean, how far to trust them and what to do next: one tone per verdict, estimates that look like estimates, a stated source and age, charts with a caption and a table twin. Doctrine in [STYLES.md](../STYLES.md), values in [utility-apps/doctrines.md](utility-apps/doctrines.md), plain-HTML reference in [utility-apps/decisions.html](utility-apps/decisions.html).
+22. **Component conventions (after Catalyst).** One element per component, composition with `data-slot` parts spaced by their parent, `className` for layout merged last with `cx`, one `Link` seam (`href` turns a Button into a link), variant colors as CSS variables, one focus ring, `TouchTarget` for 40px coarse-pointer targets, split `variant`/`size`. Doctrine in [STYLES.md](../STYLES.md), implementation and the recorded deviation (no Headless UI, native hover and focus) in [AGENTS.md](../AGENTS.md), "Components".
 
 ## Themes
 
-A theme is only a palette (the colors listed in [themes/_template.css](themes/_template.css), including the wordmark's `--brand-haze`), in light and dark modes, in `themes/<name>.css`. Without `data-theme` the default, `neutral`, applies. `neutral` is the only palette today; the apps' warm teal palette was removed. The theme picker stays hidden until a second palette exists.
+A theme is only a palette (the colors listed in [themes/_template.css](themes/_template.css), including the wordmark's `--brand-haze` and the chart series `--series-1` to `--series-6`), in light and dark modes, in `themes/<name>.css`. It may also repeat its dark values in a `[data-band="dark"]` block, which offers a header that stays dark in light mode (`AppShell band="dark"`). Without `data-theme` the default, `neutral`, applies. `neutral` is the only palette today; the apps' warm teal palette was removed. The theme picker stays hidden until a second palette exists.
 
 | Theme | `data-theme` | Character | Source |
 |---|---|---|---|
@@ -93,7 +96,10 @@ A theme is only a palette (the colors listed in [themes/_template.css](themes/_t
    - the surface steps blend: `--surface` against `--bg` or `--surface-2` against `--surface` under 1.08:1;
    - `--border` is under 1.1:1 on `--bg` or under 1.2:1 on `--surface`;
    - the primary button fails: `--accent-contrast` on `--accent` or on `--accent-hover` under 4.5:1;
-   - the danger button fails: `--surface` on `--danger` under 4.5:1.
+   - the danger button fails: `--surface` on `--danger` under 4.5:1;
+   - a row tinted by its verdict fails: `--text`, `--text-muted` or the tone itself on that tone's 12% tint over `--surface`, under 4.5:1;
+   - the chart series fail, if the theme has them: any of them under 3:1 on `--bg` or `--surface`, neighbors under 6 apart for color-blind readers (OKLab distance x100, Machado 2009 protanopia and deuteranopia; under 8 warns) or under 15 apart for everyone else. A theme without series gets a warning, and its charts fall back to the accent;
+   - a `[data-band]` block differs from the dark blocks.
 
 Rules for whoever designs a theme: a theme does not change structure (radius, spacing, typography, motion); `--success`, `--warning` and `--danger` keep their meaning; `--accent` must work both as link text and as a button background; the theme works without `dark:` in code, through the tokens only. A theme depends on no language. If a theme ever needs its own radius or font, override the token inside the theme's first block and record it here.
 
@@ -115,13 +121,13 @@ Every app and design system built on this one supports internationalization ([ST
 
 - **Directional icons and motion mirror.** A back arrow, a progress direction or a wipe from the start edge flips with `rtl:`. Icons of real objects, logos and media controls do not.
 - **Data is not translated.** Names, ids and enum values show as they are, with `dir="auto"` so their own direction is respected. Localization happens at presentation.
-- **Formats come from the user's locale.** Numbers, compact numbers, percentages, signed changes, dates, times, currency, units and lists use `Intl`, through the `format` object of [i18n/core.js](i18n/core.js) (`number`, `compact`, `decimal`, `signed`, `signedPercent`, `percent`, `currency`, `unit`, `time`, `date`, `relative`, `list`); ordering of text uses `Intl.Collator`, through `format.compare`.
+- **Formats come from the user's locale.** Numbers, compact numbers, percentages, signed changes, dates, times, currency, units and lists use `Intl`, through the `format` object of [i18n/core.js](i18n/core.js) (`number`, `compact`, `decimal`, `signed`, `signedPercent`, `percent`, `currency`, `unit`, `time`, `timestamp`, `date`, `relative`, `ago`, `list`); ordering of text uses `Intl.Collator`, through `format.compare`.
 - **Expansion.** Controls size to their content; nothing that holds text has a fixed width; truncation never hides essential information. Test with the pseudo-locale (about 40% longer).
 - **Test set.** English, one right-to-left locale (the examples use Arabic) and the pseudo-locale, at 390px and on a large screen.
 
 ## Technology
 
-HTML first, script second ([STYLES.md](../STYLES.md), [AGENTS.md](../AGENTS.md)): pages render real content as HTML and use script only as an enhancement. The React examples in this folder are the enhancement layer and are client-rendered for brevity; in an app, render the content on the server or at build time and hydrate only the interactive regions. [utility-apps/html-first.html](utility-apps/html-first.html) is the plain-HTML reference.
+HTML first, script second ([STYLES.md](../STYLES.md), [AGENTS.md](../AGENTS.md)): pages render real content as HTML and use script only as an enhancement. The React examples in this folder are the enhancement layer and are client-rendered for brevity; in an app, render the content on the server or at build time and hydrate only the interactive regions. [utility-apps/html-first.html](utility-apps/html-first.html) and [utility-apps/decisions.html](utility-apps/decisions.html) are the plain-HTML references.
 
 The system is framework-agnostic at its base: tokens are CSS variables, themes are plain CSS, and the i18n core has no UI dependency. React and Tailwind sit on top, as `AGENTS.md` defines for JavaScript frontends. [tokens.css](tokens.css) is a Tailwind v4 theme (`@theme`) that also works as plain CSS: the variable names are those of `fluffy-companion` and `dd2-companion`. On Tailwind's default scale, `p-1`=4px, `p-2`=8px, `p-3`=12px, `p-4`=16px, `p-6`=24px, `p-8`=32px: that is the system's spacing scale.
 

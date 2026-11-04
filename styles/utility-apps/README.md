@@ -1,6 +1,6 @@
 # Utility apps
 
-**Parent style: sleek utility.** Working tools (managers, dashboards, meters, tables, forms) where the user compares, decides and acts fast. Derived from `fluffy-companion` (Tauri + React) and `dd2-companion` (a React page served by a plugin).
+**Parent style: sleek utility.** Working tools (managers, dashboards, meters, tables, forms, charts) where the user compares, decides and acts fast. Derived from `fluffy-companion` (Tauri + React) and `dd2-companion` (a React page served by a plugin).
 
 ## Character
 
@@ -13,10 +13,11 @@ Everything in [README.md](../README.md). The utility values apply here: `--radiu
 ## Doctrines and examples
 
 - [doctrines.md](doctrines.md): structure, components, states, responsiveness, internationalization.
-- [examples.jsx](examples.jsx): Button, Notice, ErrorBlock, Connection, DataCard, NavItem, Empty, AppShell; the shared pieces are in [../common/examples.jsx](../common/examples.jsx): the helpers `cx`, `focusRing`, `control`, `TONES`, `loadTone` and `useThemeAttributes`, and the components `TouchTarget`, `Link`, `Brand`, `Icon`, `Mono`, `Heading`, `Subheading`, the field family (`Field`, `Label`, `Description`, `ErrorMessage`, `Fieldset`, `Legend`, `Input`, `Select`, `Textarea`), `Chip`, `Delta`, `Stat`, `Meter`, `Panel`, `Table`, `Segmented` and `Preferences`.
+- [examples.jsx](examples.jsx): Button, Notice, ErrorBlock, Connection, DataCard, NavItem, Empty, CopyButton, Freshness, VersionChip, Drawer, Release, AppShell; the shared pieces are in [../common/examples.jsx](../common/examples.jsx): the helpers `cx`, `focusRing`, `control`, `TONES`, `loadTone`, `useEnhanced` and `useThemeAttributes`, and the components `TouchTarget`, `Link`, `Compact`, `Brand`, `Icon`, `Mono`, `Heading`, `Subheading`, the field family (`Field`, `Label`, `Description`, `ErrorMessage`, `Fieldset`, `Legend`, `Input`, `Select`, `Textarea`, `Slider`, `Switch`, `Upload`), `Chip`, `Delta`, `Stat`, `Meter`, `Panel`, `Table`, `Dot`, `Spark`, `Trend`, `Chart`, `SeriesKey`, `Estimate`, `Help`, `Counter`, `Output`, `Tabs`, `Tab`, `SegmentedLinks`, `Segmented` and `Preferences`. Chart geometry is in [../common/chart.js](../common/chart.js), with no framework and no DOM.
 - [html-first.html](html-first.html): the plain-HTML reference (no framework, no build): server-style table, GET filter, preferences form, `details`, and a live region with the script-required message in its hatched working area.
-- [scenarios.jsx](scenarios.jsx): whole screens: a live WebSocket telemetry view, a DevOps dashboard, an infra dashboard and a stock exchange view. [live-socket.js](live-socket.js) is the framework-agnostic socket they use. Real Tailwind code, verified in English, Arabic (right-to-left) and the pseudo-locale.
+- [decisions.html](decisions.html): the same kind of reference for "Data and decisions": server-drawn sparklines and a chart with its table twin, verdict rows, sort links, groups that collapse through a checkbox, a threshold form, switches, an upload, tabs and a release-notes drawer, on a page with no script at all.
+- [scenarios.jsx](scenarios.jsx): whole screens: a live WebSocket telemetry view, a DevOps dashboard, an infra dashboard, a stock exchange view and a rightsizing tool (a decision over dense numbers). [live-socket.js](live-socket.js) is the framework-agnostic socket they use. Real Tailwind code, verified in English, Arabic (right-to-left) and the pseudo-locale.
 
 ## When not to use
 
-Conversation screens (use [conversational](../conversational/README.md)). Dense charts and metric dashboards have no category yet.
+Conversation screens (use [conversational](../conversational/README.md)).
