@@ -20,7 +20,7 @@
 }
 
 :root {
-  --ds-version: "5.1.0";
+  --ds-version: "6.0.0";
   color-scheme: light dark;
 
   --scrim: rgb(0 0 0 / 0.45);
@@ -103,7 +103,6 @@
 }
 [data-density] {
   font-size: var(--type-base);
-  line-height: var(--type-base-lh);
 }
 
 /* A tone is a color, a tint and a rail. Each tone sets --tone; --tone inherits, so a toned component with no tone of its own defaults to neutral in components.css. */

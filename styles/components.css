@@ -23,6 +23,12 @@
     color: var(--text);
     font-family: var(--font-sans);
     font-size: var(--type-base);
+    /* No line height outside paragraphs: it is 1, not 0, so a box still holds its text and a wrapped label does not overprint. */
+    line-height: 1;
+  }
+
+  p,
+  blockquote {
     line-height: var(--type-base-lh);
   }
 
@@ -88,6 +94,21 @@
     display: none !important;
   }
 
+  /* A place kept for something that is not showing. */
+  .reserved {
+    visibility: hidden;
+  }
+  /* A label with several forms: all stack in one cell, so it keeps the width of the longest. */
+  .swap {
+    display: inline-grid;
+  }
+  .swap > * {
+    grid-area: 1 / 1;
+  }
+  .swap > :not([data-current]) {
+    visibility: hidden;
+  }
+
   /* The one focus ring. */
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -129,12 +150,12 @@
 
   .heading {
     font-size: var(--type-title);
-    line-height: var(--type-title-lh);
+    line-height: 1;
     font-weight: 600;
   }
   .subheading {
     font-size: var(--type-body);
-    line-height: var(--type-body-lh);
+    line-height: 1;
     font-weight: 600;
   }
 
@@ -166,7 +187,7 @@
     font-family: var(--font-brand);
     font-weight: 500;
     letter-spacing: -0.03em;
-    line-height: 1.2;
+    line-height: 1;
     white-space: nowrap;
     color: var(--text);
     text-decoration: none;
@@ -259,7 +280,7 @@
 
   /* ------------------------------------------------------------ Toned components default to neutral, because --tone inherits */
 
-  :where(.chip, .delta, .dot, .spark, .notice, .status-area, .counter, .meter, .ledger-card):not([data-tone]) {
+  :where(.chip, .delta, .dot, .spark, .notice, .status-area__message, .counter, .meter, .ledger-card):not([data-tone]) {
     --tone: var(--text-muted);
     --tone-tint: var(--surface-2);
     --tone-rail: var(--border-strong);
@@ -314,7 +335,7 @@
     background: var(--btn-bg);
     color: var(--btn-fg);
     font-size: var(--type-body);
-    line-height: var(--type-body-lh);
+    line-height: 1;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -338,7 +359,7 @@
     gap: calc(var(--space) * 1.5);
     padding-inline: calc(var(--space) * 2);
     font-size: var(--type-meta);
-    line-height: var(--type-meta-lh);
+    line-height: 1;
   }
   .button[data-variant="primary"] {
     --btn-bg: var(--accent);
@@ -444,16 +465,19 @@
   .legend {
     padding: 0;
     font-size: var(--type-body);
-    line-height: var(--type-body-lh);
+    line-height: 1;
     font-weight: 600;
     color: var(--text);
   }
   .label {
     font-size: var(--type-small);
-    line-height: var(--type-small-lh);
+    line-height: 1;
     font-weight: 600;
     color: var(--text);
     user-select: none;
+  }
+  textarea.input {
+    line-height: var(--type-body-lh);
   }
   .description {
     font-size: var(--type-small);
@@ -464,6 +488,7 @@
     font-size: var(--type-small);
     line-height: var(--type-small-lh);
     color: var(--danger);
+    min-block-size: 1lh;
   }
   /* A disabled field's text dims once; the disabled control dims itself, so nothing is dimmed twice. */
   :is([data-disabled], fieldset:disabled) :is(.label, .description, .legend) {
@@ -481,7 +506,7 @@
     background: var(--surface);
     color: var(--text);
     font-size: var(--type-body);
-    line-height: var(--type-body-lh);
+    line-height: 1;
   }
   .input::placeholder {
     color: var(--text-muted);
@@ -817,56 +842,68 @@
     justify-content: space-between;
     gap: calc(var(--space) * 3);
   }
+  /* The reserved place. It never changes size: a message covers it, and a message that does not fit scrolls inside itself. */
   .status-area {
-    --status-lines: 2;
     position: relative;
     display: flex;
     flex: 1 1 18rem;
-    align-items: stretch;
     container: status-area / inline-size;
     min-inline-size: 0;
     max-inline-size: 36rem;
-    border: 1px solid transparent;
-    border-inline-start-width: var(--rail);
+    border: 1px dotted var(--border-strong);
     border-radius: var(--radius-ctl);
+    background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--text) 5%, transparent) 7px 8px);
     color: var(--text);
     font-size: var(--type-small);
     line-height: var(--type-small-lh);
-    transition: background-color var(--duration-fast), border-color var(--duration-fast);
   }
-  .status-area[data-filled] {
-    border-color: var(--border);
-    border-inline-start-color: var(--tone-rail);
-    background: var(--tone-tint);
+  .status-area:has([data-enter="roll"], [data-leave="roll"]) {
+    overflow: clip;
+    overflow-clip-margin: 1px;
   }
-  /* Lines stack in one cell, so the old and the new can share the space, and the reserved height is only a minimum: a long message grows the area instead of being cut. */
   .status-area__slot {
+    --status-lines: 2;
     display: grid;
     flex: 1 1 0;
     grid-template-columns: minmax(0, 1fr);
-    align-items: center;
     min-inline-size: 0;
-    min-block-size: max(calc(var(--control-h) - 2px), calc(var(--status-lines) * 1lh + var(--space)));
-    overflow: clip;
+    block-size: max(calc(var(--control-h) - 2px), calc(var(--status-lines) * 1lh + var(--space)));
   }
   @container status-area (min-width: 32rem) {
     .status-area__slot {
       --status-lines: 1;
     }
   }
-  .status-area__line {
+  /* One piece, the full size of the place and covering its edge: tint, rail, text, time and button move together. The tint sits on an opaque surface, so the hatch never shows through. */
+  .status-area__message {
+    position: relative;
     grid-area: 1 / 1;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: calc(var(--space) * 2);
     min-inline-size: 0;
-    padding-block: calc(var(--space) * 0.5);
-    padding-inline: calc(var(--space) * 2);
+    margin: -1px;
+    padding-inline: calc(var(--space) * 2) var(--control-h);
+    border: 1px solid var(--border);
+    border-inline-start: var(--rail) solid var(--tone-rail);
+    border-radius: var(--radius-ctl);
+    background-color: var(--surface);
+    background-image: linear-gradient(var(--tone-tint), var(--tone-tint));
+  }
+  .status-area__message[data-leave] {
+    pointer-events: none;
   }
   .status-area__text {
     flex: 1 1 0;
     min-inline-size: 0;
+    max-block-size: calc(var(--status-lines) * 1lh);
+    overflow-y: auto;
     overflow-wrap: anywhere;
+    scrollbar-width: thin;
+  }
+  /* A mono run must not make its line taller than the reserved line, or a message that fits would scroll. */
+  .status-area__text .mono {
+    line-height: 1;
   }
   .status-area__text strong {
     color: var(--tone);
@@ -878,32 +915,31 @@
     font-family: var(--font-mono);
     font-size: var(--type-meta);
     font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
   .status-area__form {
     display: contents;
   }
-  /* A full-height button on the area's own edge, so it keeps the height of every other control. */
+  /* On the edge, so its place is the same whether or not it shows, and it keeps the height of every other control. */
   .status-area__close {
-    align-self: center;
-    margin-block: -1px;
-    margin-inline-end: -1px;
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: -1px;
+    transform: translateY(-50%);
   }
-  .status-area:not([data-filled]) .status-area__close {
-    display: none;
-  }
-  .status-area__line:is([data-enter], [data-leave]) {
+  .status-area__message:is([data-enter], [data-leave]) {
     animation-duration: var(--duration-enter);
     animation-timing-function: var(--ease-enter);
     animation-fill-mode: both;
   }
-  .status-area__line[data-enter="fade"] { animation-name: enter; }
-  .status-area__line[data-leave="fade"] { animation-name: status-fade-out; }
-  .status-area__line[data-enter="roll"] { animation-name: status-roll-in; }
-  .status-area__line[data-leave="roll"] { animation-name: status-roll-out; }
-  .status-area__line[data-enter="wipe"] { animation-name: status-wipe-in; }
-  .status-area__line[data-leave="wipe"] { animation-name: status-wipe-out; }
-  .status-area__line[data-enter="wipe"]:dir(rtl) { animation-name: status-wipe-in-rtl; }
-  .status-area__line[data-leave="wipe"]:dir(rtl) { animation-name: status-wipe-out-rtl; }
+  .status-area__message[data-enter="fade"] { animation-name: enter; }
+  .status-area__message[data-leave="fade"] { animation-name: status-fade-out; }
+  .status-area__message[data-enter="roll"] { animation-name: status-roll-in; }
+  .status-area__message[data-leave="roll"] { animation-name: status-roll-out; }
+  .status-area__message[data-enter="wipe"] { animation-name: status-wipe-in; }
+  .status-area__message[data-leave="wipe"] { animation-name: status-wipe-out; }
+  .status-area__message[data-enter="wipe"]:dir(rtl) { animation-name: status-wipe-in-rtl; }
+  .status-area__message[data-leave="wipe"]:dir(rtl) { animation-name: status-wipe-out-rtl; }
   .status-area__word {
     animation: status-word calc(var(--duration-enter) * 0.4) linear both;
     animation-delay: calc(var(--duration-enter) * 0.6 * var(--status-word, 0));
@@ -919,7 +955,7 @@
 
   .notice__title {
     font-size: var(--type-body);
-    line-height: var(--type-body-lh);
+    line-height: 1;
     font-weight: 600;
     color: var(--danger);
   }
@@ -960,7 +996,7 @@
   }
   .stat__label {
     font-size: var(--type-meta);
-    line-height: var(--type-meta-lh);
+    line-height: 1;
     letter-spacing: 0.02em;
     color: var(--text-muted);
   }
@@ -995,7 +1031,7 @@
   }
   .stat__note {
     font-size: var(--type-small);
-    line-height: var(--type-small-lh);
+    line-height: 1;
     color: var(--text-muted);
   }
   .stat__delta {
@@ -1022,7 +1058,7 @@
     justify-content: space-between;
     gap: calc(var(--space) * 3);
     font-size: var(--type-small);
-    line-height: var(--type-small-lh);
+    line-height: 1;
     color: var(--text-muted);
   }
   .meter__number {
@@ -1143,6 +1179,11 @@
     inline-size: 100%;
     border-collapse: collapse;
   }
+  /* Live values never move a column. */
+  .table[data-fixed] {
+    table-layout: fixed;
+    min-inline-size: calc(var(--table-cols) * 5.5rem);
+  }
   .table caption {
     padding-block: var(--space);
     padding-inline: calc(var(--space) * 3);
@@ -1165,7 +1206,7 @@
     background: var(--surface-2);
     color: var(--text-muted);
     font-size: var(--type-meta);
-    line-height: var(--type-meta-lh);
+    line-height: 1;
     font-weight: 600;
   }
   .table tbody tr,
@@ -1408,7 +1449,7 @@
     border-radius: var(--radius-card);
     background: var(--surface);
     font-size: var(--type-meta);
-    line-height: var(--type-meta-lh);
+    line-height: 1;
     white-space: nowrap;
     box-shadow: var(--shadow-pop);
     pointer-events: none;
@@ -1494,7 +1535,7 @@
     display: grid;
     gap: calc(var(--space) * 1.5);
     font-size: var(--type-small);
-    line-height: var(--type-small-lh);
+    line-height: 1;
   }
   .ledger__row {
     display: flex;
@@ -1546,7 +1587,7 @@
   }
   .ledger-card__title {
     font-size: var(--type-prose);
-    line-height: var(--type-prose-lh);
+    line-height: 1;
     font-weight: 600;
   }
   .ledger-card__note {
@@ -1707,6 +1748,46 @@
 
   /* ------------------------------------------------------------ Work area */
 
+  /* Covers a region while its content changes under it, so nothing around it moves. */
+  .veil {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+  .veil__layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    padding: calc(var(--space) * 3);
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+  }
+  .veil__layer > * {
+    position: sticky;
+    inset-block-start: 0;
+    inline-size: fit-content;
+    max-inline-size: min(100%, 520px);
+  }
+  .veil__layer > .notice {
+    inline-size: min(100%, 520px);
+    background-color: var(--surface);
+    background-image: linear-gradient(var(--tone-tint), var(--tone-tint));
+    box-shadow: var(--shadow-pop);
+  }
+  .veil__label {
+    padding-block: calc(var(--space) * 2);
+    padding-inline: calc(var(--space) * 3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--surface);
+    font-size: var(--type-small);
+    line-height: 1;
+  }
+
   .work-area {
     display: grid;
     place-items: center;
@@ -1810,7 +1891,7 @@
   }
   .side-item__meta {
     font-size: var(--type-meta);
-    line-height: var(--type-meta-lh);
+    line-height: 1;
     color: var(--text-muted);
   }
 
@@ -1877,6 +1958,7 @@
     min-block-size: 0;
     padding: calc(var(--space) * 3);
     overflow-y: auto;
+    scrollbar-gutter: stable;
   }
   @media (min-width: 64rem) {
     .workbench__main {
@@ -1896,7 +1978,7 @@
     background: var(--surface);
     color: var(--text-muted);
     font-size: var(--type-meta);
-    line-height: var(--type-meta-lh);
+    line-height: 1;
     box-shadow: var(--shadow-edge-up);
   }
 
@@ -2008,7 +2090,7 @@
     background: var(--surface-2);
     color: var(--text-muted);
     font-size: var(--type-small);
-    line-height: var(--type-small-lh);
+    line-height: 1;
   }
 
   .composer {
@@ -2096,8 +2178,7 @@
     .side-item:not([aria-current]) {
       border-color: Canvas;
     }
-    .button[data-variant="link"],
-    .status-area:not([data-filled]) {
+    .button[data-variant="link"] {
       border-color: Canvas;
     }
     .side-item:is([aria-current="page"], [aria-current="true"]),

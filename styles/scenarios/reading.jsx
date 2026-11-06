@@ -64,12 +64,13 @@ export function ChatMeta() {
             <UserMessage>Do it, and keep the old behavior behind a flag.</UserMessage>
             <MetaMessage>{rich("meta.branched", { n: 4 })}</MetaMessage>
             <Notice>{rich("usage.limit", { count: 12 })}</Notice>
+            <RunningTotal>{rich("usage.session", { count: 8210 })}</RunningTotal>
+            {/* The stream's last item, so nothing below it moves when it comes or goes. */}
             {error && (
               <Notice failure onRetry={() => setError(false)} onClose={() => setError(false)}>
                 {t("chat.sendFailed")}
               </Notice>
             )}
-            <RunningTotal>{rich("usage.session", { count: 8210 })}</RunningTotal>
           </div>
         </main>
         <Composer action="/messages" placeholder={t("composer.placeholder")} footnote={t("composer.footnote")} sending={false} onSend={(_, done) => done()} />

@@ -146,13 +146,16 @@
 
   <!-- devops.updated: "Updated <m>{{time}}</m>". The time is formatted on the server with Intl; the script replaces it as frames arrive. -->
   <footer class="workbench__footer"><span data-i18n="devops.updated">Updated <span class="mono" dir="ltr"><time id="updated" datetime="2026-11-02T13:05:12">13:05:12</time></span></span>
-    <!-- A StatusArea. The server writes the message twice: once for assistive technology and once to be seen. Closing is a form, which a real server answers with the page and an empty area; this static page only reloads. -->
-    <div class="status-area" id="status" data-filled data-tone="neutral">
-      <p class="sr-only status-area__live" role="status" aria-atomic="true"><strong>Maintenance</strong> window opens at <span class="mono" dir="ltr">22:00 UTC</span>.</p>
-      <div class="status-area__slot" aria-hidden="true">
-        <div class="status-area__line"><span class="status-area__text" data-i18n="infra.status.maintenance"><strong>Maintenance</strong> window opens at <span class="mono" dir="ltr">22:00 UTC</span>.</span><time class="status-area__time" dir="ltr" datetime="2026-11-02T13:05:12">13:05:12</time></div>
+    <!-- A StatusArea: a reserved place, and a message that covers it. Closing is a form, which a real server answers with the page and an empty place; this static page only reloads. -->
+    <div class="status-area" id="status">
+      <p class="sr-only status-area__live" role="status" aria-atomic="true"></p>
+      <div class="status-area__slot">
+        <div class="status-area__message" data-tone="neutral">
+          <div class="status-area__text" tabindex="0" data-i18n="infra.status.maintenance"><strong>Maintenance</strong> window opens at <span class="mono" dir="ltr">22:00 UTC</span>.</div>
+          <time class="status-area__time" dir="ltr" datetime="2026-11-02T13:05:12">13:05:12</time>
+          <form class="status-area__form" action="" method="get"><button class="button status-area__close" data-variant="icon" aria-label="Wipe this message" data-i18n-label="status.close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
+        </div>
       </div>
-      <form class="status-area__form" action="" method="get"><button class="button status-area__close" data-variant="icon" aria-label="Wipe this message" data-i18n-label="status.close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
     </div>
   </footer>
 

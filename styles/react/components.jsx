@@ -127,7 +127,6 @@ export function CopyButton({ text, ...props }) {
     const id = setTimeout(() => setState("idle"), 2000);
     return () => clearTimeout(id);
   }, [state]);
-  if (!enhanced) return null;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -137,8 +136,12 @@ export function CopyButton({ text, ...props }) {
     }
   };
   return (
-    <Button size="sm" onClick={copy} {...props}>
-      <span aria-live="polite">{t(`copy.${state}`)}</span>
+    <Button size="sm" onClick={copy} {...props} className={cx(!enhanced && "reserved", props.className)}>
+      <span aria-live="polite" className="swap">
+        {["idle", "copied", "failed"].map((form) => (
+          <span key={form} data-current={form === state || undefined}>{t(`copy.${form}`)}</span>
+        ))}
+      </span>
     </Button>
   );
 }
@@ -195,7 +198,11 @@ export function Connection({ state, className, ...props }) {
   return (
     <span {...props} className={cx("connection", className)}>
       <Dot tone={connectionTone[state]} pulse={state} aria-hidden="true" />
-      <span className={state === "connecting" ? "wave-text" : undefined}>{t(`conn.${state}`)}</span>
+      <span className="swap">
+        {Object.keys(connectionTone).map((form) => (
+          <span key={form} data-current={form === state || undefined} className={form === "connecting" ? "wave-text" : undefined}>{t(`conn.${form}`)}</span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -206,7 +213,10 @@ export function Freshness({ source, at, now, failed = false, className, ...props
   const values = { source, age: format.ago(at, now) };
   return (
     <span data-failed={failed || undefined} {...props} className={cx("freshness", className)}>
-      {failed ? rich("fresh.failed", values) : rich("fresh.loaded", values)}
+      <span className="swap">
+        <span data-current={!failed || undefined}>{rich("fresh.loaded", values)}</span>
+        <span data-current={failed || undefined}>{rich("fresh.failed", values)}</span>
+      </span>
     </span>
   );
 }
@@ -242,33 +252,41 @@ export function Notice({ tone, failure = false, title, level = 2, detail, onRetr
   );
 }
 
-function StatusLine({ message }) {
+const statusText = (runs) => runs.map((run) => run.text).join("");
+const statusKey = (message) => (message ? JSON.stringify([message.runs, message.tone, message.time]) : null);
+
+function StatusMessage({ message, closeLabel, closeAction, showClose }) {
+  const button = (
+    <Button type={closeAction ? "submit" : "button"} variant="icon" aria-label={closeLabel} className="status-area__close">
+      <Icon name="close" />
+    </Button>
+  );
   return (
-    <div className="status-area__line">
-      <span className="status-area__text">
+    <div data-tone={message.tone ?? "neutral"} className="status-area__message">
+      <div tabIndex={0} className="status-area__text">
         {message.runs.map((run, i) =>
           run.bold ? <strong key={i}>{run.text}</strong> : run.mono ? <span key={i} dir="ltr" className="mono">{run.text}</span> : run.text,
         )}
-      </span>
+      </div>
       {message.time && <time dir="ltr" dateTime={message.datetime} className="status-area__time">{message.time}</time>}
+      {closeAction ? <form action={closeAction} method="post" className="status-area__form">{button}</form> : showClose && button}
     </div>
   );
 }
 
-const statusKey = (message) => (message ? JSON.stringify([message.runs, message.tone, message.time]) : null);
-
 /**
- * A small notice board: at most one message, which stays until it is replaced or wiped. `message` is { runs, tone, time, datetime, animation },
- * or null to wipe; `runs` comes from `useI18n().runs(key, values)`, and `time` from `format.timestamp`. `animation` is this area's own
- * (`wipe` by default; see STATUS_ANIMATIONS), and a message's overrides it. `closeAction` is a form's address, so closing works without script;
- * without one the close button appears only with script. React draws the first message, for the server, and common/status-area.js takes it from there.
+ * A small notice board: a reserved place that holds at most one message, which stays until it is replaced or wiped. `message` is
+ * { runs, tone, time, datetime, animation }, or null to wipe; `runs` comes from `useI18n().runs(key, values)`, and `time` from `format.timestamp`.
+ * `animation` is this area's own (`wipe` by default; see STATUS_ANIMATIONS), and a message's overrides it. `closeAction` is a form's address, so
+ * closing works without script; without one the close button appears only with script. React draws the first message, for the server, and
+ * common/status-area.js takes it from there.
  */
 export function StatusArea({ message = null, animation, closeAction, onClose, className, ...props }) {
   const { t, locale } = useI18n();
   const enhanced = useEnhanced();
   const root = useRef(null);
   const area = useRef(null);
-  const [first] = useState(() => ({ message, line: message && <StatusLine message={message} />, text: message?.runs.map((run) => run.text).join("") }));
+  const [first] = useState(message);
   const shown = useRef({ key: statusKey(message), locale });
   const close = useRef(onClose);
   close.current = onClose;
@@ -284,26 +302,32 @@ export function StatusArea({ message = null, animation, closeAction, onClose, cl
     const relabeled = locale !== shown.current.locale;
     shown.current = { key, locale };
     if (!message) area.current.wipe();
-    else area.current.post(message, relabeled ? "cut" : message.animation);
+    else area.current.post({ ...message, closeLabel: t("status.close"), closeAction }, relabeled ? "cut" : message.animation);
   });
 
-  const button = (
-    <Button type={closeAction ? "submit" : "button"} variant="icon" aria-label={t("status.close")} className="status-area__close">
-      <Icon name="close" />
-    </Button>
-  );
   return (
-    <div
-      ref={root}
-      data-animation={animation}
-      data-filled={first.message ? "" : undefined}
-      data-tone={first.message?.tone ?? "neutral"}
-      {...props}
-      className={cx("status-area", className)}
-    >
-      <p role="status" aria-atomic="true" className="sr-only status-area__live">{first.text}</p>
-      <div aria-hidden="true" className="status-area__slot">{first.line}</div>
-      {closeAction ? <form action={closeAction} method="post" className="status-area__form">{button}</form> : enhanced && button}
+    <div ref={root} data-animation={animation} {...props} className={cx("status-area", className)}>
+      <p role="status" aria-atomic="true" className="sr-only status-area__live" />
+      <div className="status-area__slot">
+        {first && <StatusMessage message={first} closeLabel={t("status.close")} closeAction={closeAction} showClose={enhanced} />}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Covers its children while they change or cannot be trusted, so nothing around them moves. `active` covers them and makes them unreachable.
+ * The layer carries `notice` (a Notice), or else `label`, a word for what is happening.
+ */
+export function Veil({ active = false, label, notice, className, children, ...props }) {
+  const content = useRef(null);
+  useEffect(() => {
+    content.current.inert = active;
+  }, [active]);
+  return (
+    <div aria-busy={(active && !notice) || undefined} {...props} className={cx("veil", className)}>
+      <div ref={content}>{children}</div>
+      {active && <div className="veil__layer">{notice || <p role="status" className="veil__label wave-text">{label}</p>}</div>}
     </div>
   );
 }
@@ -407,14 +431,14 @@ export function Panel({ title, actions, status, tone, flush = false, loading = f
 /* ------------------------------------------------------------------ Table */
 
 /**
- * `columns`: [{ key, label, numeric?, mono?, short?, secondary?, sortHref?, onSort? }]. Cell values arrive already formatted.
- * - `tight` is the tight cell padding. `caption` says in words how it is ordered.
+ * `columns`: [{ key, label, numeric?, mono?, short?, secondary?, width?, sortHref?, onSort? }]. Cell values arrive already formatted.
+ * - `fixed` holds the columns still, for values that change while the table is on screen. `tight` is the tight cell padding. `caption` says in words how it is ordered.
  * - `sort` { key, direction } with `sortHref`: the header is a link, so the server can sort; `onSort` lets script sort in place.
  * - `rowProps(row)`: attributes for the row (`data-tone`, `data-dimmed`).
  * - `groups` instead of `rows`: [{ id, label, count, summary, toggleLabel, rows }]. A real checkbox collapses each, so no script.
  * - `secondary` hides a column under 512 of the table's own width; `short` is its shorter header there.
  */
-export function Table({ columns, rows, groups, rowKey = "id", tight = false, caption, sort, rowProps, className, ...props }) {
+export function Table({ columns, rows, groups, rowKey = "id", tight = false, fixed = false, caption, sort, rowProps, className, ...props }) {
   const narrow = columns.some((c) => c.secondary || c.short);
   const cell = (c, v) => {
     if (typeof v !== "string" && typeof v !== "number") return v;
@@ -441,12 +465,12 @@ export function Table({ columns, rows, groups, rowKey = "id", tight = false, cap
   );
   return (
     <div data-narrow={narrow || undefined} {...props} className={cx("table-wrap", className)}>
-      <table className="table" data-tight={tight || undefined}>
+      <table data-fixed={fixed || undefined} style={fixed ? { "--table-cols": columns.length } : undefined} className="table" data-tight={tight || undefined}>
         {caption && <caption>{caption}</caption>}
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? sort.direction : undefined} data-numeric={c.numeric || undefined} data-secondary={c.secondary || undefined}>
+              <th style={c.width ? { width: c.width } : undefined} key={c.key} scope="col" aria-sort={sort?.key === c.key ? sort.direction : undefined} data-numeric={c.numeric || undefined} data-secondary={c.secondary || undefined}>
                 {head(c)}
               </th>
             ))}
@@ -834,7 +858,6 @@ export function Preferences({ action, theme: initialTheme = "neutral", mode: ini
   const { t, locale, setLocale } = useI18n();
   const [theme, setTheme] = useState(initialTheme);
   const [mode, setMode] = useState(initialMode);
-  const enhanced = useEnhanced();
   useThemeAttributes(themes.length > 1 ? theme : null, mode);
   const languages = Object.entries(locales).filter(([id]) => showPseudo || id !== PSEUDO_LOCALE || id === locale);
   return (
@@ -846,7 +869,7 @@ export function Preferences({ action, theme: initialTheme = "neutral", mode: ini
       )}
       <Segmented name="mode" legend={t("mode.label")} value={mode} onChange={setMode} options={[["system", t("mode.system")], ["light", t("mode.light")], ["dark", t("mode.dark")]]} />
       <Segmented name="locale" legend={t("locale.label")} value={locale} onChange={setLocale} langs options={languages.map(([id, l]) => [id, l.name])} />
-      <Button type="submit" hidden={enhanced}>{t("prefs.apply")}</Button>
+      <noscript><Button type="submit">{t("prefs.apply")}</Button></noscript>
     </form>
   );
 }

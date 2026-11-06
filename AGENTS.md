@@ -7,7 +7,7 @@ Workflow and technology choices only. Design rules live in [STYLES.md](STYLES.md
 - **Before creating or modifying any interface, read `STYLES.md` in full, then `styles/README.md`.** Do not assume they were loaded automatically.
 - When a screen resembles a scenario in `/styles` (live data over a socket, a chat with meta-information, a DevOps or infrastructure dashboard, a market view, a decision over dense numbers), start from that scenario and adapt it.
 - If something is not specified, do not invent it: raise it, and record the decision in `STYLES.md`.
-- Before concluding, apply each principle's test and the test set in `STYLES.md`, including scripting disabled.
+- Before concluding, apply each axiom's and principle's test and the test set in `STYLES.md`, including scripting disabled.
 - **Before concluding any change to this repository, run `npm test` at the root and fix what it reports.** It runs every check in plain Node with no dependencies: catalog parity, source lint, theme contrast and the version check.
 
 ## Versioning

@@ -10,6 +10,32 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [6.0.0] - 2026-11-06
+
+Two axioms, which outrank every other rule: nothing shifts, and text outside paragraphs has no line height.
+
+### Breaking
+
+- **Nothing shifts.** Adding content to a screen or container may not move what is there. A failure Notice no longer sits above a region and pushes it. Do: wrap the region in `Veil` and pass the Notice as `notice`, or reserve its place; test with a `layout-shift` `PerformanceObserver`.
+- **No line height outside paragraphs.** `body` is `line-height: 1`; `p` and paragraph components keep `--type-*-lh`; `data-density` no longer sets a line height. Do: set `line-height` on your own running text that is not in a `p`, give stacked text a `gap`, and re-check your screens, because rows and tiles are shorter.
+- **Tailwind's `text-*` utilities set only the size.** Do: remove any reliance on them for line height.
+- **StatusArea's markup.** A message is now one element, `.status-area__message`, holding the text, time and close button, with `data-tone` on it; `.status-area__line` and `data-filled` are gone. `post()` takes `closeLabel` and `closeAction`. A long message scrolls inside itself instead of growing the area. Do: update plain HTML from `pages/html-first.html`, and pass `closeLabel` to `post()`.
+- **`Preferences`'s Apply button** is in `<noscript>`, so hydration removes nothing. Do: do the same for any control that exists only without script.
+
+### Added
+
+- `Veil` and `.veil`: covers a region while its content changes under it, with a word or a Notice.
+- `Table`'s `fixed` holds the columns still for values that change on screen. `Freshness` keeps the width of its longer form.
+- `.reserved` keeps a place for something not showing, and `.swap` keeps a label at the width of its longest form. `Connection` and `CopyButton` use `.swap`.
+- The lighter hatch on an empty StatusArea: text color at 5%, inside a dotted edge.
+- A field's error line is kept: `.error` has a minimum of one line, so render it empty until there is an error.
+- `scrollbar-gutter: stable` on the workbench's main region.
+
+### Changed
+
+- `copy.failed` is short ("Copy failed"), because the button keeps the width of its longest label.
+- A mismatched data version goes in a StatusArea.
+
 ## [5.1.0] - 2026-11-06
 
 StatusArea: a small notice board that is usually empty and holds at most one message.

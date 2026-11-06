@@ -29,15 +29,10 @@
 
   --text-*: initial;
   --text-meta: var(--type-meta);
-  --text-meta--line-height: var(--type-meta-lh);
   --text-small: var(--type-small);
-  --text-small--line-height: var(--type-small-lh);
   --text-body: var(--type-body);
-  --text-body--line-height: var(--type-body-lh);
   --text-prose: var(--type-prose);
-  --text-prose--line-height: var(--type-prose-lh);
   --text-title: var(--type-title);
-  --text-title--line-height: var(--type-title-lh);
 
   --spacing: var(--space);
 

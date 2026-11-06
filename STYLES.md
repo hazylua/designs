@@ -4,7 +4,7 @@ The single source of truth for the visual and behavioral identity of hazylua's t
 
 ## Summary
 
-This system makes sleek, dense working tools that look like precise instruments and tell the truth. Flat surfaces in three steps, hard edges, light rounding, monospaced data and five tones give it its look: neutral greys with ink as the only accent. It is one style at two densities, compact for tools and roomy for conversation.
+This system makes sleek, dense working tools that look like precise instruments and tell the truth. Flat surfaces in three steps, hard edges, light rounding, monospaced data and five tones give it its look: neutral greys with ink as the only accent. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts, and text outside paragraphs has no line height.
 
 ## 1. Philosophy
 
@@ -12,7 +12,14 @@ This system makes sleek, dense working tools that look like precise instruments 
 - **Honest.** It never claims more than it knows, about state, progress, freshness, certainty or failure.
 - **Unassuming.** It assumes nothing about the reader's software, language, direction, pointer, motion preference or screen.
 
-## 2. Principles
+## 2. Axioms
+
+They hold everywhere and outrank every other rule here.
+
+1. **Nothing shifts.** Adding content or information to a screen or container never moves what is already there: nothing is pushed, nothing overflows, no scrollbar appears. New content arrives in one of four ways. Its place is **reserved** before it exists. A **Veil** covers the region to say a change is coming, and the change happens under it. The region is **cleared** first, and the new content takes the cleared space. Or it **floats** above, as a floating layer does. A label that changes keeps the width of its longest form, and a scrolling region keeps room for its scrollbar. Two things may grow, because nothing the reader is looking at moves: the end of a stream, and something the reader opens on purpose. *Test: trigger every message, failure and state change on a screen; nothing else on it changes position or size.*
+2. **Text outside paragraphs has no line height.** A label, value, title, control or cell adds no space above or below its text. The container sets the space and centers the text in it, so the text lines up with whatever sits beside it, across or down. Only a paragraph, running text meant to wrap, keeps the line height of its type step. Stacked text is separated by a set gap, not by leading. *Test: put two different-sized pieces of text in neighboring boxes; each is centered in its box, and no gap between stacked text depends on a font's line height.*
+
+## 3. Principles
 
 **Exact**
 
@@ -33,7 +40,7 @@ This system makes sleek, dense working tools that look like precise instruments 
 9. **No language is the default.** All text comes from a catalog, formats follow the locale, layout mirrors by direction, and containers have room for 40% more text. *Test: it holds in a right-to-left locale and in a pseudo-locale.*
 10. **Everyone reaches everything.** Keyboard access, one visible focus ring, a 40px hit area on coarse pointers, contrast minimums, reduced motion, and the same paths on small and large screens. Edges and words survive when the platform forces its own colors. *Test: no pointer, preference or screen size loses a function.*
 
-## 3. Foundations
+## 4. Foundations
 
 ### Color
 
@@ -66,7 +73,9 @@ Colors are set only by a theme. A theme defines every value below for light and 
 
 ### Type
 
-| Step | Size / line height | Use |
+Line height applies to paragraphs only; everywhere else text has none (Axioms).
+
+| Step | Size / paragraph line height | Use |
 |---|---|---|
 | `type-meta` | 12 / 1.4 | Labels, table headers, chips, metadata. The minimum |
 | `type-small` | 13 / 1.45 | Supporting text; mono data beside body text |
@@ -121,7 +130,7 @@ State is exposed to assistive technology, not only drawn.
 - **Wave.** A highlight crossing a value (`text-muted`, `text`, `text-muted`) or a border (`accent`), 2s, only while loading is real.
 - **Spin.** A sending indicator turns while sending is real.
 - **Glow.** A soft colored halo, opt-in, on a few key elements: a 1px ring at 35% plus a 14px blur at 30%. It names a tone (accent, success, warning, danger) or is absent, may breathe slowly (to 1px at 55% and 20px at 45%, over 2.4s), and never replaces a border.
-- **Hatch.** Thin diagonal lines. On a work area: text color at 9%, 8px apart. On a meter fill: `accent-contrast` at 22%, 4px apart.
+- **Hatch.** Thin diagonal lines. On a work area: text color at 9%, 8px apart. On an empty StatusArea, its lighter form: text color at 5%, 8px apart. On a meter fill: `accent-contrast` at 22%, 4px apart.
 - **Reduced motion.** Under the platform's preference, loops stop and everything else takes 1ms. Nothing depends on motion to be understood.
 
 ### Icons
@@ -155,7 +164,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 - **Data is not translated.** Names, ids and enum values show as they are. Avoid idioms and untranslatable abbreviations.
 - **Test set:** the source language, one right-to-left locale, a pseudo-locale with 40% longer text, a phone and a large screen, light and dark, no enhancements, forced colors.
 
-## 4. Structure
+## 5. Structure
 
 - **Tokens hold roles, components read tokens, themes set values.** A token has one name.
 - **Density and mode are scopes;** a region can change them and everything inside follows. So can a dark band: a header that stays dark in light mode, offered as a theme option.
@@ -164,7 +173,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 - **State is declared on the element,** so the first render can show it and no running program is needed.
 - **Going somewhere is a link; acting is a button.** All navigation passes through one seam.
 
-## 5. Components
+## 6. Components
 
 ### Marks
 
@@ -184,11 +193,11 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 | Link | `accent` text, always underlined, no padding | Light action |
 | Icon | Square, one 16px glyph, muted, `text` on hover; `surface-2` on hover; a name from the catalog | Close, reveal, open |
 
-Sizes: medium (`type-body`, 12px inline padding) and small (`type-meta`, 8px padding, for a row action); both are `control-h` tall. With a destination it is a link with the same look. Selected: 600 with an `accent` border; a selected link is `text` with a 2px underline. A copy action reports in its own label: "Copied" for 2 seconds, or the failure until the next try. It is absent where copying cannot work.
+Sizes: medium (`type-body`, 12px inline padding) and small (`type-meta`, 8px padding, for a row action); both are `control-h` tall. With a destination it is a link with the same look. Selected: 600 with an `accent` border; a selected link is `text` with a 2px underline. A copy action reports in its own label, which keeps the width of its longest form: "Copied" for 2 seconds, or "Copy failed" until the next try. Where copying cannot work it does not show, and its place stays.
 
 ### Fields
 
-- **Field.** Label (`type-small`, 600) above the control; optional description (`type-small`, muted); error (`type-small`, `danger`). Label to control 6; label to description 2; description or error to control 6; fields 16 apart. A group has a legend (`type-body`, 600): 8 to what follows, 2 to its description. A placeholder never replaces a label. An error sits beside its control and clears when corrected, with no close button.
+- **Field.** Label (`type-small`, 600) above the control; optional description (`type-small`, muted); error (`type-small`, `danger`). Label to control 6; label to description 2; description or error to control 6; fields 16 apart. A group has a legend (`type-body`, 600): 8 to what follows, 2 to its description. A placeholder never replaces a label. An error sits beside its control and clears when corrected, with no close button. A field that can fail keeps one empty line for it, so it appears without moving anything.
 - **Text control** (single line, multi-line, select). `control-h` tall (multi-line grows), `border-strong`, `surface` fill, `radius-ctl`, 8px inline padding, `type-body`, placeholder in `text-muted`. On touch: `type-prose`, `target-min` tall. Mono for paths, keys and numbers. Sensitive values have a reveal button. A select keeps the platform's list on touch.
 - **Slider.** 8px track outlined in `border-strong`, on `surface-2`; 16px square `accent` thumb with a 2px `surface` ring; an optional 2px tick at the recommended value. On a coarse pointer: 24px thumb, 40px tall. The exact value sits beside it in mono.
 - **Switch.** 28x16, square 10px knob, 2 from the edge. Off: `surface-2`, `border-strong`, muted knob. On: `accent` fill, `accent-contrast` knob. State is position and fill. It always has a name.
@@ -201,12 +210,13 @@ Sizes: medium (`type-body`, 12px inline padding) and small (`type-meta`, 8px pad
 - **Counter.** A count against a limit, "188 / 250", in a mono chip. Past the limit it says by how much, in words.
 - **Delta.** A 10px triangle, a sign and a mono value at 600, on one center. Direction is carried by icon, sign and a hidden word; tone says good or bad, defaulting to up is good. Flat is neutral.
 - **Notice.** A message in a tone: 1px `border`, `radius-card`, a `rail`, a 12% tint, `type-small` in `text`, padding 12 by 8. The rail follows the corner: an inline-start border on a 4px corner; on an 8px corner a rounded inset bar 12 from the edge, its block inset equal to the padding, with 32 of start padding, because a side border on a large radius becomes a crescent. Announced politely. In conversation it starts with a keyword at 600 and ends with a fact.
-  - **As a failure:** `danger` tone, full `danger` border, announced at once. Optional title (`type-body`, 600, `danger`), a message in clear language, technical detail on its own mono line, always a close button, and "Try again" when there is a path. It sits in the affected region or under the affected message; a new failure makes a new message.
+  - **As a failure:** `danger` tone, full `danger` border, announced at once. Optional title (`type-body`, 600, `danger`), a message in clear language, technical detail on its own mono line, always a close button, and "Try again" when there is a path. On a screen it sits on a Veil over the affected region, or in a place reserved for it. In a stream it is the next item under the affected message. A new failure makes a new message.
 - **StatusArea.** A small notice board with its own address, usually empty, holding at most one message. A message stays until another replaces it or it is wiped, by whoever sent it or by the reader's close button. There is no queue, no history and no timer, so a later message erases an earlier one: what the reader must not miss is a Notice, and a failure stays where it happened.
-  - **Look:** empty, nothing shows and its space stays. Filled: 1px `border`, `radius-ctl`, a `rail` at the inline-start, a 12% tint, and `type-small` in `text` that starts with a keyword at 600 in its tone. Then the time it arrived, mono at `type-meta`, and an icon close button.
-  - **Room:** it reserves one line from a container width of 512 and two below that, so a message that fits moves nothing. A longer one wraps and grows the area; it is never cut.
-  - **Arrival:** `wipe` by default, where the new line sweeps over the old from the reading start and mirrors by direction. An area or a message can choose `roll` (the old line leaves upward as the new one comes in from below), `fade` (the entrance above), `words` (words appear in reading order) or `cut` (at once). Lines and words stay whole, so joined scripts keep their shapes. A new message interrupts one still arriving. Under reduced motion every arrival is a cut.
-  - **Place:** a footer or a title band, where an empty area costs nothing. In a header on a small screen it wraps to a blank row.
+  - **Empty:** the lighter hatch inside a dotted `border-strong` edge, `radius-ctl`: a place visibly reserved for something, with no text. It looks the same whether or not a message has ever been there.
+  - **Message:** one piece, opaque over the hatch, the full size of the place. 1px `border`, a `rail` at the inline-start, a 12% tint over `surface`, and `type-small` paragraph text in `text` that starts with a keyword at 600 in its tone. Then the time it arrived, mono at `type-meta`, and an icon close button on the edge. Space for the button is kept whether or not it shows.
+  - **Room:** the place is one line tall from a container width of 512, two below that, and never changes. A longer message scrolls inside itself and can take focus; it is never cut and never grows the place.
+  - **Arrival:** `wipe` by default: the whole message, button included, sweeps over the old one or over the hatch from the reading start, and mirrors by direction. Wiping it away sweeps the same way and reveals the hatch. An area or a message can choose `roll` (the old message leaves upward as the new one comes in from below), `fade` (the entrance above), `words` (words appear in reading order) or `cut` (at once). Nothing inside a message moves or changes while it does. Words stay whole, so joined scripts keep their shapes. A new message interrupts one still arriving. Under reduced motion every arrival is a cut.
+  - **Place:** a footer or a title band. In a header on a small screen it takes a row of its own.
   - **Baseline:** the first message is in the first render, and the close button is a form or is absent. A message is announced politely, once. Closing moves focus to the area.
 
 ### Data
@@ -215,6 +225,7 @@ Sizes: medium (`type-body`, 12px inline padding) and small (`type-meta`, 8px pad
 - **Meter.** 8 tall: an inset track of `surface-2` with a hairline, a hatched fill in its tone, a 2px cap at `accent-contrast` 70% on the leading edge, optional ticks at 75% and 90%, optional glow. Load tone: `warning` from 75%, `danger` from 90%; under that `accent`, or `success` where low means healthy. Optional caption row: caption muted at the start, number mono at the end, in the tone for warning and danger. In a table cell: a bare 64px bar with the number beside it. Assistive technology reads the number.
 - **Table.** Hairline frame on `surface`, `radius-card`. Header `surface-2`, `type-meta`, 600, muted. Cells 12 by 6, or 8 by 4 in the tight option, with hairlines between rows. Text at the start. Numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated so columns stay under their headers in right-to-left. A total row is 600, muted, with a top hairline. It keeps its main column readable. Truncate only secondary text.
   - **Sort:** the header is a link, the state is exposed, a 10px arrow shows it, and a `type-small` caption says the order in words. Text sorts by locale.
+  - **Live:** a table whose values change while it is on screen fixes its column widths, so a value never moves a column. A feed that rolls keeps a set number of rows from the start, and values change in place.
   - **Groups:** a `surface-2` row with the name (600), a count chip and a rollup chip at the end, so the table can be read closed. Rendered open; collapses at the baseline; sorted within each group.
 - **Chart.** For change over time; one number is a Stat, and a few values are a table with Meters. One value axis, never two. The axis keeps zero, except a line about change; an area always does. Ticks are clean steps. The plot is 160 tall, and a chart never gets its own scrollbar.
   - **Marks:** 2px lines with round joins; a 10% wash only under a single series; an 8px end dot with a 2px `surface` ring; 1px solid `border` gridlines. A dashed line is a projection, and it starts from the last measured value. A gap in data breaks the line.
@@ -234,6 +245,7 @@ Sizes: medium (`type-body`, 12px inline padding) and small (`type-meta`, 8px pad
   - **Popover** holds a short explanation: `type-small`, `border-strong`, padding 12 by 8, about 36 characters wide, 4 from its button or centered. Its button is a 16px circle in `border-strong` with a muted 10px glyph, `text` on hover, and a 24px hit area. It works on touch, where hover does not.
   - **Drawer** is read beside the page: at the inline-end edge, 400 wide or full width, `scrim` behind.
   - Esc and a click outside close a popover or drawer, and focus returns.
+- **Veil.** Covers a region whose content is about to change or cannot be trusted, so the change happens out of sight and nothing around it moves. A layer exactly the region's size, `bg` at 60% with no blur, appearing at once. What is under it stays faintly visible and cannot be reached. It carries a word for what is happening, waving, on a `surface` label with a hairline, or a Notice, opaque with `shadow-pop`. Either sits at the block-start of the region and stays in view while it scrolls. Only the affected region is covered. It goes when the change is done, and the new content is simply there.
 - **Work area.** Where a function needs an enhancement: a hairline frame with a hatched background and, centered on `surface`, a localized message saying so. It is information, not an error: no close button, never a toast. When the function runs, hatch and padding go and it fills the area.
 
 ### Navigation
@@ -246,13 +258,13 @@ Sizes: medium (`type-body`, 12px inline padding) and small (`type-meta`, 8px pad
 - **Message.** *User:* a bubble at the inline-end, `radius-bubble`, `surface-2`, padding 12 by 8, at most 80% of the column, `type-prose`. *Assistant:* no bubble, fills the column, `type-prose`, emphasis at 600. Each takes its direction from its content. Hierarchy comes from alignment and background, not avatars or colors. *Meta:* `type-meta`, muted, centered between two hairlines, saying something about the conversation; technical values mono. Messages sit 16 apart, attached pieces 12. New messages are announced politely. *Running total:* a centered tag, `radius-ctl`, `surface-2`, padding 8 by 2, `type-small`, muted, icon and text; updates in place without animating.
 - **Composer.** A band with one `radius-card` field, `border-strong`, `surface` fill, `type-prose`, padding 12. The send button is the field's end cap: full height, 48 wide, one divider, shared corners, `accent` fill, 20px `accent-contrast` arrow. Empty or sending, it drops to `surface-2` with a muted icon rather than fading. It sends at the baseline and is never disabled in the first render. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds. A one-sentence footnote below, `type-meta`, centered, muted.
 
-## 6. Patterns
+## 7. Patterns
 
 - **Workbench frame.** Content on `bg`, 12 padding when small, 24 when large, scrolling alone. Header padding 16 by 8, footer 16 by 4. Header: wordmark, an optional version chip, a divider (1 by 16, `border-strong`), the screen title; actions at the end; tabs below. Footer: `type-meta`, muted, status. Optional 240 sidebar at the start, a drawer below 1024.
 - **Reading frame.** Content on `surface`, one 16 side gutter throughout. Header 56 tall: menu, centered title (`type-title`, 600) under the `type-meta` wordmark, a mono locale or context chip, a new-item button. From 1024: a centered frame up to 1040, with a 280 aside repeating the facts the stream tells on a phone. The reading column keeps its measure. Preferences stay reachable on a phone through the menu.
-- **Request states.** Model initial, loading, success, empty and failed. Feedback sits beside the action or region. Background updates are discreet and keep content usable. Only the waiting region is blocked. Empty says what is missing and what to do, and looks different from a failure. A failure keeps what the user entered. In conversation: "Replying…" in place of the next message, with Stop when cancellable; history loads as `surface-2` blocks shaped like messages, without a shimmer; an empty conversation has one guiding sentence and at most three suggestions.
-- **Live data.** A dot and a word for the connection, centered on one line; the word waves while connecting. On loss: last values stay faded, the word changes, and a failure Notice gives the endpoint in mono with retry and close. Never blank the screen. A mismatched data version is a Notice, not a failure. Pausing a view does not pause the feed.
-- **Polled data.** A status line names the source in mono and its age, which keeps counting. On a failed refresh, the line says so in `warning`, content fades, and a failure Notice offers a retry. Closing the Notice does not clear the stale state; only a good refresh does.
+- **Request states.** Model initial, loading, success, empty and failed. Feedback sits beside the action or region. Background updates are discreet and keep content usable. Only the waiting region is blocked. A region that will change size when its data arrives holds that size while loading, or changes under a Veil. Empty says what is missing and what to do, and looks different from a failure. A failure keeps what the user entered. In conversation: "Replying…" in place of the next message, with Stop when cancellable; history loads as `surface-2` blocks shaped like messages, without a shimmer; an empty conversation has one guiding sentence and at most three suggestions.
+- **Live data.** A dot and a word for the connection, centered on one line; the word waves while connecting. On loss: last values stay faded, the word changes, and a failure Notice on a Veil gives the endpoint in mono with retry and close. Never blank the screen. A mismatched data version goes in a StatusArea, and is not a failure. Pausing a view does not pause the feed.
+- **Polled data.** A status line names the source in mono and its age, which keeps counting. On a failed refresh, the line says so in `warning`, content fades, and a failure Notice on a Veil offers a retry. A retry shows the Veil with a word until it ends. Closing the Notice does not clear the stale state; only a good refresh does.
 - **Preferences.** Theme, mode and language are ordinary form choices, stored where the first render can read them, so they apply with no flash. Enhanced, they apply at once. The theme choice appears only with two or more palettes. A pseudo-locale is never offered to users.
 - **Inner navigation.** A detail layer covers the content while the main view stays live beneath it. It wipes from the inline-start edge within 200ms and reverses to leave. Back, history and Esc close it, and focus returns to what opened it.
 - **Narrow screens.** Secondary columns hide first, under 512 of the table's own width. Shorter labels are separate catalog messages, never cut words. A name drops a prefix its group row already shows.

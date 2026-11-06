@@ -39,7 +39,7 @@ This is the primary target, and it needs no build step.
   ```css
   [data-density="compact"] { --type-base: var(--type-body); --type-base-lh: var(--type-body-lh); --radius-card: 4px; --rail-edge: var(--rail); --rail-edge-mix: 100%; --rail-bar: 0px; --notice-start: 12px; }
   [data-density="roomy"] { --type-base: var(--type-prose); --type-base-lh: var(--type-prose-lh); --radius-card: 8px; --rail-edge: 1px; --rail-edge-mix: 0%; --rail-bar: var(--rail); --notice-start: 32px; }
-  [data-density] { font-size: var(--type-base); line-height: var(--type-base-lh); }
+  [data-density] { font-size: var(--type-base); }
   ```
 - **Layers** order the cascade: base, then components, so anything a caller adds later for placement wins.
 - **Tone** is a color and a tint. `[data-tone] { --tone-tint: color-mix(in srgb, var(--tone) 12%, transparent); }`, each tone sets `--tone`, and `[data-tone="neutral"] { --tone: var(--text-muted); --tone-tint: var(--surface-2); --tone-rail: var(--border-strong); }`. Every toned component has a `:not([data-tone])` default of neutral, because `--tone` inherits.
@@ -47,6 +47,8 @@ This is the primary target, and it needs no build step.
 - **State** uses native and ARIA states: `:hover`, `:focus-visible`, `:active`, `:disabled`, `[aria-current]`, `[aria-invalid]`, `[aria-busy]`, `[aria-sort]`, plus `data-tone`, `data-stale`, `data-dimmed`, `data-glow`.
 - **Focus** is one base rule on `:focus-visible`, plus `:has(input:focus-visible)`, or the part that is the input, for a control made of parts.
 - **Hit area** is one rule on a `position: relative` host: under `@media (pointer: coarse)`, an `::after` with `inset: min(0px, calc((100% - var(--target-min)) / 2))`. `::after` is reserved for it, so the wave border uses `::before`. A scrolling row adds 6px of `padding-block` with a matching negative margin. A scrolling table wrapper sets `overflow-y: hidden`. Text controls cannot hold a pseudo-element, so they take `min-block-size: var(--target-min)`. Under the same query, a button in a row with a text control stretches to it, and a row of icon buttons has a 12px gap.
+- **No line height outside paragraphs** is `line-height: 1` on `body`, with `p` and the paragraph components (`.notice`, `.description`, `.message-*`, and so on) setting `--type-*-lh`. It is 1 and not a literal 0, because at 0 any box whose height comes from its text collapses, and a label that wraps prints its lines on top of each other. At 1 the line adds no space, and a text in a centered box sits exactly where it would at 0. A container that gives text its space uses a fixed or minimum height with `align-items: center`. Stacked text uses `gap`.
+- **Nothing shifts.** Reserve with `visibility: hidden` (`.reserved`), a minimum size or a stacked grid (`.swap`, for a label with several forms), never `display: none` on something that comes back. Cover with `Veil`. Scrolling regions set `scrollbar-gutter: stable`. A control that exists only without script goes in `<noscript>`, so hydration removes nothing. `PerformanceObserver` with the `layout-shift` type measures it: a screen should report zero outside what the reader opened.
 - **Layout** uses logical properties only, `@container (min-width: 32rem)` and `@media (min-width: 64rem)`. A card with `overflow: hidden` in a grid with automatic rows shrinks and clips its end: set `grid-auto-rows: max-content` on the grid.
 - **Icons** are inline SVG, with path data in `common/icons.js`, rendered with `currentColor`.
 - **Charts** are plain SVG from `common/chart.js`. Series color comes from `data-series` (`1` to `6`), and the number stays with the entity. `themes/check.mjs` validates a palette; never pick a series color by eye.
@@ -102,7 +104,7 @@ A convenience for layout, not a requirement of the system. Component looks live 
 |---|---|---|
 | `--color-*` | Each color token; `--color-*: initial` removes the default palette | `bg-surface`, `border-border` |
 | `--color-fg`, `--color-muted`, `--color-accent-fg` | `--text`, `--text-muted`, `--accent-contrast`, because `text-text` reads badly. These aliases are the one exception to "a token has one name" | `text-fg`, `text-muted` |
-| `--text-*` | `--type-*`, plus `--text-*--line-height` from the line-height tokens | `text-small` |
+| `--text-*` | `--type-*`, with no line height, so the utility sets only the size | `text-small` |
 | `--spacing` | `--space` | `p-3`, `gap-4` |
 | `--radius-*` | Radius tokens; defaults reset | `rounded-card` |
 | `--shadow-*` | Shadow tokens. Reset the defaults, and `--inset-shadow-*`, `--drop-shadow-*` and `--text-shadow-*` too | `shadow-edge` |

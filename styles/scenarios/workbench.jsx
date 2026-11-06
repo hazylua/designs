@@ -8,7 +8,7 @@
 // `work-area` with a <noscript> notice (see ../pages/html-first.html).
 // UI text comes from the catalog; data (host names, tickers, commit messages, log lines, people) is shown as it is.
 import { useEffect, useMemo, useState } from "react";
-import { Button, CellBar, Chart, Chip, Compact, Connection, CopyButton, Counter, Delta, Description, Dot, Drawer, Empty, Estimate, Field, Freshness, Help, Label, LOAD_MARKS, Link, Meter, Mono, Notice, Output, Panel, Preferences, Release, SegmentedLinks, SideItem, Slider, Stat, StatusArea, Switch, Tab, Table, Tabs, Trend, Upload, VersionChip, Workbench, cx, loadTone, useEnhanced } from "../react/components.jsx";
+import { Button, CellBar, Chart, Chip, Compact, Connection, CopyButton, Counter, Delta, Description, Dot, Drawer, Empty, Estimate, Field, Freshness, Help, Label, LOAD_MARKS, Link, Meter, Mono, Notice, Output, Panel, Preferences, Release, SegmentedLinks, SideItem, Slider, Stat, StatusArea, Switch, Tab, Table, Tabs, Trend, Upload, Veil, VersionChip, Workbench, cx, loadTone, useEnhanced } from "../react/components.jsx";
 import { I18nProvider, useI18n } from "../i18n/react.jsx";
 import { createDemoSocket, createLiveSocket, isStale } from "../pages/live-socket.js";
 
@@ -37,6 +37,7 @@ function seeded(seed) {
 const ENDPOINT = "ws://127.0.0.1:7421/telemetry";
 const SCHEMA_EXPECTED = 3;
 const QUEUE_CAPACITY = 64;
+const LOG_ROWS = 8;
 
 /** What the program sends, one JSON frame per second. In a real app this arrives over the socket. */
 function frameFactory() {
@@ -92,7 +93,7 @@ const levelTone = { info: "neutral", warn: "warning", error: "danger" };
 const threadTone = { running: "accent", waiting: "neutral", blocked: "warning" };
 
 export function LiveStream() {
-  const { t, rich, format } = useI18n();
+  const { t, rich, format, runs } = useI18n();
   const Socket = useMemo(() => createDemoSocket(frameFactory()), []);
   const [attempt, setAttempt] = useState(0);
   const { state, frame, lastAt, log, clearLog } = useLiveSocket(ENDPOINT, Socket, attempt);
@@ -125,97 +126,113 @@ export function LiveStream() {
       status={
         <>
           <span>{rich("live.endpoint", { url: ENDPOINT })}</span>
-          <span>{rich("live.schema", { version: frame ? version(frame.v) : none })}</span>
-          <span>{lastAt === null ? t("live.noMessage") : rich("live.lastMessage", { time: format.time(new Date(lastAt)) })}</span>
+          <span className="swap">
+            <span data-current={!frame || undefined}>{rich("live.schema", { version: none })}</span>
+            <span data-current={frame ? true : undefined}>{rich("live.schema", { version: version(frame?.v ?? SCHEMA_EXPECTED) })}</span>
+          </span>
+          <span className="swap">
+            <span data-current={lastAt === null || undefined}>{t("live.noMessage")}</span>
+            <span data-current={lastAt !== null || undefined}>{rich("live.lastMessage", { time: format.time(new Date(lastAt ?? 0)) })}</span>
+          </span>
+          <StatusArea message={frame && frame.v !== SCHEMA_EXPECTED ? { runs: runs("live.schemaMismatch", { remote: version(frame.v), local: version(SCHEMA_EXPECTED) }), tone: "warning" } : null} />
         </>
       }
     >
-      {state === "reconnecting" && !closed && (
-        <Notice failure level={2} title={t("live.error.title")} detail={ENDPOINT} onRetry={() => setAttempt((n) => n + 1)} onClose={() => setClosed(true)}>
-          {rich("live.error.detail", { count: seconds })}
-        </Notice>
-      )}
-      {frame && frame.v !== SCHEMA_EXPECTED && <Notice>{rich("live.schemaMismatch", { remote: version(frame.v), local: version(SCHEMA_EXPECTED) })}</Notice>}
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {/* The halo marks the one figure that is live; it goes the moment the data stops being current. */}
-        <Stat stale={stale} glow={stale ? "" : "accent"} label={t("live.stat.rate")} value={frame ? format.number(frame.rate) : none} />
-        <Stat stale={stale} label={rich("live.stat.latency")} value={frame ? format.unit(frame.p95, "millisecond") : none} />
-        <Stat stale={stale} label={t("live.stat.dropped")} value={frame ? format.number(frame.dropped) : none} />
-        <Stat stale={stale} label={t("live.stat.queue")} value={frame ? format.number(frame.queue) : none}>
-          {frame && (
-            <Meter
-              value={frame.queue}
-              max={QUEUE_CAPACITY}
-              tone={loadTone(frame.queue / QUEUE_CAPACITY)}
-              marks={LOAD_MARKS}
-              caption={t("live.stat.capacity")}
-              display={format.percent(frame.queue / QUEUE_CAPACITY, 0)}
-            />
-          )}
-        </Stat>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <Panel title={t("live.threads")} flush>
-          <div data-stale={stale || undefined} className={cx(stale && "faded")}>
-            <Table
-              tight
-              columns={[
-                { key: "id", label: t("table.thread"), mono: true },
-                { key: "state", label: t("table.state") },
-                { key: "cpu", label: t("table.cpu"), numeric: true },
-                { key: "heap", label: t("table.heap"), numeric: true },
-              ]}
-              rows={(frame?.threads ?? []).map((th) => ({
-                id: th.id,
-                state: <Chip tone={threadTone[th.state]}>{t(`thread.${th.state}`)}</Chip>,
-                cpu: <CellBar value={th.cpu} label={t("table.cpu")}>{format.percent(th.cpu, 0)}</CellBar>,
-                heap: format.unit(th.heap, "megabyte"),
-              }))}
-            />
+      {/* The failure covers the view, which stays faintly visible; nothing moves when it comes or goes. */}
+      <Veil
+        active={state === "reconnecting" && !closed}
+        notice={
+          <Notice failure level={2} title={t("live.error.title")} detail={ENDPOINT} onRetry={() => setAttempt((n) => n + 1)} onClose={() => setClosed(true)}>
+            {rich("live.error.detail", { count: seconds })}
+          </Notice>
+        }
+      >
+        <div className="grid gap-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {/* The halo marks the one figure that is live; it goes the moment the data stops being current. */}
+            <Stat stale={stale} glow={stale ? "" : "accent"} label={t("live.stat.rate")} value={frame ? format.number(frame.rate) : none} />
+            <Stat stale={stale} label={rich("live.stat.latency")} value={frame ? format.unit(frame.p95, "millisecond") : none} />
+            <Stat stale={stale} label={t("live.stat.dropped")} value={frame ? format.number(frame.dropped) : none} />
+            <Stat stale={stale} label={t("live.stat.queue")} value={frame ? format.number(frame.queue) : none}>
+              <Meter
+                className={frame ? undefined : "reserved"}
+                value={frame?.queue ?? 0}
+                max={QUEUE_CAPACITY}
+                tone={loadTone((frame?.queue ?? 0) / QUEUE_CAPACITY)}
+                marks={LOAD_MARKS}
+                caption={t("live.stat.capacity")}
+                display={format.percent((frame?.queue ?? 0) / QUEUE_CAPACITY, 0)}
+              />
+            </Stat>
           </div>
-        </Panel>
 
-        <Panel
-          title={t("live.log")}
-          flush
-          actions={
-            <>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setFrozen(log);
-                  setPaused((p) => !p);
-                }}
-              >
-                {paused ? t("live.resume") : t("live.pause")}
-              </Button>
-              <Button size="sm" onClick={clearLog}>{t("live.clear")}</Button>
-            </>
-          }
-        >
-          {shown.length === 0 ? (
-            <div className="p-3"><Empty>{t("live.log.empty")}</Empty></div>
-          ) : (
-            <Table
-              tight
-              rowKey="id"
-              columns={[
-                { key: "time", label: t("table.time"), mono: true },
-                { key: "level", label: t("table.level") },
-                { key: "msg", label: t("table.message"), mono: true },
-              ]}
-              rows={shown.slice(0, 8).map((r) => ({
-                id: r.id,
-                time: format.timestamp(new Date(r.at)),
-                level: <Chip mono tone={levelTone[r.level]}>{r.level}</Chip>,
-                msg: r.msg,
-              }))}
-            />
-          )}
-        </Panel>
-      </div>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <Panel title={t("live.threads")} flush>
+              <div data-stale={stale || undefined} className={cx(stale && "faded")}>
+                <Table
+                  fixed
+                  tight
+                  columns={[
+                    { key: "id", label: t("table.thread"), mono: true },
+                    { key: "state", label: t("table.state") },
+                    { key: "cpu", label: t("table.cpu"), numeric: true },
+                    { key: "heap", label: t("table.heap"), numeric: true },
+                  ]}
+                  rows={(frame?.threads ?? []).map((th) => ({
+                    id: th.id,
+                    state: <Chip tone={threadTone[th.state]}>{t(`thread.${th.state}`)}</Chip>,
+                    cpu: <CellBar value={th.cpu} label={t("table.cpu")}>{format.percent(th.cpu, 0)}</CellBar>,
+                    heap: format.unit(th.heap, "megabyte"),
+                  }))}
+                />
+              </div>
+            </Panel>
+
+            <Panel
+              title={t("live.log")}
+              flush
+              actions={
+                <>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setFrozen(log);
+                      setPaused((p) => !p);
+                    }}
+                  >
+                    {paused ? t("live.resume") : t("live.pause")}
+                  </Button>
+                  <Button size="sm" onClick={clearLog}>{t("live.clear")}</Button>
+                </>
+              }
+            >
+              {/* Eight rows from the start, whose values change in place: the log rolls and nothing around it moves. */}
+              <div className="table-wrap">
+                <Table
+                  fixed
+                  tight
+                  className="min-w-[36rem]"
+                  columns={[
+                    { key: "time", label: t("table.time"), mono: true, width: "6rem" },
+                    { key: "level", label: t("table.level"), width: "5rem" },
+                    { key: "msg", label: t("table.message"), mono: true },
+                  ]}
+                  rows={Array.from({ length: LOG_ROWS }, (_, i) => {
+                    const r = shown[i];
+                    if (r) return { id: i, time: format.timestamp(new Date(r.at)), level: <Chip mono tone={levelTone[r.level]}>{r.level}</Chip>, msg: r.msg };
+                    return {
+                      id: i,
+                      time: <span className="reserved">{format.timestamp(new Date(0))}</span>,
+                      level: <Chip mono className="reserved">info</Chip>,
+                      msg: i === 0 && shown.length === 0 ? <Empty>{t("live.log.empty")}</Empty> : "",
+                    };
+                  })}
+                />
+              </div>
+            </Panel>
+          </div>
+        </div>
+      </Veil>
     </Workbench>
   );
 }
@@ -494,6 +511,8 @@ const closes = (() => {
 })();
 
 /** Simulated quotes: a random walk every second. In a real app the same shape arrives over the socket (see LiveStream). */
+const TAPE_ROWS = 7;
+
 function useQuotes() {
   const rand = useMemo(() => seeded(11), []);
   const [tick, setTick] = useState(0);
@@ -514,7 +533,7 @@ function useQuotes() {
     return () => clearInterval(id);
   }, [rand]);
   useEffect(() => {
-    setTape((rows) => [{ id: tick, at: Date.now(), price: quotes.ACME.last, size: 100 + Math.round(rand() * 900), side: rand() > 0.5 ? "buy" : "sell" }, ...rows].slice(0, 7));
+    setTape((rows) => [{ id: tick, at: Date.now(), price: quotes.ACME.last, size: 100 + Math.round(rand() * 900), side: rand() > 0.5 ? "buy" : "sell" }, ...rows].slice(0, TAPE_ROWS));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick]);
   return { quotes, tape };
@@ -573,6 +592,7 @@ export function Market() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <Panel title={t("market.watchlist")} flush>
           <Table
+            fixed
             tight
             columns={[
               { key: "sym", label: t("table.symbol") },
@@ -610,10 +630,11 @@ export function Market() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title={t("market.bids")} flush><Table tight columns={bookColumns(t("table.depth"))} rows={bookRows(bids)} /></Panel>
-        <Panel title={t("market.asks")} flush><Table tight columns={bookColumns(t("table.depth"))} rows={bookRows(asks)} /></Panel>
+        <Panel title={t("market.bids")} flush><Table fixed tight columns={bookColumns(t("table.depth"))} rows={bookRows(bids)} /></Panel>
+        <Panel title={t("market.asks")} flush><Table fixed tight columns={bookColumns(t("table.depth"))} rows={bookRows(asks)} /></Panel>
         <Panel title={t("market.tape")} flush>
           <Table
+            fixed
             tight
             columns={[
               { key: "time", label: t("table.time"), mono: true },
@@ -621,14 +642,19 @@ export function Market() {
               { key: "size", label: t("table.size"), numeric: true },
               { key: "side", label: t("table.side") },
             ]}
-            rows={tape.map((r) => ({
-              id: r.id,
-              time: format.timestamp(new Date(r.at)),
-              price: usd(r.price),
-              size: format.number(r.size),
-              // A side is not a state: buy takes the accent, sell stays neutral, and the word carries the meaning.
-              side: <Chip tone={r.side === "buy" ? "accent" : "neutral"}>{t(`side.${r.side}`)}</Chip>,
-            }))}
+            rows={Array.from({ length: TAPE_ROWS }, (_, i) => {
+              const r = tape[i];
+              // Seven rows from the start, whose values change in place: the tape rolls and nothing around it moves.
+              if (!r) return { id: i, time: <span className="reserved">{format.timestamp(new Date(0))}</span>, price: "", size: "", side: <Chip className="reserved">{t("side.buy")}</Chip> };
+              return {
+                id: i,
+                time: format.timestamp(new Date(r.at)),
+                price: usd(r.price),
+                size: format.number(r.size),
+                // A side is not a state: buy takes the accent, sell stays neutral, and the word carries the meaning.
+                side: <Chip tone={r.side === "buy" ? "accent" : "neutral"}>{t(`side.${r.side}`)}</Chip>,
+              };
+            })}
           />
         </Panel>
       </div>
@@ -718,6 +744,7 @@ export function Rightsize() {
   const [loadedAt, setLoadedAt] = useState(() => Date.now() - 6 * 60_000);
   const [failed, setFailed] = useState(false);
   const [closed, setClosed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [threshold, setThreshold] = useState(RECOMMENDED);
   const [bill, setBill] = useState(null);
   const usd = (n) => format.currency(n, "USD", 0);
@@ -746,22 +773,36 @@ export function Rightsize() {
 
   return (
     <Workbench {...shell}>
-      {/* A failed refresh keeps the last good values on screen, faded, says so in the footer, and offers a retry here. */}
-      {failed && !closed && (
-        <Notice failure
-          title={t("rightsize.refresh.title")}
-          detail={METRICS}
-          onRetry={() => { setFailed(false); setLoadedAt(Date.now()); }}
-          onClose={() => setClosed(true)}
-        >
-          {t("rightsize.refresh.detail")}
-        </Notice>
-      )}
-      <div className={cx("grid gap-4", failed && "faded")}>
-        {view === "pools" && <PoolsView threshold={threshold} onThreshold={setThreshold} usd={usd} bill={bill} />}
-        {view === "spend" && <SpendView usd={usd} />}
-        {view === "plan" && <PlanView threshold={threshold} usd={usd} onBill={setBill} bill={bill} />}
-      </div>
+      {/* A failed refresh keeps the last good values on screen, faded, says so in the footer, and offers a retry on a Veil over them. The retry keeps the Veil until it ends. */}
+      <Veil
+        active={refreshing || (failed && !closed)}
+        label={t("veil.updating")}
+        notice={
+          !refreshing && (
+            <Notice failure
+              title={t("rightsize.refresh.title")}
+              detail={METRICS}
+              onRetry={() => {
+                setRefreshing(true);
+                setTimeout(() => {
+                  setRefreshing(false);
+                  setFailed(false);
+                  setLoadedAt(Date.now());
+                }, 900);
+              }}
+              onClose={() => setClosed(true)}
+            >
+              {t("rightsize.refresh.detail")}
+            </Notice>
+          )
+        }
+      >
+        <div className={cx("grid gap-4", failed && "faded")}>
+          {view === "pools" && <PoolsView threshold={threshold} onThreshold={setThreshold} usd={usd} bill={bill} />}
+          {view === "spend" && <SpendView usd={usd} />}
+          {view === "plan" && <PlanView threshold={threshold} usd={usd} onBill={setBill} bill={bill} />}
+        </div>
+      </Veil>
 
       {/* Release notes are data in the language they were written in, so they carry `lang`; only the frame is catalog text. */}
       <Drawer id="rightsize-changes" title={t("release.title")} closeLabel={t("release.close")}>
@@ -846,7 +887,7 @@ function PoolsView({ threshold, onThreshold, usd, bill }) {
               </Button>
             )}
             <Chip tone={retire.length ? "success" : "neutral"}>{rich("rightsize.rollup", { count: retire.length })}</Chip>
-            {!enhanced && <Button size="sm" type="submit">{t("prefs.apply")}</Button>}
+            <noscript><Button size="sm" type="submit">{t("prefs.apply")}</Button></noscript>
           </div>
         </form>
       </Panel>
