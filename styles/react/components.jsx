@@ -2,13 +2,15 @@
 // One element per component, own props pulled out, the rest spread, the caller's `className` last. Variant, size and tone become
 // attributes, and the look lives in the CSS. Text comes from the catalog through ../i18n; hover and focus stay native, so no state
 // library is needed. This is the recorded deviation from Catalyst, whose structure these wrappers follow.
-import { Children, createContext, isValidElement, useContext, useEffect, useId, useState } from "react";
+import { Children, createContext, isValidElement, useContext, useEffect, useId, useRef, useState } from "react";
 import { locales, useI18n } from "../i18n/react.jsx";
 import { areaPath, chartScale, labelsCollide, lastPoint, linePath, nearestIndex, pointsOf, sparkPaths, trendOf, xAt, xTickIndexes, yAt } from "../common/chart.js";
 import { icons } from "../common/icons.js";
+import { createStatusArea } from "../common/status-area.js";
 import { LOAD_MARKS, TONES, loadTone } from "../common/tones.js";
 
 export { LOAD_MARKS, TONES, loadTone };
+export { DEFAULT_STATUS_ANIMATION, STATUS_ANIMATIONS } from "../common/status-area.js";
 
 /* ------------------------------------------------------------------ Helpers */
 
@@ -237,6 +239,72 @@ export function Notice({ tone, failure = false, title, level = 2, detail, onRetr
         </div>
       )}
     </section>
+  );
+}
+
+function StatusLine({ message }) {
+  return (
+    <div className="status-area__line">
+      <span className="status-area__text">
+        {message.runs.map((run, i) =>
+          run.bold ? <strong key={i}>{run.text}</strong> : run.mono ? <span key={i} dir="ltr" className="mono">{run.text}</span> : run.text,
+        )}
+      </span>
+      {message.time && <time dir="ltr" dateTime={message.datetime} className="status-area__time">{message.time}</time>}
+    </div>
+  );
+}
+
+const statusKey = (message) => (message ? JSON.stringify([message.runs, message.tone, message.time]) : null);
+
+/**
+ * A small notice board: at most one message, which stays until it is replaced or wiped. `message` is { runs, tone, time, datetime, animation },
+ * or null to wipe; `runs` comes from `useI18n().runs(key, values)`, and `time` from `format.timestamp`. `animation` is this area's own
+ * (`wipe` by default; see STATUS_ANIMATIONS), and a message's overrides it. `closeAction` is a form's address, so closing works without script;
+ * without one the close button appears only with script. React draws the first message, for the server, and common/status-area.js takes it from there.
+ */
+export function StatusArea({ message = null, animation, closeAction, onClose, className, ...props }) {
+  const { t, locale } = useI18n();
+  const enhanced = useEnhanced();
+  const root = useRef(null);
+  const area = useRef(null);
+  const [first] = useState(() => ({ message, line: message && <StatusLine message={message} />, text: message?.runs.map((run) => run.text).join("") }));
+  const shown = useRef({ key: statusKey(message), locale });
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useEffect(() => {
+    area.current = createStatusArea(root.current, { onClose: () => close.current?.() });
+    return () => area.current.destroy();
+  }, []);
+  useEffect(() => {
+    const key = statusKey(message);
+    if (key === shown.current.key && locale === shown.current.locale) return;
+    // A change of language is the same message: it is relabeled at once, with no arrival.
+    const relabeled = locale !== shown.current.locale;
+    shown.current = { key, locale };
+    if (!message) area.current.wipe();
+    else area.current.post(message, relabeled ? "cut" : message.animation);
+  });
+
+  const button = (
+    <Button type={closeAction ? "submit" : "button"} variant="icon" aria-label={t("status.close")} className="status-area__close">
+      <Icon name="close" />
+    </Button>
+  );
+  return (
+    <div
+      ref={root}
+      data-animation={animation}
+      data-filled={first.message ? "" : undefined}
+      data-tone={first.message?.tone ?? "neutral"}
+      {...props}
+      className={cx("status-area", className)}
+    >
+      <p role="status" aria-atomic="true" className="sr-only status-area__live">{first.text}</p>
+      <div aria-hidden="true" className="status-area__slot">{first.line}</div>
+      {closeAction ? <form action={closeAction} method="post" className="status-area__form">{button}</form> : enhanced && button}
+    </div>
   );
 }
 

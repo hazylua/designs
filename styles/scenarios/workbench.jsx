@@ -8,7 +8,7 @@
 // `work-area` with a <noscript> notice (see ../pages/html-first.html).
 // UI text comes from the catalog; data (host names, tickers, commit messages, log lines, people) is shown as it is.
 import { useEffect, useMemo, useState } from "react";
-import { Button, CellBar, Chart, Chip, Compact, Connection, CopyButton, Counter, Delta, Description, Dot, Drawer, Empty, Estimate, Field, Freshness, Help, Label, LOAD_MARKS, Link, Meter, Mono, Notice, Output, Panel, Preferences, Release, SegmentedLinks, SideItem, Slider, Stat, Switch, Tab, Table, Tabs, Trend, Upload, VersionChip, Workbench, cx, loadTone, useEnhanced } from "../react/components.jsx";
+import { Button, CellBar, Chart, Chip, Compact, Connection, CopyButton, Counter, Delta, Description, Dot, Drawer, Empty, Estimate, Field, Freshness, Help, Label, LOAD_MARKS, Link, Meter, Mono, Notice, Output, Panel, Preferences, Release, SegmentedLinks, SideItem, Slider, Stat, StatusArea, Switch, Tab, Table, Tabs, Trend, Upload, VersionChip, Workbench, cx, loadTone, useEnhanced } from "../react/components.jsx";
 import { I18nProvider, useI18n } from "../i18n/react.jsx";
 import { createDemoSocket, createLiveSocket, isStale } from "../pages/live-socket.js";
 
@@ -371,10 +371,34 @@ function Load({ value, label, format }) {
   return <CellBar value={value} label={label}>{format.percent(value, 0)}</CellBar>;
 }
 
+const INFRA_STATUS = [
+  ["infra.status.maintenance", "neutral"],
+  ["infra.status.draining", "accent"],
+  ["infra.status.deployed", "success"],
+];
+
 export function Infra() {
-  const { t, rich, format } = useI18n();
+  const { t, rich, runs, format } = useI18n();
+  // The StatusArea's messages are simulated: each replaces the last, and after the third the area is wiped, then it starts over.
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setStep((s) => (s + 1) % (INFRA_STATUS.length + 1)), 6000);
+    return () => clearInterval(id);
+  }, []);
+  const statusAt = new Date(new Date("2026-11-01T13:05:12").getTime() + step * 6000);
+  const message = INFRA_STATUS[step] && { runs: runs(INFRA_STATUS[step][0]), tone: INFRA_STATUS[step][1], time: format.timestamp(statusAt), datetime: statusAt.toISOString() };
   return (
-    <Workbench brand="fleet" title={t("infra.title")} actions={<Preferences />} status={<span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>}>
+    <Workbench
+      brand="fleet"
+      title={t("infra.title")}
+      actions={<Preferences />}
+      status={
+        <>
+          <span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>
+          <StatusArea message={message} />
+        </>
+      }
+    >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("infra.stat.nodes")} value={rich("infra.nodesValue", { ready: 48, total: 52 })} />
         {/* A load figure takes its tone color once it crosses a threshold; the bar under it shares the tone. */}

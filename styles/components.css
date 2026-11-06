@@ -259,7 +259,7 @@
 
   /* ------------------------------------------------------------ Toned components default to neutral, because --tone inherits */
 
-  :where(.chip, .delta, .dot, .spark, .notice, .counter, .meter, .ledger-card):not([data-tone]) {
+  :where(.chip, .delta, .dot, .spark, .notice, .status-area, .counter, .meter, .ledger-card):not([data-tone]) {
     --tone: var(--text-muted);
     --tone-tint: var(--surface-2);
     --tone-rail: var(--border-strong);
@@ -817,6 +817,106 @@
     justify-content: space-between;
     gap: calc(var(--space) * 3);
   }
+  .status-area {
+    --status-lines: 2;
+    position: relative;
+    display: flex;
+    flex: 1 1 18rem;
+    align-items: stretch;
+    container: status-area / inline-size;
+    min-inline-size: 0;
+    max-inline-size: 36rem;
+    border: 1px solid transparent;
+    border-inline-start-width: var(--rail);
+    border-radius: var(--radius-ctl);
+    color: var(--text);
+    font-size: var(--type-small);
+    line-height: var(--type-small-lh);
+    transition: background-color var(--duration-fast), border-color var(--duration-fast);
+  }
+  .status-area[data-filled] {
+    border-color: var(--border);
+    border-inline-start-color: var(--tone-rail);
+    background: var(--tone-tint);
+  }
+  /* Lines stack in one cell, so the old and the new can share the space, and the reserved height is only a minimum: a long message grows the area instead of being cut. */
+  .status-area__slot {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: max(calc(var(--control-h) - 2px), calc(var(--status-lines) * 1lh + var(--space)));
+    overflow: clip;
+  }
+  @container status-area (min-width: 32rem) {
+    .status-area__slot {
+      --status-lines: 1;
+    }
+  }
+  .status-area__line {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--space) * 2);
+    min-inline-size: 0;
+    padding-block: calc(var(--space) * 0.5);
+    padding-inline: calc(var(--space) * 2);
+  }
+  .status-area__text {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .status-area__text strong {
+    color: var(--tone);
+    font-weight: 600;
+  }
+  .status-area__time {
+    flex: none;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--type-meta);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-area__form {
+    display: contents;
+  }
+  /* A full-height button on the area's own edge, so it keeps the height of every other control. */
+  .status-area__close {
+    align-self: center;
+    margin-block: -1px;
+    margin-inline-end: -1px;
+  }
+  .status-area:not([data-filled]) .status-area__close {
+    display: none;
+  }
+  .status-area__line:is([data-enter], [data-leave]) {
+    animation-duration: var(--duration-enter);
+    animation-timing-function: var(--ease-enter);
+    animation-fill-mode: both;
+  }
+  .status-area__line[data-enter="fade"] { animation-name: enter; }
+  .status-area__line[data-leave="fade"] { animation-name: status-fade-out; }
+  .status-area__line[data-enter="roll"] { animation-name: status-roll-in; }
+  .status-area__line[data-leave="roll"] { animation-name: status-roll-out; }
+  .status-area__line[data-enter="wipe"] { animation-name: status-wipe-in; }
+  .status-area__line[data-leave="wipe"] { animation-name: status-wipe-out; }
+  .status-area__line[data-enter="wipe"]:dir(rtl) { animation-name: status-wipe-in-rtl; }
+  .status-area__line[data-leave="wipe"]:dir(rtl) { animation-name: status-wipe-out-rtl; }
+  .status-area__word {
+    animation: status-word calc(var(--duration-enter) * 0.4) linear both;
+    animation-delay: calc(var(--duration-enter) * 0.6 * var(--status-word, 0));
+  }
+  @keyframes status-fade-out { to { opacity: 0; } }
+  @keyframes status-roll-in { from { transform: translateY(100%); } }
+  @keyframes status-roll-out { to { transform: translateY(-100%); } }
+  @keyframes status-wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes status-wipe-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+  @keyframes status-wipe-in-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes status-wipe-out-rtl { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
+  @keyframes status-word { from { opacity: 0; } }
+
   .notice__title {
     font-size: var(--type-body);
     line-height: var(--type-body-lh);
@@ -1758,6 +1858,11 @@
     block-size: calc(var(--space) * 4);
     background: var(--border-strong);
   }
+  :where(.workbench__actions, .panel__actions):has(.status-area) {
+    flex: 1 1 18rem;
+    justify-content: flex-end;
+    min-inline-size: 0;
+  }
   .workbench__actions {
     display: flex;
     flex-wrap: wrap;
@@ -1991,7 +2096,8 @@
     .side-item:not([aria-current]) {
       border-color: Canvas;
     }
-    .button[data-variant="link"] {
+    .button[data-variant="link"],
+    .status-area:not([data-filled]) {
       border-color: Canvas;
     }
     .side-item:is([aria-current="page"], [aria-current="true"]),

@@ -5,7 +5,7 @@
 //   - placeholders ({{name}}, by name) and <m> tags match en: for a plain key exactly; for a plural, the _other form
 //     exactly, and the other forms may drop them (Arabic zero and one spell the number out) but not add any
 //   - <m> and <b> tags are balanced; en-XA (the pseudo-locale) has exactly the keys of en
-//   - call sites: every literal key passed to t() or rich() exists, and a tagged message goes through rich()
+//   - call sites: every literal key passed to t(), rich() or runs() exists, and a tagged message goes through rich() or runs()
 // Usage: node styles/checks/i18n.mjs [styles-folder]
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -139,8 +139,8 @@ export async function check(root = stylesRoot()) {
     }
   }
 
-  // Call sites: a literal key passed to t() or rich() must exist in en, and a message with a <m> or <b> tag must go through
-  // rich() (t() would print the tag). A t() call whose result is embedded in another rich() message says so with
+  // Call sites: a literal key passed to t(), rich() or runs() must exist in en, and a message with a <m> or <b> tag must go through
+  // rich() or runs() (t() would print the tag). A t() call whose result is embedded in another rich() message says so with
   // `check-ignore: t-tagged <reason>`.
   const enBases = group(resources[SOURCE].translation);
   for (const source of walk(root, [".jsx", ".js"])) {
@@ -148,7 +148,7 @@ export async function check(root = stylesRoot()) {
     const text = read(source);
     const line = lineIndex(text);
     const { ignored } = ignores(text);
-    for (const m of text.matchAll(/\b(t|rich)\(\s*["']([\w.-]+)["']/g)) {
+    for (const m of text.matchAll(/\b(t|rich|runs)\(\s*["']([\w.-]+)["']/g)) {
       const [, fn, key] = m;
       const entry = enBases.get(key);
       if (!entry) {

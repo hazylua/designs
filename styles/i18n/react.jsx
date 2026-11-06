@@ -41,7 +41,9 @@ export function I18nProvider({ initialLocale = "en", children }) {
           return run.text;
         }),
       );
-    return { locale, setLocale: (next) => i18n.changeLanguage(next), dir: i18n.dir(locale), t, rich, format: createFormat(locale) };
+    /** The same message as plain runs, for a plain module to draw, such as common/status-area.js. */
+    const runs = (key, values) => parseRich(t(key, values));
+    return { locale, setLocale: (next) => i18n.changeLanguage(next), dir: i18n.dir(locale), t, rich, runs, format: createFormat(locale) };
   }, [i18n, locale]);
 
   return createElement(I18nContext.Provider, { value }, children);

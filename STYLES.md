@@ -116,7 +116,7 @@ State is exposed to assistive technology, not only drawn.
 
 ### Motion and accents
 
-- **Durations.** `duration-fast`, 120ms: response to touch and hover. `duration-enter`, 200ms, `ease-enter` (0.2, 0.7, 0.2, 1): an element entering, fading in over 6px from above. Nothing else moves, and nothing but a loop exceeds 200ms.
+- **Durations.** `duration-fast`, 120ms: response to touch and hover. `duration-enter`, 200ms, `ease-enter` (0.2, 0.7, 0.2, 1): an element entering, fading in over 6px from above. A StatusArea's message also changes by its named animation, in `duration-enter`. Nothing else moves, and nothing but a loop exceeds 200ms.
 - **Pulse.** An 8px dot with a halo expanding from 55% of its color to nothing across 6px, while a live state is real: 2.4s live, 1.2s connecting, 0.9s reconnecting.
 - **Wave.** A highlight crossing a value (`text-muted`, `text`, `text-muted`) or a border (`accent`), 2s, only while loading is real.
 - **Spin.** A sending indicator turns while sending is real.
@@ -202,6 +202,12 @@ Sizes: medium (`type-body`, 12px inline padding) and small (`type-meta`, 8px pad
 - **Delta.** A 10px triangle, a sign and a mono value at 600, on one center. Direction is carried by icon, sign and a hidden word; tone says good or bad, defaulting to up is good. Flat is neutral.
 - **Notice.** A message in a tone: 1px `border`, `radius-card`, a `rail`, a 12% tint, `type-small` in `text`, padding 12 by 8. The rail follows the corner: an inline-start border on a 4px corner; on an 8px corner a rounded inset bar 12 from the edge, its block inset equal to the padding, with 32 of start padding, because a side border on a large radius becomes a crescent. Announced politely. In conversation it starts with a keyword at 600 and ends with a fact.
   - **As a failure:** `danger` tone, full `danger` border, announced at once. Optional title (`type-body`, 600, `danger`), a message in clear language, technical detail on its own mono line, always a close button, and "Try again" when there is a path. It sits in the affected region or under the affected message; a new failure makes a new message.
+- **StatusArea.** A small notice board with its own address, usually empty, holding at most one message. A message stays until another replaces it or it is wiped, by whoever sent it or by the reader's close button. There is no queue, no history and no timer, so a later message erases an earlier one: what the reader must not miss is a Notice, and a failure stays where it happened.
+  - **Look:** empty, nothing shows and its space stays. Filled: 1px `border`, `radius-ctl`, a `rail` at the inline-start, a 12% tint, and `type-small` in `text` that starts with a keyword at 600 in its tone. Then the time it arrived, mono at `type-meta`, and an icon close button.
+  - **Room:** it reserves one line from a container width of 512 and two below that, so a message that fits moves nothing. A longer one wraps and grows the area; it is never cut.
+  - **Arrival:** `wipe` by default, where the new line sweeps over the old from the reading start and mirrors by direction. An area or a message can choose `roll` (the old line leaves upward as the new one comes in from below), `fade` (the entrance above), `words` (words appear in reading order) or `cut` (at once). Lines and words stay whole, so joined scripts keep their shapes. A new message interrupts one still arriving. Under reduced motion every arrival is a cut.
+  - **Place:** a footer or a title band, where an empty area costs nothing. In a header on a small screen it wraps to a blank row.
+  - **Baseline:** the first message is in the first render, and the close button is a form or is absent. A message is announced politely, once. Closing moves focus to the area.
 
 ### Data
 

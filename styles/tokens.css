@@ -20,7 +20,7 @@
 }
 
 :root {
-  --ds-version: "5.0.0";
+  --ds-version: "5.1.0";
   color-scheme: light dark;
 
   --scrim: rgb(0 0 0 / 0.45);

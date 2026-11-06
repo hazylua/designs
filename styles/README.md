@@ -12,7 +12,7 @@ How the [specification](../STYLES.md) translates into technology. This document 
 | `themes/check.mjs` | Contrast and color-blind separation for every theme |
 | `components.css` | The base layer (the only reset) and the look of every component, in cascade layers |
 | `tailwind.css` | Maps tokens to Tailwind's theme; nothing else |
-| `common/chart.js`, `common/icons.js`, `common/tones.js`, `i18n/` | Plain modules with no UI framework. Text lives in `i18n/messages.js` |
+| `common/chart.js`, `common/icons.js`, `common/status-area.js`, `common/tones.js`, `i18n/` | Plain modules with no UI framework. Text lives in `i18n/messages.js` |
 | `react/components.jsx` | Thin wrappers that put attributes on those elements |
 | `scenarios/` | Whole screens to start from. `workbench.jsx`: live data, DevOps, infrastructure, market, a decision over dense numbers. `reading.jsx`: a chat with meta-information |
 | `pages/` | Reference pages in plain HTML, and `live-socket.js` for the one region that needs script |
@@ -67,6 +67,7 @@ This is the primary target, and it needs no build step.
 | Script-required notice | `<noscript>` with `role="note"` inside `.work-area` |
 | Mono run | `<span dir="ltr">` with `unicode-bidi: isolate` |
 | Cap-height chip labels | `text-box: trim-both cap alphabetic`, where supported |
+| Closing a StatusArea | A form around the close button; `common/status-area.js` wipes in place when script runs |
 
 The browser floor is Baseline January 2025. Below it, `light-dark()` or `popover` fails: pages stay legible and unstyled, with tone carried by words.
 
@@ -120,7 +121,7 @@ A convenience for layout, not a requirement of the system. Component looks live 
 
 - One element, own props pulled out, the rest spread, the caller's `className` last. Variant, size and tone become attributes. `cx()` joins classes, with no dependency.
 - `href` switches `Button` to the one `Link`, which is where an app connects its router.
-- Text comes through the i18n wrapper. A catalog message marks data with `<m>` and renders with `rich()`. Plural keys use CLDR suffixes (`key_one`, `key_other`, and `key_zero`, `key_two`, `key_few`, `key_many` where a language needs them).
+- Text comes through the i18n wrapper. A catalog message marks data with `<m>` and renders with `rich()`, or with `runs()` where a plain module draws it (`StatusArea`). Plural keys use CLDR suffixes (`key_one`, `key_other`, and `key_zero`, `key_two`, `key_few`, `key_many` where a language needs them).
 - Copy the wrappers into an app. `tokens.css` and `components.css` are shared, pinned by version tag.
 - Hover and focus stay native, so nothing needs a state library. This is the recorded deviation from Catalyst, whose structure these wrappers follow: Catalyst takes its state attributes from a script library, and the baseline cannot depend on that.
 

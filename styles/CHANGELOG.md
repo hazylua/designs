@@ -10,6 +10,21 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [5.1.0] - 2026-11-06
+
+StatusArea: a small notice board that is usually empty and holds at most one message.
+
+### Added
+
+- `StatusArea` in `react/components.jsx` and `.status-area` in `components.css`. A message stays until it is replaced or wiped, with no queue, history or timer. It arrives by `wipe` by default, or by `roll`, `fade`, `words` or `cut`.
+- `common/status-area.js`: the same behavior for any framework or a plain page, with `STATUS_ANIMATIONS` and `DEFAULT_STATUS_ANIMATION`.
+- `runs(key, values)` from `useI18n()`: a catalog message as plain runs, for a plain module to draw.
+- Catalog keys `status.close` and `infra.status.*`. The `Infra` scenario and `pages/html-first.html` show the component in their footers.
+
+### Changed
+
+- `STYLES.md`'s motion rule allows a StatusArea's named animations, within `duration-enter`. Nothing an app already does is affected.
+
 ## [5.0.0] - 2026-11-06
 
 The consolidation. `STYLES.md` is now the one technology-agnostic specification, with 3 ideas, 10 principles with tests, foundations, 28 components and the patterns. Plain CSS is the one source of the look: `tokens.css` holds the tokens, `components.css` the look, and `tailwind.css` only maps tokens. React components are thin wrappers. The two categories are one system at two densities.

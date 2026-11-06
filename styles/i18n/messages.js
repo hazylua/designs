@@ -8,7 +8,7 @@
 //     rendered with `rich()`, not `t()`; counts are wrapped as `<m>{{count, number}}</m>`, so they need `rich()` too.
 //   - Every key exists in every locale (the pseudo-locale is generated), so no screen depends on the English fallback.
 //   - The plain-HTML reference pages (pages/html-first.html and pages/decisions.html) cite their strings as `html.*` keys or as the
-//     shared keys they reuse (mode.*, locale.label, prefs.apply, filter.*, devops.*, pipeline.*, table.*, rightsize.*, noscript.notice).
+//     shared keys they reuse (mode.*, locale.label, prefs.apply, filter.*, devops.*, pipeline.*, table.*, rightsize.*, infra.status.*, status.close, noscript.notice).
 //   - Data is not in the catalog: host names, tickers, commit messages, log lines and conversation content are shown as they are.
 // The pt-BR and ar strings are sample translations written for the demo: have a native speaker review any translation
 // before it ships.
@@ -139,6 +139,10 @@ const en = {
   // Infra
   "infra.title": "Capacity and health",
   "infra.updated": "Updated <m>{{time}}</m>",
+  "infra.status.maintenance": "<b>Maintenance</b> window opens at <m>22:00 UTC</m>.",
+  "infra.status.draining": "<b>Draining</b> node <m>ip-10-0-3-41</m>, <m>12 / 18</m> pods moved.",
+  "infra.status.deployed": "<b>Deployed</b> <m>api v1.4.0</m> to production.",
+  "status.close": "Wipe this message",
   "infra.stat.nodes": "Nodes ready",
   "infra.stat.cpu": "CPU",
   "infra.stat.memory": "Memory",
@@ -417,6 +421,10 @@ const ptBR = {
 
   "infra.title": "Capacidade e saúde",
   "infra.updated": "Atualizado <m>{{time}}</m>",
+  "infra.status.maintenance": "<b>Manutenção</b>: a janela abre às <m>22:00 UTC</m>.",
+  "infra.status.draining": "<b>Esvaziando</b> o nó <m>ip-10-0-3-41</m>, <m>12 / 18</m> pods movidos.",
+  "infra.status.deployed": "<b>Implantado</b> <m>api v1.4.0</m> em produção.",
+  "status.close": "Apagar esta mensagem",
   "infra.stat.nodes": "Nós prontos",
   "infra.stat.cpu": "CPU",
   "infra.stat.memory": "Memória",
@@ -704,6 +712,10 @@ const ar = {
 
   "infra.title": "السعة والصحة",
   "infra.updated": "حُدّث <m>{{time}}</m>",
+  "infra.status.maintenance": "<b>الصيانة</b> تبدأ نافذتها عند <m>22:00 UTC</m>.",
+  "infra.status.draining": "<b>جارٍ الإخلاء</b> للعقدة <m>ip-10-0-3-41</m>، نُقل <m>12 / 18</m> من الحاويات.",
+  "infra.status.deployed": "<b>تم النشر</b> للإصدار <m>api v1.4.0</m> في بيئة الإنتاج.",
+  "status.close": "مسح هذه الرسالة",
   "infra.stat.nodes": "العقد الجاهزة",
   "infra.stat.cpu": "المعالج",
   "infra.stat.memory": "الذاكرة",
