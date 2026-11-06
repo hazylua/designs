@@ -1,5 +1,7 @@
 # Differences: what you described, what exists in the repositories, the image and the system
 
+> **Historical.** This compares sources as of 4.1.0 and earlier, and is not normative. Links to the category READMEs and doctrines point to files removed in 5.0.0; read them at the tag: `git show v4.1.0:styles/utility-apps/doctrines.md`.
+
 A comparison of four sources: [STYLES.md](../STYLES.md) and [AGENTS.md](../AGENTS.md) (what you described), `fluffy-companion`, `dd2-companion` and the chat image. The last column of the tables is the decision recorded in `/styles`.
 
 **Scope of the analysis.** I read all the CSS of both repositories, the `.tsx` and `.ts` where something was in doubt (errors, theme, notices, formatting) and the image. I did not audit the request-state logic inside the components. Values from the image are eyeballed from a 2× capture; values from the repositories are read from the code. i18n findings come from searching both repositories for catalogs, `Intl` use, `lang`/`dir` and physical CSS properties.

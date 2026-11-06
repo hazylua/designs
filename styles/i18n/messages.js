@@ -7,7 +7,7 @@
 //     left-to-right. Both stay inside the message so a translator can move them. Tags do not nest. A message with a tag is
 //     rendered with `rich()`, not `t()`; counts are wrapped as `<m>{{count, number}}</m>`, so they need `rich()` too.
 //   - Every key exists in every locale (the pseudo-locale is generated), so no screen depends on the English fallback.
-//   - The plain-HTML reference pages (utility-apps/html-first.html and decisions.html) cite their strings as `html.*` keys or as the
+//   - The plain-HTML reference pages (pages/html-first.html and pages/decisions.html) cite their strings as `html.*` keys or as the
 //     shared keys they reuse (mode.*, locale.label, prefs.apply, filter.*, devops.*, pipeline.*, table.*, rightsize.*, noscript.notice).
 //   - Data is not in the catalog: host names, tickers, commit messages, log lines and conversation content are shown as they are.
 // The pt-BR and ar strings are sample translations written for the demo: have a native speaker review any translation
@@ -291,7 +291,7 @@ const en = {
   "rightsize.plan.upload": "Billing export",
   "rightsize.plan.uploadHelp": "A CSV file from your provider. Drop it here or choose it.",
 
-  // Plain-HTML reference page (utility-apps/html-first.html): only the strings no other key holds.
+  // Plain-HTML reference page (pages/html-first.html): only the strings no other key holds.
   "html.failureDetails": "Show failure details",
   "html.failureBody_one": "Tests failed in <m>{{repo}}</m>: <m>{{file}}</m> expected <m>{{count, number}}</m> item, received <m>{{received, number}}</m>.",
   "html.failureBody_other": "Tests failed in <m>{{repo}}</m>: <m>{{file}}</m> expected <m>{{count, number}}</m> items, received <m>{{received, number}}</m>.",

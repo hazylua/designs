@@ -1,891 +1,122 @@
 /*
- * Design system tokens. Single source for every category in /styles.
- * Tailwind v4: `@import "tailwindcss"; @import "<path>/styles/tokens.css";`
- * Plain CSS (no Tailwind): import the themes and copy the `base` layer; the variable names are the same.
- *
- * Three independent attributes on <html>:
- *   data-theme  palette. Absent = "neutral" (the only palette today). How to add one: README.md.
- *   data-mode   "light" | "dark". Absent = follows the system.
- *   lang, dir   language and direction, set from the active locale. Nothing in these tokens assumes a language.
- * Variable names are inherited from fluffy-companion/dd2-companion (theme.css). In those apps `data-theme` held the
- * mode ("light" | "dark"); here that role belongs to `data-mode`.
+ * Every token of the design system, in plain CSS, one declaration each, with the specification's names (STYLES.md).
+ * Unlayered on purpose, so a scope below always wins over anything in a cascade layer.
+ * Attributes: data-theme on the root; data-mode and data-density on the root or any region; lang and dir on the root.
+ * Do not derive a token here from one a scope changes: a value computed on :root stays stale inside the scope.
  */
-
 @import "./themes/neutral.css";
 /* New theme: add `@import "./themes/<id>.css";` here (every step: themes/_template.css). */
 
-/*
- * Tokens that depend only on the mode, not the theme. Colors that depend on the theme (including --brand-haze, the gray of "hazy"
- * and "://" in the wordmark) live in themes/*.css.
- * Shadows are hard: zero blur, offset on the block axis only, semi-transparent black. Never a blurred or diffuse shadow.
- *   --edge-shadow     the bottom edge of a band at the top (header, sticky table header) so it reads as a layer over the content.
- *   --edge-shadow-up  the same edge cast upward, for a band at the bottom (status footer, composer).
- *   --pop-shadow      a layer that floats over content (menu, popover).
- */
+/* A registered color resolves where it is declared and inherits, so a dark band on a light page keeps the light shadow. */
+@property --edge-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --pop-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 :root {
-  /* The design system version (MAJOR.MINOR.PATCH, same as styles/VERSION). An app can read it to log which version it is running. */
-  --ds-version: "4.1.0";
+  --ds-version: "5.0.0";
   color-scheme: light dark;
+
   --scrim: rgb(0 0 0 / 0.45);
-  --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.1);
-  --edge-shadow-up: 0 -2px 0 rgb(0 0 0 / 0.1);
-  --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.16);
 
-  /*
-   * Sizes shared by components, used as arbitrary values: h-(--control-h), border-s-(length:--rail) (a bare variable after border-s- is read as a color), opacity-(--opacity-stale).
-   *   --control-h      height of every control (button, input, select, segmented); pointer-coarse targets grow past it.
-   *   --rail           the inline-start rail of a notice or the current nav item; --rail-strong for an error.
-   *   --opacity-stale  last values kept on screen after the data stopped arriving (70%: main text stays above 4.5:1).
-   */
-  --control-h: 28px;
-  --rail: 3px;
-  --rail-strong: 4px;
-  --opacity-stale: 0.7;
+  --edge-color: light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.6));
+  --pop-color: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6));
+  --shadow-edge: 0 2px 0 var(--edge-color);
+  --shadow-edge-up: 0 -2px 0 var(--edge-color);
+  --shadow-pop: 0 3px 0 var(--pop-color);
 
-  /*
-   * --hatch      the hatched background image: thin diagonal lines, 8px apart, in the element's own `color` at 9%
-   *              (currentColor resolves where the image is used). For the work area and the meter fill (Meter sets the
-   *              fill's `color` to --accent-contrast, so the lines read on the tone).
-   * --meter-cap  the cap on the leading edge of a meter fill: the color that reads on the accent, at 70%.
-   */
-  --hatch: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, currentColor 9%, transparent) 7px 8px);
-  --meter-cap: color-mix(in srgb, var(--accent-contrast) 70%, transparent);
-}
-
-:root[data-mode="light"] {
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode="light"]) {
-    --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
-    --edge-shadow-up: 0 -2px 0 rgb(0 0 0 / 0.6);
-    --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
-  }
-}
-
-:root[data-mode="dark"] {
-  color-scheme: dark;
-  --edge-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
-  --edge-shadow-up: 0 -2px 0 rgb(0 0 0 / 0.6);
-  --pop-shadow: 0 3px 0 rgb(0 0 0 / 0.6);
-}
-
-/*
- * Maps the tokens to Tailwind utilities (bg-surface, text-muted, border-border, rounded-ctl...).
- * `inline` makes utilities read the variable at use time, so theme and mode switch without a `dark:` variant.
- * Spacing has no token: Tailwind's default scale is the system's (1=4px, 2=8px, 3=12px, 4=16px, 6=24px, 8=32px).
- * Direction: use logical utilities only (ms-, me-, ps-, pe-, start-, end-, text-start, text-end, border-s, border-e).
- */
-@theme inline {
-  /* Removes the default palette: only the system's colors exist. */
-  --color-*: initial;
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-  --color-fg: var(--text);
-  --color-muted: var(--text-muted);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-fg: var(--accent-contrast);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-danger: var(--danger);
-  --color-focus: var(--focus);
-  --color-scrim: var(--scrim);
-
-  /* Removes Tailwind's default shadows (shadow-sm, inset-shadow-xs, drop-shadow-md...): only the system's hard shadows exist. */
-  --shadow-*: initial;
-  --inset-shadow-*: initial;
-  --drop-shadow-*: initial;
-  --text-shadow-*: initial;
-  --shadow-edge: var(--edge-shadow);
-  --shadow-edge-up: var(--edge-shadow-up);
-  --shadow-pop: var(--pop-shadow);
-}
-
-@theme {
-  /*
-   * Segoe UI Variable and system-ui cover Latin, Cyrillic, Greek, Arabic and Hebrew; CJK, Thai and Indic scripts fall
-   * back to the platform font. A theme or locale that needs another family overrides this token.
-   */
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  /* Technical text (numbers, ids, paths, hosts, versions, timestamps, codes, log lines) is always set in this family. */
   --font-mono: "Cascadia Mono", Consolas, monospace;
-  /* The wordmark only (Ubuntu, open source; self-host it, weight 500). Everything else stays in --font-sans. */
   --font-brand: "Ubuntu", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 
-  /* Radii are small: light rounding only. ctl = controls and utility cards; card/bubble = conversational category.
-     Pill (rounded-full) is only for chips, dots and tiny tags, never for buttons, fields or cards.
-     The reset removes Tailwind's defaults (rounded-md, rounded-lg...): only these four radii exist. */
-  --radius-*: initial;
-  --radius-sm: 3px;
+  --type-meta: 0.75rem;
+  --type-meta-lh: 1.4;
+  --type-small: 0.8125rem;
+  --type-small-lh: 1.45;
+  --type-body: 0.875rem;
+  --type-body-lh: 1.45;
+  --type-prose: 1rem;
+  --type-prose-lh: 1.55;
+  --type-title: 1.125rem;
+  --type-title-lh: 1.3;
+
+  --space: 0.25rem;
+
   --radius-ctl: 4px;
-  --radius-card: 8px;
   --radius-bubble: 12px;
 
-  /* Typography: five steps. Replaces Tailwind's default scale. Line heights leave room for taller scripts. */
-  --text-*: initial;
-  --text-meta: 0.75rem; /* 12px: table headers, chips, metadata */
-  --text-meta--line-height: 1.4;
-  --text-small: 0.8125rem; /* 13px: supporting text, dense fields */
-  --text-small--line-height: 1.45;
-  --text-body: 0.875rem; /* 14px: body of utility apps */
-  --text-body--line-height: 1.45;
-  --text-prose: 1rem; /* 16px: running text (conversation) and fields on touch screens */
-  --text-prose--line-height: 1.55;
-  --text-title: 1.125rem; /* 18px: section and dialog titles */
-  --text-title--line-height: 1.3;
+  --control-h: 28px;
+  --target-min: 40px;
+  --rail: 3px;
 
-  /* Motion: fast and functional. The default of the `transition` utility becomes 120ms.
-     `ease-enter` is the system's entrance curve; it has its own name so Tailwind's `ease-out` keeps its standard meaning. */
-  --default-transition-duration: 120ms;
+  --opacity-disabled: 0.55;
+  --opacity-faded: 0.7;
+
+  --duration-fast: 120ms;
+  --duration-enter: 200ms;
   --ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --animate-enter: enter 200ms var(--ease-enter);
 
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-  }
+  /* The compact density is the default. */
+  --type-base: var(--type-body);
+  --type-base-lh: var(--type-body-lh);
+  --radius-card: 4px;
+  --rail-edge: var(--rail);
+  --rail-edge-mix: 100%;
+  --rail-bar: 0px;
+  --notice-start: 12px;
 }
 
-/*
- * HTML first, script second. The working area of a function that needs script: a container with a hatched background image
- * (thin diagonal lines in the text color at 9%, 8px apart) that says "the function works here", and a centered message for
- * when script is not there. Plain CSS on purpose: it works without Tailwind and without script. See html-first.html.
- *   <section class="work-area">
- *     <noscript><p class="work-area__notice" role="note">Sorry, but JavaScript is needed for this functionality.</p></noscript>
- *     <div id="the-function" hidden>…</div>
- *   </section>
- * The message is catalog text rendered into the HTML by the server or at build time, in the user's locale. Once the function runs,
- * set `data-ready` on the container: the hatch and the padding go away and the function fills the area. The hatch is a pattern
- * of lines, not a color gradient. Radii carry fallbacks so the rule also works where the Tailwind @theme is not compiled.
- */
-@layer components {
-  .work-area {
-    display: grid;
-    place-items: center;
-    min-block-size: 12rem;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-ctl, 4px);
-    background-color: var(--bg);
-    color: var(--text);
-    background-image: var(--hatch);
-  }
-
-  .work-area[data-ready] {
-    display: block;
-    place-items: normal;
-    padding: 0;
-    background-image: none;
-  }
-
-  .work-area__notice {
-    max-inline-size: 36ch;
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-ctl, 4px);
-    background: var(--surface);
-    color: var(--text);
-    text-align: center;
-  }
+/* Mode and the dark band are one scope, on the root or any region. Absent, the system decides. */
+[data-mode="light"] {
+  color-scheme: light;
+  color: var(--text);
+}
+[data-mode="dark"] {
+  color-scheme: dark;
+  color: var(--text);
 }
 
-/*
- * The field family (after Catalyst): the parent spaces its children, the children carry no margins of their own. Components mark
- * their parts with `data-slot`; these rules depend only on the order of siblings, so they work with any markup, without Tailwind and
- * without script. Gaps stay on Tailwind's spacing scale (--spacing = 0.25rem).
- *   <div>                                   Field
- *     <label data-slot="label">             Label
- *     <p data-slot="description">           Description
- *     <input data-slot="control">           Input, Select, Textarea (or a wrapper span marked as the control)
- *     <p data-slot="error">                 ErrorMessage
- *   <fieldset>                              Fieldset
- *     <legend data-slot="legend">           Legend
- *     <p data-slot="description">
- *     <div data-slot="field-group">         FieldGroup: its fields sit 16px apart
- *   [data-slot="icon"]                      an icon inside a control or button: 16px
- * Label to control 6px, label to description 2px, description to control 6px, control to description or error 6px;
- * legend to what follows 8px (to its description 2px), description to a field group 8px. The gaps are block margins, so the control
- * is a block box (display block or grid, full width), as Input, Select and Textarea render it; a label stays inline.
- * A control is --control-h tall at least (a textarea grows), with a clearly
- * visible --border-strong outline, the --radius-ctl corner, and --danger when it is invalid.
- */
-@layer components {
-  [data-slot="label"] + [data-slot="control"],
-  [data-slot="description"] + [data-slot="control"],
-  [data-slot="control"] + [data-slot="description"],
-  [data-slot="control"] + [data-slot="error"],
-  [data-slot="label"] + [data-slot="slider"],
-  [data-slot="description"] + [data-slot="slider"],
-  [data-slot="slider"] + [data-slot="description"],
-  [data-slot="slider"] + [data-slot="error"],
-  [data-slot="label"] + [data-slot="upload"],
-  [data-slot="description"] + [data-slot="upload"],
-  [data-slot="upload"] + [data-slot="description"],
-  [data-slot="upload"] + [data-slot="error"] {
-    margin-block-start: calc(var(--spacing, 0.25rem) * 1.5);
-  }
-  [data-slot="label"] + [data-slot="description"],
-  [data-slot="description"] + [data-slot="error"],
-  [data-slot="legend"] + [data-slot="description"] {
-    margin-block-start: calc(var(--spacing, 0.25rem) * 0.5);
-  }
-  [data-slot="legend"] + :not([data-slot="description"]),
-  [data-slot="description"] + [data-slot="field-group"] {
-    margin-block-start: calc(var(--spacing, 0.25rem) * 2);
-  }
-  /* Children carry no margins of their own (this also clears the browser's default margins on p and legend without preflight). */
-  [data-slot="label"],
-  [data-slot="description"],
-  [data-slot="error"],
-  [data-slot="legend"],
-  [data-slot="field-group"],
-  [data-slot="control"] {
-    margin: 0;
-  }
-  [data-slot="field-group"] {
-    display: grid;
-    gap: calc(var(--spacing, 0.25rem) * 4);
-  }
-
-  [data-slot="control"] {
-    min-block-size: var(--control-h);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-ctl, 4px);
-  }
-  [data-slot="control"][aria-invalid="true"],
-  [data-slot="control"]:has([aria-invalid="true"]) {
-    border-color: var(--danger);
-  }
-
-  /* 16px unless the icon states its size (Icon sets width and height: 10px beside small data, 20px for a primary glyph). */
-  [data-slot="icon"]:not([width]) {
-    inline-size: 16px;
-    block-size: 16px;
-  }
-  [data-slot="icon"] {
-    flex-shrink: 0;
-  }
+/* Density is a scope. The rail follows the corner: a side border on 4px, an inset bar on 8px, because a side border on a large radius becomes a crescent. */
+[data-density="compact"] {
+  --type-base: var(--type-body);
+  --type-base-lh: var(--type-body-lh);
+  --radius-card: 4px;
+  --rail-edge: var(--rail);
+  --rail-edge-mix: 100%;
+  --rail-bar: 0px;
+  --notice-start: 12px;
+}
+[data-density="roomy"] {
+  --type-base: var(--type-prose);
+  --type-base-lh: var(--type-prose-lh);
+  --radius-card: 8px;
+  --rail-edge: 1px;
+  --rail-edge-mix: 0%;
+  --rail-bar: var(--rail);
+  --notice-start: 32px;
+}
+[data-density] {
+  font-size: var(--type-base);
+  line-height: var(--type-base-lh);
 }
 
-/*
- * The wordmark: the owner's handle written as a protocol, followed by the tool's name, as in https://host. Plain CSS, usable with or
- * without Tailwind or script. "hazy" and "://" take --brand-haze, "lua" takes the theme's --accent, the tool name takes --text.
- *   <a class="brand" href="/">
- *     <span class="brand__hazy">hazy</span><span class="brand__lua">lua</span><span class="brand__proto">://</span><span class="brand__name">telemetry</span>
- *   </a>
- * It inherits the font size of the element it sits in. It is text, never an image, and always left-to-right (it is not mirrored or
- * translated: it is a name). Ubuntu is the brand typeface and the only exception to "technical text is mono" and to --font-sans.
- * The standalone, editable SVG is brand/hazylua-logo.svg.
- */
-@layer components {
-  .brand {
-    display: inline-flex;
-    align-items: baseline;
-    direction: ltr;
-    unicode-bidi: isolate;
-    font-family: var(--font-brand, Ubuntu, "Segoe UI", system-ui, sans-serif);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-    white-space: nowrap;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .brand__hazy,
-  .brand__proto {
-    color: var(--brand-haze, var(--text-muted));
-  }
-  .brand__proto {
-    letter-spacing: -0.02em;
-  }
-  .brand__lua {
-    color: var(--accent);
-  }
-  .brand__name {
-    color: var(--text);
-  }
+/* A tone is a color, a tint and a rail. Each tone sets --tone; --tone inherits, so a toned component with no tone of its own defaults to neutral in components.css. */
+[data-tone] {
+  --tone-tint: color-mix(in srgb, var(--tone) 12%, transparent);
+  --tone-rail: var(--tone);
 }
-
-/*
- * Motion and glow accents. Plain CSS, usable with or without Tailwind. All of them run only while the state they show is real
- * (live, loading) and stop under prefers-reduced-motion (the global rule below sets every duration to 1ms and one iteration), so the
- * word or value that carries the state is always there without the animation.
- *   .pulse-dot   a status dot whose halo pulses softly. Set `--pulse` (a color) and optionally `--pulse-duration`.
- *   .wave-text   loading text: a soft highlight waves across the letters.
- *   .wave-border loading border: a highlight waves along the 1px border (set `--wave`, default the accent).
- *   [data-glow]  an opt-in soft glow around any box; the value picks the tone: accent (default), success, warning, danger.
- *                A glow is a colored halo, not a shadow: it never replaces the hard shadows and is used sparingly.
- */
-@layer components {
-  @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse, currentColor) 55%, transparent); }
-    70%, 100% { box-shadow: 0 0 0 6px transparent; }
-  }
-  @keyframes wave {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
-  }
-  @keyframes glow-breathe {
-    50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow, var(--accent)) 55%, transparent), 0 0 20px color-mix(in srgb, var(--glow, var(--accent)) 45%, transparent); }
-  }
-
-  .pulse-dot {
-    inline-size: 8px;
-    block-size: 8px;
-    flex-shrink: 0;
-    border-radius: 9999px;
-    background: var(--pulse, currentColor);
-    animation: pulse-ring var(--pulse-duration, 1.8s) ease-out infinite;
-  }
-
-  .wave-text {
-    background-image: linear-gradient(100deg, var(--text-muted) 38%, var(--text) 50%, var(--text-muted) 62%);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    /* The background paints only inside the box: pad it so descenders are not clipped, and cancel the padding with a negative margin. */
-    padding-block: 0.25em;
-    margin-block: -0.25em;
-    animation: wave 2s linear infinite;
-  }
-
-  .wave-border {
-    position: relative;
-  }
-  .wave-border::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 1px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent 35%, var(--wave, var(--accent)) 50%, transparent 65%) 0 0 / 200% 100%;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation: wave 1.8s linear infinite;
-  }
-
-  [data-glow] {
-    --glow: var(--accent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 35%, transparent), 0 0 14px color-mix(in srgb, var(--glow) 30%, transparent);
-  }
-  [data-glow="success"] { --glow: var(--success); }
-  [data-glow="warning"] { --glow: var(--warning); }
-  [data-glow="danger"] { --glow: var(--danger); }
-  [data-glow="pulse"] { animation: glow-breathe 2.4s ease-in-out infinite; }
-}
-
-/*
- * Data and decisions: the pieces of a screen that helps someone decide from numbers. Plain CSS, with or without Tailwind, and none
- * of it needs script. STYLES.md ("Data and decisions") holds the doctrine; common/examples.jsx and utility-apps/decisions.html use these.
- *   .spark            a sparkline (SVG, 56x28): a 2px line and a 10% wash, in its `data-tone` color. Always beside the value it trends.
- *   .chart__*         the marks of a chart. Series color comes from `data-series` (1 to 6, or a state tone when the series means good or bad).
- *   .series-key       the short line that names a series in a legend or a tooltip.
- *   tr[data-tone]     a row that carries a verdict: 12% of its one tone. A chip on it sits on --surface (a tint on a tint is under 4.5:1).
- *   tr[data-dimmed]   a row left out of a what-if: --opacity-stale, except its switch, which stays usable.
- *   .table-group      a <tbody> with a header row that collapses through a real checkbox, so it needs no script.
- *   .slider           a native range with an optional recommended marker. .switch: a native checkbox with role="switch".
- *   .upload           a native file input: dotted at rest, solid on hover and focus, solid success once loaded.
- *   .output           generated text to copy: mono, dotted (same color as what it sits on), selected as a whole with one click.
- *   .tabs, .tab       links in a top band; the current one has aria-current="page" and an underline.
- *   .help-pop         a short explanation in a native popover. .drawer: a native popover at the inline-end edge.
- * The popovers open and close with `popovertarget`, so they work with scripting disabled, on touch and with Esc.
- */
-@layer components {
-  .spark {
-    display: block;
-    flex-shrink: 0;
-    inline-size: 56px;
-    block-size: 28px;
-    overflow: visible;
-    color: var(--text-muted);
-  }
-  .spark[data-tone="accent"] { color: var(--accent); }
-  .spark[data-tone="success"] { color: var(--success); }
-  .spark[data-tone="warning"] { color: var(--warning); }
-  .spark[data-tone="danger"] { color: var(--danger); }
-  /* Time runs in the reading direction: the newest value is at the inline-end edge. The marks flip; text is laid out in HTML. */
-  .spark:dir(rtl),
-  .chart__marks:dir(rtl) {
-    transform: scaleX(-1);
-  }
-  .spark__line,
-  .chart__line {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-  .spark__area,
-  .chart__area {
-    fill: currentColor;
-    fill-opacity: 0.1;
-    stroke: none;
-  }
-  .chart__marks {
-    position: absolute;
-    inset: 0;
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
-  }
-  .chart__grid {
-    stroke: var(--border);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-  }
-  /* A dashed line is a projection or an estimate, never just a style: gridlines stay solid. */
-  .chart__line[data-dashed] {
-    stroke-dasharray: 5 4;
-  }
-
-  [data-series="1"] { --series: var(--series-1, var(--accent)); }
-  [data-series="2"] { --series: var(--series-2, var(--accent)); }
-  [data-series="3"] { --series: var(--series-3, var(--accent)); }
-  [data-series="4"] { --series: var(--series-4, var(--accent)); }
-  [data-series="5"] { --series: var(--series-5, var(--accent)); }
-  [data-series="6"] { --series: var(--series-6, var(--accent)); }
-  [data-series="success"] { --series: var(--success); }
-  [data-series="warning"] { --series: var(--warning); }
-  [data-series="danger"] { --series: var(--danger); }
-  .chart__line,
-  .chart__area {
-    color: var(--series, currentColor);
-  }
-  /* The end of a line: 8px, with a 2px ring in the surface color so it stays clear where lines cross. */
-  .chart__dot {
-    position: absolute;
-    inline-size: 12px;
-    block-size: 12px;
-    margin-block-start: -6px;
-    margin-inline-start: -6px;
-    border: 2px solid var(--surface);
-    border-radius: 9999px;
-    background: var(--series, currentColor);
-    pointer-events: none;
-  }
-  .series-key {
-    display: inline-block;
-    flex-shrink: 0;
-    inline-size: 12px;
-    border-block-start: 2px solid var(--series, currentColor);
-  }
-  .series-key[data-dashed] {
-    border-block-start-style: dashed;
-  }
-
-  tr[data-tone="accent"] { background-color: color-mix(in srgb, var(--accent) 12%, transparent); }
-  tr[data-tone="success"] { background-color: color-mix(in srgb, var(--success) 12%, transparent); }
-  tr[data-tone="warning"] { background-color: color-mix(in srgb, var(--warning) 12%, transparent); }
-  tr[data-tone="danger"] { background-color: color-mix(in srgb, var(--danger) 12%, transparent); }
-  tr[data-dimmed] > td:not(:has([role="switch"])) {
-    opacity: var(--opacity-stale);
-  }
-
-  .table-group__row > th {
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 400;
-    text-align: start;
-  }
-  .table-group__toggle {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-block-size: 20px;
-    border-radius: var(--radius-sm, 3px);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .table-group__toggle input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .table-group__toggle:has(input:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-  .table-group__toggle:has(input:not(:checked)) svg {
-    transform: rotate(-90deg);
-  }
-  .table-group__toggle:has(input:not(:checked)) svg:dir(rtl) {
-    transform: rotate(90deg);
-  }
-  .table-group:has(.table-group__toggle input:not(:checked)) > tr:not(.table-group__row) {
-    display: none;
-  }
-
-  .slider {
-    --thumb: 16px;
-    position: relative;
-    display: block;
-    block-size: var(--control-h);
-  }
-  .slider input[type="range"] {
-    appearance: none;
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    background: transparent;
-    cursor: pointer;
-  }
-  .slider input[type="range"]::-webkit-slider-runnable-track {
-    block-size: 8px;
-    border-radius: var(--radius-sm, 3px);
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-  }
-  .slider input[type="range"]::-moz-range-track {
-    block-size: 8px;
-    border-radius: var(--radius-sm, 3px);
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-  }
-  .slider input[type="range"]::-webkit-slider-thumb {
-    appearance: none;
-    inline-size: var(--thumb);
-    block-size: var(--thumb);
-    margin-block-start: -4px;
-    border: 2px solid var(--surface);
-    border-radius: var(--radius-sm, 3px);
-    background: var(--accent);
-  }
-  .slider input[type="range"]::-moz-range-thumb {
-    box-sizing: border-box;
-    inline-size: var(--thumb);
-    block-size: var(--thumb);
-    border: 2px solid var(--surface);
-    border-radius: var(--radius-sm, 3px);
-    background: var(--accent);
-  }
-  /* The recommended value: a tick taller than the track, aligned with the center of the thumb at that value. */
-  .slider__marker {
-    position: absolute;
-    inset-block: calc(50% - 8px);
-    inset-inline-start: calc(var(--thumb) / 2 - 1px + (100% - var(--thumb)) * var(--at, 0));
-    inline-size: 2px;
-    background: var(--text-muted);
-    pointer-events: none;
-  }
-  @media (pointer: coarse) {
-    .slider {
-      --thumb: 24px;
-      block-size: 40px;
-    }
-    .slider input[type="range"]::-webkit-slider-thumb {
-      margin-block-start: -8px;
-    }
-  }
-
-  .switch {
-    appearance: none;
-    position: relative;
-    display: inline-block;
-    flex-shrink: 0;
-    inline-size: 28px;
-    block-size: 16px;
-    margin: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm, 3px);
-    background: var(--surface-2);
-    vertical-align: middle;
-    cursor: pointer;
-    transition: background-color 120ms, border-color 120ms;
-  }
-  .switch::before {
-    content: "";
-    position: absolute;
-    inset-block: 2px;
-    inset-inline-start: 2px;
-    inline-size: 10px;
-    border-radius: 2px;
-    background: var(--text-muted);
-    transition: inset-inline-start 120ms;
-  }
-  .switch:checked {
-    border-color: var(--accent);
-    background: var(--accent);
-  }
-  .switch:checked::before {
-    inset-inline-start: 14px;
-    background: var(--accent-contrast);
-  }
-  .switch:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  @media (pointer: coarse) {
-    .switch::after {
-      content: "";
-      position: absolute;
-      inset: -13px -7px;
-    }
-  }
-
-  .upload {
-    display: grid;
-    border: 1px dotted var(--border-strong);
-    border-radius: var(--radius-ctl, 4px);
-    transition: border-color 120ms;
-  }
-  .upload:hover,
-  .upload:focus-within,
-  .upload[data-dragging] {
-    border-style: solid;
-    border-color: var(--accent);
-  }
-  .upload[data-loaded] {
-    border-style: solid;
-    border-color: var(--success);
-    background: color-mix(in srgb, var(--success) 12%, transparent);
-  }
-  .upload input[type="file"] {
-    inline-size: 100%;
-    min-inline-size: 0;
-    padding: 0.75rem;
-    font-size: var(--text-small, 0.8125rem);
-    color: var(--text-muted);
-    cursor: pointer;
-  }
-  .upload input[type="file"]::file-selector-button {
-    min-block-size: var(--control-h);
-    margin-inline-end: 0.5rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-ctl, 4px);
-    background: var(--surface-2);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
-  }
-  .upload__status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.5rem;
-    padding-block-end: 0.75rem;
-    padding-inline: 0.75rem;
-    font-size: var(--text-small, 0.8125rem);
-  }
-
-  .output {
-    display: block;
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem;
-    border: 1px dotted var(--border-strong);
-    border-radius: var(--radius-ctl, 4px);
-    font-family: var(--font-mono);
-    font-size: var(--text-small, 0.8125rem);
-    font-variant-numeric: tabular-nums;
-    text-align: start;
-    /* Commands and regular expressions do not wrap: a line broken at a hyphen misreads. It scrolls inside itself. */
-    white-space: pre;
-    overflow-x: auto;
-    direction: ltr;
-    unicode-bidi: isolate;
-    user-select: all;
-  }
-
-  .tabs {
-    display: flex;
-    gap: 0.25rem;
-    min-inline-size: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    /* Room for the focus ring inside the scrolling box. */
-    margin: -4px;
-    padding: 4px;
-  }
-  /* And for the 40px touch target of a 28px tab, so it is not clipped and does not start a vertical scroll. */
-  @media (pointer: coarse) {
-    .tabs {
-      margin: -6px;
-      padding: 6px;
-    }
-  }
-  .tab {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    min-block-size: var(--control-h);
-    padding-inline: 0.75rem;
-    border-block-end: 2px solid transparent;
-    color: var(--text-muted);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color 120ms, border-color 120ms;
-  }
-  .tab:hover {
-    color: var(--text);
-    border-block-end-color: var(--border-strong);
-  }
-  .tab[aria-current="page"] {
-    color: var(--text);
-    font-weight: 600;
-    border-block-end-color: var(--accent);
-  }
-
-  .help-toggle {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    inline-size: 16px;
-    block-size: 16px;
-    padding: 0;
-    margin-inline-start: 0.25rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 9999px;
-    background: transparent;
-    color: var(--text-muted);
-    vertical-align: middle;
-    cursor: pointer;
-    transition: color 120ms, border-color 120ms;
-  }
-  .help-toggle:hover {
-    color: var(--text);
-    border-color: var(--text);
-  }
-  .help-toggle svg {
-    inline-size: 10px;
-    block-size: 10px;
-  }
-  /* A hit area of 24px with a fine pointer, 40px with a coarse one, without moving the layout. */
-  .help-toggle::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
-  }
-  @media (pointer: coarse) {
-    .help-toggle::after {
-      inset: -12px;
-    }
-  }
-  .help-pop {
-    max-inline-size: min(36ch, calc(100vw - 32px));
-    margin: auto;
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-ctl, 4px);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--text-small, 0.8125rem);
-    font-weight: 400;
-    box-shadow: var(--pop-shadow);
-  }
-  /* Beside the button where the browser can anchor it; centered on screen where it cannot. */
-  @supports (position-area: block-end) {
-    .help-pop {
-      inset: auto;
-      margin: 0.25rem;
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline;
-    }
-  }
-
-  .drawer {
-    position: fixed;
-    inset-block: 0;
-    inset-inline: auto 0;
-    inline-size: min(400px, 100vw);
-    block-size: 100dvh;
-    max-inline-size: none;
-    max-block-size: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-inline-start: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    overflow-y: auto;
-    box-shadow: var(--pop-shadow);
-  }
-  .drawer::backdrop {
-    background: var(--scrim);
-  }
-
-  /* A band that stays dark in light mode: the theme's [data-band] block sets the colors; this makes the element read them. */
-  [data-band="dark"] {
-    color-scheme: dark;
-    color: var(--text);
-  }
-}
-
-@layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: var(--text-body, 0.875rem);
-    line-height: var(--text-body--line-height, 1.45);
-  }
-
-  button,
-  select,
-  input,
-  textarea {
-    font: inherit;
-    color: inherit;
-  }
-
-  /* Native controls follow the document direction; user-entered text picks its own. */
-  input,
-  textarea {
-    text-align: start;
-  }
-
-  /*
-   * The one focus ring. `focusRing` in common/examples.jsx (focus-visible:outline-2 outline-offset-2 outline-focus) mirrors it
-   * exactly, so a component that sets it explicitly looks the same as one that relies on this rule. Change both together.
-   */
-  :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-
-  h1,
-  h2,
-  h3 {
-    margin: 0;
-    font-weight: 600;
-  }
-
-  /* 1ms, not 0: anything that waits for `animationend` (layer exit) keeps working. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 1ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 1ms !important;
-    }
-  }
+[data-tone="accent"] { --tone: var(--accent); }
+[data-tone="success"] { --tone: var(--success); }
+[data-tone="warning"] { --tone: var(--warning); }
+[data-tone="danger"] { --tone: var(--danger); }
+[data-tone="neutral"] {
+  --tone: var(--text-muted);
+  --tone-tint: var(--surface-2);
+  --tone-rail: var(--border-strong);
 }

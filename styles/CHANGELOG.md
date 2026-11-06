@@ -10,6 +10,41 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [5.0.0] - 2026-11-06
+
+The consolidation. `STYLES.md` is now the one technology-agnostic specification, with 3 ideas, 10 principles with tests, foundations, 28 components and the patterns. Plain CSS is the one source of the look: `tokens.css` holds the tokens, `components.css` the look, and `tailwind.css` only maps tokens. React components are thin wrappers. The two categories are one system at two densities.
+
+### Breaking
+
+- **Files moved.** `common/examples.jsx`, `utility-apps/examples.jsx` and `conversational/examples.jsx` are one file, `react/components.jsx`. Scenarios are in `scenarios/`, reference pages and `live-socket.js` in `pages/`. Category READMEs and doctrines are gone (read them at the tag `v4.1.0`). Do: update imports and links; read `STYLES.md` and `styles/README.md`.
+- **CSS split, Tailwind without Preflight.** `tokens.css` no longer holds a Tailwind theme, components or a base layer. Do: use the import block in `styles/README.md` ("Tailwind"), which imports `tokens.css`, `components.css` and `tailwind.css`. Plain pages link `tokens.css` and `components.css`.
+- **Components are classes and attributes.** Wrappers no longer emit Tailwind strings. Exports `focusRing`, `focus`, `peerFocusRing`, `control`, `TouchTarget`, `panelHeader`, `rails`, `leader` are gone. Do: remove their uses; focus and the hit area come from `components.css`. A custom look is a variant in `components.css`.
+- **Renames.** `AppShell` is `Workbench`, `ChatHeader` is `ReadingHeader`, `NavItem` is `SideItem`, `SessionCounter` is `RunningTotal`. Do: rename them.
+- **Merges.** `ErrorBlock` and `ErrorNotice` are `Notice` with `failure`; the two `Notice` components are one. `DataCard` is `Panel` with `tone`, `status` and `enter`. `OutlineButton` is `Button`. `CellBar` is exported. Do: replace them; a Notice's default tone stays `warning`.
+- **`Table`'s `compact` is `tight`.** Do: rename the prop.
+- **Tokens renamed or removed.** `--text-meta` and the other sizes are `--type-*`, with `--type-*-lh`; `--edge-shadow`, `--edge-shadow-up`, `--pop-shadow` are `--shadow-edge`, `--shadow-edge-up`, `--shadow-pop`; `--opacity-stale` is `--opacity-faded`, and `--opacity-disabled` is new. `--focus` (use `--accent`), `--radius-sm` (use `--radius-ctl`), `--rail-strong` (use `--rail`), `--hatch` and `--meter-cap` are gone. `--spacing` comes from `--space`. Do: rename them in app CSS. Utilities `text-small`, `bg-surface`, `rounded-ctl` and the like keep their names, except `rounded-sm`, `outline-focus` and every default `md:`-style breakpoint: only `lg:` exists.
+- **Themes.** A theme is one `light-dark()` per color, in one block. Do: rewrite any theme from `themes/_template.css`.
+- **Dark band.** `data-band="dark"` is `data-mode="dark"`, on the root or any region. `Workbench band="dark"` stays. Do: rename the attribute.
+- **Density.** Conversation screens set `data-density="roomy"`, and `--radius-card` is 4 by default, 8 only in that scope. Do: set the attribute on a conversation's frame.
+- **Glow.** `data-glow="pulse"` is `data-glow-breathe`, beside a tone. `.pulse-dot` is `Dot` with `pulse`. Do: rename them.
+- **Browser floor** is Baseline January 2025. Do: check that your audience is on it.
+- **Visible changes.** Disabled controls at 55%. Icon buttons 28, with a 40 hit area on touch and at least 12 apart. 3px corners become 4. One 3px rail. Failure blocks gain a 12% tint and a full `danger` border. Notice text at 13, padding 8. Composer input padding 12. Text fields 40 tall on touch, with buttons in their row stretching to match. Panels, tiles and floating layers follow density. Compact failure padding 8. Table headers 600. Do: re-check your screens.
+
+### Added
+
+- `STYLES.md` holds every token value and component value, including ones that existed only in code. `npm test` checks the token values against the code (`checks/parity.mjs`).
+- `Ledger`, `Meter`'s `cell`, `data-density`, `.faded`, `.well`, `common/tones.js`. Forced-colors rules for selection, Switch, Meter, Dot and rails.
+- Pressed state: the hover look, with no motion.
+- `styles/README.md` lists what the specification holds that is not built yet.
+
+### Fixed
+
+- The meter's hatching is back; it was invisible on an accent fill since 4.0.0.
+- A busy button keeps its 40px hit area on touch, because the wave border moved to `::before`.
+- Tab rows and tables do not start a vertical scroll from a hit area.
+- Tabbing to the composer's send button shows one ring.
+- Plain pages and Tailwind pages render bare elements alike.
+
 ## [4.1.0] - 2026-11-04
 
 "Data and decisions": what a screen needs to help someone decide from dense numbers (STYLES.md, utility-apps/doctrines.md). Patterns suggested by ScarabEV and written under this system's rules; DIFFERENCES.md lists what was not taken. Everything here is an addition: no app has to change anything, and each rule applies only to a screen that shows the piece it names.

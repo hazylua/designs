@@ -1,7 +1,6 @@
-// Checks every theme in themes/*.css (files that start with "_" are skipped): all colors present as #rrggbb, contrast pairs,
-// --brand-haze (the wordmark's gray), --scrim (in the theme or in tokens.css), that the two dark blocks are identical, the 12% row
-// tint, and the chart series: 3:1 on the surfaces and neighbors apart under simulated protanopia and deuteranopia. A theme without
-// series gets a warning (charts fall back to the accent); a theme with them must pass. An optional [data-band] block must equal dark.
+// Checks every theme in themes/*.css (files that start with "_" are skipped): every color is one light-dark() of two #rrggbb values,
+// contrast pairs, --brand-haze (the wordmark's gray), --scrim (in tokens.css), the 12% row tint, and the chart series: 3:1 on the
+// surfaces and neighbors apart under simulated protanopia and deuteranopia. Both modes get the same checks.
 // Usage: node styles/themes/check.mjs   (exits with code 1 if anything fails)
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -9,8 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const REQUIRED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover",
-  "accent-contrast", "success", "warning", "danger", "focus", "brand-haze"];
-// --scrim is mode-independent and lives in tokens.css; a theme may override it. Either way it must be a translucent color:
+  "accent-contrast", "success", "warning", "danger", "brand-haze"];
+// --scrim is mode-independent and lives in tokens.css. It must be a translucent color:
 // rgb(r g b / a), rgba(r, g, b, a) or #rrggbbaa, with an alpha strictly between 0 and 1.
 const scrimAlpha = (s) => {
   const fn = s.match(/^rgba?\(\s*\d{1,3}(?:\s*,?\s*\d{1,3}){2}\s*(?:\/|,)\s*(\d*\.?\d+)(%?)\s*\)$/i);
@@ -60,59 +59,38 @@ const distance = (a, b, kind) => {
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
 
-/** `selector { ... }` blocks that define --bg: one per mode, plus the optional dark band. */
-function blocks(css) {
-  const out = [];
-  for (const m of css.matchAll(/([^{}]+)\{([^{}]*--bg:[^{}]*)\}/g)) {
-    const vars = Object.fromEntries([...m[2].matchAll(/--([\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
-    // Classify by the last selector line only, so a comment before the block cannot change its kind.
-    const selector = m[1].trim().split("\n").pop().trim();
-    const kind = selector.includes("[data-band") ? "dark band" : selector.includes('[data-mode="dark"]') ? "dark pinned"
-      : selector.includes(':not([data-mode="light"])') ? "dark from the system" : "light";
-    out.push({ selector, kind, vars });
+/** One `light-dark()` declaration per color becomes two maps, one per mode. Anything else in the theme is a failure. */
+function parse(css) {
+  const light = {};
+  const dark = {};
+  const problems = [];
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/--([\w-]+):\s*([^;]+);/g)) {
+    const pair = m[2].trim().match(/^light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/);
+    if (pair) {
+      light[m[1]] = pair[1];
+      dark[m[1]] = pair[2];
+    } else problems.push(`--${m[1]} is not one light-dark() declaration`);
   }
-  return out;
+  return { modes: [{ selector: "light", vars: light }, { selector: "dark", vars: dark }], problems };
 }
 
 let failed = 0;
 for (const file of readdirSync(dir).filter((f) => f.endsWith(".css") && !f.startsWith("_"))) {
-  const found = blocks(readFileSync(join(dir, file), "utf8"));
-  console.log(`\n${file}: ${found.length} block(s)`);
-  const kinds = found.filter((b) => b.kind !== "dark band").map((b) => b.kind).sort().join(", ");
-  if (kinds !== "dark from the system, dark pinned, light") {
-    console.log(`  FAIL: expected 3 blocks (light, dark from the system, dark pinned), found: ${kinds || "none"}`);
+  const { modes, problems } = parse(readFileSync(join(dir, file), "utf8"));
+  console.log(`\n${file}`);
+  for (const p of problems) {
+    console.log(`  FAIL ${p}`);
     failed++;
   }
-  const system = found.find((b) => b.kind === "dark from the system");
-  const pinned = found.find((b) => b.kind === "dark pinned");
-  if (system && pinned) {
-    const keys = [...new Set([...Object.keys(system.vars), ...Object.keys(pinned.vars)])];
-    const diff = keys.filter((k) => system.vars[k]?.toLowerCase() !== pinned.vars[k]?.toLowerCase());
-    if (diff.length) {
-      console.log(`  FAIL: the two dark blocks differ in: ${diff.map((k) => `--${k}`).join(", ")}`);
-      failed++;
-    }
-  }
-  const band = found.find((b) => b.kind === "dark band");
-  if (band && pinned) {
-    const keys = [...new Set([...Object.keys(band.vars), ...Object.keys(pinned.vars)])];
-    const diff = keys.filter((k) => band.vars[k]?.toLowerCase() !== pinned.vars[k]?.toLowerCase());
-    if (diff.length) {
-      console.log(`  FAIL: the dark band block differs from the dark blocks in: ${diff.map((k) => `--${k}`).join(", ")}`);
-      failed++;
-    }
-  }
-  for (const { selector, kind, vars: v } of found) {
-    if (kind === "dark band") continue; // the same values as the dark blocks, checked there
+  for (const { selector, vars: v } of modes) {
     const missing = REQUIRED.filter((k) => !/^#[0-9a-f]{6}$/i.test(v[k] ?? ""));
     if (missing.length) {
       console.log(`  FAIL ${selector}: missing or not #rrggbb: ${missing.join(", ")}`);
       failed++;
       continue;
     }
-    const scrim = v.scrim ?? baseScrim;
-    if (!validScrim(scrim)) {
-      console.log(`  FAIL ${selector}: --scrim missing or not a translucent color (rgb(r g b / a) or #rrggbbaa, 0 < a < 1): ${scrim ?? "none"}`);
+    if (!validScrim(baseScrim)) {
+      console.log(`  FAIL ${selector}: --scrim in tokens.css is not a translucent color: ${baseScrim ?? "none"}`);
       failed++;
     }
     const checks = [];
@@ -120,9 +98,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".css") && !f.start
     for (const base of ["bg", "surface"]) {
       add(`text on ${base}`, v.text, v[base], 4.5);
       add(`text-muted on ${base}`, v["text-muted"], v[base], 4.5);
-      add(`accent (link) on ${base}`, v.accent, v[base], 4.5);
+      add(`accent (link and focus ring) on ${base}`, v.accent, v[base], 4.5);
       add(`border-strong on ${base}`, v["border-strong"], v[base], 3);
-      add(`focus on ${base}`, v.focus, v[base], 3);
       for (const t of ["accent", "success", "warning", "danger"]) add(`${t} in a 12% chip over ${base}`, v[t], tint(v[t], v[base]), 4.5);
       for (const t of ["success", "warning", "danger"]) add(`${t} (text) on ${base}`, v[t], v[base], 4.5);
     }

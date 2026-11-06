@@ -1,19 +1,16 @@
-// Whole-screen scenarios for the "sleek utility" style. React + Tailwind v4, tokens in ../tokens.css, building blocks in
-// ./examples.jsx and ../common/examples.jsx. Copy and adapt; do not import into an app.
+// Whole-screen scenarios to start from. React and Tailwind for layout; the look lives in ../components.css. Copy and adapt; do not import into an app.
 //   LiveStream  a technical frontend on a WebSocket to another service, showing live data from a program
 //   DevOps      delivery dashboard for a DevOps team
 //   Infra       capacity and health dashboard for an infrastructure team
 //   Market      stock exchange view with live quotes
 //   Rightsize   a decision over dense numbers: which node pools to retire, with a threshold, verdicts, a spend chart and a what-if plan
-// HTML first, script second: these are client-rendered demos for brevity. In an app, server-render the tables and stats and keep only
-// the live updates in a `work-area` with a <noscript> notice (see ./html-first.html).
-// Text rules: UI text (labels, headings, states, sentences) comes from the catalog; data (host names, tickers, commit
-// messages, log lines, people) is shown as it is. Technical text is mono. Numbers, times and money go through `format`.
+// These are client-rendered demos for brevity. In an app, server-render the tables and stats and keep only the live updates in a
+// `work-area` with a <noscript> notice (see ../pages/html-first.html).
+// UI text comes from the catalog; data (host names, tickers, commit messages, log lines, people) is shown as it is.
 import { useEffect, useMemo, useState } from "react";
-import { Chart, Chip, Compact, Counter, Delta, Description, Dot, Estimate, Field, Help, Label, Link, Mono, Meter, Output, Panel, Preferences, SegmentedLinks, Slider, Stat, Switch, Tab, Table, Tabs, Trend, Upload, cx, loadTone, useEnhanced } from "../common/examples.jsx";
+import { Button, CellBar, Chart, Chip, Compact, Connection, CopyButton, Counter, Delta, Description, Dot, Drawer, Empty, Estimate, Field, Freshness, Help, Label, LOAD_MARKS, Link, Meter, Mono, Notice, Output, Panel, Preferences, Release, SegmentedLinks, SideItem, Slider, Stat, Switch, Tab, Table, Tabs, Trend, Upload, VersionChip, Workbench, cx, loadTone, useEnhanced } from "../react/components.jsx";
 import { I18nProvider, useI18n } from "../i18n/react.jsx";
-import { AppShell, Button, Connection, CopyButton, Drawer, ErrorBlock, Empty, Freshness, NavItem, Notice, Release, VersionChip } from "./examples.jsx";
-import { createDemoSocket, createLiveSocket, isStale } from "./live-socket.js";
+import { createDemoSocket, createLiveSocket, isStale } from "../pages/live-socket.js";
 
 /** Re-renders every `ms`, so "how long ago" and staleness stay current without any data arriving. */
 function useNow(ms = 1000) {
@@ -33,22 +30,6 @@ function seeded(seed) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-/** Threshold ticks drawn on every load bar; they match the steps of `loadTone` (warning, then danger). */
-const LOAD_MARKS = [0.75, 0.9];
-
-/**
- * A proportion bar with its number beside it, for a table cell: the number is the data, the bar is a hint. Every bar in a table
- * has the same width (`w-16`), so bars in neighbouring rows and tables compare at a glance. `tone` defaults to the load tone.
- */
-function CellBar({ value, max = 1, label, tone = loadTone(value / max), marks = LOAD_MARKS, children }) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className="inline-block w-16 shrink-0"><Meter value={value} max={max} label={label} tone={tone} marks={marks} /></span>
-      {children}
-    </span>
-  );
 }
 
 /* ------------------------------------------------------------------ LiveStream */
@@ -131,7 +112,7 @@ export function LiveStream() {
   const version = (v) => t("version.label", { v }); // check-ignore: t-tagged the tagged string is embedded in rich() messages
 
   return (
-    <AppShell
+    <Workbench
       brand="telemetry"
       title={t("live.title")}
       actions={
@@ -150,9 +131,9 @@ export function LiveStream() {
       }
     >
       {state === "reconnecting" && !closed && (
-        <ErrorBlock level={2} title={t("live.error.title")} detail={ENDPOINT} onRetry={() => setAttempt((n) => n + 1)} onClose={() => setClosed(true)}>
+        <Notice failure level={2} title={t("live.error.title")} detail={ENDPOINT} onRetry={() => setAttempt((n) => n + 1)} onClose={() => setClosed(true)}>
           {rich("live.error.detail", { count: seconds })}
-        </ErrorBlock>
+        </Notice>
       )}
       {frame && frame.v !== SCHEMA_EXPECTED && <Notice>{rich("live.schemaMismatch", { remote: version(frame.v), local: version(SCHEMA_EXPECTED) })}</Notice>}
 
@@ -177,9 +158,9 @@ export function LiveStream() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Panel title={t("live.threads")} flush>
-          <div className={cx(stale && "opacity-(--opacity-stale)")}>
+          <div data-stale={stale || undefined} className={cx(stale && "faded")}>
             <Table
-              compact
+              tight
               columns={[
                 { key: "id", label: t("table.thread"), mono: true },
                 { key: "state", label: t("table.state") },
@@ -218,7 +199,7 @@ export function LiveStream() {
             <div className="p-3"><Empty>{t("live.log.empty")}</Empty></div>
           ) : (
             <Table
-              compact
+              tight
               rowKey="id"
               columns={[
                 { key: "time", label: t("table.time"), mono: true },
@@ -235,7 +216,7 @@ export function LiveStream() {
           )}
         </Panel>
       </div>
-    </AppShell>
+    </Workbench>
   );
 }
 
@@ -276,7 +257,7 @@ export function DevOps() {
     return () => clearTimeout(id);
   }, [retrying]);
   return (
-    <AppShell
+    <Workbench
       brand="deploys"
       title={t("devops.title")}
       actions={<Preferences />}
@@ -300,7 +281,7 @@ export function DevOps() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <Panel title={t("devops.pipelines")} flush>
           <Table
-            compact
+            tight
             columns={[
               { key: "repo", label: t("table.repository"), mono: true },
               { key: "branch", label: t("table.branch"), mono: true },
@@ -335,7 +316,7 @@ export function DevOps() {
         <div className="grid content-start gap-4">
           <Panel title={t("devops.environments")} flush>
             <Table
-              compact
+              tight
               columns={[
                 { key: "name", label: t("table.environment") },
                 { key: "version", label: t("table.version"), mono: true },
@@ -355,7 +336,7 @@ export function DevOps() {
           <Panel title={t("devops.reviews")} actions={<Chip>{rich("devops.reviewCount", { count: reviews.length })}</Chip>}>
             <div className="grid gap-0.5">
               {reviews.map((r) => (
-                <NavItem
+                <SideItem
                   key={r.id}
                   current={selected === r.id}
                   onClick={() => setSelected(r.id)}
@@ -367,7 +348,7 @@ export function DevOps() {
           </Panel>
         </div>
       </div>
-    </AppShell>
+    </Workbench>
   );
 }
 
@@ -393,7 +374,7 @@ function Load({ value, label, format }) {
 export function Infra() {
   const { t, rich, format } = useI18n();
   return (
-    <AppShell brand="fleet" title={t("infra.title")} actions={<Preferences />} status={<span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>}>
+    <Workbench brand="fleet" title={t("infra.title")} actions={<Preferences />} status={<span>{rich("infra.updated", { time: format.time(new Date("2026-11-01T13:05:12")) })}</span>}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("infra.stat.nodes")} value={rich("infra.nodesValue", { ready: 48, total: 52 })} />
         {/* A load figure takes its tone color once it crosses a threshold; the bar under it shares the tone. */}
@@ -410,7 +391,7 @@ export function Infra() {
 
       <Panel title={t("infra.clusters")} flush>
         <Table
-          compact
+          tight
           columns={[
             { key: "name", label: t("table.cluster"), mono: true },
             { key: "region", label: t("table.region"), mono: true },
@@ -434,7 +415,7 @@ export function Infra() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <Panel title={t("infra.hotNodes")} flush>
           <Table
-            compact
+            tight
             columns={[
               { key: "host", label: t("table.host"), mono: true },
               { key: "role", label: t("table.role"), mono: true },
@@ -453,16 +434,15 @@ export function Infra() {
           />
         </Panel>
 
-        {/* Notices are surface boxes: they sit in a bg well, never directly on the panel's own surface (same color, no edge). */}
-        <Panel title={t("infra.alerts")} flush>
-          <div className="grid gap-2 bg-bg p-3">
+                <Panel title={t("infra.alerts")} flush>
+          <div className="well grid gap-2">
             <Notice tone="danger">{rich("infra.alert.node", { host: "ip-10-0-9-3" })}</Notice>
             <Notice tone="warning">{rich("infra.alert.disk", { host: "ip-10-0-4-17", percent: format.percent(0.91, 0) })}</Notice>
             <Notice tone="warning">{rich("infra.alert.cert", { host: "api.internal", count: 9 })}</Notice>
           </div>
         </Panel>
       </div>
-    </AppShell>
+    </Workbench>
   );
 }
 
@@ -552,7 +532,7 @@ export function Market() {
     }));
 
   return (
-    <AppShell
+    <Workbench
       brand="ticker"
       title={t("market.title")}
       actions={
@@ -569,7 +549,7 @@ export function Market() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <Panel title={t("market.watchlist")} flush>
           <Table
-            compact
+            tight
             columns={[
               { key: "sym", label: t("table.symbol") },
               { key: "name", label: t("table.name") },
@@ -595,9 +575,8 @@ export function Market() {
           />
         </Panel>
 
-        <Panel title={<Mono>{sym}</Mono>} actions={<Delta direction={dir} label={t(`delta.${dir}`)}>{format.signedPercent(change / q.open)}</Delta>}>
-          {/* Stat tiles are surface boxes: they sit in a bg well, never directly on the panel's own surface (same color, no edge). */}
-          <div className="grid grid-cols-2 gap-3 bg-bg p-3">
+        <Panel flush title={<Mono>{sym}</Mono>} actions={<Delta direction={dir} label={t(`delta.${dir}`)}>{format.signedPercent(change / q.open)}</Delta>}>
+                    <div className="well grid grid-cols-2 gap-3">
             <Stat label={t("table.last")} value={usd(q.last)} />
             <Stat label={t("market.openPrice")} value={usd(q.open)} />
             <Stat label={t("table.volume")} value={format.compact(q.vol)} />
@@ -607,11 +586,11 @@ export function Market() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title={t("market.bids")} flush><Table compact columns={bookColumns(t("table.depth"))} rows={bookRows(bids)} /></Panel>
-        <Panel title={t("market.asks")} flush><Table compact columns={bookColumns(t("table.depth"))} rows={bookRows(asks)} /></Panel>
+        <Panel title={t("market.bids")} flush><Table tight columns={bookColumns(t("table.depth"))} rows={bookRows(bids)} /></Panel>
+        <Panel title={t("market.asks")} flush><Table tight columns={bookColumns(t("table.depth"))} rows={bookRows(asks)} /></Panel>
         <Panel title={t("market.tape")} flush>
           <Table
-            compact
+            tight
             columns={[
               { key: "time", label: t("table.time"), mono: true },
               { key: "price", label: t("table.price"), numeric: true },
@@ -629,7 +608,7 @@ export function Market() {
           />
         </Panel>
       </div>
-    </AppShell>
+    </Workbench>
   );
 }
 
@@ -742,19 +721,19 @@ export function Rightsize() {
   };
 
   return (
-    <AppShell {...shell}>
-      {/* A failed refresh keeps the last good values on screen at --opacity-stale, says so in the footer, and offers a retry here. */}
+    <Workbench {...shell}>
+      {/* A failed refresh keeps the last good values on screen, faded, says so in the footer, and offers a retry here. */}
       {failed && !closed && (
-        <ErrorBlock
+        <Notice failure
           title={t("rightsize.refresh.title")}
           detail={METRICS}
           onRetry={() => { setFailed(false); setLoadedAt(Date.now()); }}
           onClose={() => setClosed(true)}
         >
           {t("rightsize.refresh.detail")}
-        </ErrorBlock>
+        </Notice>
       )}
-      <div className={cx("grid gap-4", failed && "opacity-(--opacity-stale)")}>
+      <div className={cx("grid gap-4", failed && "faded")}>
         {view === "pools" && <PoolsView threshold={threshold} onThreshold={setThreshold} usd={usd} bill={bill} />}
         {view === "spend" && <SpendView usd={usd} />}
         {view === "plan" && <PlanView threshold={threshold} usd={usd} onBill={setBill} bill={bill} />}
@@ -766,7 +745,7 @@ export function Rightsize() {
         <Release lang="en" version="1.3.0" date={new Date("2026-09-30T12:00:00Z")} focus="a spend forecast, drawn as a dashed line." />
         <Release lang="en" version="1.2.0" date={new Date("2026-08-19T12:00:00Z")} focus="pools grouped by cluster, with a rollup you can read closed." />
       </Drawer>
-    </AppShell>
+    </Workbench>
   );
 }
 
@@ -797,21 +776,21 @@ function PoolsView({ threshold, onThreshold, usd, bill }) {
           label={<>{t("rightsize.stat.coverage")}<Help label={t("rightsize.stat.coverageHelp")}>{t("rightsize.stat.coverageText")}</Help></>}
           value={format.percent(trusted / allPools.length, 0)}
         >
-          <span className="text-small text-muted">{rich("rightsize.stat.coverageDetail", { ok: trusted, total: allPools.length, days: 14 })}</span>
+          <span className="stat__note">{rich("rightsize.stat.coverageDetail", { ok: trusted, total: allPools.length, days: 14 })}</span>
         </Stat>
         <Stat
           label={<>{t("rightsize.stat.concentration")}<Help label={t("rightsize.stat.concentrationHelp")}>{t("rightsize.stat.concentrationText")}</Help></>}
           value={format.percent(share, 0)}
           tone={share >= 0.5 ? "warning" : undefined}
         >
-          {largest && <Mono className="text-small text-muted">{largest.name}</Mono>}
+          {largest && <Mono className="stat__note">{largest.name}</Mono>}
         </Stat>
         {/* A tile with no value keeps its place and says what to do next. */}
         {bill ? (
           <Stat label={t("rightsize.stat.bill")} value={usd(bill.total)} />
         ) : (
           <Stat empty label={t("rightsize.stat.bill")} value={t("value.none")}>
-            <Link href="#plan" className="underline underline-offset-2">{t("rightsize.stat.billHint")}</Link>
+            <Link href="#plan" className="link">{t("rightsize.stat.billHint")}</Link>
           </Stat>
         )}
       </div>
@@ -850,7 +829,7 @@ function PoolsView({ threshold, onThreshold, usd, bill }) {
 
       <Panel title={t("rightsize.tab.pools")} flush>
         <Table
-          compact
+          tight
           caption={t(sort.direction === "ascending" ? "sort.ascending" : "sort.descending", { column: sortedName })}
           sort={{ key: sort.key, direction: sort.direction }}
           columns={[
@@ -885,7 +864,7 @@ function PoolsView({ threshold, onThreshold, usd, bill }) {
                       {/* The group row already names the cluster, so a narrow table drops the prefix. */}
                       <Mono><Compact full={p.name} short={p.short} /></Mono>
                       {/* The action column is hidden on a narrow table: the word moves here, so the verdict is never color alone. */}
-                      <Chip tone={tone} className="@lg:hidden">{word}</Chip>
+                      <Chip tone={tone} className="table__narrow-only">{word}</Chip>
                     </span>
                   ),
                   idle: format.percent(p.idle, 0),
@@ -991,7 +970,7 @@ function PlanView({ threshold, usd, onBill, bill }) {
 
       <Panel title={t("rightsize.plan.pools")} flush actions={<><span className="text-small text-muted">{t("rightsize.plan.budget")}</span><Counter used={nodes} max={DRAIN_BUDGET} /></>}>
         <Table
-          compact
+          tight
           columns={[
             { key: "on", label: t("rightsize.plan.include") },
             { key: "name", label: t("rightsize.col.pool"), mono: true },

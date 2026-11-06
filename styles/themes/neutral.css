@@ -1,119 +1,29 @@
 /*
- * Theme "neutral": the default. Neutral greys and an ink accent (near black in light, near white in dark).
- * Derived from the reference chat image (values estimated from the capture).
- * Applies when <html> has no `data-theme` or has data-theme="neutral".
- * Mode: without `data-mode` it follows the system; data-mode="light" | "dark" pins it.
- * Surfaces are three clearly separated steps (--bg, --surface, --surface-2): a band never blends into the content next to it.
- * --brand-haze is the gray of "hazy" and "://" in the wordmark: #d1d5db in dark; in light a darker gray that keeps 4.5:1 on
- * --bg and --surface-2 (#d1d5db would vanish there).
- * --series-1 to --series-6 color chart series (identity, not state): the hues avoid green, amber and red, which mean state here. The order
- * is fixed and validated (check.mjs): keep it, and never generate a seventh.
- * The two dark blocks are identical (check.mjs enforces it): one applies when the system is dark, the other when the user pins dark.
- * The data-band block repeats them too, so one element can stay dark while the page is light.
+ * Theme "neutral", the default: neutral greys and an ink accent (near black in light, near white in dark).
+ * Applies when the root has no `data-theme` or has data-theme="neutral". One light-dark() declaration per color, so mode and the
+ * dark band are only `color-scheme`. Roles and rules are in STYLES.md ("Color"); check.mjs validates contrast and the series.
+ * The series order is fixed: keep it, and never generate a seventh.
  */
-
-/* Light */
 :root:not([data-theme]),
 :root[data-theme="neutral"] {
-  --bg: #f1f1f1;
-  --surface: #ffffff;
-  --surface-2: #e6e6e6;
-  --border: #d4d4d4;
-  --border-strong: #858585;
-  --text: #111111;
-  --text-muted: #636363;
-  --accent: #111111;
-  --accent-hover: #3a3a3a;
-  --accent-contrast: #ffffff;
-  --success: #25683f;
-  --warning: #835a00;
-  --danger: #b3261e;
-  --focus: #111111;
-  --brand-haze: #5b6270;
-  --series-1: #2a78d6;
-  --series-2: #c23a86;
-  --series-3: #6f7d00;
-  --series-4: #6250d6;
-  --series-5: #c2570c;
-  --series-6: #008f8f;
-}
-
-/* Dark, from the system */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]):not([data-mode="light"]),
-  :root[data-theme="neutral"]:not([data-mode="light"]) {
-    --bg: #0b0b0b;
-    --surface: #181818;
-    --surface-2: #272727;
-    --border: #363636;
-    --border-strong: #7a7a7a;
-    --text: #ededed;
-    --text-muted: #a3a3a3;
-    --accent: #f5f5f5;
-    --accent-hover: #ffffff;
-    --accent-contrast: #111111;
-    --success: #6cc493;
-    --warning: #e0b24d;
-    --danger: #f0807a;
-    --focus: #f5f5f5;
-    --brand-haze: #d1d5db;
-    --series-1: #3987e5;
-    --series-2: #d95c9f;
-    --series-3: #8f9e12;
-    --series-4: #9085e9;
-    --series-5: #d9711f;
-    --series-6: #00a6a6;
-  }
-}
-
-/* Dark, pinned by the user */
-:root:not([data-theme])[data-mode="dark"],
-:root[data-theme="neutral"][data-mode="dark"] {
-  --bg: #0b0b0b;
-  --surface: #181818;
-  --surface-2: #272727;
-  --border: #363636;
-  --border-strong: #7a7a7a;
-  --text: #ededed;
-  --text-muted: #a3a3a3;
-  --accent: #f5f5f5;
-  --accent-hover: #ffffff;
-  --accent-contrast: #111111;
-  --success: #6cc493;
-  --warning: #e0b24d;
-  --danger: #f0807a;
-  --focus: #f5f5f5;
-  --brand-haze: #d1d5db;
-  --series-1: #3987e5;
-  --series-2: #d95c9f;
-  --series-3: #8f9e12;
-  --series-4: #9085e9;
-  --series-5: #d9711f;
-  --series-6: #00a6a6;
-}
-
-/* A dark band (data-band="dark", a header that stays dark in light mode): the dark values again, scoped to that element. */
-:root:not([data-theme]) [data-band="dark"],
-:root[data-theme="neutral"] [data-band="dark"] {
-  --bg: #0b0b0b;
-  --surface: #181818;
-  --surface-2: #272727;
-  --border: #363636;
-  --border-strong: #7a7a7a;
-  --text: #ededed;
-  --text-muted: #a3a3a3;
-  --accent: #f5f5f5;
-  --accent-hover: #ffffff;
-  --accent-contrast: #111111;
-  --success: #6cc493;
-  --warning: #e0b24d;
-  --danger: #f0807a;
-  --focus: #f5f5f5;
-  --brand-haze: #d1d5db;
-  --series-1: #3987e5;
-  --series-2: #d95c9f;
-  --series-3: #8f9e12;
-  --series-4: #9085e9;
-  --series-5: #d9711f;
-  --series-6: #00a6a6;
+  --bg: light-dark(#f1f1f1, #0b0b0b);
+  --surface: light-dark(#ffffff, #181818);
+  --surface-2: light-dark(#e6e6e6, #272727);
+  --border: light-dark(#d4d4d4, #363636);
+  --border-strong: light-dark(#858585, #7a7a7a);
+  --text: light-dark(#111111, #ededed);
+  --text-muted: light-dark(#636363, #a3a3a3);
+  --accent: light-dark(#111111, #f5f5f5);
+  --accent-hover: light-dark(#3a3a3a, #ffffff);
+  --accent-contrast: light-dark(#ffffff, #111111);
+  --success: light-dark(#25683f, #6cc493);
+  --warning: light-dark(#835a00, #e0b24d);
+  --danger: light-dark(#b3261e, #f0807a);
+  --brand-haze: light-dark(#5b6270, #d1d5db);
+  --series-1: light-dark(#2a78d6, #3987e5);
+  --series-2: light-dark(#c23a86, #d95c9f);
+  --series-3: light-dark(#6f7d00, #8f9e12);
+  --series-4: light-dark(#6250d6, #9085e9);
+  --series-5: light-dark(#c2570c, #d9711f);
+  --series-6: light-dark(#008f8f, #00a6a6);
 }

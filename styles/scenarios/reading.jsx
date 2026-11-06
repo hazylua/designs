@@ -1,13 +1,9 @@
-// Whole-screen scenario for the "sleek conversational" style. React + Tailwind v4, tokens in ../tokens.css, building blocks in
-// ./examples.jsx and ../common/examples.jsx. Copy and adapt; do not import into an app.
-//   ChatMeta  a chat whose stream also carries meta-information about the conversation itself: model, tool calls, branches,
-//             context use and cost. On a large screen the same facts sit in a details panel beside the conversation.
-// Text rules: UI text and meta lines come from the catalog; the conversation itself (what people and the model said) is
-// content, shown as it is. Technical text is mono (`<m>` in the catalog, `Mono` in content).
+// A chat whose stream also carries meta-information about the conversation itself: model, tool calls, branches, context use and cost.
+// On a large screen the same facts sit in an aside. React and Tailwind for layout; the look lives in ../components.css. Copy and adapt.
+// UI text and meta lines come from the catalog; what people and the model said is content, shown as it is.
 import { useState } from "react";
-import { Meter, Mono, Panel, Preferences, loadTone } from "../common/examples.jsx";
+import { AssistantMessage, Button, Composer, Ledger, LedgerCard, Meter, MetaMessage, Mono, Notice, Panel, Preferences, ReadingHeader, RunningTotal, UserMessage, loadTone } from "../react/components.jsx";
 import { I18nProvider, useI18n } from "../i18n/react.jsx";
-import { AssistantMessage, ChatHeader, Composer, ErrorNotice, LedgerCard, leader, MetaMessage, Notice, OutlineButton, SessionCounter, UserMessage } from "./examples.jsx";
 
 const CONTEXT = { used: 81920, max: 128000 };
 
@@ -23,17 +19,10 @@ function Details({ t, rich, format }) {
   ];
   return (
     <Panel title={t("chatmeta.details")}>
-      <dl className="m-0 grid gap-2 text-small">
-        {rows.map(([k, v], i) => (
-          <div key={i} className="flex items-end gap-2">
-            <dt className={`${leader} text-muted`}>{k}</dt>
-            <dd className="m-0">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <Ledger rows={rows} />
       <div className="mt-3 grid gap-1.5 border-t border-border pt-3">
         <Meter value={CONTEXT.used} max={CONTEXT.max} caption={t("chatmeta.context")} display={format.percent(ratio, 0)} tone={loadTone(ratio)} />
-        <p className="m-0 text-meta text-muted">{rich("chatmeta.contextUsed", { used: format.number(CONTEXT.used), max: format.number(CONTEXT.max) })}</p>
+        <p className="text-meta text-muted">{rich("chatmeta.contextUsed", { used: format.number(CONTEXT.used), max: format.number(CONTEXT.max) })}</p>
       </div>
     </Panel>
   );
@@ -48,9 +37,9 @@ export function ChatMeta() {
   const { t, rich, locale, format } = useI18n();
   const [error, setError] = useState(true);
   return (
-    <div className="mx-auto grid h-dvh max-w-[1040px] grid-cols-1 bg-bg text-fg lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-4 lg:p-4">
+    <div data-density="roomy" className="mx-auto grid h-dvh max-w-[1040px] grid-cols-1 bg-bg text-fg lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-4 lg:p-4">
       <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-surface lg:rounded-card lg:border lg:border-border">
-        <ChatHeader brand="chat" homeHref="/" title="Billing refactor" tag={locale.split("-")[0].toUpperCase()} menu={<Preferences />} />
+        <ReadingHeader brand="chat" homeHref="/" title="Billing refactor" tag={locale.split("-")[0].toUpperCase()} menu={<Preferences />} />
         <main className="min-h-0 overflow-y-auto px-4 py-4">
           <div role="log" aria-live="polite" className="grid auto-rows-max content-start gap-4">
             <MetaMessage>{rich("meta.model", { name: "aurora-2", time: format.time(new Date("2026-11-01T14:02:07")) })}</MetaMessage>
@@ -68,7 +57,7 @@ export function ChatMeta() {
                 [t("usage.output"), rich("usage.tokens", { count: 460 })],
               ]}
               total={[t("usage.total"), rich("usage.tokens", { count: 2280 })]}
-              action={<OutlineButton>{t("usage.details")}</OutlineButton>}
+              action={<Button>{t("usage.details")}</Button>}
             >
               {t("usage.note")}
             </LedgerCard>
@@ -76,11 +65,11 @@ export function ChatMeta() {
             <MetaMessage>{rich("meta.branched", { n: 4 })}</MetaMessage>
             <Notice>{rich("usage.limit", { count: 12 })}</Notice>
             {error && (
-              <ErrorNotice onRetry={() => setError(false)} onClose={() => setError(false)}>
+              <Notice failure onRetry={() => setError(false)} onClose={() => setError(false)}>
                 {t("chat.sendFailed")}
-              </ErrorNotice>
+              </Notice>
             )}
-            <SessionCounter>{rich("usage.session", { count: 8210 })}</SessionCounter>
+            <RunningTotal>{rich("usage.session", { count: 8210 })}</RunningTotal>
           </div>
         </main>
         <Composer action="/messages" placeholder={t("composer.placeholder")} footnote={t("composer.footnote")} sending={false} onSend={(_, done) => done()} />

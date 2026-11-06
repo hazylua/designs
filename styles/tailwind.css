@@ -1,0 +1,64 @@
+/*
+ * Maps the tokens to Tailwind 4's theme, and nothing else. Component looks live in components.css.
+ * Import order, without Preflight, so the base layer in components.css is the only reset:
+ *   @layer theme, base, components, utilities;
+ *   @import "tailwindcss/theme.css" layer(theme);
+ *   @import "tailwindcss/utilities.css" layer(utilities);
+ *   @import "<path>/tokens.css";
+ *   @import "<path>/components.css";
+ *   @import "<path>/tailwind.css";
+ * `inline` makes utilities read the variable at use, so they follow mode and density scopes.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
+  /* Aliases, because text-text reads badly: the one exception to "a token has one name". */
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent-fg: var(--accent-contrast);
+
+  --text-*: initial;
+  --text-meta: var(--type-meta);
+  --text-meta--line-height: var(--type-meta-lh);
+  --text-small: var(--type-small);
+  --text-small--line-height: var(--type-small-lh);
+  --text-body: var(--type-body);
+  --text-body--line-height: var(--type-body-lh);
+  --text-prose: var(--type-prose);
+  --text-prose--line-height: var(--type-prose-lh);
+  --text-title: var(--type-title);
+  --text-title--line-height: var(--type-title-lh);
+
+  --spacing: var(--space);
+
+  --radius-*: initial;
+  --radius-ctl: var(--radius-ctl);
+  --radius-card: var(--radius-card);
+  --radius-bubble: var(--radius-bubble);
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --shadow-edge: var(--shadow-edge);
+  --shadow-edge-up: var(--shadow-edge-up);
+  --shadow-pop: var(--shadow-pop);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --default-transition-duration: var(--duration-fast);
+
+  --breakpoint-*: initial;
+  --breakpoint-lg: 64rem;
+}

@@ -28,7 +28,7 @@ export function I18nProvider({ initialLocale = "en", children }) {
     const t = (key, values) => i18n.t(key, values);
     /**
      * Text with <b>…</b> rendered as <strong> and <m>…</m> (technical text) as a mono, left-to-right, isolated <span>:
-     * the same element and classes as `Mono` in common/examples.jsx, so the two always look alike.
+     * the same element and class as `Mono` in react/components.jsx, so the two always look alike.
      */
     const rich = (key, values) =>
       createElement(
@@ -37,7 +37,7 @@ export function I18nProvider({ initialLocale = "en", children }) {
         parseRich(t(key, values)).map((run, i) => {
           if (run.bold) return createElement("strong", { key: i }, run.text);
           if (run.mono)
-            return createElement("span", { key: i, dir: "ltr", className: "font-mono tabular-nums [unicode-bidi:isolate]" }, run.text);
+            return createElement("span", { key: i, dir: "ltr", className: "mono" }, run.text);
           return run.text;
         }),
       );

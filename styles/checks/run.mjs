@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { format, stylesRoot } from "./lib.mjs";
 import { check as i18n } from "./i18n.mjs";
 import { check as lint } from "./lint.mjs";
+import { check as parity } from "./parity.mjs";
 
 const root = stylesRoot(process.argv[2]);
 const results = [];
@@ -33,6 +34,7 @@ script("themes", "themes/check.mjs");
 script("version", "check-version.mjs");
 await module("i18n", i18n);
 await module("lint", lint);
+await module("parity", parity);
 
 for (const r of results) {
   console.log(`\n${r.ok ? "ok  " : "FAIL"} ${r.name}`);

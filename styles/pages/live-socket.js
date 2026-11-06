@@ -1,5 +1,5 @@
 // Live data over a WebSocket, framework-agnostic. No React, no DOM beyond the WebSocket constructor you pass in.
-// Two bindings use it: `useLiveSocket` in scenarios.jsx (React) and the module script in html-first.html (plain DOM). Everything
+// Two bindings use it: `useLiveSocket` in scenarios/workbench.jsx (React) and the module script in html-first.html (plain DOM). Everything
 // that decides what the screen shows (state, staleness, reconnect timing, a bad frame) lives here, so another framework only
 // rewrites the binding.
 //

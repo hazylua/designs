@@ -1,5 +1,5 @@
 // The icon set: plain path data, no framework. 24x24 viewBox; stroke icons use currentColor, 2px, round caps and joins;
-// `fill: true` icons are solid shapes. Render with `Icon` (common/examples.jsx, which marks the <svg> `data-slot="icon"`) or
+// `fill: true` icons are solid shapes. Render with `Icon` (react/components.jsx, which marks the <svg> `data-slot="icon"`) or
 // paste the path into any <svg>. Sizes: 10px beside small data, 16px in controls, 20px for primary glyphs; no other size.
 // Grid: every path is drawn on whole or half units of the 24 grid, inside a 2-unit keyline (x and y between 2 and 22), and
 // centered on 12,12 (newChat's pen overhangs its square by design), so the icons share one optical size at 16 and 20px and one vertical center with the text beside them.

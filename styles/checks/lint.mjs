@@ -7,9 +7,10 @@
 //   tone-name         tones are neutral | accent | success | warning | danger; glow is one of them or empty, never a boolean
 // Escape a justified exception on its line with `check-ignore: <rule> <reason>` in a comment.
 // Usage: node styles/checks/lint.mjs [styles-folder]
+import { TONES } from "../common/tones.js";
 import { cli, failure, ignores, lineIndex, read, scanJs, stripComments, stylesRoot, walk } from "./lib.mjs";
 
-export const TONES = ["neutral", "accent", "success", "warning", "danger"];
+export { TONES };
 
 // A class token after its variants (`md:`, `rtl:`, `hover:`…), an important mark and a negative sign are removed.
 const PHYSICAL_UTILITY = new RegExp(
