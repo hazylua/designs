@@ -10,6 +10,16 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [7.0.0] - 2026-11-06
+
+Containers get room to breathe again, after 6.0.0 removed the line height they were relying on.
+
+### Breaking
+
+- **Minimum padding.** Text in a container with a visible edge or fill sits at least 6 from its block edges and 8 from its inline edges. Do: raise the padding of your own containers below that.
+- **Visible changes.** The workbench footer's padding is 16 by 8. Table cells are 12 by 8, or 8 by 6 when tight. A message in a StatusArea is padded 12 by 6, so the area is about 33 tall for one line and 52 for two. A running total is padded 8 by 6. Do: re-check any layout that depends on these heights.
+- **An empty StatusArea's edge** is a solid `border` hairline, the same frame a work area has, instead of a dotted `border-strong` one. Do: update any copy of `.status-area` you keep.
+
 ## [6.0.0] - 2026-11-06
 
 Two axioms, which outrank every other rule: nothing shifts, and text outside paragraphs has no line height.

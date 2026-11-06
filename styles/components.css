@@ -850,7 +850,7 @@
     container: status-area / inline-size;
     min-inline-size: 0;
     max-inline-size: 36rem;
-    border: 1px dotted var(--border-strong);
+    border: 1px solid var(--border);
     border-radius: var(--radius-ctl);
     background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--text) 5%, transparent) 7px 8px);
     color: var(--text);
@@ -867,7 +867,7 @@
     flex: 1 1 0;
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
-    block-size: max(calc(var(--control-h) - 2px), calc(var(--status-lines) * 1lh + var(--space)));
+    block-size: calc(var(--status-lines) * 1lh + var(--space) * 3);
   }
   @container status-area (min-width: 32rem) {
     .status-area__slot {
@@ -883,7 +883,7 @@
     gap: calc(var(--space) * 2);
     min-inline-size: 0;
     margin: -1px;
-    padding-inline: calc(var(--space) * 2) var(--control-h);
+    padding-inline: calc(var(--space) * 3) var(--control-h);
     border: 1px solid var(--border);
     border-inline-start: var(--rail) solid var(--tone-rail);
     border-radius: var(--radius-ctl);
@@ -1193,13 +1193,13 @@
   }
   .table th,
   .table td {
-    padding-block: calc(var(--space) * 1.5);
+    padding-block: calc(var(--space) * 2);
     padding-inline: calc(var(--space) * 3);
     text-align: start;
   }
   .table[data-tight] th,
   .table[data-tight] td {
-    padding-block: var(--space);
+    padding-block: calc(var(--space) * 1.5);
     padding-inline: calc(var(--space) * 2);
   }
   .table thead th {
@@ -1443,7 +1443,7 @@
     z-index: 10;
     display: grid;
     gap: var(--space);
-    padding-block: var(--space);
+    padding-block: calc(var(--space) * 1.5);
     padding-inline: calc(var(--space) * 2);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-card);
@@ -1971,8 +1971,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space) calc(var(--space) * 4);
-    padding-block: var(--space);
+    gap: calc(var(--space) * 2) calc(var(--space) * 4);
+    padding-block: calc(var(--space) * 2);
     padding-inline: calc(var(--space) * 4);
     border-block-start: 1px solid var(--border);
     background: var(--surface);
@@ -2084,7 +2084,7 @@
     gap: calc(var(--space) * 2);
     inline-size: fit-content;
     margin-inline: auto;
-    padding-block: calc(var(--space) * 0.5);
+    padding-block: calc(var(--space) * 1.5);
     padding-inline: calc(var(--space) * 2);
     border-radius: var(--radius-ctl);
     background: var(--surface-2);
