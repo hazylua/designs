@@ -5,6 +5,7 @@
 //   bw-color          no white or black color utilities (bg-white, text-black, bg-white/70…): colors come from tokens
 //   hex-color         no hard-coded hex colors in .jsx
 //   tone-name         tones are neutral | accent | success | warning | danger; glow is one of them or empty, never a boolean
+//   scrollbar         nothing sets scrollbar-width or scrollbar-color: the one scrollbar in components.css is used everywhere
 // Escape a justified exception on its line with `check-ignore: <rule> <reason>` in a comment.
 // Usage: node styles/checks/lint.mjs [styles-folder]
 import { TONES } from "../common/tones.js";
@@ -36,6 +37,9 @@ const PHYSICAL_CSS = [
   /(?<![\w-])(?:left|right)\s*:(?!:)/g,
   /(?<![\w-])(?:text-align|float|clear)\s*:\s*(?:left|right)\b/g,
 ];
+// scrollbar-gutter is allowed: it reserves room and styles nothing.
+const SCROLLBAR_CSS = /(?<![\w-])scrollbar-(?:width|color)\s*:/g;
+const SCROLLBAR_STYLE_PROP = /\bscrollbar(?:Width|Color)\s*:/g;
 const PHYSICAL_STYLE_PROP = /\b(?:margin|padding|scrollMargin|scrollPadding|border)(?:Left|Right)\w*\s*:|\b(?:textAlign|float|clear)\s*:\s*["'](?:left|right)["']|[{,]\s*(?:left|right)\s*:/g;
 
 const classTokens = (value) => value.split(/\s+/).filter(Boolean);
@@ -67,6 +71,7 @@ export function check(root = stylesRoot()) {
             if (BW_COLOR.test(token)) report(s.start + m.index, "bw-color", `"${m[0]}" hard-codes white or black: use a theme token`);
           }
         }
+        for (const m of code.matchAll(SCROLLBAR_STYLE_PROP)) report(m.index, "scrollbar", `"${m[0].trim()}" styles a scrollbar: the one scrollbar in components.css is used everywhere`);
         for (const m of code.matchAll(PHYSICAL_STYLE_PROP)) report(m.index, "physical-css", `"${m[0].trim()}" is a physical style property: use the logical one (marginInlineStart, insetInlineEnd, textAlign: "start"…)`);
       }
       if (file.endsWith(".jsx")) {
@@ -83,6 +88,7 @@ export function check(root = stylesRoot()) {
         : [...clean.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => ({ start: m.index + m[0].indexOf(m[1]), text: m[1] }))
             .concat([...clean.matchAll(/\sstyle\s*=\s*(["'])([\s\S]*?)\1/gi)].map((m) => ({ start: m.index + m[0].indexOf(m[2]), text: m[2] })));
       for (const r of regions) {
+        for (const m of r.text.matchAll(SCROLLBAR_CSS)) report(r.start + m.index, "scrollbar", `"${m[0].trim()}" styles a scrollbar: the one scrollbar in components.css is used everywhere`);
         for (const re of PHYSICAL_CSS) for (const m of r.text.matchAll(re)) report(r.start + m.index, "physical-css", `"${m[0].trim()}" is physical: use the logical property (margin-inline-start, inset-inline-end, text-align: start, border-inline-start…)`);
       }
       if (kind === "html") {

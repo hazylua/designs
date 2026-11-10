@@ -10,6 +10,14 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [8.0.0] - 2026-11-09
+
+One scrollbar for every scrolling region.
+
+### Breaking
+
+- **One scrollbar, always.** `components.css` styles every scrollbar, the page included: no arrows, no visible track, a fully rounded thumb 6 wide in a 10 gutter, `border-strong`, `text-muted` under the pointer. Chromium drops it on any element that sets `scrollbar-width` or `scrollbar-color`. Do: remove your own scrollbar styles and every `scrollbar-width` and `scrollbar-color`; `npm test` now reports them.
+
 ## [7.0.0] - 2026-11-06
 
 Containers get room to breathe again, after 6.0.0 removed the line height they were relying on.

@@ -92,7 +92,7 @@ Line height applies to paragraphs only; everywhere else text has none (Axioms).
 
 - **Space** is one unit, `space`, of 4px, used at multiples 1, 2, 3, 4, 6 and 8. Multiples 0.5 and 1.5 are allowed only inside a component, never between components. Blocks sit 16 apart, sections 24.
 - **Padding.** Text in a container with a visible edge or fill sits at least 6 from its block edges and 8 from its inline edges, so nothing feels pressed against its frame. A chip and a control of fixed height center their text instead.
-- **Radius.** `radius-ctl` 4 for controls; `radius-card` for containers (4 compact, 8 roomy); `radius-bubble` 12 for speech. Full rounding only for chips, dots, rail bars and tiny round buttons, never for buttons, fields or cards.
+- **Radius.** `radius-ctl` 4 for controls; `radius-card` for containers (4 compact, 8 roomy); `radius-bubble` 12 for speech. Full rounding only for chips, dots, rail bars, scrollbar thumbs and tiny round buttons, never for buttons, fields or cards.
 - **Edges.** A solid hairline by default. Dotted for a container with no fill of its own, and for leaders. Controls are not containers: they keep a solid outline. Dashed appears only on a chart's projected line and a ledger's separator.
 - **Quiet borders.** A secondary control's border sits close to its background and strengthens on hover or focus. A text control's outline is always clearly visible.
 
@@ -153,6 +153,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 - **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Prefer the container cut for anything that appears in containers of varying width.
 - **Small:** a single column, critical information first, secondary behind disclosure, nothing silently removed. **Large:** use the space to compare, not to scale up a phone layout.
 - **Horizontal scroll** never reaches the page; a table or tab row scrolls inside itself.
+- **Scrollbar.** Every scrolling region uses the same one, the page included, and nothing styles its own. No arrows and no visible track: a fully rounded thumb 6 wide, centered in a 10 gutter, in `border-strong`, and `text-muted` under the pointer or while dragged. Where a platform allows only colors, it keeps its own thin bar in those colors. Touch platforms keep their overlay scrollbars, and forced colors keep the platform's.
 
 ### Language and direction
 
