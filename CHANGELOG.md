@@ -1,14 +1,74 @@
 # Changelog
 
-The design system in `/styles` follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated as `--ds-version` in [tokens.css](tokens.css). Every released version is a git tag (`v4.1.0`).
+The design system follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated in [tokens.json](tokens.json). Every released version is a git tag (`v12.0.0`); 9.0.0 to 11.0.0 were released in the design-system artifact only and have no tag, and their text is in 12.0.0.
 
 - **MAJOR**: something an app must change to keep working or looking right (a rename, a removed token, component or theme, a changed value such as a radius, a rule that now forbids what an app did).
 - **MINOR**: something new that changes nothing existing (a component, a token, an option, a rule that only adds).
 - **PATCH**: a fix or a documentation change that needs nothing from apps.
 
-How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root ([AGENTS.md](../AGENTS.md), "Versioning"). To update, read every entry **newer than that version**, apply each item under **Breaking** (each one says what to do), take what you want from **Added**, then write the new version into the file. `node styles/check-version.mjs <app-folder>` prints exactly those entries.
+How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root ([AGENTS.md](AGENTS.md), "Versioning"). To update, read every entry **newer than that version**, apply each item under **Breaking** (each one says what to do), take what you want from **Added**, then write the new version into the file. `node tools/check.mjs <app-folder>` prints exactly those entries.
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
+
+## [12.0.0] - 2026-11-16
+
+The workspace holds only the definition: the specification in markdown and the tokens in JSON, in the W3C Design Tokens format. Nothing depends on a framework or a language.
+
+### Breaking
+
+- **Tokens are JSON.** `tokens.css` and `themes/neutral.css` are now [tokens.json](tokens.json), [tokens/](tokens) (`light.json`, `dark.json`, `compact.json`, `roomy.json`) and [tokens.resolver.json](tokens.resolver.json), in the Design Tokens format 2025.10. Names are unchanged, so `bg` is still `--bg` in CSS. Do: generate your platform's tokens from these files with any tool that reads the format, or read the JSON, and stop importing `styles/tokens.css`.
+- **No reference implementation here.** `components.css`, `tailwind.css`, the React wrappers, the scenarios, the reference pages, the i18n reference and the plain modules (`chart.js`, `icons.js`, `status-area.js`, `tones.js`) are removed. The specification is the only definition of each component's look and behavior. Do: keep your own implementation in your app; to start from the old one, copy it from the tag `v8.0.0` (`git show v8.0.0:styles/components.css`), and apply 9.0.0 to 11.0.0 to it from `STYLES.md`.
+- **Density tokens without CSS mechanics.** `rail-edge-mix` is gone. `rail-edge` is the width of a rail drawn as the inline-start edge, 3 at compact and 0 at roomy, where `rail-bar` (3) draws it as an inset bar. Do: draw the roomy rail's edge as the plain hairline, and the bar when `rail-bar` is above zero.
+- **Files moved.** `STYLES.md`, `CHANGELOG.md`, `VERSION`, the tokens and `brand/` are at the root. `styles/README.md` and `DIFFERENCES.md` are removed; the root [README.md](README.md) says how the files fit together. The check is `node tools/check.mjs`, with no `package.json`. Do: update links and scripts that pointed into `styles/`.
+- **AGENTS.md names no technology.** It no longer chooses React, Tailwind, i18next or a chart module for apps. Do: keep an app's existing choices, recorded in the app.
+
+### Added
+
+- `brand-lua-fallback`, the deep purple `STYLES.md` names for "lua" outside an app, is a token.
+- `STYLES.md` says what "no line height" means where a platform's line box collapses at zero.
+
+### Removed
+
+- `/charts`, which was out of scope and did not follow the system.
+- The working notes of the 5.0.0 consolidation, which were never committed.
+
+## [11.0.0] - 2026-11-12
+
+Dotted edges and leaders become round dots, slightly heavier, so they never read as dashed.
+
+### Breaking
+
+- **Round dots.** Every dotted edge (`.upload`, `.ledger-card`, `.output`) is drawn as round dots 1.5 across and 4 apart in `border-strong`, following the corner radius. The element keeps a 1px transparent border, and the dots are a masked `::before`. The platform's `dotted` border style is no longer used. Do: replace any `border-style: dotted` of your own with the same treatment, and don't use `::before` on these three components.
+- **Leaders sit in the middle.** A ledger leader is centered on the label's text box (`align-items: center`), not on the baseline, and drawn with the same dots. Do: re-check any copy of `.ledger__label` you keep.
+- **Output scrolls inside.** `.output` holds a `.output__text` that scrolls and takes focus, so the dotted frame stays put while you scroll. Do: in plain HTML, wrap the output's text in `<span class="output__text" tabindex="0">` and drop `tabindex` from `<output>`.
+- **Ledger card clips nothing.** `.ledger-card` drops `overflow: hidden`; its rail rounds its own top corners. Do: if you relied on the card clipping its content, clip it yourself.
+
+## [10.1.0] - 2026-11-12
+
+A slider thumb with a truly transparent ring.
+
+### Changed
+
+- **Slider thumb ring.** Once script runs, the `Slider` wrapper sets `data-live` and `--value` (0 to 1) on `.slider`. The thumb's 2px ring turns transparent, and the track, drawn on `.slider::before`, is masked away for the thumb's width, so the ring shows the real background (a hatch, a band, a tint) instead of a `surface` stand-in. Without script the ring stays `surface`. Plain HTML can opt in by setting both attributes and updating `--value` on `input`.
+
+## [10.0.0] - 2026-11-12
+
+A tight glow, and hatching in the color it crosses.
+
+### Breaking
+
+- **Glow hugs its edge.** A 1px ring at 50% plus a 2px blur spread 1px at 30% (was a 14px blur); breathing peaks at a 1px ring at 70% and a 3px blur spread 2px at 40% (was 20px). No glow reaches further than 4px. Do: remove any wide glow or blurred halo of your own, and re-check elements that relied on the old haze to stand out.
+- **Meter stripes are a shade of the fill.** The hatch on `.meter__fill` is its tone mixed 32% toward `surface`, instead of `accent-contrast` at 22%: paler in light mode, deeper in dark. Do: drop any override of the meter's stripe color.
+- **Work area hatch is a shade of `bg`.** `bg` mixed 12% toward `text`, opaque, instead of `currentColor` at 9%. Do: if you set `color` on a `.work-area` to tint its hatch, remove it.
+
+## [9.0.0] - 2026-11-12
+
+The minimum padding now covers every mark, not just text.
+
+### Breaking
+
+- **Nothing runs tangent to a frame.** The minimum padding (6 on the block axis, 8 inline) applies to icons, glyphs, chevrons and close marks as well as text, and two marks side by side in one frame keep 8 between them. Do: check your own containers and controls for icons or marks closer than that to their edge, and raise the padding.
+- **Select draws its own chevron.** `select.input` sets `appearance: none` and paints an 8-wide chevron in `text-muted` (`text` on hover), 8 from the inline-end edge, with 24 of end padding so the value truncates 8 before it. It mirrors under RTL and falls back to the platform arrow under forced colors. The platform's list is unchanged. Do: remove any arrow or end padding you added to selects yourself.
 
 ## [8.0.0] - 2026-11-09
 

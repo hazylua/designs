@@ -1,0 +1,42 @@
+{
+  "$description": "The compact density: tools; the default. tokens.resolver.json applies it over tokens.json.",
+  "type-base": {
+    "$type": "dimension",
+    "$value": "{type-body}",
+    "$description": "Body text size at this density."
+  },
+  "type-base-lh": {
+    "$type": "number",
+    "$value": "{type-body-lh}",
+    "$description": "Body paragraph line height at this density."
+  },
+  "radius-card": {
+    "$type": "dimension",
+    "$value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "$description": "Containers."
+  },
+  "rail-edge": {
+    "$type": "dimension",
+    "$value": "{rail}",
+    "$description": "Width of a toned rail drawn as the inline-start edge. Zero where the rail is an inset bar instead."
+  },
+  "rail-bar": {
+    "$type": "dimension",
+    "$value": {
+      "value": 0,
+      "unit": "px"
+    },
+    "$description": "Width of a toned rail drawn as a rounded inset bar, because a side border on a large radius becomes a crescent. Zero where the rail is the edge."
+  },
+  "notice-start": {
+    "$type": "dimension",
+    "$value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "$description": "Inline-start padding of a Notice, which makes room for an inset bar."
+  }
+}

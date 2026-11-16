@@ -1,0 +1,291 @@
+{
+  "$description": "The light mode of the neutral theme: every color, one value each. tokens.resolver.json applies it over tokens.json.",
+  "bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9451,
+        0.9451,
+        0.9451
+      ],
+      "hex": "#f1f1f1"
+    },
+    "$description": "Ground: what the page rests on."
+  },
+  "surface": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "$description": "Sheet: where content is read."
+  },
+  "surface-2": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.902,
+        0.902,
+        0.902
+      ],
+      "hex": "#e6e6e6"
+    },
+    "$description": "Fill within a sheet: title bands, hover, tracks, neutral chips."
+  },
+  "border": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8314,
+        0.8314,
+        0.8314
+      ],
+      "hex": "#d4d4d4"
+    },
+    "$description": "Hairline that separates."
+  },
+  "border-strong": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5216,
+        0.5216,
+        0.5216
+      ],
+      "hex": "#858585"
+    },
+    "$description": "Control outlines, dotted edges, the scrollbar thumb."
+  },
+  "text": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0667,
+        0.0667,
+        0.0667
+      ],
+      "hex": "#111111"
+    },
+    "$description": "Main text."
+  },
+  "text-muted": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3882,
+        0.3882,
+        0.3882
+      ],
+      "hex": "#636363"
+    },
+    "$description": "Secondary text; nothing lighter exists."
+  },
+  "accent": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0667,
+        0.0667,
+        0.0667
+      ],
+      "hex": "#111111"
+    },
+    "$description": "Link, selection, progress, primary action, focus ring."
+  },
+  "accent-hover": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.2275,
+        0.2275,
+        0.2275
+      ],
+      "hex": "#3a3a3a"
+    },
+    "$description": "Accent under the pointer."
+  },
+  "accent-contrast": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "$description": "Text and marks on accent."
+  },
+  "success": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1451,
+        0.4078,
+        0.2471
+      ],
+      "hex": "#25683f"
+    },
+    "$description": "Good."
+  },
+  "warning": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5137,
+        0.3529,
+        0
+      ],
+      "hex": "#835a00"
+    },
+    "$description": "Needs attention."
+  },
+  "danger": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.702,
+        0.149,
+        0.1176
+      ],
+      "hex": "#b3261e"
+    },
+    "$description": "Bad; destructive."
+  },
+  "brand-haze": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3569,
+        0.3843,
+        0.4392
+      ],
+      "hex": "#5b6270"
+    },
+    "$description": "\"hazy\" and \"://\" in the wordmark."
+  },
+  "series-1": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1647,
+        0.4706,
+        0.8392
+      ],
+      "hex": "#2a78d6"
+    },
+    "$description": "Chart identity 1 of 6, in this fixed order. Identity, never state."
+  },
+  "series-2": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7608,
+        0.2275,
+        0.5255
+      ],
+      "hex": "#c23a86"
+    },
+    "$description": "Chart identity 2 of 6, in this fixed order. Identity, never state."
+  },
+  "series-3": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4353,
+        0.4902,
+        0
+      ],
+      "hex": "#6f7d00"
+    },
+    "$description": "Chart identity 3 of 6, in this fixed order. Identity, never state."
+  },
+  "series-4": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3843,
+        0.3137,
+        0.8392
+      ],
+      "hex": "#6250d6"
+    },
+    "$description": "Chart identity 4 of 6, in this fixed order. Identity, never state."
+  },
+  "series-5": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7608,
+        0.3412,
+        0.0471
+      ],
+      "hex": "#c2570c"
+    },
+    "$description": "Chart identity 5 of 6, in this fixed order. Identity, never state."
+  },
+  "series-6": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0.5608,
+        0.5608
+      ],
+      "hex": "#008f8f"
+    },
+    "$description": "Chart identity 6 of 6, in this fixed order. Identity, never state."
+  },
+  "edge-color": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.1,
+      "hex": "#000000"
+    },
+    "$description": "The color of shadow-edge and shadow-edge-up. A dark band on a light page keeps the light value."
+  },
+  "pop-color": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.16,
+      "hex": "#000000"
+    },
+    "$description": "The color of shadow-pop, under a floating layer."
+  }
+}

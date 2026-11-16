@@ -1,32 +1,10 @@
-# Dependencies and build output
-node_modules/
-dist/
-build/
-coverage/
-
-# Tool caches
-.vite/
-.vite-temp/
-*.tsbuildinfo
-
-# Logs
-*.log
-npm-debug.log*
-
-# Environment and secrets
-.env
-.env.*
-!.env.example
-
-# Claude Code: keep shared config (.claude/launch.json), ignore per-user state
-.claude/settings.local.json
-.claude/worktrees/
-
 # OS and editor files
 .DS_Store
 Thumbs.db
 Desktop.ini
 .idea/
-.vscode/*
-!.vscode/extensions.json
+.vscode/
 *.swp
+
+# Claude Code per-user state
+.claude/
