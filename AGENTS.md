@@ -5,7 +5,8 @@ How to work in this repository and how apps adopt a design system from it. The r
 ## This repository
 
 - **It holds only definitions: markdown and design tokens in JSON.** No framework code, no stylesheets, no build. An implementation belongs to the app or library that uses a system.
-- **A design system is one folder in `systems/`, complete in itself:** its `STYLES.md`, `README.md`, `CHANGELOG.md`, `VERSION`, tokens, assets and check. Nothing in one system's folder depends on another's. The root holds only what every system shares: this file and the collection's `README.md`, which gains a row when a system is added.
+- **A design system is one folder in `systems/`, complete in itself:** its `STYLES.md`, `README.md`, `CHANGELOG.md`, `VERSION`, tokens, assets and check. Nothing in one system's folder depends on another's. The root holds only what every system shares: this file, the collection's `README.md`, which gains a row when a system is added, and `tools/`.
+- **Tooling reads the definitions; a definition never depends on tooling.** `node tools/preview.mjs` builds a page per system in `preview/`, from what the system's check prints with `--json`. The page is a view of the definition, not an implementation of it, and is not committed.
 - **Before changing a system, read its `STYLES.md` in full, then its `README.md`.** Do not assume they were loaded automatically.
 - If something is not specified, do not invent it: raise it, and record the decision in the system's `STYLES.md`.
 - A value lives in one place. A role several places share is a token, named as `STYLES.md` names it; a component's own measurement stays in `STYLES.md`. When a token changes, change `STYLES.md` where it states the value, in the same change.

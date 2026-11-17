@@ -11,5 +11,6 @@ hazylua's design systems, each kept as plain text so any platform can use it: th
 ## Layout
 
 - **A design system is one folder in [systems/](systems), complete in itself:** its specification (`STYLES.md`), its tokens, its changelog and version, its assets and its check. Start at the folder's `README.md`. Nothing in one system's folder depends on another's.
-- **The root holds only what every system shares:** this file, and [AGENTS.md](AGENTS.md), the rules for working here and for adopting a system in an app.
+- **The root holds only what every system shares:** this file, [AGENTS.md](AGENTS.md), the rules for working here and for adopting a system in an app, and [tools/](tools), tooling that is not part of any definition.
+- **To see a system, run `node tools/preview.mjs`.** It builds one page per system, `preview/<system>/index.html`, that draws the tokens in each mode and density, the contrast pairs the check measures, and the specification. The page is built from the definition, so it is not committed.
 - **A release is a git tag of the version alone:** `v12.0.1`. Every tag so far is Self's, the only system; up to `v12.0.0` its files were at the root.

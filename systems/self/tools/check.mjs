@@ -4,6 +4,8 @@
 //
 //   node systems/self/tools/check.mjs                 checks everything below and exits 1 if anything fails
 //   node systems/self/tools/check.mjs <app-folder>    also reads <app-folder>/DESIGN_SYSTEM_VERSION and prints every CHANGELOG entry newer than it
+//   node systems/self/tools/check.mjs --json          prints the resolved tokens, the contrast pairs and the results as JSON, which
+//                                                     tools/preview.mjs at the repository's root draws as a page
 //
 //   tokens     tokens.resolver.json and every file it names: W3C Design Tokens format 2025.10, each value the right shape for its
 //              $type, every alias resolving in every mode and density, and the mode and density files declaring the same tokens
@@ -147,7 +149,7 @@ for (const combo of combos) {
       else if (c.$type !== "color") fail(`${label}: ${name}'s color points to ${v.color}, which is not a color`);
     }
   }
-  resolved[label] = { combo, tokens: out };
+  resolved[label] = { combo, tokens: out, defs: merged };
 }
 
 /* ---------------------------------------------------------------- contrast */
@@ -182,6 +184,7 @@ const distance = (a, b, kind) => {
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
 const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
+const contrast = {}; // per mode, every pair with its two colors, for --json
 const modesSeen = new Set();
 for (const { combo, tokens } of Object.values(resolved)) {
   const mode = combo.mode ?? "default";
@@ -196,7 +199,7 @@ for (const { combo, tokens } of Object.values(resolved)) {
   const scrim = tokens.scrim;
   if (!(scrim?.alpha > 0 && scrim.alpha < 1)) fail(`${mode}: scrim must be translucent`);
   const pairs = [];
-  const add = (name, fg, bg, min) => pairs.push({ name, r: ratio(fg, bg), min });
+  const add = (name, fg, bg, min) => pairs.push({ name, fg, bg, r: ratio(fg, bg), min });
   for (const base of ["bg", "surface"]) {
     add(`text on ${base}`, v.text, v[base], 4.5);
     add(`text-muted on ${base}`, v["text-muted"], v[base], 4.5);
@@ -230,6 +233,7 @@ for (const { combo, tokens } of Object.values(resolved)) {
     if (distance(a, b) < 15) fail(`${mode}: ${SERIES[i]} and ${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 15)`);
   }
   current.ok = (current.ok ?? 0) + pairs.length;
+  contrast[mode] = pairs;
 }
 
 /* ---------------------------------------------------------------- parity */
@@ -315,7 +319,9 @@ for (const e of entries) for (const s of sections(e.body).filter(isBreaking)) {
     if (!/\bDo:/.test(item)) fail(`CHANGELOG ${e.version}: a Breaking item does not say what to do ("Do: …"): ${item.replace(/\s+/g, " ").slice(0, 80)}`);
   }
 }
-const app = process.argv[2];
+const args = process.argv.slice(2);
+const asJson = args.includes("--json");
+const app = asJson ? undefined : args.find((a) => !a.startsWith("--"));
 if (!app) {
   try {
     const tag = `v${version}`;
@@ -327,41 +333,56 @@ if (!app) {
 }
 
 /* ---------------------------------------------------------------- report */
-let failed = 0;
-for (const r of results) {
-  console.log(`${r.fails.length ? "FAIL" : "ok  "} ${r.name}`);
-  for (const f of r.fails) console.log(`  FAIL ${f}`);
-  for (const w of r.warns) console.log(`  WARN ${w}`);
-  failed += r.fails.length;
-}
-console.log(failed ? `\n${failed} problem(s).` : `\nAll checks passed: ${Object.keys(resolved).length} mode and density combinations, design system ${version}.`);
+if (asJson) {
+  const tokensOut = ({ tokens, defs }) => Object.fromEntries(Object.entries(tokens).map(([name, value]) => [name, { type: defs[name].$type, description: defs[name].$description, value }]));
+  const out = {
+    name: resolver.name,
+    description: resolver.description,
+    version,
+    modifiers: Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, { description: m.description, default: m.default, contexts: Object.keys(m.contexts ?? {}) }])),
+    combinations: Object.values(resolved).map((r) => ({ combo: r.combo, tokens: tokensOut(r) })),
+    contrast,
+    results,
+  };
+  process.stdout.write(JSON.stringify(out) + "\n");
+  process.exitCode = results.some((r) => r.fails.length) ? 1 : 0;
+} else {
+  let failed = 0;
+  for (const r of results) {
+    console.log(`${r.fails.length ? "FAIL" : "ok  "} ${r.name}`);
+    for (const f of r.fails) console.log(`  FAIL ${f}`);
+    for (const w of r.warns) console.log(`  WARN ${w}`);
+    failed += r.fails.length;
+  }
+  console.log(failed ? `\n${failed} problem(s).` : `\nAll checks passed: ${Object.keys(resolved).length} mode and density combinations, design system ${version}.`);
 
-/* ---------------------------------------------------------------- an app's update */
-if (app) {
-  const file = join(resolve(app), "DESIGN_SYSTEM_VERSION");
-  if (!existsSync(file)) {
-    console.log(`\nNO RECORD ${file} does not exist. Audit the app against the current design system, then create the file containing: ${version}`);
-    process.exit(2);
-  }
-  const recorded = readFileSync(file, "utf8").split(/\r?\n/).map((l) => l.trim()).find((l) => l && !l.startsWith("#"));
-  if (!SEMVER.test(recorded ?? "")) {
-    console.log(`\nFAIL ${file} must hold one MAJOR.MINOR.PATCH line, found "${recorded}"`);
-    process.exit(1);
-  }
-  if (cmp(recorded, version) === 0) console.log(`\nThe app follows ${recorded}, the current version.`);
-  else if (cmp(recorded, version) > 0) {
-    console.log(`\nFAIL the app records ${recorded}, newer than this design system (${version}).`);
-    failed++;
-  } else {
-    const newer = entries.filter((e) => cmp(e.version, recorded) > 0).sort((a, b) => cmp(a.version, b.version));
-    console.log(`\nThe app follows ${recorded}; the design system is ${version}. Entries to apply, oldest first, Breaking first in each:`);
-    for (const e of newer) {
-      const [preamble, ...rest] = sections(e.body);
-      const ordered = [preamble, ...rest.filter(isBreaking), ...rest.filter((s) => !isBreaking(s))].filter((s) => s.heading || s.text);
-      console.log(`\n## ${e.version} (${e.date})\n${ordered.map((s) => (s.heading ? `### ${s.heading}\n\n${s.text}` : s.text)).join("\n\n")}`);
+  /* ---------------------------------------------------------------- an app's update */
+  if (app) {
+    const file = join(resolve(app), "DESIGN_SYSTEM_VERSION");
+    if (!existsSync(file)) {
+      console.log(`\nNO RECORD ${file} does not exist. Audit the app against the current design system, then create the file containing: ${version}`);
+      process.exit(2);
     }
-    console.log(`\nWhen every Breaking item is applied, write ${version} into ${file}.`);
-    failed++;
+    const recorded = readFileSync(file, "utf8").split(/\r?\n/).map((l) => l.trim()).find((l) => l && !l.startsWith("#"));
+    if (!SEMVER.test(recorded ?? "")) {
+      console.log(`\nFAIL ${file} must hold one MAJOR.MINOR.PATCH line, found "${recorded}"`);
+      process.exit(1);
+    }
+    if (cmp(recorded, version) === 0) console.log(`\nThe app follows ${recorded}, the current version.`);
+    else if (cmp(recorded, version) > 0) {
+      console.log(`\nFAIL the app records ${recorded}, newer than this design system (${version}).`);
+      failed++;
+    } else {
+      const newer = entries.filter((e) => cmp(e.version, recorded) > 0).sort((a, b) => cmp(a.version, b.version));
+      console.log(`\nThe app follows ${recorded}; the design system is ${version}. Entries to apply, oldest first, Breaking first in each:`);
+      for (const e of newer) {
+        const [preamble, ...rest] = sections(e.body);
+        const ordered = [preamble, ...rest.filter(isBreaking), ...rest.filter((s) => !isBreaking(s))].filter((s) => s.heading || s.text);
+        console.log(`\n## ${e.version} (${e.date})\n${ordered.map((s) => (s.heading ? `### ${s.heading}\n\n${s.text}` : s.text)).join("\n\n")}`);
+      }
+      console.log(`\nWhen every Breaking item is applied, write ${version} into ${file}.`);
+      failed++;
+    }
   }
+  process.exit(failed ? 1 : 0);
 }
-process.exit(failed ? 1 : 0);

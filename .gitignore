@@ -6,5 +6,8 @@ Desktop.ini
 .vscode/
 *.swp
 
+# Built by tools/preview.mjs
+preview/
+
 # Claude Code per-user state
 .claude/
