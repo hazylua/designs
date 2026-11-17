@@ -1,6 +1,6 @@
 # Self
 
-hazylua's design system for their own tools, one of the systems in the `designs` repository ([its README](../README.md)), kept as plain text so any platform can use it: the rules in markdown, the values in JSON. Nothing here depends on a framework or a programming language.
+hazylua's design system for their own tools, one of the systems in the `designs` repository ([its README](../../README.md)), kept as plain text so any platform can use it: the rules in markdown, the values in JSON. Nothing here depends on a framework or a programming language.
 
 ## Files
 
@@ -12,8 +12,8 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [tokens.resolver.json](tokens.resolver.json) | How those files combine, in the [Design Tokens resolver format](https://www.designtokens.org/tr/2025.10/resolver/) |
 | [brand/](brand) | The wordmark as an SVG, and notes on using it |
 | [CHANGELOG.md](CHANGELOG.md), [VERSION](VERSION) | What changed in each release, and the current version |
-| [../AGENTS.md](../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
-| [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node self/tools/check.mjs`. Tooling, not part of the definition |
+| [../../AGENTS.md](../../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
+| [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
 
 ## Tokens
 
@@ -28,8 +28,8 @@ A token's name is the name `STYLES.md` uses: `bg`, `surface-2`, `type-meta`, `ra
 
 ## Implementations
 
-An implementation lives in the app or library that uses the system, translates `STYLES.md` and these tokens, and may not change them. The reference implementation in CSS, React and plain HTML that this repository held up to version 8.0.0 is still in its history, from before the files were in `self/`: `git show v8.0.0:styles/components.css`, or `git switch --detach v8.0.0`.
+An implementation lives in the app or library that uses the system, translates `STYLES.md` and these tokens, and may not change them. The reference implementation in CSS, React and plain HTML that this repository held up to version 8.0.0 is still in its history, from before the files were in `systems/self/`: `git show v8.0.0:styles/components.css`, or `git switch --detach v8.0.0`.
 
 ## Checking
 
-`node self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, that the values `STYLES.md` states equal the tokens, and that the version agrees everywhere. With an app's folder, `node self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows.
+`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, that the values `STYLES.md` states equal the tokens, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows.

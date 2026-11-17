@@ -2,18 +2,18 @@
 //
 // It checks the system in the folder it sits in, wherever it is run from.
 //
-//   node self/tools/check.mjs                 checks everything below and exits 1 if anything fails
-//   node self/tools/check.mjs <app-folder>    also reads <app-folder>/DESIGN_SYSTEM_VERSION and prints every CHANGELOG entry newer than it
+//   node systems/self/tools/check.mjs                 checks everything below and exits 1 if anything fails
+//   node systems/self/tools/check.mjs <app-folder>    also reads <app-folder>/DESIGN_SYSTEM_VERSION and prints every CHANGELOG entry newer than it
 //
 //   tokens     tokens.resolver.json and every file it names: W3C Design Tokens format 2025.10, each value the right shape for its
 //              $type, every alias resolving in every mode and density, and the mode and density files declaring the same tokens
 //   contrast   the contrast pairs and series separation STYLES.md asks for, in each mode
 //   parity     the values STYLES.md states (color table, type table, named sizes) equal the tokens; no bare type size in Components
 //   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
-//              warns when the release tag, <folder>/v<version>, does not exist yet
+//              warns when the release tag, v<version>, does not exist yet
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -318,8 +318,7 @@ for (const e of entries) for (const s of sections(e.body).filter(isBreaking)) {
 const app = process.argv[2];
 if (!app) {
   try {
-    // The repository holds more than one system, so a release tag carries the system's folder: self/v13.0.0.
-    const tag = `${basename(root)}/v${version}`;
+    const tag = `v${version}`;
     const tags = execFileSync("git", ["tag", "--list", tag], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
     if (!tags.split(/\r?\n/).includes(tag)) warn(`git tag ${tag} does not exist yet: tag the release commit`);
   } catch {

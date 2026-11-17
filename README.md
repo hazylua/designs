@@ -6,10 +6,10 @@ hazylua's design systems, each kept as plain text so any platform can use it: th
 
 | Folder | System | For |
 |---|---|---|
-| [self/](self) | Self | The visual and behavioral identity of hazylua's own tools. Its version is in [self/VERSION](self/VERSION) |
+| [systems/self/](systems/self) | Self | The visual and behavioral identity of hazylua's own tools. Its version is in [systems/self/VERSION](systems/self/VERSION) |
 
 ## Layout
 
-- **A design system is one folder, complete in itself:** its specification (`STYLES.md`), its tokens, its changelog and version, its assets and its check. Start at the folder's `README.md`. Nothing in one system's folder depends on another's.
+- **A design system is one folder in [systems/](systems), complete in itself:** its specification (`STYLES.md`), its tokens, its changelog and version, its assets and its check. Start at the folder's `README.md`. Nothing in one system's folder depends on another's.
 - **The root holds only what every system shares:** this file, and [AGENTS.md](AGENTS.md), the rules for working here and for adopting a system in an app.
-- **A release is a git tag named for the folder and the version:** `self/v13.0.0`. Tags that are a version alone, `v1.0.0` to `v12.0.0`, are Self's from before this was a collection, when its files were at the root.
+- **A release is a git tag of the version alone:** `v12.0.1`. Every tag so far is Self's, the only system; up to `v12.0.0` its files were at the root.
