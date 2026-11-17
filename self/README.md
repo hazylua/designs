@@ -1,0 +1,35 @@
+# Self
+
+hazylua's design system for their own tools, one of the systems in the `designs` repository ([its README](../README.md)), kept as plain text so any platform can use it: the rules in markdown, the values in JSON. Nothing here depends on a framework or a programming language.
+
+## Files
+
+| File | Holds |
+|---|---|
+| [STYLES.md](STYLES.md) | The specification: axioms, principles, foundations, components and patterns. The single source of truth |
+| [tokens.json](tokens.json) | Every token that does not change with mode or density, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/) |
+| [tokens/](tokens) | `light.json` and `dark.json` (every color), `compact.json` and `roomy.json` (the density tokens) |
+| [tokens.resolver.json](tokens.resolver.json) | How those files combine, in the [Design Tokens resolver format](https://www.designtokens.org/tr/2025.10/resolver/) |
+| [brand/](brand) | The wordmark as an SVG, and notes on using it |
+| [CHANGELOG.md](CHANGELOG.md), [VERSION](VERSION) | What changed in each release, and the current version |
+| [../AGENTS.md](../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
+| [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node self/tools/check.mjs`. Tooling, not part of the definition |
+
+## Tokens
+
+A token's name is the name `STYLES.md` uses: `bg`, `surface-2`, `type-meta`, `radius-card`. Every name sits at the top level of its file, with a `$type`, a `$value` and a `$description` that says what it is for.
+
+- **Resolving.** Read `tokens.json`, then one mode file, then one density file; a later file wins. `tokens.resolver.json` says exactly this, with light and compact as the defaults, so a tool that reads the resolver format needs nothing else.
+- **Aliases.** A value written `"{rail}"` is the value of the token `rail`. The shadows name their color this way (`{edge-color}`), so they follow the mode.
+- **Values.** Colors are sRGB, with `hex` beside the components for reading; a translucent color has `alpha`. Sizes are `px` or `rem` (type and space scale with the reader's text size), durations `ms`, easing four numbers.
+- **What is not a token.** A value the specification derives from tokens stays in the specification: a tone's 12% tint, the hatch, the glow, paddings and component sizes. A token holds a role that several places share; a component's measurement belongs to the component.
+- **One theme.** `neutral` is the only theme, so the colors are the mode files. A second theme would be a third modifier in the resolver, with its own light and dark files.
+- **On a platform.** Turn the files into the platform's own form with any tool that reads the format, or read the JSON directly. Keep the names: `bg` becomes `--bg` in CSS, `bg` in a resource dictionary, `Bg` where names need a capital. Mode and density are scopes a region can change, so a platform that can switch values per region should switch them there, not only for the whole screen.
+
+## Implementations
+
+An implementation lives in the app or library that uses the system, translates `STYLES.md` and these tokens, and may not change them. The reference implementation in CSS, React and plain HTML that this repository held up to version 8.0.0 is still in its history, from before the files were in `self/`: `git show v8.0.0:styles/components.css`, or `git switch --detach v8.0.0`.
+
+## Checking
+
+`node self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, that the values `STYLES.md` states equal the tokens, and that the version agrees everywhere. With an app's folder, `node self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows.

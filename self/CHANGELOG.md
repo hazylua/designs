@@ -1,14 +1,23 @@
 # Changelog
 
-The design system follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated in [tokens.json](tokens.json). Every released version is a git tag (`v12.0.0`); 9.0.0 to 11.0.0 were released in the design-system artifact only and have no tag, and their text is in 12.0.0.
+The design system follows [semantic versioning](https://semver.org). The current version is in [VERSION](VERSION), repeated in [tokens.json](tokens.json). Every released version is a git tag named for this folder and the version (`self/v13.0.0`); up to 12.0.0 the tag is the version alone (`v12.0.0`), from before the repository held more than one system. 9.0.0 to 11.0.0 were released in the design-system artifact only and have no tag, and their text is in 12.0.0.
 
 - **MAJOR**: something an app must change to keep working or looking right (a rename, a removed token, component or theme, a changed value such as a radius, a rule that now forbids what an app did).
 - **MINOR**: something new that changes nothing existing (a component, a token, an option, a rule that only adds).
 - **PATCH**: a fix or a documentation change that needs nothing from apps.
 
-How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root ([AGENTS.md](AGENTS.md), "Versioning"). To update, read every entry **newer than that version**, apply each item under **Breaking** (each one says what to do), take what you want from **Added**, then write the new version into the file. `node tools/check.mjs <app-folder>` prints exactly those entries.
+How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM_VERSION` file at its root ([AGENTS.md](../AGENTS.md), "Versioning"). To update, read every entry **newer than that version**, apply each item under **Breaking** (each one says what to do), take what you want from **Added**, then write the new version into the file. `node self/tools/check.mjs <app-folder>` prints exactly those entries.
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
+
+## [13.0.0] - 2026-11-16
+
+Self is one design system in a collection. The repository is named `designs`, and everything of Self's is in the folder `self/`. No rule, token or value changed.
+
+### Breaking
+
+- **Files moved into `self/`.** `STYLES.md`, `README.md`, `CHANGELOG.md`, `VERSION`, the tokens, `brand/` and `tools/check.mjs` are in `self/`. The root holds what every system shares: the collection's `README.md`, which lists the systems, and `AGENTS.md`. Do: start every path into Self with `self/` (`self/STYLES.md`, `self/tokens.json`), and run the check as `node self/tools/check.mjs <app-folder>`.
+- **Tags carry the system's name.** A release is tagged `self/v13.0.0`, since a version alone no longer says which system it belongs to. Tags up to `v12.0.0` keep their names and their layout, with the files at the root. Do: pin `self/v13.0.0` or later by its full name.
 
 ## [12.0.0] - 2026-11-16
 
