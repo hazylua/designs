@@ -4,7 +4,8 @@
 //
 //   node systems/self/tools/check.mjs                 checks everything below and exits 1 if anything fails
 //   node systems/self/tools/check.mjs <app-folder>    also reads <app-folder>/DESIGN_SYSTEM_VERSION and prints every CHANGELOG entry newer than it
-//   node systems/self/tools/check.mjs --json          prints the resolved tokens, the contrast pairs and the results as JSON, which
+//   node systems/self/tools/check.mjs --json          prints the resolved tokens (with each one's file and alias), the contrast pairs
+//                                                     (with the tokens each side is made of) and the results as JSON, which
 //                                                     tools/preview.mjs at the repository's root draws as a page
 //
 //   tokens     tokens.resolver.json and every file it names: W3C Design Tokens format 2025.10, each value the right shape for its
@@ -126,8 +127,13 @@ const combos = Object.entries(modifiers).reduce((acc, [name, contexts]) => acc.f
 const resolved = {};
 for (const combo of combos) {
   const merged = {};
-  for (const f of foundationFiles) Object.assign(merged, files[f]);
-  for (const [name, ctx] of Object.entries(combo)) for (const f of modifiers[name][ctx]) Object.assign(merged, files[f]);
+  const from = {}; // the file each token's value comes from, for --json
+  const take = (f) => {
+    Object.assign(merged, files[f]);
+    for (const name of Object.keys(files[f] ?? {})) from[name] = f;
+  };
+  for (const f of foundationFiles) take(f);
+  for (const [name, ctx] of Object.entries(combo)) for (const f of modifiers[name][ctx]) take(f);
   const label = Object.values(combo).join("+");
   const value = (name, seen = []) => {
     const t = merged[name];
@@ -149,7 +155,7 @@ for (const combo of combos) {
       else if (c.$type !== "color") fail(`${label}: ${name}'s color points to ${v.color}, which is not a color`);
     }
   }
-  resolved[label] = { combo, tokens: out, defs: merged };
+  resolved[label] = { combo, tokens: out, defs: merged, from };
 }
 
 /* ---------------------------------------------------------------- contrast */
@@ -199,30 +205,32 @@ for (const { combo, tokens } of Object.values(resolved)) {
   const scrim = tokens.scrim;
   if (!(scrim?.alpha > 0 && scrim.alpha < 1)) fail(`${mode}: scrim must be translucent`);
   const pairs = [];
-  const add = (name, fg, bg, min) => pairs.push({ name, fg, bg, r: ratio(fg, bg), min });
+  // A side of a pair is a token's name, or the 12% tint of one token over another.
+  const hexFor = (side) => (typeof side === "string" ? v[side] : tint(v[side.tint[0]], v[side.tint[1]]));
+  const add = (name, fg, bg, min) => pairs.push({ name, of: { fg, bg }, fg: hexFor(fg), bg: hexFor(bg), r: ratio(hexFor(fg), hexFor(bg)), min });
   for (const base of ["bg", "surface"]) {
-    add(`text on ${base}`, v.text, v[base], 4.5);
-    add(`text-muted on ${base}`, v["text-muted"], v[base], 4.5);
-    add(`accent (link and focus ring) on ${base}`, v.accent, v[base], 4.5);
-    add(`border-strong on ${base}`, v["border-strong"], v[base], 3);
-    for (const t of ["accent", "success", "warning", "danger"]) add(`${t} on its 12% tint over ${base}`, v[t], tint(v[t], v[base]), 4.5);
-    for (const t of ["success", "warning", "danger"]) add(`${t} (text) on ${base}`, v[t], v[base], 4.5);
-    for (const s of SERIES) add(`${s} (mark) on ${base}`, v[s], v[base], 3);
+    add(`text on ${base}`, "text", base, 4.5);
+    add(`text-muted on ${base}`, "text-muted", base, 4.5);
+    add(`accent (link and focus ring) on ${base}`, "accent", base, 4.5);
+    add(`border-strong on ${base}`, "border-strong", base, 3);
+    for (const t of ["accent", "success", "warning", "danger"]) add(`${t} on its 12% tint over ${base}`, t, { tint: [t, base] }, 4.5);
+    for (const t of ["success", "warning", "danger"]) add(`${t} (text) on ${base}`, t, base, 4.5);
+    for (const s of SERIES) add(`${s} (mark) on ${base}`, s, base, 3);
   }
-  add("text-muted on surface-2", v["text-muted"], v["surface-2"], 4.5);
-  for (const base of ["bg", "surface", "surface-2"]) add(`brand-haze on ${base}`, v["brand-haze"], v[base], 4.5);
-  add("surface vs bg", v.surface, v.bg, 1.08);
-  add("surface-2 vs surface", v["surface-2"], v.surface, 1.08);
-  add("border vs bg", v.border, v.bg, 1.1);
-  add("border vs surface", v.border, v.surface, 1.2);
-  add("accent-contrast on accent", v["accent-contrast"], v.accent, 4.5);
-  add("accent-contrast on accent-hover", v["accent-contrast"], v["accent-hover"], 4.5);
-  add("surface on danger", v.surface, v.danger, 4.5);
+  add("text-muted on surface-2", "text-muted", "surface-2", 4.5);
+  for (const base of ["bg", "surface", "surface-2"]) add(`brand-haze on ${base}`, "brand-haze", base, 4.5);
+  add("surface vs bg", "surface", "bg", 1.08);
+  add("surface-2 vs surface", "surface-2", "surface", 1.08);
+  add("border vs bg", "border", "bg", 1.1);
+  add("border vs surface", "border", "surface", 1.2);
+  add("accent-contrast on accent", "accent-contrast", "accent", 4.5);
+  add("accent-contrast on accent-hover", "accent-contrast", "accent-hover", 4.5);
+  add("surface on danger", "surface", "danger", 4.5);
   for (const t of ["accent", "success", "warning", "danger"]) {
-    const row = tint(v[t], v.surface);
-    add(`text on a ${t} row`, v.text, row, 4.5);
-    add(`text-muted on a ${t} row`, v["text-muted"], row, 4.5);
-    add(`${t} on a ${t} row`, v[t], row, 4.5);
+    const row = { tint: [t, "surface"] };
+    add(`text on a ${t} row`, "text", row, 4.5);
+    add(`text-muted on a ${t} row`, "text-muted", row, 4.5);
+    add(`${t} on a ${t} row`, t, row, 4.5);
   }
   for (const p of pairs.filter((p) => p.r < p.min)) fail(`${mode}: ${p.name} is ${p.r.toFixed(2)}:1, minimum ${p.min}:1`);
   for (let i = 0; i + 1 < SERIES.length; i++) {
@@ -334,7 +342,8 @@ if (!app) {
 
 /* ---------------------------------------------------------------- report */
 if (asJson) {
-  const tokensOut = ({ tokens, defs }) => Object.fromEntries(Object.entries(tokens).map(([name, value]) => [name, { type: defs[name].$type, description: defs[name].$description, value }]));
+  // value is resolved; alias names the token it follows, when it follows one; file is where an edit would go.
+  const tokensOut = ({ tokens, defs, from }) => Object.fromEntries(Object.entries(tokens).map(([name, value]) => [name, { type: defs[name].$type, description: defs[name].$description, value, alias: isAlias(defs[name].$value) ? aliasName(defs[name].$value) : undefined, file: from[name] }]));
   const out = {
     name: resolver.name,
     description: resolver.description,

@@ -13,6 +13,7 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [brand/](brand) | The wordmark as an SVG, and notes on using it |
 | [CHANGELOG.md](CHANGELOG.md), [VERSION](VERSION) | What changed in each release, and the current version |
 | [../../AGENTS.md](../../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
+| [tools/examples.mjs](tools/examples.mjs) | The examples the preview page draws for tokens, by name pattern (`radius-*`, `series-*`). Sketches for the page only. Tooling, not part of the definition |
 | [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
 
 ## Tokens
