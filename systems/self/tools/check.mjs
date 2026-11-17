@@ -189,6 +189,7 @@ const distance = (a, b, kind) => {
   const [x, y] = [oklab(simulate(a, kind)), oklab(simulate(b, kind))];
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
+// The colors the pairs are made of, by role; each is the token color-<role>.
 const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
 const contrast = {}; // per mode, every pair with its two colors, for --json
 const modesSeen = new Set();
@@ -196,18 +197,19 @@ for (const { combo, tokens } of Object.values(resolved)) {
   const mode = combo.mode ?? "default";
   if (modesSeen.has(mode)) continue; // density changes no color
   modesSeen.add(mode);
-  const v = Object.fromEntries(NEEDED.map((n) => [n, tokens[n] ? hexOf(tokens[n]) : null]));
+  const v = Object.fromEntries(NEEDED.map((n) => [n, tokens[`color-${n}`] ? hexOf(tokens[`color-${n}`]) : null]));
   const missing = NEEDED.filter((n) => !v[n]);
   if (missing.length) {
-    fail(`${mode}: missing or translucent: ${missing.join(", ")}`);
+    fail(`${mode}: missing or translucent: ${missing.map((n) => `color-${n}`).join(", ")}`);
     continue;
   }
-  const scrim = tokens.scrim;
-  if (!(scrim?.alpha > 0 && scrim.alpha < 1)) fail(`${mode}: scrim must be translucent`);
+  const scrim = tokens["color-scrim"];
+  if (!(scrim?.alpha > 0 && scrim.alpha < 1)) fail(`${mode}: color-scrim must be translucent`);
   const pairs = [];
-  // A side of a pair is a token's name, or the 12% tint of one token over another.
+  // A side of a pair is a role, or the 12% tint of one role over another. --json gives each side as token names.
+  const tokenOf = (side) => (typeof side === "string" ? `color-${side}` : { tint: side.tint.map((n) => `color-${n}`) });
   const hexFor = (side) => (typeof side === "string" ? v[side] : tint(v[side.tint[0]], v[side.tint[1]]));
-  const add = (name, fg, bg, min) => pairs.push({ name, of: { fg, bg }, fg: hexFor(fg), bg: hexFor(bg), r: ratio(hexFor(fg), hexFor(bg)), min });
+  const add = (name, fg, bg, min) => pairs.push({ name, of: { fg: tokenOf(fg), bg: tokenOf(bg) }, fg: hexFor(fg), bg: hexFor(bg), r: ratio(hexFor(fg), hexFor(bg)), min });
   for (const base of ["bg", "surface"]) {
     add(`text on ${base}`, "text", base, 4.5);
     add(`text-muted on ${base}`, "text-muted", base, 4.5);
@@ -236,9 +238,9 @@ for (const { combo, tokens } of Object.values(resolved)) {
   for (let i = 0; i + 1 < SERIES.length; i++) {
     const [a, b] = [v[SERIES[i]], v[SERIES[i + 1]]];
     const cvd = Math.min(distance(a, b, "protan"), distance(a, b, "deutan"));
-    if (cvd < 6) fail(`${mode}: ${SERIES[i]} and ${SERIES[i + 1]} collapse for color-blind readers (${cvd.toFixed(1)}, minimum 6)`);
-    else if (cvd < 8) warn(`${mode}: ${SERIES[i]} and ${SERIES[i + 1]} are close for color-blind readers (${cvd.toFixed(1)}, target 8)`);
-    if (distance(a, b) < 15) fail(`${mode}: ${SERIES[i]} and ${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 15)`);
+    if (cvd < 6) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} collapse for color-blind readers (${cvd.toFixed(1)}, minimum 6)`);
+    else if (cvd < 8) warn(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are close for color-blind readers (${cvd.toFixed(1)}, target 8)`);
+    if (distance(a, b) < 15) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 15)`);
   }
   current.ok = (current.ok ?? 0) + pairs.length;
   contrast[mode] = pairs;
@@ -251,11 +253,11 @@ const lineOf = (text) => spec.slice(0, spec.indexOf(text)).split("\n").length;
 const first = Object.values(resolved).find((r) => r.combo.mode === "light" && r.combo.density === "compact") ?? Object.values(resolved)[0];
 const dark = Object.values(resolved).find((r) => r.combo.mode === "dark");
 const tokenHex = (set, name) => (set?.tokens[name] ? hexOf(set.tokens[name]) : null);
-const rows = [...spec.matchAll(/^\| `([\w-]+)`(?: to `series-6`)? \|[^|]*\| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \|/gim)];
+const rows = [...spec.matchAll(/^\| `([\w-]+)`(?: to `color-series-6`)? \|[^|]*\| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \|/gim)];
 if (rows.length < 15) fail(`STYLES.md: found only ${rows.length} rows in the color table`);
 for (const [row, name, light, darkText] of rows) {
   const hexes = (s) => s.match(/#[0-9a-f]{6}/gi).map((h) => h.toLowerCase());
-  const names = name === "series-1" ? SERIES : [name];
+  const names = name === "color-series-1" ? SERIES.map((s) => `color-${s}`) : [name];
   names.forEach((n, i) => {
     const want = [hexes(light)[i], hexes(darkText)[i]];
     const got = [tokenHex(first, n), tokenHex(dark, n)];
@@ -264,21 +266,21 @@ for (const [row, name, light, darkText] of rows) {
 }
 const lua = spec.match(/Deep purple `(#[0-9a-f]{6})`/i);
 if (!lua) fail("STYLES.md does not state the wordmark's fallback purple");
-else if (tokenHex(first, "brand-lua-fallback") !== lua[1].toLowerCase()) fail(`STYLES.md:${lineOf(lua[0])} the fallback purple is ${lua[1]}, brand-lua-fallback is ${tokenHex(first, "brand-lua-fallback")}`);
+else if (tokenHex(first, "color-brand-lua-fallback") !== lua[1].toLowerCase()) fail(`STYLES.md:${lineOf(lua[0])} the fallback purple is ${lua[1]}, color-brand-lua-fallback is ${tokenHex(first, "color-brand-lua-fallback")}`);
 const px = (d) => (d ? (d.unit === "rem" ? d.value * 16 : d.value) : NaN);
-const steps = [...spec.matchAll(/^\| `type-(\w+)` \| (\d+) \/ ([\d.]+) \|/gm)];
+const steps = [...spec.matchAll(/^\| `size-type-(\w+)` \| (\d+) \/ ([\d.]+) \|/gm)];
 if (steps.length !== 5) fail(`STYLES.md: expected 5 type steps, found ${steps.length}`);
 for (const [row, step, size, lh] of steps) {
-  if (px(first.tokens[`type-${step}`]) !== Number(size)) fail(`STYLES.md:${lineOf(row)} type-${step} is ${size}, the tokens have ${px(first.tokens[`type-${step}`])}`);
-  if (first.tokens[`type-${step}-lh`] !== Number(lh)) fail(`STYLES.md:${lineOf(row)} type-${step}-lh is ${lh}, the tokens have ${first.tokens[`type-${step}-lh`]}`);
+  if (px(first.tokens[`size-type-${step}`]) !== Number(size)) fail(`STYLES.md:${lineOf(row)} size-type-${step} is ${size}, the tokens have ${px(first.tokens[`size-type-${step}`])}`);
+  if (first.tokens[`line-height-type-${step}`] !== Number(lh)) fail(`STYLES.md:${lineOf(row)} line-height-type-${step} is ${lh}, the tokens have ${first.tokens[`line-height-type-${step}`]}`);
 }
 const named = [
-  ["space", /`space`, of (\d+)px/, px],
-  ["radius-ctl", /`radius-ctl` (\d+)/, px],
-  ["radius-bubble", /`radius-bubble` (\d+)/, px],
-  ["control-h", /`control-h`, (\d+)px/, px],
-  ["target-min", /`target-min`, (\d+)px/, px],
-  ["rail", /`rail`, (\d+)px/, px],
+  ["size-space", /`size-space`, of (\d+)px/, px],
+  ["size-radius-ctl", /`size-radius-ctl` (\d+)/, px],
+  ["size-radius-bubble", /`size-radius-bubble` (\d+)/, px],
+  ["size-control-h", /`size-control-h`, (\d+)px/, px],
+  ["size-target-min", /`size-target-min`, (\d+)px/, px],
+  ["size-rail", /`size-rail`, (\d+)px/, px],
   ["duration-fast", /`duration-fast`, (\d+)ms/, (d) => d?.value],
   ["duration-enter", /`duration-enter`, (\d+)ms/, (d) => d?.value],
   ["opacity-disabled", /`opacity-disabled`, (\d+)%/, (n) => Math.round(n * 100)],
@@ -292,7 +294,7 @@ for (const [name, re, as] of named) {
 const roomy = Object.values(resolved).find((r) => r.combo.density === "roomy");
 const cards = spec.match(/Compact: [^.]*?(\d+)px cards\. Roomy: [^.]*?(\d+)px cards/);
 if (!cards) fail("STYLES.md does not state the card radius per density");
-else if (px(first.tokens["radius-card"]) !== Number(cards[1]) || px(roomy?.tokens["radius-card"]) !== Number(cards[2])) fail(`STYLES.md:${lineOf(cards[0])} radius-card is ${cards[1]} and ${cards[2]}, the tokens have ${px(first.tokens["radius-card"])} and ${px(roomy?.tokens["radius-card"])}`);
+else if (px(first.tokens["size-radius-card"]) !== Number(cards[1]) || px(roomy?.tokens["size-radius-card"]) !== Number(cards[2])) fail(`STYLES.md:${lineOf(cards[0])} size-radius-card is ${cards[1]} and ${cards[2]}, the tokens have ${px(first.tokens["size-radius-card"])} and ${px(roomy?.tokens["size-radius-card"])}`);
 // Components and Patterns name a type token, never a bare size beside a weight.
 const components = spec.search(/^## \d+\. Components$/m);
 if (components < 0) fail("STYLES.md has no Components section");

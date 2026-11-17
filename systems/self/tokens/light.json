@@ -1,6 +1,6 @@
 {
   "$description": "The light mode of the neutral theme: every color, one value each. tokens.resolver.json applies it over tokens.json.",
-  "bg": {
+  "color-bg": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -13,7 +13,7 @@
     },
     "$description": "Ground: what the page rests on."
   },
-  "surface": {
+  "color-surface": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -26,7 +26,7 @@
     },
     "$description": "Sheet: where content is read."
   },
-  "surface-2": {
+  "color-surface-2": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -39,7 +39,7 @@
     },
     "$description": "Fill within a sheet: title bands, hover, tracks, neutral chips."
   },
-  "border": {
+  "color-border": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -52,7 +52,7 @@
     },
     "$description": "Hairline that separates."
   },
-  "border-strong": {
+  "color-border-strong": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -65,7 +65,7 @@
     },
     "$description": "Control outlines, dotted edges, the scrollbar thumb."
   },
-  "text": {
+  "color-text": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -78,7 +78,7 @@
     },
     "$description": "Main text."
   },
-  "text-muted": {
+  "color-text-muted": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -91,7 +91,7 @@
     },
     "$description": "Secondary text; nothing lighter exists."
   },
-  "accent": {
+  "color-accent": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -104,7 +104,7 @@
     },
     "$description": "Link, selection, progress, primary action, focus ring."
   },
-  "accent-hover": {
+  "color-accent-hover": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -117,7 +117,7 @@
     },
     "$description": "Accent under the pointer."
   },
-  "accent-contrast": {
+  "color-accent-contrast": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -130,7 +130,7 @@
     },
     "$description": "Text and marks on accent."
   },
-  "success": {
+  "color-success": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -143,7 +143,7 @@
     },
     "$description": "Good."
   },
-  "warning": {
+  "color-warning": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -156,7 +156,7 @@
     },
     "$description": "Needs attention."
   },
-  "danger": {
+  "color-danger": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -169,7 +169,7 @@
     },
     "$description": "Bad; destructive."
   },
-  "brand-haze": {
+  "color-brand-haze": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -182,7 +182,7 @@
     },
     "$description": "\"hazy\" and \"://\" in the wordmark."
   },
-  "series-1": {
+  "color-series-1": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -195,7 +195,7 @@
     },
     "$description": "Chart identity 1 of 6, in this fixed order. Identity, never state."
   },
-  "series-2": {
+  "color-series-2": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -208,7 +208,7 @@
     },
     "$description": "Chart identity 2 of 6, in this fixed order. Identity, never state."
   },
-  "series-3": {
+  "color-series-3": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -221,7 +221,7 @@
     },
     "$description": "Chart identity 3 of 6, in this fixed order. Identity, never state."
   },
-  "series-4": {
+  "color-series-4": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -234,7 +234,7 @@
     },
     "$description": "Chart identity 4 of 6, in this fixed order. Identity, never state."
   },
-  "series-5": {
+  "color-series-5": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -247,7 +247,7 @@
     },
     "$description": "Chart identity 5 of 6, in this fixed order. Identity, never state."
   },
-  "series-6": {
+  "color-series-6": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -260,7 +260,7 @@
     },
     "$description": "Chart identity 6 of 6, in this fixed order. Identity, never state."
   },
-  "edge-color": {
+  "color-shadow-edge": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",
@@ -274,7 +274,7 @@
     },
     "$description": "The color of shadow-edge and shadow-edge-up. A dark band on a light page keeps the light value."
   },
-  "pop-color": {
+  "color-shadow-pop": {
     "$type": "color",
     "$value": {
       "colorSpace": "srgb",

@@ -15,13 +15,13 @@
   -->
   <style>
     text { font-family: var(--font-brand, Ubuntu, "Segoe UI", system-ui, sans-serif); font-size: 150px; font-weight: 500; letter-spacing: -5px; }
-    .hazy, .proto { fill: var(--brand-haze, #D1D5DB); }
+    .hazy, .proto { fill: var(--color-brand-haze, #D1D5DB); }
     .proto { letter-spacing: -3px; }
-    .lua { fill: var(--accent, #6D28D9); }
-    .name { fill: var(--text, #EDEDED); }
+    .lua { fill: var(--color-accent, #6D28D9); }
+    .name { fill: var(--color-text, #EDEDED); }
     @media (prefers-color-scheme: light) {
-      .hazy, .proto { fill: var(--brand-haze, #5B6270); }
-      .name { fill: var(--text, #111111); }
+      .hazy, .proto { fill: var(--color-brand-haze, #5B6270); }
+      .name { fill: var(--color-text, #111111); }
     }
   </style>
   <text x="40" y="163"><tspan class="hazy">hazy</tspan><tspan class="lua">lua</tspan><tspan class="proto">://</tspan></text>

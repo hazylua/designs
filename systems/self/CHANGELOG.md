@@ -10,6 +10,63 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [13.0.0] - 2026-11-17
+
+Every token name starts with the kind of value it holds, so a name alone says what a token is. No value changed.
+
+### Breaking
+
+- **Token names say their kind.** A name starts with `color-`, `size-`, `line-height-`, `opacity-`, `duration-`, `ease-`, `font-` or `shadow-`, then the role. 46 tokens are renamed; `font-*`, `opacity-*`, `duration-*`, `ease-enter` and `shadow-*` keep their names. A type size's line height is `line-height-type-<step>`, no longer `type-<step>-lh`, and the shadows' colors are `color-shadow-edge` and `color-shadow-pop`. The CSS form follows: `--bg` is `--color-bg`. Do: rename every use, in code and in generated token files, by this table, then regenerate your platform's tokens.
+
+| Was | Is |
+|---|---|
+| `scrim` | `color-scrim` |
+| `brand-lua-fallback` | `color-brand-lua-fallback` |
+| `type-meta` | `size-type-meta` |
+| `type-meta-lh` | `line-height-type-meta` |
+| `type-small` | `size-type-small` |
+| `type-small-lh` | `line-height-type-small` |
+| `type-body` | `size-type-body` |
+| `type-body-lh` | `line-height-type-body` |
+| `type-prose` | `size-type-prose` |
+| `type-prose-lh` | `line-height-type-prose` |
+| `type-title` | `size-type-title` |
+| `type-title-lh` | `line-height-type-title` |
+| `space` | `size-space` |
+| `radius-ctl` | `size-radius-ctl` |
+| `radius-bubble` | `size-radius-bubble` |
+| `control-h` | `size-control-h` |
+| `target-min` | `size-target-min` |
+| `rail` | `size-rail` |
+| `bg` | `color-bg` |
+| `surface` | `color-surface` |
+| `surface-2` | `color-surface-2` |
+| `border` | `color-border` |
+| `border-strong` | `color-border-strong` |
+| `text` | `color-text` |
+| `text-muted` | `color-text-muted` |
+| `accent` | `color-accent` |
+| `accent-hover` | `color-accent-hover` |
+| `accent-contrast` | `color-accent-contrast` |
+| `success` | `color-success` |
+| `warning` | `color-warning` |
+| `danger` | `color-danger` |
+| `brand-haze` | `color-brand-haze` |
+| `series-1` | `color-series-1` |
+| `series-2` | `color-series-2` |
+| `series-3` | `color-series-3` |
+| `series-4` | `color-series-4` |
+| `series-5` | `color-series-5` |
+| `series-6` | `color-series-6` |
+| `edge-color` | `color-shadow-edge` |
+| `pop-color` | `color-shadow-pop` |
+| `type-base` | `size-type-base` |
+| `type-base-lh` | `line-height-type-base` |
+| `radius-card` | `size-radius-card` |
+| `rail-edge` | `size-rail-edge` |
+| `rail-bar` | `size-rail-bar` |
+| `notice-start` | `size-notice-start` |
+
 ## [12.0.1] - 2026-11-16
 
 Self is one design system in a collection. The repository is named `designs`, and everything of Self's is in the folder `systems/self/`. No rule, token or value changed, and a release tag is still the version alone.

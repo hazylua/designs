@@ -13,19 +13,19 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [brand/](brand) | The wordmark as an SVG, and notes on using it |
 | [CHANGELOG.md](CHANGELOG.md), [VERSION](VERSION) | What changed in each release, and the current version |
 | [../../AGENTS.md](../../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
-| [tools/examples.mjs](tools/examples.mjs) | The examples the preview page draws for tokens, by name pattern (`radius-*`, `series-*`). Sketches for the page only. Tooling, not part of the definition |
+| [tools/examples.mjs](tools/examples.mjs) | The examples the preview page draws for tokens, by name pattern (`size-radius-*`, `color-series-*`). Sketches for the page only. Tooling, not part of the definition |
 | [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
 
 ## Tokens
 
-A token's name is the name `STYLES.md` uses: `bg`, `surface-2`, `type-meta`, `radius-card`. Every name sits at the top level of its file, with a `$type`, a `$value` and a `$description` that says what it is for.
+A token's name is the name `STYLES.md` uses, and starts with the kind of value it holds: `color-`, `size-`, `line-height-`, `opacity-`, `duration-`, `ease-`, `font-` or `shadow-`. So `color-bg`, `color-surface-2`, `size-type-meta`, `line-height-type-meta`, `size-radius-card`. The kind is the token's `$type` in words, so a tool can tell what a token is from its name alone. Every name sits at the top level of its file, with a `$type`, a `$value` and a `$description` that says what it is for.
 
 - **Resolving.** Read `tokens.json`, then one mode file, then one density file; a later file wins. `tokens.resolver.json` says exactly this, with light and compact as the defaults, so a tool that reads the resolver format needs nothing else.
-- **Aliases.** A value written `"{rail}"` is the value of the token `rail`. The shadows name their color this way (`{edge-color}`), so they follow the mode.
+- **Aliases.** A value written `"{size-rail}"` is the value of the token `size-rail`. The shadows name their color this way (`{color-shadow-edge}`), so they follow the mode.
 - **Values.** Colors are sRGB, with `hex` beside the components for reading; a translucent color has `alpha`. Sizes are `px` or `rem` (type and space scale with the reader's text size), durations `ms`, easing four numbers.
 - **What is not a token.** A value the specification derives from tokens stays in the specification: a tone's 12% tint, the hatch, the glow, paddings and component sizes. A token holds a role that several places share; a component's measurement belongs to the component.
 - **One theme.** `neutral` is the only theme, so the colors are the mode files. A second theme would be a third modifier in the resolver, with its own light and dark files.
-- **On a platform.** Turn the files into the platform's own form with any tool that reads the format, or read the JSON directly. Keep the names: `bg` becomes `--bg` in CSS, `bg` in a resource dictionary, `Bg` where names need a capital. Mode and density are scopes a region can change, so a platform that can switch values per region should switch them there, not only for the whole screen.
+- **On a platform.** Turn the files into the platform's own form with any tool that reads the format, or read the JSON directly. Keep the names: `color-bg` becomes `--color-bg` in CSS, `color-bg` in a resource dictionary, `ColorBg` where names need a capital. Mode and density are scopes a region can change, so a platform that can switch values per region should switch them there, not only for the whole screen.
 
 ## Implementations
 

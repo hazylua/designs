@@ -1,16 +1,16 @@
 {
   "$description": "The roomy density: conversation. tokens.resolver.json applies it over tokens.json.",
-  "type-base": {
+  "size-type-base": {
     "$type": "dimension",
-    "$value": "{type-prose}",
+    "$value": "{size-type-prose}",
     "$description": "Body text size at this density."
   },
-  "type-base-lh": {
+  "line-height-type-base": {
     "$type": "number",
-    "$value": "{type-prose-lh}",
+    "$value": "{line-height-type-prose}",
     "$description": "Body paragraph line height at this density."
   },
-  "radius-card": {
+  "size-radius-card": {
     "$type": "dimension",
     "$value": {
       "value": 8,
@@ -18,7 +18,7 @@
     },
     "$description": "Containers."
   },
-  "rail-edge": {
+  "size-rail-edge": {
     "$type": "dimension",
     "$value": {
       "value": 0,
@@ -26,12 +26,12 @@
     },
     "$description": "Width of a toned rail drawn as the inline-start edge. Zero where the rail is an inset bar instead."
   },
-  "rail-bar": {
+  "size-rail-bar": {
     "$type": "dimension",
-    "$value": "{rail}",
+    "$value": "{size-rail}",
     "$description": "Width of a toned rail drawn as a rounded inset bar, because a side border on a large radius becomes a crescent. Zero where the rail is the edge."
   },
-  "notice-start": {
+  "size-notice-start": {
     "$type": "dimension",
     "$value": {
       "value": 32,

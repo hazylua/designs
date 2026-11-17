@@ -3,28 +3,32 @@
 //
 //   node tools/preview.mjs                  every system in systems/
 //   node tools/preview.mjs systems/self     one system
+//   node tools/preview.mjs --serve          the same pages from a local server, http://127.0.0.1:5310/ (--port to change),
+//                                           where adjusted values can be saved into the token files
 //
-// It writes preview/<system>/index.html: one file, nothing fetched. The file is built, so it is not committed.
+// Built, it writes preview/<system>/index.html: one file, nothing fetched, not committed.
 //
 // The page shows what the system's own check resolved (`node <system>/tools/check.mjs --json`), so it can never
 // disagree with the tokens or with what was checked.
 //
 // How a token is drawn:
-//   - By its $type, with three conventions: a dimension with a companion number `<name>-lh` is a type size, drawn as
-//     text at that size and line height; a dimension with "radius" in its name is a corner, any other a length; a
-//     number with "opacity" in its name is an opacity.
+//   - By its $type, with three conventions: a dimension `size-<role>` with a companion number `line-height-<role>` is
+//     a type size, drawn as text at that size and line height; a dimension with "radius" in its name is a corner, any
+//     other a length; a number with "opacity" in its name is an opacity.
 //   - In use, by its name: a system may keep `tools/examples.mjs`, rules that give the tokens matching a name pattern
 //     a small example. A new token named to an existing pattern gets its example with no change anywhere.
 //
 // Without script the page is complete and still. With script every value can be adjusted where it is drawn: the
 // examples, the contrast ratios and every token that follows the changed one update at once, and "Show changes"
-// lists what changed as JSON, by file and token. The page never writes a file: a changed value is a release, made
-// in the token files and in the specification.
+// lists what changed as JSON, by file and token. Served, "Save to files" writes those values into the token files and
+// the page is built again from them, with the check's verdict. Saving changes values only: a changed value is still a
+// release, so the specification, where it states the value, the version and the changelog change with it.
 //
-// The page's own colors and fonts are the system's (`bg`, `surface`, `border`, `text`, `text-muted`, `font-sans`,
-// `font-mono`) where it has tokens by those names, and the browser's own colors and fonts where it does not.
+// The page's own colors and fonts are the system's (`color-bg`, `color-surface`, `color-border`, `color-text`,
+// `color-text-muted`, `font-sans`, `font-mono`) where it has tokens by those names, and the browser's own where it does not.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -91,6 +95,12 @@ const MESSAGES = {
   "adjust.spread": "Spread",
   "adjust.dialog.title": "Changed values",
   "adjust.dialog.note": "Each change names its file and its token. This page writes nothing: put the values into those files, change the specification where it states them, and release a new version.",
+  "adjust.dialog.noteServed": "Each change names its file and its token. Save writes them into those files; then change the specification where it states them, and release a new version.",
+  "adjust.save": "Save to files",
+  "adjust.saving": "Saving",
+  "adjust.saved.one": "Saved {count} value to the token files. Change the specification where it states it, and release a new version.",
+  "adjust.saved.other": "Saved {count} values to the token files. Change the specification where they are stated, and release a new version.",
+  "adjust.notSaved": "Not saved: {reason}",
   "adjust.dialog.json": "The changes as JSON",
   "adjust.copy": "Copy",
   "adjust.copied": "Copied",
@@ -157,7 +167,7 @@ function shared() {
   function shown(name, tokens, message, number) {
     const tk = concrete(name, tokens);
     const value = tk.type === "dimension" && tk.value.unit === "rem" ? message("value.px", { value: plain(name, tokens), px: number(tk.value.value * 16) }) : plain(name, tokens);
-    const lh = concrete(`${name}-lh`, tokens);
+    const lh = name.startsWith("size-") ? concrete(`line-height-${name.slice(5)}`, tokens) : null;
     return lh && lh.type === "number" ? message("value.lineHeight", { size: value, lh: number(lh.value) }) : value;
   }
   /** The path of an easing curve in a 100 by 100 box. */
@@ -247,6 +257,7 @@ function client(S, DATA) {
     $("adjust-changed").textContent = list.length ? message("adjust.changed", { count: list.length }) : message("adjust.none");
     $("adjust-low").textContent = low ? message("adjust.low", { count: low }) : "";
     $("adjust-show").disabled = $("adjust-reset").disabled = !list.length;
+    if ($("adjust-save")) $("adjust-save").disabled = !list.length;
   }
 
   /** One input changed: read it into the token's value, in every combination the control reaches. */
@@ -313,6 +324,27 @@ function client(S, DATA) {
     }
     $("adjust-copied").textContent = message("adjust.copied");
   });
+
+  // Served by `node tools/preview.mjs --serve`: Save writes the changes into the token files, then the page is built again.
+  const save = $("adjust-save");
+  if (save) {
+    const saved = Number(new URLSearchParams(location.search).get("saved"));
+    if (saved > 0) $("adjust-result").textContent = message("adjust.saved", { count: saved });
+    save.addEventListener("click", async () => {
+      const list = changes();
+      save.disabled = true;
+      $("adjust-result").textContent = message("adjust.saving");
+      try {
+        const response = await fetch("save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version: DATA.version, changes: list }) });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || response.statusText);
+        location.replace(`${location.pathname}?saved=${body.saved}${location.hash}`);
+      } catch (e) {
+        $("adjust-result").textContent = message("adjust.notSaved", { reason: e.message });
+        save.disabled = !changes().length;
+      }
+    });
+  }
   render();
 }
 
@@ -394,21 +426,26 @@ function markdown(source, { tokenNames, linkBase }) {
 }
 
 /* ---------------------------------------------------------------- one system's page */
-async function build(dir) {
-  const system = basename(dir);
+/** What the system's check resolved: tokens, contrast pairs and results. */
+function resolveSystem(dir) {
   const check = join(dir, "tools", "check.mjs");
   if (!existsSync(check)) throw new Error(`${dir} has no tools/check.mjs`);
   const run = spawnSync(process.execPath, [check, "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  let data;
   try {
-    data = JSON.parse(run.stdout);
+    return JSON.parse(run.stdout);
   } catch {
     throw new Error(`${check} --json did not print JSON:\n${run.stdout}${run.stderr}`);
   }
+}
 
-  // The system's examples by name pattern, if it keeps any.
+/** The page, as HTML. With `served`, it has a Save action that posts to `save` beside it. */
+async function render(dir, { served = false } = {}) {
+  const system = basename(dir);
+  const data = resolveSystem(dir);
+
+  // The system's examples by name pattern, if it keeps any. The query makes a server read the file again after it changes.
   const examplesFile = join(dir, "tools", "examples.mjs");
-  const examples = existsSync(examplesFile) ? await import(pathToFileURL(examplesFile).href) : {};
+  const examples = existsSync(examplesFile) ? await import(`${pathToFileURL(examplesFile).href}?v=${statSync(examplesFile).mtimeMs}`) : {};
   const globs = (match) => [match].flat().map((g) => new RegExp("^" + g.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$"));
   const ruleFor = (name) => (examples.rules ?? []).find((r) => globs(r.match).some((re) => re.test(name)));
 
@@ -432,7 +469,7 @@ async function build(dir) {
   /** The first modifier whose contexts give this token different values, or undefined. */
   const variesWith = (name) => names.find((m) => new Set(modifiers[m].contexts.map((c) => S.plain(name, byKey[key(withContext(m, c))]))).size > 1);
   const scheme = (combo) => Object.values(combo).find((c) => c === "light" || c === "dark");
-  const lineHeightOf = (name) => (base[`${name}-lh`]?.type === "number" ? `${name}-lh` : null);
+  const lineHeightOf = (name) => (name.startsWith("size-") && base[`line-height-${name.slice(5)}`]?.type === "number" ? `line-height-${name.slice(5)}` : null);
   const easing = tokenNames.find((n) => base[n].type === "cubicBezier");
   const darkModifier = names.find((m) => modifiers[m].contexts.includes("light") && modifiers[m].contexts.includes("dark"));
   const meta = {
@@ -504,7 +541,7 @@ async function build(dir) {
   }
 
   /* -------- sections */
-  const isLineHeight = (n) => n.endsWith("-lh") && base[n.slice(0, -3)]?.type === "dimension";
+  const isLineHeight = (n) => n.startsWith("line-height-") && base[`size-${n.slice(12)}`]?.type === "dimension";
   const groups = [
     ["color", (n) => base[n].type === "color"],
     ["fontFamily", (n) => base[n].type === "fontFamily" || base[n].type === "fontWeight"],
@@ -555,98 +592,100 @@ ${S.rules(byKey, meta, ":root,.live")}
 :root{color-scheme:light dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg,Canvas);color:var(--text,CanvasText);font-family:var(--font-sans,system-ui,sans-serif);font-size:var(--type-body,.875rem);line-height:1}
-p,li,td,th,figcaption{line-height:var(--type-body-lh,1.45)}
+body{margin:0;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);font-family:var(--font-sans,system-ui,sans-serif);font-size:var(--size-type-body,.875rem);line-height:1}
+p,li,td,th,figcaption{line-height:var(--line-height-type-body,1.45)}
 h1,h2,h3,h4,h5,h6,p,ul,ol,figure{margin:0}
 ul,ol{padding-inline-start:20px}
-a{color:var(--accent,LinkText)}
-:focus-visible{outline:2px solid var(--accent,Highlight);outline-offset:2px}
+a{color:var(--color-accent,LinkText)}
+:focus-visible{outline:2px solid var(--color-accent,Highlight);outline-offset:2px}
 [id]{scroll-margin-block-start:64px}
-code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--type-small,.8125rem);direction:ltr;unicode-bidi:isolate}
-.muted,.role,.note,.pair__min,.context,.follows,.unit,.adjust__legend,.num > span{color:var(--text-muted,GrayText)}
-.band{background:var(--surface,Canvas);border-block-end:1px solid var(--border,GrayText);padding:12px 16px;display:grid;gap:8px}
-.band h1{font-size:var(--type-title,1.125rem);font-weight:600;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--size-type-small,.8125rem);direction:ltr;unicode-bidi:isolate}
+.muted,.role,.note,.pair__min,.context,.follows,.unit,.adjust__legend,.num > span{color:var(--color-text-muted,GrayText)}
+.band{background:var(--color-surface,Canvas);border-block-end:1px solid var(--color-border,GrayText);padding:12px 16px;display:grid;gap:8px}
+.band h1{font-size:var(--size-type-title,1.125rem);font-weight:600;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
 .band nav ul,.modifiers{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
 .verdict{font-weight:600}
-.verdict--bad{color:var(--danger,CanvasText)}
-.findings{font-size:var(--type-small,.8125rem)}
-.adjustbar{position:sticky;inset-block-start:0;z-index:5;background:var(--surface,Canvas);border-block-end:1px solid var(--border,GrayText);box-shadow:var(--shadow-edge,none);padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-block-size:45px}
+.verdict--bad{color:var(--color-danger,CanvasText)}
+.findings{font-size:var(--size-type-small,.8125rem)}
+.adjustbar{position:sticky;inset-block-start:0;z-index:5;background:var(--color-surface,Canvas);border-block-end:1px solid var(--color-border,GrayText);box-shadow:var(--shadow-edge,none);padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-block-size:45px}
 .adjustbar output{line-height:1}
 #adjust-changed{font-weight:600}
-#adjust-low{color:var(--danger,CanvasText);font-weight:600}
+#adjust-low{color:var(--color-danger,CanvasText);font-weight:600}
 .adjustbar__actions{display:flex;gap:8px;margin-inline-start:auto}
-button,.adjust input{font:inherit;font-size:var(--type-small,.8125rem);block-size:var(--control-h,28px);border:1px solid var(--border-strong,GrayText);border-radius:var(--radius-ctl,4px);background:var(--surface,Field);color:var(--text,FieldText);padding-inline:8px;min-inline-size:0;line-height:1}
+button,.adjust input{font:inherit;font-size:var(--size-type-small,.8125rem);block-size:var(--size-control-h,28px);border:1px solid var(--color-border-strong,GrayText);border-radius:var(--size-radius-ctl,4px);background:var(--color-surface,Field);color:var(--color-text,FieldText);padding-inline:8px;min-inline-size:0;line-height:1}
 button{cursor:pointer;font-weight:600}
+button.primary{background:var(--color-accent,ButtonText);color:var(--color-accent-contrast,ButtonFace);border-color:transparent}
+#adjust-result{color:var(--color-text-muted,GrayText);font-size:var(--size-type-small,.8125rem)}
 button:disabled{opacity:var(--opacity-disabled,.55);cursor:default}
 main{max-inline-size:1240px;margin-inline:auto;padding:24px 16px 48px;display:grid;gap:32px}
 section{display:grid;gap:12px;min-inline-size:0}
-h2{font-size:var(--type-title,1.125rem);font-weight:600;padding-block-end:8px;border-block-end:1px solid var(--border,GrayText)}
+h2{font-size:var(--size-type-title,1.125rem);font-weight:600;padding-block-end:8px;border-block-end:1px solid var(--color-border,GrayText)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
-.token{background:var(--surface,Canvas);border:1px solid var(--border,GrayText);border-radius:var(--radius-card,4px);padding:12px;display:grid;gap:8px;align-content:start;min-inline-size:0}
-.token--changed{border-color:var(--accent,Highlight)}
+.token{background:var(--color-surface,Canvas);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;display:grid;gap:8px;align-content:start;min-inline-size:0}
+.token--changed{border-color:var(--color-accent,Highlight)}
 .token header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
 .token h3{font-weight:600;overflow-wrap:anywhere}
-.tag{font-size:var(--type-meta,.75rem);color:var(--text-muted,GrayText)}
-.role{font-size:var(--type-small,.8125rem)}
+.tag{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
+.role{font-size:var(--size-type-small,.8125rem)}
 .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
 .spot{display:grid;gap:8px;align-content:start;min-inline-size:0}
 figure{display:grid;gap:8px;align-content:start;min-inline-size:0}
-figure.live{color:var(--text,CanvasText)}
-figure.scope{background:var(--bg,Canvas);color:var(--text,CanvasText);border:1px solid var(--border,GrayText);border-radius:var(--radius-ctl,4px);padding:8px}
+figure.live{color:var(--color-text,CanvasText)}
+figure.scope{background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-ctl,4px);padding:8px}
 .example{min-inline-size:0}
-figcaption{display:grid;gap:2px;font-size:var(--type-meta,.75rem);overflow-wrap:anywhere}
-figcaption .mono,figcaption code{font-size:var(--type-meta,.75rem)}
+figcaption{display:grid;gap:2px;font-size:var(--size-type-meta,.75rem);overflow-wrap:anywhere}
+figcaption .mono,figcaption code{font-size:var(--size-type-meta,.75rem)}
 .adjust{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-inline-size:0}
-.adjust__legend{inline-size:100%;font-size:var(--type-meta,.75rem);line-height:1}
+.adjust__legend{inline-size:100%;font-size:var(--size-type-meta,.75rem);line-height:1}
 .adjust input{font-family:var(--font-mono,ui-monospace,monospace);padding-inline:6px}
 .adjust input[type=number]{inline-size:68px}
-.adjust input[type=color]{inline-size:var(--control-h,28px);padding:2px;flex:none}
+.adjust input[type=color]{inline-size:var(--size-control-h,28px);padding:2px;flex:none}
 .adjust input[data-part=hex]{flex:1 1 64px;inline-size:64px;max-inline-size:96px}
 .adjust input[data-part=family]{flex:1 1 100%;inline-size:100%}
-.num{display:inline-flex;align-items:center;gap:4px;font-size:var(--type-meta,.75rem);line-height:1}
-.swatch{display:block;block-size:48px;border:1px solid var(--border,GrayText);border-radius:var(--radius-ctl,4px);overflow:hidden;background:repeating-conic-gradient(#fff 0 25%,#c4c4c4 0 50%) 0 0/12px 12px}
+.num{display:inline-flex;align-items:center;gap:4px;font-size:var(--size-type-meta,.75rem);line-height:1}
+.swatch{display:block;block-size:48px;border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-ctl,4px);overflow:hidden;background:repeating-conic-gradient(#fff 0 25%,#c4c4c4 0 50%) 0 0/12px 12px}
 .swatch span{display:block;block-size:100%}
 .sample{font-family:var(--font-sans,system-ui,sans-serif);overflow-wrap:anywhere}
-span.sample{font-size:var(--type-prose,1rem);line-height:var(--type-body-lh,1.45)}
-.corner{display:block;inline-size:72px;block-size:48px;background:var(--surface-2,ButtonFace);border:1px solid var(--border-strong,GrayText)}
-.length{display:block;block-size:12px;max-inline-size:100%;background:var(--text,CanvasText);border-inline-start:1px solid var(--text,CanvasText)}
-.opacity{display:block;padding:8px;background:var(--surface-2,ButtonFace);border-radius:var(--radius-ctl,4px)}
-.lift{display:block;block-size:40px;margin-block:4px;background:var(--surface,Canvas);border:1px solid var(--border,GrayText);border-radius:var(--radius-ctl,4px)}
-.track{display:block;padding:4px;background:var(--surface-2,ButtonFace);border-radius:var(--radius-ctl,4px)}
-.dot{display:block;inline-size:12px;block-size:12px;border-radius:50%;background:var(--text,CanvasText);margin-inline-start:0;transition-property:margin-inline-start}
+span.sample{font-size:var(--size-type-prose,1rem);line-height:var(--line-height-type-body,1.45)}
+.corner{display:block;inline-size:72px;block-size:48px;background:var(--color-surface-2,ButtonFace);border:1px solid var(--color-border-strong,GrayText)}
+.length{display:block;block-size:12px;max-inline-size:100%;background:var(--color-text,CanvasText);border-inline-start:1px solid var(--color-text,CanvasText)}
+.opacity{display:block;padding:8px;background:var(--color-surface-2,ButtonFace);border-radius:var(--size-radius-ctl,4px)}
+.lift{display:block;block-size:40px;margin-block:4px;background:var(--color-surface,Canvas);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-ctl,4px)}
+.track{display:block;padding:4px;background:var(--color-surface-2,ButtonFace);border-radius:var(--size-radius-ctl,4px)}
+.dot{display:block;inline-size:12px;block-size:12px;border-radius:50%;background:var(--color-text,CanvasText);margin-inline-start:0;transition-property:margin-inline-start}
 .token:hover .dot,.token:focus .dot,.token:focus-within .dot{margin-inline-start:calc(100% - 12px)}
 .curve{inline-size:96px;block-size:96px;overflow:visible;fill:none}
-.curve__axis{stroke:var(--border-strong,GrayText);stroke-width:1}
-.curve__line{stroke:var(--text,CanvasText);stroke-width:2}
+.curve__axis{stroke:var(--color-border-strong,GrayText);stroke-width:1}
+.curve__line{stroke:var(--color-text,CanvasText);stroke-width:2}
 .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
-.panel{background:var(--bg,Canvas);color:var(--text,CanvasText);border:1px solid var(--border,GrayText);border-radius:var(--radius-card,4px);padding:12px;display:grid;gap:8px;align-content:start;min-inline-size:0}
+.panel{background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;display:grid;gap:8px;align-content:start;min-inline-size:0}
 .panel h3{font-weight:600}
 .pairs{list-style:none;padding:0;display:grid;gap:4px}
-.pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 8px;font-size:var(--type-small,.8125rem)}
-.pair__sample{grid-row:span 2;inline-size:72px;padding:6px 8px;text-align:center;border:1px solid var(--border,GrayText);border-radius:var(--radius-ctl,4px);font-size:var(--type-small,.8125rem)}
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 8px;font-size:var(--size-type-small,.8125rem)}
+.pair__sample{grid-row:span 2;inline-size:72px;padding:6px 8px;text-align:center;border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-ctl,4px);font-size:var(--size-type-small,.8125rem)}
 .pair__name{overflow-wrap:anywhere}
-.pair__min{grid-column:2 / -1;font-size:var(--type-meta,.75rem)}
-.pair--low .pair__min{color:var(--danger,CanvasText);font-weight:600}
+.pair__min{grid-column:2 / -1;font-size:var(--size-type-meta,.75rem)}
+.pair--low .pair__min{color:var(--color-danger,CanvasText);font-weight:600}
 .spec{display:grid;gap:12px;max-inline-size:80ch}
 .spec h2{margin-block-start:8px}
-.spec h3{font-size:var(--type-prose,1rem);font-weight:600;margin-block-start:16px;padding-block-end:6px;border-block-end:1px solid var(--border,GrayText)}
-.spec h4{font-size:var(--type-body,.875rem);font-weight:600;margin-block-start:8px}
+.spec h3{font-size:var(--size-type-prose,1rem);font-weight:600;margin-block-start:16px;padding-block-end:6px;border-block-end:1px solid var(--color-border,GrayText)}
+.spec h4{font-size:var(--size-type-body,.875rem);font-weight:600;margin-block-start:8px}
 .spec li + li,.spec li > ul,.spec li > ol{margin-block-start:4px}
 .spec .contents{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
-.scroll{overflow-x:auto;max-inline-size:100%;border:1px solid var(--border,GrayText);border-radius:var(--radius-card,4px)}
-table{border-collapse:collapse;inline-size:100%;background:var(--surface,Canvas);font-size:var(--type-small,.8125rem)}
-th,td{padding:6px 8px;text-align:start;vertical-align:top;border-block-end:1px solid var(--border,GrayText)}
-th{font-size:var(--type-meta,.75rem);font-weight:600;color:var(--text-muted,GrayText);background:var(--surface-2,ButtonFace)}
+.scroll{overflow-x:auto;max-inline-size:100%;border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px)}
+table{border-collapse:collapse;inline-size:100%;background:var(--color-surface,Canvas);font-size:var(--size-type-small,.8125rem)}
+th,td{padding:6px 8px;text-align:start;vertical-align:top;border-block-end:1px solid var(--color-border,GrayText)}
+th{font-size:var(--size-type-meta,.75rem);font-weight:600;color:var(--color-text-muted,GrayText);background:var(--color-surface-2,ButtonFace)}
 tbody tr:last-child td{border-block-end:0}
 .tokref{text-decoration-style:dotted}
-dialog{inline-size:min(640px,calc(100% - 32px));background:var(--surface,Canvas);color:var(--text,CanvasText);border:1px solid var(--border,GrayText);border-radius:var(--radius-card,4px);box-shadow:var(--shadow-pop,none);padding:16px}
+dialog{inline-size:min(640px,calc(100% - 32px));background:var(--color-surface,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);box-shadow:var(--shadow-pop,none);padding:16px}
 dialog[open]{display:grid;gap:12px}
-dialog::backdrop{background:var(--scrim,rgb(0 0 0 / .45))}
+dialog::backdrop{background:var(--color-scrim,rgb(0 0 0 / .45))}
 dialog h2{border:0;padding:0}
-dialog textarea{inline-size:100%;resize:vertical;background:var(--bg,Field);color:var(--text,FieldText);border:1px solid var(--border-strong,GrayText);border-radius:var(--radius-ctl,4px);padding:8px;line-height:var(--type-small-lh,1.45)}
+dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field);color:var(--color-text,FieldText);border:1px solid var(--color-border-strong,GrayText);border-radius:var(--size-radius-ctl,4px);padding:8px;line-height:var(--line-height-type-small,1.45)}
 .dialog__actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-.dialog__actions output{margin-inline-end:auto;color:var(--text-muted,GrayText)}
-footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:var(--type-small,.8125rem)}
+.dialog__actions output{margin-inline-end:auto;color:var(--color-text-muted,GrayText)}
+footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:var(--size-type-small,.8125rem)}
 @media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}}
 ${examples.css ?? ""}
 `;
@@ -673,7 +712,8 @@ ${verdict}
 <div class="adjustbar" role="group" aria-label="${t("adjust.bar")}">
 <output id="adjust-changed">${t("adjust.none")}</output>
 <output id="adjust-low"></output>
-<span class="adjustbar__actions"><button type="button" id="adjust-show" disabled>${t("adjust.show")}</button><button type="button" id="adjust-reset" disabled>${t("adjust.reset")}</button></span>
+<output id="adjust-result"></output>
+<span class="adjustbar__actions">${served ? `<button type="button" id="adjust-save" class="primary" disabled>${t("adjust.save")}</button>` : ""}<button type="button" id="adjust-show" disabled>${t("adjust.show")}</button><button type="button" id="adjust-reset" disabled>${t("adjust.reset")}</button></span>
 </div>
 <main>
 ${sections.join("\n")}
@@ -682,7 +722,7 @@ ${spec ? `<section id="spec" class="spec" aria-labelledby="h-spec"><h2 id="h-spe
 <footer><p class="muted">${t("page.built")}</p></footer>
 <dialog id="adjust-dialog" aria-labelledby="adjust-dialog-title">
 <h2 id="adjust-dialog-title">${t("adjust.dialog.title")}</h2>
-<p>${t("adjust.dialog.note")}</p>
+<p>${t(served ? "adjust.dialog.noteServed" : "adjust.dialog.note")}</p>
 <textarea id="adjust-json" class="mono" rows="14" readonly spellcheck="false" aria-label="${t("adjust.dialog.json")}"></textarea>
 <div class="dialog__actions"><output id="adjust-copied"></output><button type="button" id="adjust-copy">${t("adjust.copy")}</button><form method="dialog"><button>${t("adjust.close")}</button></form></div>
 </dialog>
@@ -691,23 +731,122 @@ ${spec ? `<section id="spec" class="spec" aria-labelledby="h-spec"><h2 id="h-spe
 </body>
 </html>
 `;
-  mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, "index.html"), html);
-  return { file: join(out, "index.html"), tokens: tokenNames.length, examples: tokenNames.filter(ruleFor).length, problems: problems.length };
+  return { html, out, tokens: tokenNames.length, examples: tokenNames.filter(ruleFor).length, problems: problems.length };
+}
+
+/** Writes the page to preview/<system>/index.html. */
+async function build(dir) {
+  const page = await render(dir);
+  mkdirSync(page.out, { recursive: true });
+  writeFileSync(join(page.out, "index.html"), page.html);
+  return { ...page, file: join(page.out, "index.html") };
+}
+
+/* ---------------------------------------------------------------- saving */
+// A change is { file, token, $value }. It is written only into a token file the system's resolver names, only to a
+// token that file already holds with a value of its own (not an alias), and only as a value of the token's $type.
+// The rest of the file, its order and every $description stay as they are.
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const dimensionOk = (v, units) => v && typeof v === "object" && isNum(v.value) && units.includes(v.unit) && Object.keys(v).length === 2;
+const VALID = {
+  color: (v) => v && v.colorSpace === "srgb" && Array.isArray(v.components) && v.components.length === 3 && v.components.every((c) => isNum(c) && c >= 0 && c <= 1) && (v.alpha === undefined || (isNum(v.alpha) && v.alpha >= 0 && v.alpha <= 1)) && (v.hex === undefined || v.hex === "#" + v.components.map(S.hex2).join("")),
+  dimension: (v) => dimensionOk(v, ["px", "rem"]) && v.value >= 0,
+  duration: (v) => dimensionOk(v, ["ms", "s"]) && v.value >= 0,
+  number: (v) => isNum(v) && v >= 0,
+  fontWeight: (v) => isNum(v) && v >= 1 && v <= 1000,
+  cubicBezier: (v) => Array.isArray(v) && v.length === 4 && v.every(isNum) && v[0] >= 0 && v[0] <= 1 && v[2] >= 0 && v[2] <= 1,
+  fontFamily: (v) => Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === "string" && s.trim() && !/["\\{}]/.test(s)),
+  shadow: (v, old) => v && typeof v === "object" && v.color === old.color && ["offsetX", "offsetY", "blur", "spread"].every((k) => dimensionOk(v[k], ["px", "rem"])) && v.blur.value >= 0,
+};
+
+function saveChanges(dir, body) {
+  const data = resolveSystem(dir);
+  if (body?.version !== data.version) throw new Error(`the page shows ${body?.version}, the files are at ${data.version}: reload the page`);
+  if (!Array.isArray(body.changes) || !body.changes.length || body.changes.length > 500) throw new Error("no changes");
+  const allowed = new Set(data.combinations.flatMap((c) => Object.values(c.tokens).map((tk) => tk.file)));
+  const files = new Map();
+  for (const c of body.changes) {
+    if (!c || typeof c.file !== "string" || typeof c.token !== "string" || !allowed.has(c.file)) throw new Error(`${c?.file} is not a token file of this system`);
+    if (!files.has(c.file)) files.set(c.file, JSON.parse(readFileSync(join(dir, c.file), "utf8")));
+    const tokens = files.get(c.file);
+    const old = tokens[c.token];
+    if (!old || c.token.startsWith("$") || typeof old !== "object" || !("$value" in old)) throw new Error(`${c.file} has no token ${c.token}`);
+    if (typeof old.$value === "string" && old.$value.startsWith("{")) throw new Error(`${c.token} follows another token: change that one`);
+    if (!VALID[old.$type]?.(c.$value, old.$value)) throw new Error(`${c.token}: not a ${old.$type} value`);
+    old.$value = c.$value;
+  }
+  for (const [file, tokens] of files) writeFileSync(join(dir, file), JSON.stringify(tokens, null, 2) + "\n");
+  return body.changes.length;
+}
+
+/* ---------------------------------------------------------------- serving */
+// Local only: it listens on 127.0.0.1, builds each page when it is asked for, and accepts a save only from its own page.
+function serve(dirs, port) {
+  const bySystem = new Map(dirs.map((d) => [basename(d), d]));
+  const send = (res, status, type, body) => {
+    res.writeHead(status, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff" });
+    res.end(body);
+  };
+  const json = (res, status, body) => send(res, status, "application/json; charset=utf-8", JSON.stringify(body));
+  createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url, `http://${req.headers.host}`);
+      const [, system, rest] = url.pathname.match(/^\/([\w-]+)\/(save)?$/) ?? [];
+      if (url.pathname === "/") {
+        res.writeHead(302, { location: `/${[...bySystem.keys()][0]}/` });
+        return res.end();
+      }
+      const dir = bySystem.get(system);
+      if (!dir) return send(res, 404, "text/plain; charset=utf-8", "Not found");
+      if (!rest && req.method === "GET") return send(res, 200, "text/html; charset=utf-8", (await render(dir, { served: true })).html);
+      if (rest && req.method === "POST") {
+        const host = `http://${req.headers.host}`;
+        if (req.headers.origin !== host || !String(req.headers["content-type"]).startsWith("application/json")) return json(res, 403, { error: "only this page can save" });
+        let raw = "";
+        for await (const chunk of req) {
+          raw += chunk;
+          if (raw.length > 1_000_000) return json(res, 413, { error: "too large" });
+        }
+        let body;
+        try {
+          body = JSON.parse(raw);
+        } catch {
+          return json(res, 400, { error: "not JSON" });
+        }
+        try {
+          const saved = saveChanges(dir, body);
+          console.log(`saved ${saved} value(s) in ${relative(repo, dir).split("\\").join("/")}`);
+          return json(res, 200, { saved });
+        } catch (e) {
+          return json(res, 400, { error: e.message });
+        }
+      }
+      send(res, 405, "text/plain; charset=utf-8", "Method not allowed");
+    } catch (e) {
+      send(res, 500, "text/plain; charset=utf-8", e.message);
+    }
+  }).listen(port, "127.0.0.1", () => console.log(`preview at http://127.0.0.1:${port}/ (Ctrl+C to stop)`));
 }
 
 /* ---------------------------------------------------------------- run */
-const asked = process.argv.slice(2);
+const args = process.argv.slice(2);
+const serving = args.includes("--serve");
+const portAt = args.indexOf("--port");
+const port = portAt >= 0 ? Number(args[portAt + 1]) : 5310;
+const asked = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--port");
 const systemsDir = join(repo, "systems");
 const dirs = asked.length ? asked.map((a) => resolve(a)) : readdirSync(systemsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(systemsDir, d.name, "tokens.resolver.json"))).map((d) => join(systemsDir, d.name));
-let failed = 0;
-for (const dir of dirs) {
-  try {
-    const built = await build(dir);
-    console.log(`${relative(repo, built.file).split("\\").join("/")}  ${built.tokens} tokens, ${built.examples} with an example${built.problems ? `, ${built.problems} check problem(s) shown on the page` : ""}`);
-  } catch (e) {
-    console.error(`FAIL ${dir}: ${e.message}`);
-    failed++;
+if (serving) serve(dirs, port);
+else {
+  let failed = 0;
+  for (const dir of dirs) {
+    try {
+      const built = await build(dir);
+      console.log(`${relative(repo, built.file).split("\\").join("/")}  ${built.tokens} tokens, ${built.examples} with an example${built.problems ? `, ${built.problems} check problem(s) shown on the page` : ""}`);
+    } catch (e) {
+      console.error(`FAIL ${dir}: ${e.message}`);
+      failed++;
+    }
   }
+  process.exit(failed ? 1 : 0);
 }
-process.exit(failed ? 1 : 0);
