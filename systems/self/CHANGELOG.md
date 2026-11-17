@@ -10,6 +10,14 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [13.0.1] - 2026-11-17
+
+The tones are words again. No token changed.
+
+### Changed
+
+- **Tones are a plain vocabulary.** The 13.0.0 rename also rewrote the list of tones, which then mixed `neutral` with token names. The tones are neutral, accent, success, warning and danger; a tone's color is the token `color-<tone>`, and neutral has none of its own. The Notice's failure and the Meter's load tone name their tone the same way.
+
 ## [13.0.0] - 2026-11-17
 
 Every token name starts with the kind of value it holds, so a name alone says what a token is. No value changed.
