@@ -1,0 +1,13 @@
+{
+  "name": "hazylua-github",
+  "private": true,
+  "type": "module",
+  "description": "Serves hazylua.dev/github/*: the designs site, built by tools/preview.mjs --site.",
+  "scripts": {
+    "build": "node build.mjs",
+    "deploy": "node build.mjs && cf deploy dist"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-rc.7"
+  }
+}

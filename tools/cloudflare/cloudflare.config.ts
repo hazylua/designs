@@ -1,0 +1,23 @@
+// The Worker that serves hazylua.dev/github/*: static files only, no code. `node build.mjs` writes them to dist/, whose
+// root is /github/ (assets.basePath), and `cf deploy dist` uploads them. Hosting is a platform choice, kept here in
+// tools/ apart from the definitions: Cloudflare, because hazylua.dev's DNS is there and a Worker can serve one path of
+// the domain, which a Pages project cannot.
+import { defineConfig, triggers } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "hazylua-github",
+    compatibilityDate: "2026-11-20",
+    // Only the domain serves it; no second address on workers.dev.
+    workersDev: false,
+    assets: {
+      basePath: "/github",
+      // /x/ serves x/index.html and /x serves x.html, so the site's README.md.html pages also answer at README.md.
+      htmlHandling: "auto-trailing-slash",
+    },
+    triggers: [
+      triggers.fetch({ pattern: "hazylua.dev/github", zone: "hazylua.dev" }),
+      triggers.fetch({ pattern: "hazylua.dev/github/*", zone: "hazylua.dev" }),
+    ],
+  },
+});

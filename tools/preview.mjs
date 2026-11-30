@@ -1126,8 +1126,8 @@ function folderPage(prefix, inside, page = (n) => n) {
 
 /* ---------------------------------------------------------------- a static site */
 // The same pages as the server, written to a folder any static host can serve. The page of each system is at
-// <system>/; the repository's tracked files at ~/<path>, as the server has them, except that a markdown file's page is
-// <path>.html beside it, and links into the repository are written to match. The folder is emptied first, but only a
+// <system>/; the repository's tracked files at ~/<path>, as the server has them, except that a markdown file is only
+// its page, <path>.html, and links into the repository are written to match. The folder is emptied first, but only a
 // folder this command made, which it marks.
 const SITE_MARK = ".preview-site";
 async function buildSite(dirs, outDir) {
@@ -1159,7 +1159,11 @@ async function buildSite(dirs, outDir) {
   }
   for (const f of tracked) {
     const to = join(outDir, "~", ...f.split("/"));
-    if (f.endsWith(".md")) write(`${to}.html`, filePage(f, markdown(readFileSync(join(repo, ...f.split("/")), "utf8"), { tokenNames: new Set(), linkBase: "", link: link(posix.dirname(f) === "." ? "" : posix.dirname(f)) }).html));
+    // A markdown file is only its page: a raw copy beside it would shadow the page on hosts that serve `x.html` at `x`.
+    if (f.endsWith(".md")) {
+      write(`${to}.html`, filePage(f, markdown(readFileSync(join(repo, ...f.split("/")), "utf8"), { tokenNames: new Set(), linkBase: "", link: link(posix.dirname(f) === "." ? "" : posix.dirname(f)) }).html));
+      continue;
+    }
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(join(repo, ...f.split("/")), to);
   }
