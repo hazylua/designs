@@ -139,7 +139,7 @@ const MESSAGES = {
   "site.intro": "Each system's tokens, contrast, components and specification, built from its definition.",
   "site.system": "{name} {version}",
   "site.files": "The repository's files",
-  "component.onGround": "On {ground}, where its look differs",
+  "component.onGround": "On {ground}, where its look differs ({choices})",
   "adjust.dialog.json": "The changes as JSON",
   "adjust.copy": "Copy",
   "adjust.copied": "Copied",
@@ -782,7 +782,7 @@ async function render(dir, { served = false, site = null } = {}) {
         .map((g) => {
           const rows = Object.keys(rowAxis.values).filter((v) => differs(v, g));
           if (!rows.length) return "";
-          const caption = [t("component.onGround", { ground: g.slice(1, -1) }), ...Object.entries(atDefaults).map(([axis, value]) => t("component.axis", { axis, value }))].join(" ");
+          const caption = t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") });
           const body = rows.map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, g))}</td>`).join("")}</tr>`).join("");
           return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(g))}"><caption class="mono">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
         })
