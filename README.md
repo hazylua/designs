@@ -1,6 +1,6 @@
 # designs
 
-hazylua's design systems, each kept as plain text so any platform can use it: the rules in markdown, the values in JSON. Nothing here depends on a framework or a programming language.
+hazylua's design systems, each kept as plain text so any platform can use it: the rules in markdown, the values and components in JSON. Nothing here depends on a framework or a programming language.
 
 ## Systems
 
@@ -10,7 +10,7 @@ hazylua's design systems, each kept as plain text so any platform can use it: th
 
 ## Layout
 
-- **A design system is one folder in [systems/](systems), complete in itself:** its specification (`STYLES.md`), its tokens, its changelog and version, its assets and its check. Start at the folder's `README.md`. Nothing in one system's folder depends on another's.
+- **A design system is one folder in [systems/](systems), complete in itself:** its specification (`STYLES.md`), its tokens, its components, its changelog and version, its assets and its check. Start at the folder's `README.md`. Nothing in one system's folder depends on another's.
 - **The root holds only what every system shares:** this file, [AGENTS.md](AGENTS.md), the rules for working here and for adopting a system in an app, and [tools/](tools), tooling that is not part of any definition.
-- **To see a system, run `node tools/preview.mjs`.** It builds one page per system, `preview/<system>/index.html`, that draws the tokens in each mode and density, the contrast pairs the check measures, and the specification. A system's `tools/examples.mjs` gives the tokens that match a name pattern a small example in use. With script, every value can be adjusted where it is drawn, and "Show changes" lists the result as JSON by file and token. `node tools/preview.mjs --serve` serves the same pages at `http://127.0.0.1:5310/`, with "Save to files", which writes adjusted values into the token files. The page is built from the definition, so it is not committed.
+- **To see a system, run `node tools/preview.mjs`.** It builds one page per system, `preview/<system>/index.html`, that draws the tokens in each mode and density, the contrast pairs the check measures, every component in each variant, size and state, straight from its data, and the specification. A system's `tools/examples.mjs` gives the tokens that match a name pattern a small example in use. With script, every value can be adjusted where it is drawn, and "Show changes" lists the result as JSON by file and token. `node tools/preview.mjs --serve` serves the same pages at `http://127.0.0.1:5310/`, with "Save to files", which writes adjusted values into the token files, and "Commit", which commits the system's changed files to the current branch once the check passes; it never pushes. There the specification's links open the repository's files. `node tools/preview.mjs --site <folder>` writes the same pages, with the repository's files, as a static site for any host. The page is built from the definition, so it is not committed.
 - **A release is a git tag of the version alone:** `v12.0.1`. Every tag so far is Self's, the only system; up to `v12.0.0` its files were at the root.

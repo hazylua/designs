@@ -1,6 +1,6 @@
 # Self
 
-hazylua's design system for their own tools, one of the systems in the `designs` repository ([its README](../../README.md)), kept as plain text so any platform can use it: the rules in markdown, the values in JSON. Nothing here depends on a framework or a programming language.
+hazylua's design system for their own tools, one of the systems in the `designs` repository ([its README](../../README.md)), kept as plain text so any platform can use it: the rules in markdown, the values and components in JSON. Nothing here depends on a framework or a programming language.
 
 ## Files
 
@@ -10,6 +10,8 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [tokens.json](tokens.json) | Every token that does not change with mode or density, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/) |
 | [tokens/](tokens) | `light.json` and `dark.json` (every color), `compact.json` and `roomy.json` (the density tokens) |
 | [tokens.resolver.json](tokens.resolver.json) | How those files combine, in the [Design Tokens resolver format](https://www.designtokens.org/tr/2025.10/resolver/) |
+| [components.schema.json](components.schema.json) | The shape of a component as data, in JSON Schema 2020-12, and the order a look resolves in |
+| [components/](components) | One file per component defined as data: `button.json` |
 | [brand/](brand) | The wordmark as an SVG, and notes on using it |
 | [CHANGELOG.md](CHANGELOG.md), [VERSION](VERSION) | What changed in each release, and the current version |
 | [../../AGENTS.md](../../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
@@ -23,9 +25,16 @@ A token's name is the name `STYLES.md` uses, and starts with the kind of value i
 - **Resolving.** Read `tokens.json`, then one mode file, then one density file; a later file wins. `tokens.resolver.json` says exactly this, with light and compact as the defaults, so a tool that reads the resolver format needs nothing else.
 - **Aliases.** A value written `"{size-rail}"` is the value of the token `size-rail`. The shadows name their color this way (`{color-shadow-edge}`), so they follow the mode.
 - **Values.** Colors are sRGB, with `hex` beside the components for reading; a translucent color has `alpha`. Sizes are `px` or `rem` (type and space scale with the reader's text size), durations `ms`, easing four numbers.
-- **What is not a token.** A value the specification derives from tokens stays in the specification: a tone's 12% tint, the hatch, the glow, paddings and component sizes. A token holds a role that several places share; a component's measurement belongs to the component.
+- **What is not a token.** A value the specification derives from tokens stays in the specification: a tone's 12% tint, the hatch, the glow. A token holds a role that several places share; a component's own measurements belong to the component, in its file in `components/` where it has one, in the specification where it does not yet.
 - **One theme.** `neutral` is the only theme, so the colors are the mode files. A second theme would be a third modifier in the resolver, with its own light and dark files.
 - **On a platform.** Turn the files into the platform's own form with any tool that reads the format, or read the JSON directly. Keep the names: `color-bg` becomes `--color-bg` in CSS, `color-bg` in a resource dictionary, `ColorBg` where names need a capital. Mode and density are scopes a region can change, so a platform that can switch values per region should switch them there, not only for the whole screen.
+
+## Components
+
+A file in `components/` is one component as data any platform can read: its parts (boxes, text and icons, in reading order), a look per part, its axes (size, variant), its states, its looks on particular grounds, its WAI-ARIA role and its keys. A value is a number (pixels, an opacity from 0 to 1, milliseconds) or a token reference, `{color-accent}`, which follows the mode and density like any alias.
+
+- **Resolving.** A part's look in a variant, size, state and ground is, a later value winning: the base; each axis's chosen value; that value's look on the ground; then each active state, in the order the file lists them, with the chosen values' looks for that state and on that ground. A state can take an earlier state's look first (`as`) and can turn others off (`suppresses`). `components.schema.json` states this order; `node systems/self/tools/check.mjs --json` prints every resolved look.
+- **On a platform.** Resolve the same way and draw what comes out, adding nothing and leaving nothing out. Property names say what they do in any toolkit: `fill`, `foreground`, `padding-inline`, `ring-width`, `width: "hug"`. A `pointer-over` state is hover where there is a pointer; `hit-min` is the hit area on a coarse pointer.
 
 ## Implementations
 
@@ -33,4 +42,4 @@ An implementation lives in the app or library that uses the system, translates `
 
 ## Checking
 
-`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, that the values `STYLES.md` states equal the tokens, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.
+`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, every component (its shape, the tokens it names, every look resolved, what an axis keeps, spacing on the scale and the contrast of every text and icon), that the values `STYLES.md` states equal the tokens, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.

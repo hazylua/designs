@@ -1,0 +1,379 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "button",
+  "description": "Acts on something, or goes to a destination with the same look. Sized to its label.",
+  "semantics": {
+    "action": {
+      "role": "button",
+      "keys": {
+        "Enter": "activate",
+        "Space": "activate"
+      }
+    },
+    "destination": {
+      "role": "link",
+      "keys": {
+        "Enter": "activate"
+      }
+    }
+  },
+  "name-from": "label",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The whole button: its frame, fill and hit area."
+    },
+    {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "One glyph at the inline-start, before the label; alone in the icon variant."
+    },
+    {
+      "part": "label",
+      "type": "text",
+      "in": "container",
+      "description": "A message from the catalog. It never wraps and is never cut: the button grows, and a narrow place uses a shorter message. Hidden in the icon variant, where it is still the accessible name."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "hug",
+      "height": "{size-control-h}",
+      "padding-block": 0,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "transparent",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "inset-ring-width": 0,
+      "inset-ring-color": "current",
+      "opacity": 1,
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}",
+      "effect": "none"
+    },
+    "icon": {
+      "size": 16,
+      "color": "current"
+    },
+    "label": {
+      "font": "{font-sans}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "decoration": "none",
+      "overflow": "grow",
+      "effect": "none"
+    }
+  },
+  "axes": [
+    {
+      "axis": "size",
+      "default": "md",
+      "values": {
+        "md": {
+          "description": "Medium.",
+          "look": {
+            "container": {
+              "padding-inline": 12,
+              "gap": 8
+            },
+            "label": {
+              "size": "{size-type-body}"
+            }
+          }
+        },
+        "sm": {
+          "description": "Small, for a row action.",
+          "look": {
+            "container": {
+              "padding-inline": 8,
+              "gap": 6
+            },
+            "label": {
+              "size": "{size-type-meta}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "variant",
+      "default": "secondary",
+      "keeps": {
+        "container": [
+          "height",
+          "border-width"
+        ]
+      },
+      "values": {
+        "primary": {
+          "description": "The main action of a region.",
+          "max-per-region": 1,
+          "look": {
+            "container": {
+              "fill": "{color-accent}",
+              "foreground": "{color-accent-contrast}"
+            },
+            "label": {
+              "weight": 600
+            }
+          },
+          "states": {
+            "hover": {
+              "container": {
+                "fill": "{color-accent-hover}"
+              }
+            },
+            "selected": {
+              "container": {
+                "border-color": "transparent",
+                "inset-ring-width": 2,
+                "inset-ring-color": "current"
+              }
+            }
+          }
+        },
+        "secondary": {
+          "description": "Every other action.",
+          "look": {
+            "container": {
+              "fill": "{color-surface-2}",
+              "border-color": "{color-border}"
+            }
+          },
+          "states": {
+            "hover": {
+              "container": {
+                "border-color": "{color-border-strong}"
+              }
+            },
+            "focus": {
+              "container": {
+                "border-color": "{color-border-strong}"
+              }
+            }
+          }
+        },
+        "danger": {
+          "description": "Destroys something, after confirmation.",
+          "look": {
+            "container": {
+              "fill": "{color-danger}",
+              "foreground": "{color-surface}"
+            },
+            "label": {
+              "weight": 600
+            }
+          },
+          "states": {
+            "hover": {
+              "container": {
+                "fill": {
+                  "mix": [
+                    "{color-danger}",
+                    "{color-text}",
+                    0.12
+                  ]
+                }
+              }
+            },
+            "selected": {
+              "container": {
+                "border-color": "transparent",
+                "inset-ring-width": 2,
+                "inset-ring-color": "current"
+              }
+            }
+          }
+        },
+        "ghost": {
+          "description": "A quiet action in a band.",
+          "states": {
+            "hover": {
+              "container": {
+                "fill": "{color-surface-2}"
+              }
+            }
+          },
+          "on-ground": {
+            "{color-surface-2}": {
+              "states": {
+                "hover": {
+                  "container": {
+                    "fill": "transparent",
+                    "border-color": "{color-border-strong}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "link": {
+          "description": "A light action.",
+          "look": {
+            "container": {
+              "padding-inline": 0,
+              "foreground": "{color-accent}"
+            },
+            "label": {
+              "decoration": "underline",
+              "decoration-offset": 2,
+              "decoration-thickness": 1
+            }
+          },
+          "states": {
+            "hover": {
+              "container": {
+                "foreground": "{color-accent-hover}"
+              }
+            },
+            "selected": {
+              "container": {
+                "foreground": "{color-text}",
+                "border-color": "transparent"
+              },
+              "label": {
+                "decoration-thickness": 2
+              }
+            },
+            "busy": {
+              "container": {
+                "effect": "none"
+              },
+              "label": {
+                "effect": "wave"
+              }
+            }
+          }
+        },
+        "icon": {
+          "description": "Close, reveal or open: one glyph, named from the catalog.",
+          "requires": [
+            "icon"
+          ],
+          "look": {
+            "container": {
+              "width": "{size-control-h}",
+              "padding-inline": 0,
+              "foreground": "{color-text-muted}"
+            },
+            "label": {
+              "visible": false
+            }
+          },
+          "states": {
+            "hover": {
+              "container": {
+                "fill": "{color-surface-2}",
+                "foreground": "{color-text}"
+              }
+            }
+          },
+          "on-ground": {
+            "{color-surface-2}": {
+              "states": {
+                "hover": {
+                  "container": {
+                    "fill": "transparent",
+                    "border-color": "{color-border-strong}"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over"
+    },
+    {
+      "state": "pressed",
+      "trigger": "pointer-down",
+      "as": "hover",
+      "look": {
+        "container": {
+          "transition": 0
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "container": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "selected",
+      "trigger": "declared",
+      "exposes": {
+        "action": "aria-pressed",
+        "destination": "aria-current"
+      },
+      "look": {
+        "container": {
+          "border-color": "{color-accent}"
+        },
+        "label": {
+          "weight": 600
+        }
+      }
+    },
+    {
+      "state": "busy",
+      "trigger": "declared",
+      "exposes": "aria-busy",
+      "blocks": [
+        "activate"
+      ],
+      "look": {
+        "container": {
+          "effect": "wave"
+        }
+      }
+    },
+    {
+      "state": "disabled",
+      "trigger": "declared",
+      "exposes": "aria-disabled",
+      "blocks": [
+        "activate"
+      ],
+      "suppresses": [
+        "hover",
+        "pressed"
+      ],
+      "contrast": "exempt",
+      "look": {
+        "container": {
+          "opacity": "{opacity-disabled}",
+          "cursor": "not-allowed"
+        }
+      }
+    }
+  ]
+}

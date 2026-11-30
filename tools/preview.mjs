@@ -4,7 +4,10 @@
 //   node tools/preview.mjs                  every system in systems/
 //   node tools/preview.mjs systems/self     one system
 //   node tools/preview.mjs --serve          the same pages from a local server, http://127.0.0.1:5310/ (--port to change),
-//                                           where adjusted values can be saved into the token files
+//                                           where adjusted values can be saved into the token files and committed, and
+//                                           the specification's links open the repository's files (at /~/<path>)
+//   node tools/preview.mjs --site <folder>  a static site in <folder>, for any static host: a page per system, an index,
+//                                           and the repository's tracked files at ~/<path>, markdown drawn as pages
 //
 // Built, it writes preview/<system>/index.html: one file, nothing fetched, not committed.
 //
@@ -22,14 +25,20 @@
 // examples, the contrast ratios and every token that follows the changed one update at once, and "Show changes"
 // lists what changed as JSON, by file and token. Served, "Save to files" writes those values into the token files and
 // the page is built again from them, with the check's verdict. Saving changes values only: a changed value is still a
-// release, so the specification, where it states the value, the version and the changelog change with it.
+// release, so the specification, where it states the value, the version and the changelog change with it. "Commit"
+// saves what is still unsaved, shows the system's files that differ from HEAD and the check's verdict, and commits
+// those files, as they are on disk, with the message written there; it refuses while the check reports a problem, and
+// it never pushes.
+//
+// Components: a system's components/*.json, as the check resolved them, are drawn in every variant, size and state,
+// straight from their data. Nothing here is a component's code; a cell is a still picture of one resolved look.
 //
 // The page's own colors and fonts are the system's (`color-bg`, `color-surface`, `color-border`, `color-text`,
 // `color-text-muted`, `font-sans`, `font-mono`) where it has tokens by those names, and the browser's own where it does not.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -59,6 +68,13 @@ const MESSAGES = {
   "section.shadow": "Depth",
   "section.motion": "Motion",
   "section.spec": "Specification",
+  "section.components": "Components",
+  "components.intro": "Drawn from each component's file, not from code: the values of its largest axis down the side, its states across, in every context whose tokens change its look. Each cell is a still picture of one state, on the first ground the component may sit on.",
+  "component.file": "Defined in {file}",
+  "component.rest": "at rest",
+  "component.axis": "{axis} {value}",
+  "sample.label": "Save",
+  "sample.iconLabel": "Close",
   "contrast.intro": "Every pair the check measures, drawn in its two colors. A pair below its minimum fails the check.",
   "contrast.ratio": "{ratio}:1",
   "contrast.minimum": "minimum {ratio}:1",
@@ -101,6 +117,29 @@ const MESSAGES = {
   "adjust.saved.one": "Saved {count} value to the token files. Change the specification where it states it, and release a new version.",
   "adjust.saved.other": "Saved {count} values to the token files. Change the specification where they are stated, and release a new version.",
   "adjust.notSaved": "Not saved: {reason}",
+  "adjust.commit": "Commit",
+  "commit.dialog.title": "Commit the changes",
+  "commit.dialog.note": "Commits these files of the system, as they are on disk now, to the current branch. Nothing is pushed.",
+  "commit.files": "Files",
+  "commit.none": "Nothing to commit: no file of the system differs from the last commit.",
+  "commit.release": "VERSION is unchanged. A changed value is a release: change the specification where it states the value, the version and the changelog, then commit them together.",
+  "commit.blocked.one": "The check reports {count} problem. Fix it before committing.",
+  "commit.blocked.other": "The check reports {count} problems. Fix them before committing.",
+  "commit.message": "Message",
+  "commit.defaultTokens": "Adjust {name} values: {tokens}",
+  "commit.defaultFiles": "Change {name}: {files}",
+  "commit.confirm": "Commit",
+  "commit.cancel": "Cancel",
+  "commit.loading": "Reading the changes",
+  "commit.committing": "Committing",
+  "commit.done": "Committed {commit} to {branch}. Nothing was pushed.",
+  "commit.failed": "Not committed: {reason}",
+  "file.folder": "Files in {path}",
+  "site.title": "Design systems",
+  "site.intro": "Each system's tokens, contrast, components and specification, built from its definition.",
+  "site.system": "{name} {version}",
+  "site.files": "The repository's files",
+  "component.onGround": "On {ground}, where its look differs",
   "adjust.dialog.json": "The changes as JSON",
   "adjust.copy": "Copy",
   "adjust.copied": "Copied",
@@ -188,13 +227,18 @@ function shared() {
     const tk = concrete(name, tokens);
     return tk && tk.type === "color" && tk.value.alpha === undefined ? "#" + tk.value.components.map(hex2).join("") : null;
   };
-  /** A side of a pair is a token's name, or the 12% tint of one token over another. */
+  /** A side of a pair is a token's name, the 12% tint of one token over another, or one token moved toward another. */
   const sideHex = (side, tokens) => {
     if (typeof side === "string") return hexOf(side, tokens);
+    if (side.mix) {
+      const [a, b] = side.mix.slice(0, 2).map((n) => hexOf(n, tokens));
+      return a && b ? tint(b, a, side.mix[2]) : null;
+    }
     const [color, base] = side.tint.map((n) => hexOf(n, tokens));
     return color && base ? tint(color, base) : null;
   };
-  const sideCss = (side) => (typeof side === "string" ? `var(--${side})` : `color-mix(in srgb,var(--${side.tint[0]}) 12%,var(--${side.tint[1]}))`);
+  const sideCss = (side) =>
+    typeof side === "string" ? `var(--${side})` : side.mix ? `color-mix(in srgb,var(--${side.mix[0]}),var(--${side.mix[1]}) ${Math.round(side.mix[2] * 10000) / 100}%)` : `color-mix(in srgb,var(--${side.tint[0]}) 12%,var(--${side.tint[1]}))`;
   const pairRatio = (pair, tokens) => {
     const [fg, bg] = [sideHex(pair.of.fg, tokens), sideHex(pair.of.bg, tokens)];
     return fg && bg ? ratio(fg, bg) : null;
@@ -258,6 +302,7 @@ function client(S, DATA) {
     $("adjust-low").textContent = low ? message("adjust.low", { count: low }) : "";
     $("adjust-show").disabled = $("adjust-reset").disabled = !list.length;
     if ($("adjust-save")) $("adjust-save").disabled = !list.length;
+    if ($("adjust-commit")) $("adjust-commit").disabled = !list.length && !DATA.pending;
   }
 
   /** One input changed: read it into the token's value, in every combination the control reaches. */
@@ -326,18 +371,22 @@ function client(S, DATA) {
   });
 
   // Served by `node tools/preview.mjs --serve`: Save writes the changes into the token files, then the page is built again.
+  const post = async (path, body) => {
+    const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const answer = await response.json();
+    if (!response.ok) throw new Error(answer.error || response.statusText);
+    return answer;
+  };
+  const params = new URLSearchParams(location.search);
   const save = $("adjust-save");
   if (save) {
-    const saved = Number(new URLSearchParams(location.search).get("saved"));
+    const saved = Number(params.get("saved"));
     if (saved > 0) $("adjust-result").textContent = message("adjust.saved", { count: saved });
     save.addEventListener("click", async () => {
-      const list = changes();
       save.disabled = true;
       $("adjust-result").textContent = message("adjust.saving");
       try {
-        const response = await fetch("save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version: DATA.version, changes: list }) });
-        const body = await response.json();
-        if (!response.ok) throw new Error(body.error || response.statusText);
+        const body = await post("save", { version: DATA.version, changes: changes() });
         location.replace(`${location.pathname}?saved=${body.saved}${location.hash}`);
       } catch (e) {
         $("adjust-result").textContent = message("adjust.notSaved", { reason: e.message });
@@ -345,15 +394,73 @@ function client(S, DATA) {
       }
     });
   }
+
+  // Commit saves what is still unsaved, then shows what git would commit and the check's verdict; it commits on
+  // confirmation. Closed without committing, the page is built again from what was saved.
+  const commit = $("adjust-commit");
+  if (commit) {
+    const dialog = $("commit-dialog");
+    const confirm = $("commit-confirm");
+    const listFormat = new Intl.ListFormat(DATA.locale, { style: "narrow", type: "unit" });
+    const items = (list) => list.map((text) => Object.assign(document.createElement("li"), { textContent: text }));
+    let files = [];
+    let savedNow = 0;
+    let committed = false;
+    if (params.get("committed")) $("adjust-result").textContent = message("commit.done", { commit: params.get("committed"), branch: params.get("branch") ?? "" });
+    commit.addEventListener("click", async () => {
+      commit.disabled = true;
+      $("adjust-result").textContent = message("commit.loading");
+      try {
+        const list = changes();
+        if (list.length) savedNow = (await post("save", { version: DATA.version, changes: list })).saved;
+        const response = await fetch("status", { cache: "no-store" });
+        const status = await response.json();
+        if (!response.ok) throw new Error(status.error || response.statusText);
+        files = status.files;
+        $("commit-files").replaceChildren(...items(files));
+        $("commit-files").hidden = !files.length;
+        $("commit-none").hidden = files.length > 0;
+        $("commit-release").hidden = !status.releaseUnchanged;
+        $("commit-blocked").hidden = !status.problems.length;
+        $("commit-blocked").textContent = status.problems.length ? message("commit.blocked", { count: status.problems.length }) : "";
+        $("commit-problems").replaceChildren(...items(status.problems));
+        $("commit-message").value = status.tokens.length
+          ? message("commit.defaultTokens", { name: DATA.name, tokens: listFormat.format(status.tokens) })
+          : message("commit.defaultFiles", { name: DATA.name, files: listFormat.format(files.map((f) => f.split("/").pop())) });
+        confirm.disabled = !files.length || status.problems.length > 0;
+        $("commit-result").textContent = "";
+        $("adjust-result").textContent = "";
+        dialog.showModal();
+      } catch (e) {
+        $("adjust-result").textContent = message("commit.failed", { reason: e.message });
+      }
+      commit.disabled = false;
+    });
+    confirm.addEventListener("click", async () => {
+      confirm.disabled = true;
+      $("commit-result").textContent = message("commit.committing");
+      try {
+        const body = await post("commit", { files, message: $("commit-message").value });
+        committed = true;
+        location.replace(`${location.pathname}?committed=${encodeURIComponent(body.commit)}&branch=${encodeURIComponent(body.branch)}${location.hash}`);
+      } catch (e) {
+        $("commit-result").textContent = message("commit.failed", { reason: e.message });
+        confirm.disabled = false;
+      }
+    });
+    dialog.addEventListener("close", () => {
+      if (!committed && savedNow) location.replace(`${location.pathname}?saved=${savedNow}${location.hash}`);
+    });
+  }
   render();
 }
 
 /* ---------------------------------------------------------------- markdown */
 // The subset the specifications use: headings, paragraphs, nested lists, tables, code, bold, emphasis and links.
-function markdown(source, { tokenNames, linkBase }) {
+function markdown(source, { tokenNames, linkBase, link = (h) => h }) {
   const contents = [];
   const slug = (s) => "spec-" + s.toLowerCase().replace(/`/g, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-  const href = (h) => (/^(https?:|#|mailto:)/.test(h) ? h : linkBase + h);
+  const href = (h) => (/^(https?:|#|mailto:)/.test(h) ? h : linkBase + link(h));
   const prose = (s) =>
     esc(s)
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, h) => `<a href="${href(h)}">${text}</a>`)
@@ -438,8 +545,8 @@ function resolveSystem(dir) {
   }
 }
 
-/** The page, as HTML. With `served`, it has a Save action that posts to `save` beside it. */
-async function render(dir, { served = false } = {}) {
+/** The page, as HTML. With `served`, it has Save and Commit actions that post to `save` and `commit` beside it. */
+async function render(dir, { served = false, site = null } = {}) {
   const system = basename(dir);
   const data = resolveSystem(dir);
 
@@ -579,7 +686,128 @@ async function render(dir, { served = false } = {}) {
   const specFile = join(dir, "STYLES.md");
   const out = join(repo, "preview", system);
   let spec = null;
-  if (existsSync(specFile)) spec = markdown(readFileSync(specFile, "utf8"), { tokenNames: new Set(tokenNames), linkBase: relative(out, dir).split("\\").join("/") + "/" });
+  if (existsSync(specFile)) spec = markdown(readFileSync(specFile, "utf8"), { tokenNames: new Set(tokenNames), linkBase: served || site ? `../~/${repoPath(dir)}/` : relative(out, dir).split("\\").join("/") + "/", link: site ? site.link(repoPath(dir)) : undefined });
+
+  /* -------- components, drawn from their data */
+  // A value in CSS: a reference becomes its variable, so a cell follows an adjusted token like everything else.
+  const cssVar = (v) => `var(--${v.slice(1, -1)})`;
+  const cssLen = (v) => (typeof v === "number" ? `${v}px` : cssVar(v));
+  const cssColor = (v) =>
+    v === "transparent" ? "transparent" : v === "current" ? "currentColor" : typeof v === "string" ? cssVar(v) : `color-mix(in srgb,${cssColor(v.mix[0])},${cssColor(v.mix[1])} ${Math.round(v.mix[2] * 10000) / 100}%)`;
+  const cssExtent = (v) => (v === "hug" ? "auto" : v === "fill" ? "100%" : cssLen(v));
+  const FLEX = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", "space-between": "space-between" };
+  function boxCss(s, ground) {
+    const d = ["display:inline-flex", "box-sizing:border-box", "flex:none"];
+    if (s.direction) d.push(`flex-direction:${s.direction}`);
+    if (s.align) d.push(`align-items:${FLEX[s.align]}`);
+    if (s.justify) d.push(`justify-content:${FLEX[s.justify]}`);
+    for (const [prop, css] of [["gap", "gap"], ["padding-block", "padding-block"], ["padding-inline", "padding-inline"], ["min-width", "min-inline-size"], ["min-height", "min-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssLen(s[prop])}`);
+    if (s.width !== undefined) d.push(`inline-size:${cssExtent(s.width)}`);
+    if (s.height !== undefined) d.push(`block-size:${cssExtent(s.height)}`);
+    if (s.radius !== undefined) d.push(`border-radius:${s.radius === "full" ? "9999px" : cssLen(s.radius)}`);
+    if (s.fill) d.push(`background-color:${cssColor(s.fill)}`);
+    if (s.foreground) d.push(`color:${cssColor(s.foreground)}`);
+    if (s["border-width"] !== undefined) d.push(`border:${cssLen(s["border-width"])} ${s["border-style"] ?? "solid"} ${cssColor(s["border-color"] ?? "transparent")}`);
+    if (s["ring-width"]) d.push(`outline:${cssLen(s["ring-width"])} solid ${cssColor(s["ring-color"] ?? "current")}`, `outline-offset:${cssLen(s["ring-offset"] ?? 0)}`);
+    if (s.opacity !== undefined) d.push(`opacity:${typeof s.opacity === "number" ? s.opacity : cssVar(s.opacity)}`);
+    const shadows = [];
+    if (s.shadow && s.shadow !== "none") shadows.push(cssVar(s.shadow));
+    if (s["inset-ring-width"]) shadows.push(`inset 0 0 0 ${cssLen(s["inset-ring-width"])} ${cssColor(s["inset-ring-color"] ?? "current")}`);
+    if (shadows.length) d.push(`box-shadow:${shadows.join(",")}`);
+    if (s.cursor) d.push(`cursor:${s.cursor}`);
+    if (s.transition !== undefined) {
+      const time = typeof s.transition === "number" ? `${s.transition}ms` : cssVar(s.transition);
+      d.push(`transition:background-color ${time},border-color ${time},color ${time}`);
+    }
+    if (s.effect === "wave") d.push(`--fx-fill:${s.fill && s.fill !== "transparent" ? cssColor(s.fill) : cssColor(ground)}`);
+    return d.join(";");
+  }
+  function textCss(s) {
+    const d = [];
+    if (s.font) d.push(`font-family:${cssVar(s.font)}`);
+    if (s.size) d.push(`font-size:${cssVar(s.size)}`);
+    if (s.weight) d.push(`font-weight:${s.weight}`);
+    if (s.color) d.push(`color:${s.color === "current" ? "inherit" : cssColor(s.color)}`);
+    // A line has no line height (the axiom); a paragraph takes its type step's.
+    d.push(s.flow === "paragraph" && s.size ? `line-height:var(--line-height-${s.size.slice(6, -1)})` : "line-height:1");
+    if (s.wrap === false) d.push("white-space:nowrap");
+    if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
+    return d.join(";");
+  }
+  // The page's own sample glyph: a cross, in the icon foundation's 2px round stroke at any size.
+  const glyph = (s) =>
+    `<svg class="cmp-icon" width="${s.size}" height="${s.size}" viewBox="0 0 16 16" aria-hidden="true" style="${s.color && s.color !== "current" ? `color:${cssColor(s.color)}` : ""}${s.visible === false ? ";display:none" : ""}"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  /** One resolved look, as the parts its anatomy lists: optional parts only where a chosen value requires them. */
+  function drawCell(component, cell) {
+    const { anatomy, axes } = component.data;
+    const required = new Set(axes.flatMap((ax) => ax.values[cell.picks[ax.axis]].requires ?? []));
+    const present = (a) => !a.optional || required.has(a.part);
+    const label = t(required.size ? "sample.iconLabel" : "sample.label");
+    const draw = (a) => {
+      const s = cell.parts[a.part];
+      if (a.type === "box") {
+        const inside = anatomy.filter((x) => x.in === a.part && present(x)).map(draw).join("");
+        return `<span class="cmp-box${s.effect && s.effect !== "none" ? ` fx-${s.effect}` : ""}" style="${esc(boxCss(s, cell.ground))}">${inside}</span>`;
+      }
+      if (a.type === "text") {
+        // A waving value keeps its underline in the color it would have had.
+        const line = s.effect === "wave" ? `;--fx-line:${s.color === "current" ? cssColor(cell.parts[a.in].foreground) : cssColor(s.color)}` : "";
+        const cls = s.visible === false ? "cmp-hidden" : `cmp-text${s.effect === "wave" ? " fx-wave-text" : ""}`;
+        return `<span class="${cls}" style="${esc(textCss(s) + line)}">${label}</span>`;
+      }
+      return glyph(s);
+    };
+    return draw(anatomy.find((a) => !a.in));
+  }
+  const componentFile = (file) => (served || site ? `../~/${repoPath(dir)}/${file}` : `${relative(out, dir).split("\\").join("/")}/${file}`);
+  const components = data.components ?? [];
+  if (components.length) {
+    const blocks = components.map((c) => {
+      const { axes } = c.data;
+      // The axis with the most values runs down the side; every choice of the others is a table of its own.
+      const rowAxis = axes.reduce((a, b) => (Object.keys(b.values).length > Object.keys(a.values).length ? b : a));
+      const tableSets = axes.filter((ax) => ax !== rowAxis).reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), [{}]);
+      const states = [null, ...c.data.states.map((s) => s.state)];
+      // Drawn in every context of a modifier that changes a token the component names, the rest at their defaults.
+      const named = new Set((JSON.stringify(c.cells).match(/\{[a-z0-9-]+\}/g) ?? []).map((r) => r.slice(1, -1)));
+      const varying = names.filter((m) => [...named].some((n) => base[n] && new Set(modifiers[m].contexts.map((ctx) => S.plain(n, byKey[key(withContext(m, ctx))]))).size > 1));
+      const contexts = varying.reduce((acc, m) => acc.flatMap((cb) => modifiers[m].contexts.map((ctx) => ({ ...cb, [m]: ctx }))), [{ ...defaults }]);
+      const grounds = c.data.grounds;
+      const cellOf = (picks, state, ground = grounds[0]) => c.cells.find((x) => x.state === state && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
+      const atDefaults = Object.fromEntries(axes.filter((ax) => ax !== rowAxis).map((ax) => [ax.axis, ax.default]));
+      const differs = (v, ground) => states.some((s) => JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, ground).parts) !== JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s).parts));
+      const head = `<tr><th scope="col" class="mono">${esc(rowAxis.axis)}</th>${states.map((s) => `<th scope="col" class="mono">${s ? esc(s) : t("component.rest")}</th>`).join("")}</tr>`;
+      const onGrounds = grounds
+        .slice(1)
+        .map((g) => {
+          const rows = Object.keys(rowAxis.values).filter((v) => differs(v, g));
+          if (!rows.length) return "";
+          const caption = [t("component.onGround", { ground: g.slice(1, -1) }), ...Object.entries(atDefaults).map(([axis, value]) => t("component.axis", { axis, value }))].join(" ");
+          const body = rows.map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, g))}</td>`).join("")}</tr>`).join("");
+          return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(g))}"><caption class="mono">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+        })
+        .join("");
+      const tables = contexts
+        .map((cb) => {
+          const inner = tableSets
+            .map((tp) => {
+              const caption = Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ");
+              const rows = Object.keys(rowAxis.values)
+                .map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...tp, [rowAxis.axis]: v }, s))}</td>`).join("")}</tr>`)
+                .join("");
+              return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(grounds[0]))}">${caption ? `<caption class="mono">${caption}</caption>` : ""}<thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+            })
+            .join("");
+          const label = varying.map((m) => cb[m]).join(" ");
+          return `<div class="cmp-context scope c-${key(cb)}">${label ? `<h4 class="mono">${esc(label)}</h4>` : ""}${inner}${onGrounds}</div>`;
+        })
+        .join("");
+      const link = `<a href="${esc(componentFile(c.file))}"><code>${esc(c.file)}</code></a>`;
+      return `<article class="cmp" id="component-${esc(c.name)}"><header><h3 class="mono">${esc(c.name)}</h3><p class="role">${esc(c.description)}</p><p class="muted">${rich("component.file", { file: link })}</p></header>${tables}</article>`;
+    });
+    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2><p class="note">${t("components.intro")}</p>${blocks.join("")}</section>`);
+    groups.push({ id: "components" });
+  }
 
   /* -------- the check's verdict */
   const problems = data.results.flatMap((r) => r.fails.map((f) => t("check.problem", { text: `${r.name}: ${f}` })));
@@ -685,14 +913,30 @@ dialog h2{border:0;padding:0}
 dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field);color:var(--color-text,FieldText);border:1px solid var(--color-border-strong,GrayText);border-radius:var(--size-radius-ctl,4px);padding:8px;line-height:var(--line-height-type-small,1.45)}
 .dialog__actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .dialog__actions output{margin-inline-end:auto;color:var(--color-text-muted,GrayText)}
+.dialog__label{font-size:var(--size-type-small,.8125rem);font-weight:600;margin-block-end:-8px}
+.commit__warn{border-inline-start:var(--size-rail,3px) solid var(--color-warning,CanvasText);padding-inline-start:8px}
+#commit-problems:empty{display:none}
 footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:var(--size-type-small,.8125rem)}
-@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}}
+.cmp{display:grid;gap:12px}
+.cmp header{display:grid;gap:4px}
+.cmp-context{display:grid;gap:8px;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;min-inline-size:0}
+.cmp-matrix{background:var(--color-bg,Canvas);inline-size:auto}
+.cmp-matrix caption{text-align:start;padding:8px;color:var(--color-text-muted,GrayText)}
+.cmp-matrix td{padding:12px;vertical-align:middle;border-block-end:1px solid var(--color-border,GrayText)}
+.cmp-matrix th[scope=row]{vertical-align:middle;background:var(--color-surface-2,ButtonFace)}
+.cmp-icon{flex:none;display:block}
+.cmp-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fx-wave{border-color:transparent!important;background:linear-gradient(var(--fx-fill),var(--fx-fill)) padding-box,linear-gradient(90deg,var(--color-border-strong) 30%,var(--color-accent) 50%,var(--color-border-strong) 70%) 0 0/300% 100% border-box!important;animation:fx-wave 2s linear infinite}
+.fx-wave-text{color:transparent!important;background:linear-gradient(90deg,var(--color-text-muted) 30%,var(--color-text) 50%,var(--color-text-muted) 70%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;text-decoration-color:var(--fx-line,currentColor);animation:fx-wave-text 2s linear infinite}
+@keyframes fx-wave{from{background-position:0 0,100% 0}to{background-position:0 0,0 0}}
+@keyframes fx-wave-text{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}.fx-wave,.fx-wave-text{animation:none}}
 ${examples.css ?? ""}
 `;
 
   /* -------- the document */
   const nav = [...groups.map((g) => ({ id: g.id, html: t(`section.${g.id}`) })), ...(spec ? [{ id: "spec", html: t("section.spec") }] : [])];
-  const pageData = { name: data.name, version: data.version, locale: LOCALE, messages, combos, byKey, meta, contrast: Object.fromEntries(contrast.map(([c, pairs]) => [c, pairs.map((p) => ({ of: p.of, min: p.min }))])) };
+  const pageData = { name: data.name, version: data.version, locale: LOCALE, pending: served ? changedFiles(dir).length : 0, messages, combos, byKey, meta, contrast: Object.fromEntries(contrast.map(([c, pairs]) => [c, pairs.map((p) => ({ of: p.of, min: p.min }))])) };
   const html = `<!doctype html>
 <html lang="${LOCALE}" dir="${DIRECTION}">
 <head>
@@ -713,7 +957,7 @@ ${verdict}
 <output id="adjust-changed">${t("adjust.none")}</output>
 <output id="adjust-low"></output>
 <output id="adjust-result"></output>
-<span class="adjustbar__actions">${served ? `<button type="button" id="adjust-save" class="primary" disabled>${t("adjust.save")}</button>` : ""}<button type="button" id="adjust-show" disabled>${t("adjust.show")}</button><button type="button" id="adjust-reset" disabled>${t("adjust.reset")}</button></span>
+<span class="adjustbar__actions">${served ? `<button type="button" id="adjust-save" class="primary" disabled>${t("adjust.save")}</button><button type="button" id="adjust-commit" disabled>${t("adjust.commit")}</button>` : ""}<button type="button" id="adjust-show" disabled>${t("adjust.show")}</button><button type="button" id="adjust-reset" disabled>${t("adjust.reset")}</button></span>
 </div>
 <main>
 ${sections.join("\n")}
@@ -726,12 +970,25 @@ ${spec ? `<section id="spec" class="spec" aria-labelledby="h-spec"><h2 id="h-spe
 <textarea id="adjust-json" class="mono" rows="14" readonly spellcheck="false" aria-label="${t("adjust.dialog.json")}"></textarea>
 <div class="dialog__actions"><output id="adjust-copied"></output><button type="button" id="adjust-copy">${t("adjust.copy")}</button><form method="dialog"><button>${t("adjust.close")}</button></form></div>
 </dialog>
+${served ? `<dialog id="commit-dialog" aria-labelledby="commit-dialog-title">
+<h2 id="commit-dialog-title">${t("commit.dialog.title")}</h2>
+<p>${t("commit.dialog.note")}</p>
+<h3 class="dialog__label">${t("commit.files")}</h3>
+<ul id="commit-files" class="mono"></ul>
+<p id="commit-none" class="muted" hidden>${t("commit.none")}</p>
+<p id="commit-release" class="commit__warn" hidden>${t("commit.release")}</p>
+<p id="commit-blocked" class="verdict verdict--bad" hidden></p>
+<ul id="commit-problems" class="findings"></ul>
+<label class="dialog__label" for="commit-message">${t("commit.message")}</label>
+<textarea id="commit-message" class="mono" rows="4"></textarea>
+<div class="dialog__actions"><output id="commit-result"></output><form method="dialog"><button>${t("commit.cancel")}</button></form><button type="button" id="commit-confirm" class="primary">${t("commit.confirm")}</button></div>
+</dialog>` : ""}
 <script type="application/json" id="preview-data">${JSON.stringify(pageData).replace(/</g, "\\u003c")}</script>
 <script>(${client})((${shared})(), JSON.parse(document.getElementById("preview-data").textContent));</script>
 </body>
 </html>
 `;
-  return { html, out, tokens: tokenNames.length, examples: tokenNames.filter(ruleFor).length, problems: problems.length };
+  return { html, out, name: data.name, version: data.version, tokens: tokenNames.length, examples: tokenNames.filter(ruleFor).length, problems: problems.length };
 }
 
 /** Writes the page to preview/<system>/index.html. */
@@ -779,8 +1036,147 @@ function saveChanges(dir, body) {
   return body.changes.length;
 }
 
+/* ---------------------------------------------------------------- committing */
+// Commit takes the system's tracked files that differ from HEAD, as they are on disk, and only while the check passes.
+// It runs git's own hooks, and never pushes.
+const repoPath = (p) => relative(repo, p).split("\\").join("/");
+function git(args, input) {
+  const run = spawnSync("git", args, { cwd: repo, encoding: "utf8", input, maxBuffer: 64 * 1024 * 1024 });
+  if (run.error) throw run.error;
+  if (run.status !== 0) throw new Error((run.stderr || run.stdout).trim() || `git ${args[0]} failed`);
+  return run.stdout;
+}
+
+/** The system's tracked files that differ from HEAD, staged or not, as paths from the repository's root. */
+function changedFiles(dir) {
+  const entries = git(["status", "--porcelain=v1", "-z", "--untracked-files=no", "--", repoPath(dir)]).split("\0");
+  const files = [];
+  for (let i = 0; i < entries.length; i++) {
+    if (!entries[i]) continue;
+    files.push(entries[i].slice(3));
+    if (/^[RC]/.test(entries[i])) files.push(entries[++i]); // a rename or copy also names its source
+  }
+  return [...new Set(files)].sort();
+}
+
+/** What a commit would take: the files, the tokens whose values changed in them, and the check's verdict. */
+function commitStatus(dir) {
+  const files = changedFiles(dir);
+  const tokens = new Set();
+  const parse = (read) => {
+    try {
+      return JSON.parse(read());
+    } catch {
+      return {};
+    }
+  };
+  for (const f of files.filter((f) => f.endsWith(".json"))) {
+    const now = parse(() => readFileSync(join(repo, f), "utf8"));
+    const before = parse(() => git(["show", `HEAD:${f}`]));
+    for (const name of new Set([...Object.keys(now), ...Object.keys(before)])) if (!name.startsWith("$") && JSON.stringify(now[name]?.$value) !== JSON.stringify(before[name]?.$value)) tokens.add(name);
+  }
+  const data = resolveSystem(dir);
+  return {
+    files,
+    tokens: [...tokens],
+    problems: data.results.flatMap((r) => r.fails.map((f) => `${r.name}: ${f}`)),
+    releaseUnchanged: tokens.size > 0 && !files.includes(repoPath(join(dir, "VERSION"))),
+    branch: git(["branch", "--show-current"]).trim(),
+  };
+}
+
+function commitChanges(dir, body) {
+  const text = typeof body?.message === "string" ? body.message.trim() : "";
+  if (!text || text.length > 10_000 || text.includes("\0")) throw new Error("write a message");
+  const status = commitStatus(dir);
+  if (!status.files.length) throw new Error("nothing to commit");
+  if (!Array.isArray(body.files) || JSON.stringify([...body.files].sort()) !== JSON.stringify(status.files)) throw new Error("the files changed since the dialog opened: open it again");
+  if (status.problems.length) throw new Error(`the check reports ${status.problems.length} problem(s)`);
+  git(["commit", "--only", "--cleanup=strip", "-F", "-", "--", ...status.files], text + "\n");
+  return { commit: git(["rev-parse", "--short", "HEAD"]).trim(), branch: status.branch };
+}
+
+/* ---------------------------------------------------------------- the repository's files */
+// Served at /~/<path>, so the specification's links open: only files git tracks, markdown drawn as a page, every
+// other file as text, a folder as a list of what it holds. The path is looked up, never joined from what was asked.
+const FILE_CSS = ":root{color-scheme:light dark}body{margin:0;background:Canvas;color:CanvasText;font:15px/1.5 system-ui,sans-serif}main{max-inline-size:80ch;margin-inline:auto;padding:24px 16px;display:grid;gap:12px}h1,h2,h3,h4,h5,h6,p,ul,ol{margin:0}h1{font:600 .8125rem/1.4 ui-monospace,monospace;color:GrayText;direction:ltr;unicode-bidi:isolate}h3{margin-block-start:12px}code{font-family:ui-monospace,monospace;font-size:.875em;direction:ltr;unicode-bidi:isolate}a{color:LinkText}.scroll{overflow-x:auto}table{border-collapse:collapse}th,td{border:1px solid GrayText;padding:4px 8px;text-align:start;vertical-align:top}";
+const filePage = (title, body) => `<!doctype html>\n<html lang="${LOCALE}" dir="${DIRECTION}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${FILE_CSS}</style></head><body><main><h1>${esc(title)}</h1>${body}</main></body></html>\n`;
+/** { status, type, body } or { redirect } for a path under /~/. */
+function repoFile(path) {
+  const tracked = git(["ls-files", "-z"]).split("\0").filter(Boolean);
+  const clean = path.replace(/\/+$/, "");
+  if (tracked.includes(clean)) {
+    const text = readFileSync(join(repo, ...clean.split("/")), "utf8");
+    if (!clean.endsWith(".md")) return { status: 200, type: "text/plain; charset=utf-8", body: text };
+    return { status: 200, type: "text/html; charset=utf-8", body: filePage(clean, markdown(text, { tokenNames: new Set(), linkBase: "" }).html) };
+  }
+  const prefix = clean ? clean + "/" : "";
+  const inside = tracked.filter((f) => f.startsWith(prefix));
+  if (!inside.length) return { status: 404, type: "text/plain; charset=utf-8", body: "Not found" };
+  if (clean && !path.endsWith("/")) return { redirect: `${clean.split("/").pop()}/` };
+  return { status: 200, type: "text/html; charset=utf-8", body: folderPage(prefix, inside) };
+}
+
+/** A folder as a list of what it holds. In a static site a markdown file is its page, `<name>.md.html`. */
+function folderPage(prefix, inside, page = (n) => n) {
+  const names = [...new Set(inside.map((f) => f.slice(prefix.length).replace(/\/.*$/, "/")))].sort();
+  const { message } = S.messenger(MESSAGES, LOCALE);
+  return filePage(message("file.folder", { path: prefix || "/" }), `<ul>${names.map((n) => `<li><a href="${esc(encodeURI(page(n)))}"><code>${esc(n)}</code></a></li>`).join("")}</ul>`);
+}
+
+/* ---------------------------------------------------------------- a static site */
+// The same pages as the server, written to a folder any static host can serve. The page of each system is at
+// <system>/; the repository's tracked files at ~/<path>, as the server has them, except that a markdown file's page is
+// <path>.html beside it, and links into the repository are written to match. The folder is emptied first, but only a
+// folder this command made, which it marks.
+const SITE_MARK = ".preview-site";
+async function buildSite(dirs, outDir) {
+  if (existsSync(outDir) && readdirSync(outDir).length && !existsSync(join(outDir, SITE_MARK))) throw new Error(`${outDir} is not empty and was not made by --site: choose another folder`);
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, SITE_MARK), "Made by node tools/preview.mjs --site. Emptied and written again on every run.\n");
+  const tracked = git(["ls-files", "-z"]).split("\0").filter(Boolean);
+  const files = new Set(tracked);
+  const isFolder = (p) => p === "" || tracked.some((f) => f.startsWith(p + "/"));
+  /** A link written in a markdown file in `from`, as the site has it. */
+  const link = (from) => (h) => {
+    const [path, hash] = h.split("#");
+    const target = posix.normalize(posix.join(from, path)).replace(/\/$/, "").replace(/^\.$/, "");
+    const tail = hash === undefined ? "" : `#${hash}`;
+    if (files.has(target) && target.endsWith(".md")) return `${path}.html${tail}`;
+    if (isFolder(target) && !path.endsWith("/")) return `${path}/${tail}`;
+    return h;
+  };
+  const write = (path, body) => {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, body);
+  };
+  const pages = [];
+  for (const dir of dirs) {
+    const page = await render(dir, { site: { link } });
+    write(join(outDir, basename(dir), "index.html"), page.html);
+    pages.push({ system: basename(dir), ...page });
+  }
+  for (const f of tracked) {
+    const to = join(outDir, "~", ...f.split("/"));
+    if (f.endsWith(".md")) write(`${to}.html`, filePage(f, markdown(readFileSync(join(repo, ...f.split("/")), "utf8"), { tokenNames: new Set(), linkBase: "", link: link(posix.dirname(f) === "." ? "" : posix.dirname(f)) }).html));
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(join(repo, ...f.split("/")), to);
+  }
+  const folders = new Set(["", ...tracked.flatMap((f) => f.split("/").slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join("/")))]);
+  for (const folder of folders) {
+    const prefix = folder ? folder + "/" : "";
+    write(join(outDir, "~", ...folder.split("/").filter(Boolean), "index.html"), folderPage(prefix, tracked.filter((f) => f.startsWith(prefix)), (n) => (files.has(prefix + n) && n.endsWith(".md") ? `${n}.html` : n)));
+  }
+  const { message } = S.messenger(MESSAGES, LOCALE);
+  const list = pages.map((p) => `<li><a href="${esc(p.system)}/">${esc(message("site.system", { name: p.name, version: p.version }))}</a></li>`).join("");
+  write(join(outDir, "index.html"), filePage(message("site.title"), `<p>${esc(message("site.intro"))}</p><ul>${list}</ul><p><a href="~/">${esc(message("site.files"))}</a></p>`));
+  return pages;
+}
+
 /* ---------------------------------------------------------------- serving */
-// Local only: it listens on 127.0.0.1, builds each page when it is asked for, and accepts a save only from its own page.
+// Local only: it listens on 127.0.0.1, builds each page when it is asked for, and accepts a save or a commit only from
+// its own page.
 function serve(dirs, port) {
   const bySystem = new Map(dirs.map((d) => [basename(d), d]));
   const send = (res, status, type, body) => {
@@ -791,7 +1187,21 @@ function serve(dirs, port) {
   createServer(async (req, res) => {
     try {
       const url = new URL(req.url, `http://${req.headers.host}`);
-      const [, system, rest] = url.pathname.match(/^\/([\w-]+)\/(save)?$/) ?? [];
+      if (url.pathname.startsWith("/~/") && req.method === "GET") {
+        let path;
+        try {
+          path = decodeURIComponent(url.pathname.slice(3));
+        } catch {
+          return send(res, 400, "text/plain; charset=utf-8", "Bad path");
+        }
+        const file = repoFile(path);
+        if (file.redirect) {
+          res.writeHead(302, { location: file.redirect });
+          return res.end();
+        }
+        return send(res, file.status, file.type, file.body);
+      }
+      const [, system, rest] = url.pathname.match(/^\/([\w-]+)\/(save|status|commit)?$/) ?? [];
       if (url.pathname === "/") {
         res.writeHead(302, { location: `/${[...bySystem.keys()][0]}/` });
         return res.end();
@@ -799,9 +1209,10 @@ function serve(dirs, port) {
       const dir = bySystem.get(system);
       if (!dir) return send(res, 404, "text/plain; charset=utf-8", "Not found");
       if (!rest && req.method === "GET") return send(res, 200, "text/html; charset=utf-8", (await render(dir, { served: true })).html);
-      if (rest && req.method === "POST") {
+      if (rest === "status" && req.method === "GET") return json(res, 200, commitStatus(dir));
+      if (rest && rest !== "status" && req.method === "POST") {
         const host = `http://${req.headers.host}`;
-        if (req.headers.origin !== host || !String(req.headers["content-type"]).startsWith("application/json")) return json(res, 403, { error: "only this page can save" });
+        if (req.headers.origin !== host || !String(req.headers["content-type"]).startsWith("application/json")) return json(res, 403, { error: `only this page can ${rest}` });
         let raw = "";
         for await (const chunk of req) {
           raw += chunk;
@@ -814,8 +1225,13 @@ function serve(dirs, port) {
           return json(res, 400, { error: "not JSON" });
         }
         try {
+          if (rest === "commit") {
+            const done = commitChanges(dir, body);
+            console.log(`committed ${done.commit} on ${done.branch} in ${repoPath(dir)}`);
+            return json(res, 200, done);
+          }
           const saved = saveChanges(dir, body);
-          console.log(`saved ${saved} value(s) in ${relative(repo, dir).split("\\").join("/")}`);
+          console.log(`saved ${saved} value(s) in ${repoPath(dir)}`);
           return json(res, 200, { saved });
         } catch (e) {
           return json(res, 400, { error: e.message });
@@ -833,11 +1249,19 @@ const args = process.argv.slice(2);
 const serving = args.includes("--serve");
 const portAt = args.indexOf("--port");
 const port = portAt >= 0 ? Number(args[portAt + 1]) : 5310;
-const asked = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--port");
+const siteAt = args.indexOf("--site");
+const siteDir = siteAt >= 0 ? resolve(args[siteAt + 1] ?? "") : null;
+if (siteAt >= 0 && !args[siteAt + 1]) throw new Error("--site needs a folder");
+const asked = args.filter((a, i) => !a.startsWith("--") && !["--port", "--site"].includes(args[i - 1]));
 const systemsDir = join(repo, "systems");
 const dirs = asked.length ? asked.map((a) => resolve(a)) : readdirSync(systemsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(systemsDir, d.name, "tokens.resolver.json"))).map((d) => join(systemsDir, d.name));
 if (serving) serve(dirs, port);
-else {
+else if (siteDir) {
+  const pages = await buildSite(dirs, siteDir);
+  for (const p of pages) console.log(`${p.system}/index.html  ${p.tokens} tokens, ${p.examples} with an example${p.problems ? `, ${p.problems} check problem(s) shown on the page` : ""}`);
+  console.log(`site written to ${siteDir}`);
+  process.exit(pages.some((p) => p.problems) ? 1 : 0);
+} else {
   let failed = 0;
   for (const dir of dirs) {
     try {

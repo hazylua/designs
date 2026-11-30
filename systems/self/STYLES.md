@@ -68,7 +68,7 @@ Colors are set only by a theme. A theme defines every value below for light and 
 - **Tones** are neutral, accent, success, warning and danger, with no others and no synonyms. A tone is a word, not a token: its color is the token `color-<tone>` (`color-accent`, `color-success`, `color-warning`, `color-danger`), and neutral has no color of its own (see Tint). By meaning: waiting or no state, in progress or emphasis, good, attention, bad. The words shown belong to the app. A toned component with no tone is neutral.
 - **Tint.** A tone's background is 12% of its color behind text in its color. Neutral is `color-surface-2` behind `color-text-muted`, and its rail is `color-border-strong`.
 - **Links in running text and the link-variant button** are always underlined, offset 2, in every state, because an ink accent would otherwise blend with text. Navigation controls mark themselves by place and form.
-- **Contrast.** On `color-bg` and `color-surface`: 4.5:1 for `color-text`, `color-text-muted`, `color-accent`, the state colors and `color-brand-haze`; 3:1 for `color-border-strong` and series. Also 4.5:1 for `color-text-muted` and `color-brand-haze` on `color-surface-2`, a tone on its own tint, text and muted text on a 12% row, `color-accent-contrast` on `color-accent` and `color-accent-hover`, and `color-surface` on `color-danger`. Steps stay apart: at least 1.08:1 between surfaces, 1.1:1 for `color-border` on `color-bg`, 1.2:1 on `color-surface`.
+- **Contrast.** On `color-bg` and `color-surface`: 4.5:1 for `color-text`, `color-text-muted`, `color-accent`, the state colors and `color-brand-haze`; 3:1 for `color-border-strong`, series and icons. Also 4.5:1 for `color-text-muted` and `color-brand-haze` on `color-surface-2`, a tone on its own tint, text and muted text on a 12% row, `color-accent-contrast` on `color-accent` and `color-accent-hover`, and `color-surface` on `color-danger`. Steps stay apart: at least 1.08:1 between surfaces, 1.1:1 for `color-border` on `color-bg`, 1.2:1 on `color-surface`.
 - **Series** colors are identity, never state; a series takes a state tone only when it means good or bad, never both kinds in one chart. Neighbors stay distinguishable for color-blind readers.
 
 ### Type
@@ -114,10 +114,10 @@ Line height applies to paragraphs only; everywhere else text has none (Axioms).
 
 | State | Look |
 |---|---|
-| Hover | A quiet control's border strengthens or its fill steps to `color-surface-2`. `color-accent` steps to `color-accent-hover`; `color-danger` mixes 12% toward `color-text`; a link takes `color-accent-hover`. A disabled control does not react |
+| Hover | A quiet control's border strengthens or its fill steps to `color-surface-2`; on `color-surface-2`, where that fill would not show, its border strengthens to `color-border-strong` instead. `color-accent` steps to `color-accent-hover`; `color-danger` mixes 12% toward `color-text`; a link takes `color-accent-hover`. A disabled control does not react |
 | Pressed | The hover look, shown at once, with no motion |
 | Focus | One ring: 2px `color-accent`, offset 2px. A control made of parts rings the whole while its input has focus; a button inside rings alone when it has focus |
-| Selected | Full-strength text plus one mark that fits the element: rail, underline, border or raised fill |
+| Selected | Full-strength text plus one mark that fits the element: rail, underline, border, inner ring or raised fill |
 | Disabled | `opacity-disabled`, 55%; a not-allowed pointer |
 | Busy | The label says what is happening, the control cannot fire twice, and a wave runs on its border or value |
 | Invalid | `color-danger` outline, with the message beside the control |
@@ -178,6 +178,8 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 
 ## 6. Components
 
+A component with a file in [components/](components) is defined there, in the shape [components.schema.json](components.schema.json) gives: its parts, every measurement and color in each variant, size, state and ground, its role and its keys. Its section here says what it is for and when to use it, and states no value the file holds. The check resolves every look in the file and measures its colors.
+
 ### Marks
 
 - **Dot.** 8px, round, in a tone, always with a word or an accessible name. May pulse.
@@ -185,18 +187,18 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 
 ### Actions
 
-**Button.** `size-radius-ctl`; sized to its label.
+**Button.** Defined in [components/button.json](components/button.json): its parts, every measurement and color in each variant, size, state and ground, its role and its keys. It acts on something, or, given a destination, goes there with the same look. It is sized to its label, which never wraps and is never cut; a narrow place uses a shorter message.
 
-| Variant | Look | Use |
-|---|---|---|
-| Primary | `color-accent` fill, `color-accent-contrast` text, 600 | One per region |
-| Secondary (default) | `color-surface-2` fill, `color-border` hairline | The rest |
-| Danger | `color-danger` fill, `color-surface` text, 600 | Destructive, after confirmation |
-| Ghost | `color-text`, no visible border or fill; `color-surface-2` on hover | Quiet action in a band |
-| Link | `color-accent` text, always underlined, no padding | Light action |
-| Icon | Square, one 16px glyph, muted, `color-text` on hover; `color-surface-2` on hover; a name from the catalog | Close, reveal, open |
+| Variant | Use |
+|---|---|
+| Primary | The main action of a region; one per region |
+| Secondary (default) | Every other action |
+| Danger | Destroys something, after confirmation |
+| Ghost | A quiet action in a band |
+| Link | A light action |
+| Icon | Close, reveal or open: one glyph, its name from the catalog |
 
-Sizes: medium (`size-type-body`, 12px inline padding) and small (`size-type-meta`, 8px padding, for a row action); both are `size-control-h` tall. With a destination it is a link with the same look. Selected: 600 with an `color-accent` border; a selected link is `color-text` with a 2px underline. A copy action reports in its own label, which keeps the width of its longest form: "Copied" for 2 seconds, or "Copy failed" until the next try. Where copying cannot work it does not show, and its place stays.
+Medium is the default size; small is for a row action. An icon sits at the inline-start, before the label. Selected is marked by a border, or, on primary and danger, whose fill would hide a border, by an inner ring in the button's text color. Busy waves the border, or the label of a link, which has no border to wave. A copy action reports in its own label, which keeps the width of its longest form: "Copied" for 2 seconds, or "Copy failed" until the next try. Where copying cannot work it does not show, and its place stays.
 
 ### Fields
 

@@ -5,17 +5,21 @@
 //   node systems/self/tools/check.mjs                 checks everything below and exits 1 if anything fails
 //   node systems/self/tools/check.mjs <app-folder>    also reads <app-folder>/DESIGN_SYSTEM_VERSION and prints every CHANGELOG entry newer than it
 //   node systems/self/tools/check.mjs --json          prints the resolved tokens (with each one's file and alias), the contrast pairs
-//                                                     (with the tokens each side is made of) and the results as JSON, which
+//                                                     (with the tokens each side is made of), every component resolved in each
+//                                                     variant, size and state, and the results as JSON, which
 //                                                     tools/preview.mjs at the repository's root draws as a page
 //
 //   tokens     tokens.resolver.json and every file it names: W3C Design Tokens format 2025.10, each value the right shape for its
 //              $type, every alias resolving in every mode and density, and the mode and density files declaring the same tokens
 //   contrast   the contrast pairs and series separation STYLES.md asks for, in each mode
+//   components each file in components/ against components.schema.json; every token it names exists with the right type;
+//              every variant, size and state resolves to a complete look; what an axis keeps stays equal; spacing is on
+//              the space scale; and every text and icon color it puts on a fill or a ground meets its contrast minimum
 //   parity     the values STYLES.md states (color table, type table, named sizes) equal the tokens; no bare type size in Components
 //   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
 //              warns when the release tag, v<version>, does not exist yet
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -246,6 +250,278 @@ for (const { combo, tokens } of Object.values(resolved)) {
   contrast[mode] = pairs;
 }
 
+/* ---------------------------------------------------------------- components */
+// Each file in components/ is one component as data, in the shape components.schema.json gives: its parts, its look
+// as values and token references, its variants, sizes and states, its role and keys. The check validates it against
+// the schema, resolves every variant, size and state as the schema says, and measures the colors each one puts together.
+section("components");
+const componentDir = join(root, "components");
+const componentFiles = existsSync(componentDir) ? readdirSync(componentDir).filter((f) => f.endsWith(".json")).sort() : [];
+const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, m.default]));
+const atRest = Object.values(resolved).find((r) => Object.entries(defaultContexts).every(([k, v]) => r.combo[k] === v)) ?? Object.values(resolved)[0];
+const componentsOut = [];
+let componentSchema = null;
+if (componentFiles.length) {
+  try {
+    componentSchema = JSON.parse(read("components.schema.json"));
+  } catch (e) {
+    fail(`components.schema.json: ${e.message}`);
+  }
+}
+
+// The part of JSON Schema 2020-12 the component schema uses, and one keyword of its own: x-token-type, the $type a
+// referenced token must have. Errors name the path that failed.
+const jsonType = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "number" ? (Number.isInteger(v) ? "integer" : "number") : typeof v);
+function validate(s, v, path, errs = [], tokens = true) {
+  if (s === undefined || s === true) return errs;
+  if (s === false) return errs.push(`${path}: not allowed here`), errs;
+  if (s.$ref) validate(componentSchema.$defs[s.$ref.replace("#/$defs/", "")], v, path, errs, tokens);
+  const t = jsonType(v);
+  if (s.type && s.type !== t && !(s.type === "number" && t === "integer")) return errs.push(`${path}: ${JSON.stringify(v)} is not ${s.type === "object" || s.type === "array" || s.type === "integer" ? "an " : "a "}${s.type}`), errs;
+  if (s.enum && !s.enum.includes(v)) errs.push(`${path}: ${JSON.stringify(v)} is not one of ${s.enum.map((e) => JSON.stringify(e)).join(", ")}`);
+  if ("const" in s && v !== s.const) errs.push(`${path}: ${JSON.stringify(v)} is not ${JSON.stringify(s.const)}`);
+  if (t === "string" && s.pattern && !new RegExp(s.pattern).test(v)) errs.push(`${path}: "${v}" does not match ${s.pattern}`);
+  if (t === "number" || t === "integer") {
+    if (s.minimum !== undefined && v < s.minimum) errs.push(`${path}: ${v} is below ${s.minimum}`);
+    if (s.maximum !== undefined && v > s.maximum) errs.push(`${path}: ${v} is above ${s.maximum}`);
+    if (s.exclusiveMinimum !== undefined && v <= s.exclusiveMinimum) errs.push(`${path}: ${v} must be above ${s.exclusiveMinimum}`);
+    if (s.exclusiveMaximum !== undefined && v >= s.exclusiveMaximum) errs.push(`${path}: ${v} must be below ${s.exclusiveMaximum}`);
+  }
+  if (tokens && t === "string" && s["x-token-type"] && /^\{[^{}]+\}$/.test(v)) {
+    const def = atRest?.defs[v.slice(1, -1)];
+    if (!def) errs.push(`${path}: ${v} is not a token`);
+    else if (def.$type !== s["x-token-type"]) errs.push(`${path}: ${v} is a ${def.$type}, not a ${s["x-token-type"]}`);
+  }
+  if (t === "array") {
+    if (s.minItems !== undefined && v.length < s.minItems) errs.push(`${path}: needs at least ${s.minItems} item(s)`);
+    const prefix = s.prefixItems ?? [];
+    v.forEach((item, i) => validate(i < prefix.length ? prefix[i] : s.items, item, `${path}[${i}]`, errs, tokens));
+  }
+  if (t === "object") {
+    for (const k of s.required ?? []) if (!(k in v)) errs.push(`${path}: "${k}" is missing`);
+    for (const [k, item] of Object.entries(v)) {
+      if (s.propertyNames) validate(s.propertyNames, k, `${path} key "${k}"`, errs, tokens);
+      if (s.properties && k in s.properties) validate(s.properties[k], item, `${path}.${k}`, errs, tokens);
+      else if (s.additionalProperties === false) errs.push(`${path}.${k}: no such property`);
+      else validate(s.additionalProperties, item, `${path}.${k}`, errs, tokens);
+    }
+  }
+  if (s.anyOf) {
+    // The first form the value has the shape of decides, so a misspelled token is reported as one.
+    const fits = s.anyOf.find((sub) => !validate(sub, v, path, [], false).length);
+    if (fits) validate(fits, v, path, errs, tokens);
+    else {
+      const tries = s.anyOf.map((sub) => validate(sub, v, path, [], tokens));
+      // An object is told what is wrong in the form it is closest to; a plain value is told what it may be.
+      if (t !== "object" && s.title) errs.push(`${path}: ${JSON.stringify(v)} is not ${s.title}`);
+      else errs.push(...tries.reduce((a, b) => (b.length < a.length ? b : a)));
+    }
+  }
+  return errs;
+}
+
+const toPx = (d) => (d ? (d.unit === "rem" ? d.value * 16 : d.value) : NaN);
+const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
+const mixHex = (a, b, p) => "#" + rgb(a).map((x, i) => Math.round(x * (1 - p) + rgb(b)[i] * p).toString(16).padStart(2, "0")).join("");
+// STYLES.md, Space and shape: multiples 1, 2, 3, 4, 6 and 8 of size-space, and 0.5 and 1.5 inside a component.
+const spaceUnit = toPx(atRest?.tokens["size-space"]);
+const SPACE = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 8].map((m) => m * spaceUnit);
+const SPACE_PROPS = ["gap", "padding-block", "padding-inline"];
+// STYLES.md, Contrast: 4.5:1 for text. A glyph is not text: 3:1, as for border-strong and series marks.
+const MINIMUM = { text: 4.5, icon: 3 };
+
+for (const name of componentFiles) {
+  const where = `components/${name}`;
+  let c;
+  try {
+    c = JSON.parse(read(where));
+  } catch (e) {
+    fail(`${where}: not valid JSON (${e.message})`);
+    continue;
+  }
+  if (!componentSchema) continue;
+  const shape = validate(componentSchema, c, where);
+  if (shape.length) {
+    for (const e of shape) fail(e);
+    continue;
+  }
+  const before = current.fails.length;
+  const problem = (m) => fail(`${where}: ${m}`);
+  if (c.name !== name.replace(/\.json$/, "")) problem(`its name is "${c.name}", its file ${name}`);
+
+  // Parts: one root, each in an earlier box, the name from a text part.
+  const parts = {};
+  for (const a of c.anatomy) {
+    if (parts[a.part]) problem(`two parts are named ${a.part}`);
+    if (a.in && parts[a.in]?.type !== "box") problem(`part ${a.part} is in "${a.in}", which is not an earlier box part`);
+    parts[a.part] = a;
+  }
+  const roots = c.anatomy.filter((a) => !a.in);
+  if (roots.length !== 1) problem(`${roots.length} parts have no "in"; exactly one, the root, has none`);
+  if (parts[c["name-from"]]?.type !== "text") problem(`name-from is "${c["name-from"]}", which is not a text part`);
+
+  // States and axes name only what exists.
+  const stateNames = c.states.map((s) => s.state);
+  if (new Set(stateNames).size !== stateNames.length) problem("two states share a name");
+  for (const s of c.states) {
+    if (s.as && !(stateNames.indexOf(s.as) >= 0 && stateNames.indexOf(s.as) < stateNames.indexOf(s.state))) problem(`state ${s.state} takes the look of "${s.as}", which is not an earlier state`);
+    for (const x of s.suppresses ?? []) if (!stateNames.includes(x)) problem(`state ${s.state} suppresses "${x}", which is not a state`);
+    for (const use of typeof s.exposes === "object" ? Object.keys(s.exposes) : []) if (!c.semantics[use]) problem(`state ${s.state} exposes something for "${use}", which semantics does not define`);
+  }
+  if (new Set(c.axes.map((ax) => ax.axis)).size !== c.axes.length) problem("two axes share a name");
+  for (const ax of c.axes) {
+    if (!ax.values[ax.default]) problem(`axis ${ax.axis} defaults to "${ax.default}", which is not one of its values`);
+    for (const [part, props] of Object.entries(ax.keeps ?? {})) {
+      const allowed = componentSchema.$defs[`${parts[part]?.type}Style`]?.properties ?? {};
+      if (!parts[part]) problem(`axis ${ax.axis} keeps properties of "${part}", which is not a part`);
+      else for (const prop of props) if (!allowed[prop]) problem(`axis ${ax.axis} keeps ${part} ${prop}, which a ${parts[part].type} does not have`);
+    }
+    for (const [v, value] of Object.entries(ax.values)) {
+      for (const r of value.requires ?? []) if (!parts[r]?.optional) problem(`${ax.axis} ${v} requires "${r}", which is not an optional part`);
+      for (const s of Object.keys(value.states ?? {})) if (!stateNames.includes(s)) problem(`${ax.axis} ${v} has a look for "${s}", which is not a state`);
+      for (const [g, onGround] of Object.entries(value["on-ground"] ?? {})) {
+        if (!c.grounds.includes(g)) problem(`${ax.axis} ${v} has a look on ${g}, which is not one of its grounds`);
+        for (const s of Object.keys(onGround.states ?? {})) if (!stateNames.includes(s)) problem(`${ax.axis} ${v} on ${g} has a look for "${s}", which is not a state`);
+      }
+    }
+  }
+
+  // Every look styles real parts with the properties of their type, and spaces on the scale.
+  const looks = [
+    ["base", c.base],
+    ...c.axes.flatMap((ax) =>
+      Object.entries(ax.values).flatMap(([v, value]) => [
+        [`${ax.axis} ${v}`, value.look],
+        ...Object.entries(value.states ?? {}).map(([s, look]) => [`${ax.axis} ${v} when ${s}`, look]),
+        ...Object.entries(value["on-ground"] ?? {}).flatMap(([g, on]) => [[`${ax.axis} ${v} on ${g}`, on.look], ...Object.entries(on.states ?? {}).map(([s, look]) => [`${ax.axis} ${v} on ${g} when ${s}`, look])]),
+      ]),
+    ),
+    ...c.states.map((s) => [`state ${s.state}`, s.look]),
+  ];
+  for (const [label, look] of looks) {
+    for (const [part, style] of Object.entries(look ?? {})) {
+      if (!parts[part]) {
+        problem(`${label} styles "${part}", which is not a part`);
+        continue;
+      }
+      for (const e of validate({ $ref: `#/$defs/${parts[part].type}Style` }, style, `${label}, ${part}`)) problem(e);
+      for (const prop of SPACE_PROPS) if (typeof style[prop] === "number" && !SPACE.includes(style[prop])) problem(`${label}, ${part}: ${prop} ${style[prop]} is not on the space scale (${SPACE.join(", ")})`);
+    }
+  }
+  if (current.fails.length > before) continue;
+
+  // Resolve every variant, size and state on every ground, in the order the schema states.
+  const resolveLook = (picks, active, ground) => {
+    const out = Object.fromEntries(c.anatomy.map((a) => [a.part, {}]));
+    const apply = (look) => {
+      for (const [part, style] of Object.entries(look ?? {})) Object.assign(out[part], style);
+    };
+    apply(c.base);
+    for (const ax of c.axes) apply(ax.values[picks[ax.axis]].look);
+    for (const ax of c.axes) apply(ax.values[picks[ax.axis]]["on-ground"]?.[ground]?.look);
+    const on = new Set(active);
+    for (const s of c.states) if (on.has(s.state)) for (const x of s.suppresses ?? []) on.delete(x);
+    for (const s of c.states) {
+      if (!on.has(s.state)) continue;
+      for (const n of s.as ? [s.as, s.state] : [s.state]) {
+        apply(c.states.find((x) => x.state === n).look);
+        for (const ax of c.axes) apply(ax.values[picks[ax.axis]].states?.[n]);
+        for (const ax of c.axes) apply(ax.values[picks[ax.axis]]["on-ground"]?.[ground]?.states?.[n]);
+      }
+    }
+    return out;
+  };
+  const pickSets = c.axes.reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), [{}]);
+  const cells = c.grounds.flatMap((ground) => pickSets.flatMap((picks) => [null, ...stateNames].map((state) => ({ picks, state, ground, parts: resolveLook(picks, state ? [state] : [], ground) }))));
+  const cellName = (cell) => [c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.ground === c.grounds[0] ? null : `on ${refOf(cell.ground)}`].filter(Boolean).join(", ");
+
+  // Complete: every part has every property its type needs, in every cell.
+  const missing = new Set();
+  for (const cell of cells) for (const a of c.anatomy) for (const prop of componentSchema.$defs[`${a.type}Style`]["x-required-resolved"] ?? []) {
+    if (cell.parts[a.part][prop] === undefined && !missing.has(`${a.part}.${prop}`)) {
+      missing.add(`${a.part}.${prop}`);
+      problem(`${a.part} has no ${prop} in ${cellName(cell)}`);
+    }
+  }
+  // Kept: what an axis keeps is equal across its values, at rest, whatever the other axes are.
+  for (const ax of c.axes) {
+    for (const [part, props] of Object.entries(ax.keeps ?? {})) {
+      const groups = {};
+      for (const cell of cells.filter((x) => !x.state)) {
+        const others = [...c.axes.filter((o) => o !== ax).map((o) => cell.picks[o.axis]), cell.ground === c.grounds[0] ? "" : `on ${refOf(cell.ground)}`].join(" ").trim();
+        (groups[others] ??= []).push(cell);
+      }
+      for (const [others, group] of Object.entries(groups)) for (const prop of props) {
+        const seen = new Set(group.map((cell) => JSON.stringify(cell.parts[part][prop])));
+        if (seen.size > 1) problem(`${part} ${prop} differs between its ${ax.axis} values${others ? ` at ${others}` : ""} (${[...seen].join(", ")})`);
+      }
+    }
+  }
+
+  // Contrast: each visible text and icon, in its color, on the nearest fill around it, or on every ground where there
+  // is none. Each pair of colors is measured once, under the first look that makes it.
+  const parentOf = (part) => parts[part].in;
+  const colorSide = (expr) => {
+    const ref = refOf(expr);
+    if (ref) return ref;
+    if (expr && expr.mix) return { mix: [refOf(expr.mix[0]), refOf(expr.mix[1]), expr.mix[2]] };
+    return null;
+  };
+  const foreground = (cell, part) => {
+    let expr = cell.parts[part].color;
+    for (let box = parentOf(part); expr === "current" && box; box = parentOf(box)) expr = cell.parts[box].foreground;
+    return colorSide(expr);
+  };
+  const fillUnder = (cell, part) => {
+    for (let box = parentOf(part); box; box = parentOf(box)) {
+      const fill = cell.parts[box].fill;
+      if (fill !== "transparent") return colorSide(fill);
+    }
+    return null;
+  };
+  const sideKey = (side) => JSON.stringify(side);
+  const measured = new Set();
+  const pairs = [];
+  for (const cell of cells) {
+    if (cell.state && c.states.find((s) => s.state === cell.state).contrast === "exempt") continue;
+    for (const a of c.anatomy.filter((x) => x.type !== "box")) {
+      if (cell.parts[a.part].visible === false) continue;
+      const fg = foreground(cell, a.part);
+      const fill = fillUnder(cell, a.part);
+      const backs = fill ? [[fill, "its fill"]] : [[refOf(cell.ground), refOf(cell.ground)]];
+      for (const [bg, on] of backs) {
+        const k = sideKey([fg, bg, MINIMUM[a.type]]);
+        if (measured.has(k)) continue;
+        measured.add(k);
+        pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state].filter(Boolean).join(", ")}: ${a.part} on ${on}`, fg, bg, min: MINIMUM[a.type] });
+      }
+    }
+  }
+  for (const [mode, list] of Object.entries(contrast)) {
+    const set = Object.values(resolved).find((r) => (r.combo.mode ?? "default") === mode && Object.entries(defaultContexts).every(([k, v]) => k === "mode" || r.combo[k] === v));
+    const hexOfSide = (side) => {
+      if (typeof side === "string") return hexOf(set?.tokens[side]);
+      if (side && side.mix) {
+        const [a, b] = side.mix.slice(0, 2).map((n) => hexOf(set?.tokens[n]));
+        return a && b ? mixHex(a, b, side.mix[2]) : null;
+      }
+      return null;
+    };
+    for (const p of pairs) {
+      const [fg, bg] = [hexOfSide(p.fg), hexOfSide(p.bg)];
+      if (!fg || !bg) {
+        fail(`${mode}: ${p.name}: cannot measure a translucent or missing color`);
+        continue;
+      }
+      const r = ratio(fg, bg);
+      list.push({ name: p.name, of: { fg: p.fg, bg: p.bg }, fg, bg, r, min: p.min });
+      if (r < p.min) fail(`${mode}: ${p.name} is ${r.toFixed(2)}:1, minimum ${p.min}:1`);
+    }
+  }
+  current.ok = (current.ok ?? 0) + cells.length;
+  componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells });
+}
+
 /* ---------------------------------------------------------------- parity */
 section("parity");
 const spec = read("STYLES.md");
@@ -353,6 +629,7 @@ if (asJson) {
     modifiers: Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, { description: m.description, default: m.default, contexts: Object.keys(m.contexts ?? {}) }])),
     combinations: Object.values(resolved).map((r) => ({ combo: r.combo, tokens: tokensOut(r) })),
     contrast,
+    components: componentsOut,
     results,
   };
   process.stdout.write(JSON.stringify(out) + "\n");

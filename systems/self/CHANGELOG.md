@@ -10,6 +10,26 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [14.0.0] - 2026-11-30
+
+Button is data: its parts, measurements, colors, states, role and keys are in `components/button.json`, which the check validates, resolves in every variant, size, state and ground, and measures. Settling what the prose left open changed three of its looks.
+
+### Breaking
+
+- **A selected primary or danger button has an inner ring.** The `color-accent` border of the selected state vanished on their fill. They keep a transparent border and draw a 2px ring inside the edge in the button's text color (`color-accent-contrast` on primary, `color-surface` on danger). Do: draw that ring for selected primary and danger buttons instead of the accent border.
+- **On `color-surface-2`, a ghost or icon button's hover strengthens its border.** Its `color-surface-2` hover fill did not show on a band of that color, such as a Panel's title band. Do: on that ground, keep the fill transparent on hover and draw the border in `color-border-strong`.
+- **A busy link-variant button waves its label.** It has no border to wave. Do: run the wave across the label of a busy link, not around it.
+
+### Added
+
+- **Components as data.** `components.schema.json` gives the shape of a component: parts, a look per part as values and token references, axes (size, variant), states with their trigger, the WAI-ARIA state they expose and the actions they block, looks per ground, a WAI-ARIA role and keys. It states the one order a look resolves in, so every platform resolves it alike. `components/button.json` is the first component.
+- **The check validates components:** the schema; every token named, with its type; every variant, size, state and ground resolving to a complete look; what an axis keeps (every variant is `size-control-h` tall); spacing on the space scale; and the contrast of every text and icon on its fill or ground, in each mode.
+- **Stated where the specification was silent:** an unselected link-variant underline is 1px; an icon sits at the inline-start, before the label; an icon's contrast minimum is 3:1; a button's label never wraps and is never cut.
+
+### Changed
+
+- **Button's values live in its file.** STYLES.md says what Button is for and when to use each variant; its measurements and colors are in `components/button.json` alone.
+
 ## [13.0.1] - 2026-11-17
 
 The tones are words again. No token changed.
