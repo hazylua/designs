@@ -624,7 +624,8 @@ async function render(dir, { served = false, site = null } = {}) {
     else if (tk.type === "shadow") inputs = ["offsetX", "offsetY", "blur", "spread"].map((part) => num(part, v[part].value, { step: 1, min: part === "blur" ? 0 : undefined, label: t(`adjust.${part}`), visible: t(`adjust.${part}`), unit: v[part].unit })).join("");
     if (!inputs) return "";
     const label = modifier ? t("adjust.groupIn", { token: name, context }) : t("adjust.group", { token: name });
-    return `<div class="adjust adjust--${tk.type}" role="group" aria-label="${label}" data-token="${esc(name)}"${modifier ? ` data-mod="${esc(modifier)}" data-ctx="${esc(context)}"` : ""}>${legend ? `<span class="adjust__legend">${legend}</span>` : ""}${inputs}</div>`;
+    const rows = tk.type === "shadow" ? " adjust--rows" : "";
+    return `<div class="adjust adjust--${tk.type}${rows}" role="group" aria-label="${label}" data-token="${esc(name)}"${modifier ? ` data-mod="${esc(modifier)}" data-ctx="${esc(context)}"` : ""}>${legend ? `<span class="adjust__legend">${legend}</span>` : ""}${inputs}</div>`;
   }
 
   function card(name) {
@@ -871,6 +872,11 @@ figcaption .mono,figcaption code{font-size:var(--size-type-meta,.75rem)}
 .adjust input[data-part=hex]{flex:1 1 64px;inline-size:64px;max-inline-size:96px}
 .adjust input[data-part=family]{flex:1 1 100%;inline-size:100%}
 .num{display:inline-flex;align-items:center;gap:4px;font-size:var(--size-type-meta,.75rem);line-height:1}
+/* Rows of labelled values share columns: the label column is as wide as the longest label, so every input starts on one
+   edge and every unit on another, whatever each label's length. */
+.adjust--rows{display:grid;grid-template-columns:max-content max-content max-content;justify-content:start;align-items:center;gap:6px 0}
+.adjust--rows .adjust__legend{grid-column:1/-1}
+.adjust--rows .num{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:6px}
 .swatch{display:block;block-size:48px;border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-ctl,4px);overflow:hidden;background:repeating-conic-gradient(#fff 0 25%,#c4c4c4 0 50%) 0 0/12px 12px}
 .swatch span{display:block;block-size:100%}
 .sample{font-family:var(--font-sans,system-ui,sans-serif);overflow-wrap:anywhere}
