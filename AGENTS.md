@@ -13,6 +13,23 @@ How to work in this repository and how apps adopt a design system from it. The r
 - **Definitions are data first.** Every value, binding, state, layout rule and constraint that can be data is data: tokens for the roles several places share, a component's file for a component. `STYLES.md` says what each thing is for and why, and states no value a file holds. The preview and the published site are drawn from that data alone; what is still prose shows there as prose, the work left to turn into data.
 - **Before concluding any change, run the system's check, `node systems/self/tools/check.mjs`, and fix what it reports.** It checks the token files, contrast, parity between `STYLES.md` and the tokens, and the version.
 
+## Architecture
+
+Every system here is built in three layers, kept apart:
+
+- **The specification says what an interface is:** its doctrines and rules, tokens, components and patterns, in the system's folder, as data wherever they can be.
+- **Resolution turns the specification into concrete values,** by rules that are themselves definitions: the token resolver, a component's resolution order, the derivations a system states. Tooling only carries them out.
+- **An implementation draws resolved values on a platform,** in the app that uses the system. It translates and never redefines, and nothing of it lives here.
+
+So:
+
+- **Resolution is deterministic.** The same definitions, version and inputs give the same values on every run and every machine. A missing or unknown reference is an error, never a guess or a silent fallback.
+- **Every resolved value can be explained:** traced to the definition, the token and the rule that produced it.
+- **Rules have levels.** MUST, SHOULD and MAY mean what [BCP 14](https://www.rfc-editor.org/info/bcp14) says, and only in capitals: a conforming implementation never breaks a MUST, breaks a SHOULD only with a recorded reason, and chooses freely under a MAY. A measurable MUST has a check wherever one can be automated.
+- **Variation is declared.** A component varies only along its documented axes, states, grounds and conditions; any other look is a new definition, never an override.
+- **Accessibility is part of a definition:** a component's role, keys and exposed state are specified with its look.
+- **No platform in a specification.** No framework, styling method or programming language appears in one; platform knowledge belongs to tooling and to implementations.
+
 ## Versioning
 
 - Each design system follows [semantic versioning](https://semver.org) on its own: the version is in its `VERSION` ([systems/self/VERSION](systems/self/VERSION)), repeated in its `tokens.json` under `$extensions` → `hazylua.self` → `version`; every change is described in its `CHANGELOG.md` ([systems/self/CHANGELOG.md](systems/self/CHANGELOG.md)), and every release is a git tag of the version alone (`v12.0.1`). Every tag so far is Self's; up to `v12.0.0` its files were at the root.
