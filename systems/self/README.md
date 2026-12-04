@@ -6,7 +6,8 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 
 | File | Holds |
 |---|---|
-| [STYLES.md](STYLES.md) | The specification: axioms, principles, foundations, components and patterns. The single source of truth |
+| [STYLES.md](STYLES.md) | What each thing is for and why: axioms, principles, foundations, components and patterns. With the tokens, the component files and `rules.json` it is the specification |
+| [rules.json](rules.json), [rules.schema.json](rules.schema.json) | Every axiom and principle, and every SHOULD and MAY, as data: its level, its scope (universal or Self's own) and how it is verified, by a named check or by a person |
 | [tokens.json](tokens.json) | Every token that does not change with mode or density, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/) |
 | [tokens/](tokens) | `light.json` and `dark.json` (every color), `compact.json` and `roomy.json` (the density tokens) |
 | [tokens.resolver.json](tokens.resolver.json) | How those files combine, in the [Design Tokens resolver format](https://www.designtokens.org/tr/2025.10/resolver/) |
@@ -41,6 +42,10 @@ A file in `components/` is one component as data any platform can read: its part
 
 An implementation lives in the app or library that uses the system, translates `STYLES.md` and these tokens, and may not change them. The reference implementation in CSS, React and plain HTML that this repository held up to version 8.0.0 is still in its history, from before the files were in `systems/self/`: `git show v8.0.0:styles/components.css`, or `git switch --detach v8.0.0`.
 
+## Rules
+
+`rules.json` holds one entry per rule of `STYLES.md`: an `id` that never changes, so an app can cite it when it records why it departs from a SHOULD; its `level` (must, should, may); its `scope`, `universal` for what holds for any interface built this way and `self` for Self's own style; and `verified`, the checks that verify it by name, `review` where a person runs its Test, or both. Its words stay in `STYLES.md`, which `quote` locates. `rules.schema.json` gives its shape. `node systems/self/tools/check.mjs --json` lists the checks by name.
+
 ## Checking
 
-`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, every component (its shape, the tokens and components it names, every look resolved, what an axis keeps, spacing on the scale, that a part sharing a row grows rather than fills, that layers are placed where they can be, and the contrast of every text, icon and line), that the values `STYLES.md` states equal the tokens, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.
+`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, every component (its shape, the tokens and components it names, every look resolved, what an axis keeps, spacing on the scale, that a part sharing a row grows rather than fills, that layers are placed where they can be, and the contrast of every text, icon and line), that the values `STYLES.md` states equal the tokens, that `rules.json` gives every axiom, principle, SHOULD and MAY in `STYLES.md` a level, a scope and a way to verify it, naming only checks it runs, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.

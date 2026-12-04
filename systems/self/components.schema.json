@@ -1112,7 +1112,7 @@
             "line",
             "paragraph"
           ],
-          "description": "`line` has no line height (exactly the glyph height); `paragraph` takes its type step's line height."
+          "description": "`line` is exactly the glyph height, a line height of 1, with its cap-height band centered on its box's block axis (STYLES.md, Axiom 2); `paragraph` takes its type step's line height."
         },
         "wrap": {
           "type": "boolean"

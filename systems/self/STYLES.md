@@ -1,10 +1,14 @@
 # Design specification
 
-The single source of truth for the visual and behavioral identity of hazylua's tools. It names no technology and holds on any platform; an implementation translates it and may not change it. Names in `code` are design tokens, whose values are in [tokens.json](tokens.json) and the files [tokens.resolver.json](tokens.resolver.json) combines with it ([README](README.md)). A token's name starts with the kind of value it holds, `color-`, `size-`, `line-height-`, `opacity-`, `duration-`, `ease-`, `font-` or `shadow-`, and the rest names its role; a type size `size-type-<step>` has its paragraph line height in `line-height-type-<step>`. A new token is named the same way. Sizes are device-independent pixels.
+The visual and behavioral identity of hazylua's tools. The specification is this file together with its data: the tokens, the component files in [components/](components) and the rules in [rules.json](rules.json). This file says what each thing is for and why; the data holds every value. It names no technology and holds on any platform; an implementation translates it and changes nothing in it.
+
+**Levels.** MUST, SHOULD and MAY mean what [BCP 14](https://www.rfc-editor.org/info/bcp14) says, and only in capitals. A plain statement here is a MUST; a recommendation says SHOULD, and a free choice says MAY. A conforming implementation never breaks a MUST and breaks a SHOULD only with a recorded reason. Each axiom and principle is either **universal**, holding for any interface built this way, or **Self's own**, this system's style; [rules.json](rules.json) gives every rule's level, scope and how it is verified: by a named check, or by a person running its *Test*.
+
+Names in `code` are design tokens, whose values are in [tokens.json](tokens.json) and the files [tokens.resolver.json](tokens.resolver.json) combines with it ([README](README.md)). A token's name starts with the kind of value it holds, `color-`, `size-`, `line-height-`, `opacity-`, `duration-`, `ease-`, `font-` or `shadow-`, and the rest names its role; a type size `size-type-<step>` has its paragraph line height in `line-height-type-<step>`. A new token is named the same way. Sizes are device-independent pixels.
 
 ## Summary
 
-This system makes sleek, dense working tools that look like precise instruments and tell the truth. Flat surfaces in three steps, hard edges, light rounding, monospaced data and five tones give it its look: neutral greys with ink as the only accent. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts, and text outside paragraphs has no line height.
+This system makes sleek, dense working tools that look like precise instruments and tell the truth. Flat surfaces in three steps, hard edges, light rounding, monospaced data and five tones give it its look: neutral greys with ink as the only accent. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
 
 ## 1. Philosophy
 
@@ -16,29 +20,41 @@ This system makes sleek, dense working tools that look like precise instruments 
 
 They hold everywhere and outrank every other rule here.
 
-1. **Nothing shifts.** Adding content or information to a screen or container never moves what is already there: nothing is pushed, nothing overflows, no scrollbar appears. New content arrives in one of four ways. Its place is **reserved** before it exists. A **Veil** covers the region to say a change is coming, and the change happens under it. The region is **cleared** first, and the new content takes the cleared space. Or it **floats** above, as a floating layer does. A label that changes keeps the width of its longest form, and a scrolling region keeps room for its scrollbar. Two things may grow, because nothing the reader is looking at moves: the end of a stream, and something the reader opens on purpose. *Test: trigger every message, failure and state change on a screen; nothing else on it changes position or size.*
-2. **Text outside paragraphs has no line height.** A label, value, title, control or cell adds no space above or below its text. The container sets the space and centers the text in it, so the text lines up with whatever sits beside it, across or down. Only a paragraph, running text meant to wrap, keeps the line height of its type step. Stacked text is separated by a set gap, not by leading. Where a platform's line box would collapse at zero, so that a box sized by its text loses its height or wrapped lines overprint, the line is exactly the glyph height (a line height of 1), which adds no space either. *Test: put two different-sized pieces of text in neighboring boxes; each is centered in its box, and no gap between stacked text depends on a font's line height.*
+1. **Nothing shifts.** A change the reader did not cause never moves what is already on a screen or in a container: content or information arriving, a message, a failure, a loading or passing state, anything on a timer. Nothing is pushed, nothing overflows, no scrollbar appears. New content arrives in one of four ways. Its place is **reserved** before it exists. A **Veil** covers the region to say a change is coming, and the change happens under it. The region is **cleared** first, and the new content takes the cleared space. Or it **floats** above, as a floating layer does. A label that changes keeps the width of its longest form, and a scrolling region keeps room for its scrollbar. Two things can grow, because nothing the reader is looking at moves: the end of a stream, and something the reader opens on purpose. What the reader does can move things: opening, closing, sorting or filtering, resizing the window, changing the text size or zoom, turning the device, switching the language. So can responsive adaptation at the window breakpoint and the container cut. That reflow keeps continuity: what the reader was looking at, and what has focus, stays in view and in its order, and nothing they entered is lost. *Test: trigger every message, failure and state change on a screen; nothing else on it changes position or size. Then resize the window and double the text size; what had focus is still in view.*
+2. **Text outside paragraphs is centered by its capitals.** A label, value, title, control or cell adds no space above or below its text: its line is exactly the glyph height, a line height of 1, and the container sets the space around it. In that space the text is placed by the metrics of the font actually rendered: the band from its baseline to its cap height is centered on the container's block axis, whatever letters the text holds and whatever the font's ascent and descent, so capitals sit in the optical middle. Text in a script without capitals centers its em box instead. Box heights and gaps are measured as before, from the line of height 1, and stacked text is separated by a set gap, not by leading. Optical correction comes from the font's metrics alone, never from a nudge in one component's padding. Only a paragraph, running text meant to wrap, keeps the line height of its type step. A platform that cannot read the rendered font's metrics centers the em box and records why. *Test: set a Chip, a Button and a Stat value side by side, in two fonts; in each box the capitals are centered, and no gap between stacked text depends on a font's line height.*
 
 ## 3. Principles
 
+Universal principles hold for any interface built this way. Self's own principles are this system's style: another system could choose differently and still follow the universal ones. Each sits under the idea of the Philosophy it serves.
+
+### Universal
+
 **Exact**
 
-1. **Quiet by default.** Flat surfaces, nothing imitating a material, gradients rare. Every mark stands for data or an action. One accent serves interaction; green, amber and red mean state and nothing else. Small flair is welcome when it says something; a glow is off by default. *Test: remove a decoration; if nothing is lost, it should not be there.*
-2. **Depth is a step, not a blur.** Layers separate by surface step, hairline and hard-edged shadow. A band is never the color of what it frames. A container the same color as what it sits on has a dotted edge. *Test: every edge is visible at a glance, and only a glow blurs.*
-3. **Compact and exact.** Light rounding, light padding, few sizes. Hierarchy comes from weight and tone, not size: a muted label over a heavy value, leaders from label to value. Neighbors share a height, things on a line share a center, and text of different sizes shares a baseline. Things in a column share an edge: in a list of labelled values the labels take the width of the longest, so every value starts on one edge whatever its label's length, and numbers end on one. *Test: nothing under 12px, neighbors at one height, a mixed row on one center, and a column of labelled values on one edge.*
-4. **Data is set as data.** Numbers and quantities, ids, hashes, hosts, URLs, paths, versions, times, tickers, codes, commands and log lines are mono, tabular, left-to-right and isolated. Prose, names and labels never are. *Test: a value never reorders inside a right-to-left sentence.*
-5. **One meaning, one form.** A closed vocabulary: five tones, one focus ring, one rule for selection. Equivalent things look equivalent, and color is never alone. *Test: cover the color; the state is still readable.*
+1. **Composition over decoration.** Distinction comes from hierarchy, alignment, spacing, type, contrast and the steps between surfaces. Every mark stands for data or an action; a decoration with no function or information is removed. *Test: remove a decoration; if nothing is lost, it should not be there.*
+2. **One meaning, one form.** A closed vocabulary: five tones carry every meaning (Color, Meanings), with one focus ring and one rule for selection. A tone means the same in every theme, mode and component, and harmonizing a color never changes what it means. Equivalent things look equivalent, and color is never alone. *Test: cover the color; the state is still readable.*
+3. **One identity in every context.** A component keeps its role, keys, states and meaning in every container, on every ground and at every density. Its look adapts to where it sits only as its file declares. *Test: put a component on each of its grounds and at both densities; its name, role, keys and states do not change.*
+4. **Declared, never improvised.** Components compose only through their documented parts, axes, states, grounds and conditions; any other look is a new definition, never an override. The same definitions, version and inputs resolve to the same values everywhere, and every measurable rule has a check wherever one can be automated. *Test: every look on a screen can be traced to a choice its component's file declares.*
 
 **Honest**
 
-6. **Say what is true now.** Every request shows its state, and loading, empty, failed, stale and done all look different. Motion runs only while its state is real, and progress is never invented. A failure stays where it happened until dismissed; it is never a toast, and closing it erases nothing. *Test: cut the connection mid-request; loading, failed, stale and empty each show, and none looks like success.*
-7. **Help the decision.** When a screen exists to decide, it says what the numbers mean, how far to trust them and what to do next. Estimates look like estimates, data states its source and age, and a verdict has one tone and a word. *Test: nothing on a row argues with its verdict.*
+5. **Say what is true now.** Every request shows its state, and loading, empty, failed, stale and done all look different. Motion runs only while its state is real, and progress is never invented. A failure stays where it happened until dismissed; it is never a toast, and closing it erases nothing. *Test: cut the connection mid-request; loading, failed, stale and empty each show, and none looks like success.*
+6. **Help the decision.** When a screen exists to decide, it says what the numbers mean, how far to trust them and what to do next. Estimates look like estimates, data states its source and age, and a verdict has one tone and a word. *Test: nothing on a row argues with its verdict.*
 
 **Unassuming**
 
-8. **The baseline needs nothing.** Content, navigation, forms and preferences work before any enhancement loads and with no optional service. Enhancement adds speed and never moves or removes anything. What truly needs an enhancement says so in its own place, and the rest keeps working. *Test: with every enhancement off, the screen still works.*
-9. **No language is the default.** All text comes from a catalog, formats follow the locale, layout mirrors by direction, and containers have room for 40% more text. *Test: it holds in a right-to-left locale and in a pseudo-locale.*
-10. **Everyone reaches everything.** Keyboard access, one visible focus ring, a 40px hit area on coarse pointers, contrast minimums, reduced motion, and the same paths on small and large screens. Edges and words survive when the platform forces its own colors. *Test: no pointer, preference or screen size loses a function.*
+7. **The baseline needs nothing.** Content, navigation, forms and preferences work before any enhancement loads and with no optional service. Enhancement adds speed and never moves or removes anything. What truly needs an enhancement says so in its own place, and the rest keeps working. *Test: with every enhancement off, the screen still works.*
+8. **No language is the default.** All text comes from a catalog, formats follow the locale, layout mirrors by direction, and containers have room for 40% more text. *Test: it holds in a right-to-left locale and in a pseudo-locale.*
+9. **Everyone reaches everything.** Keyboard access, one visible focus ring, a `size-target-min` hit area on coarse pointers, contrast minimums, reduced motion, and the same paths on small and large screens. Edges and words survive when the platform forces its own colors. *Test: no pointer, preference or screen size loses a function.*
+
+### Self's own
+
+**Exact**
+
+10. **Quiet surfaces.** Flat surfaces, nothing imitating a material; gradients SHOULD be rare. One accent serves interaction; green, amber and red mean state and nothing else. Small flair MAY appear when it says something; a glow is off by default. *Test: the screen reads as flat greys with ink, and every other color is a state or a series.*
+11. **Depth is a step, not a blur.** Layers separate by surface step, hairline and hard-edged shadow. A band is never the color of what it frames. A container the same color as what it sits on has a dotted edge. *Test: every edge is visible at a glance, and only a glow blurs.*
+12. **Compact and exact.** Light rounding, light padding, few sizes. Hierarchy comes from weight and tone, not size: a muted label over a heavy value, leaders from label to value. Neighbors share a height, things on a line share a center, and text of different sizes shares a baseline. Things in a column share an edge: in a list of labelled values the labels take the width of the longest, so every value starts on one edge whatever its label's length, and numbers end on one. *Test: nothing under `size-type-meta`, neighbors at one height, a mixed row on one center, and a column of labelled values on one edge.*
+13. **Data is set as data.** Numbers and quantities, ids, hashes, hosts, URLs, paths, versions, times, tickers, codes, commands and log lines are mono, tabular, left-to-right and isolated. Prose, names and labels never are. *Test: a value never reorders inside a right-to-left sentence.*
 
 ## 4. Foundations
 
@@ -65,7 +81,23 @@ Colors are set only by a theme. A theme defines every value below for light and 
 | `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#2a78d6 #c23a86 #6f7d00 #6250d6 #c2570c #008f8f` | `#3987e5 #d95c9f #8f9e12 #9085e9 #d9711f #00a6a6` |
 | `color-scrim` | Behind a modal layer | Black 45% | Black 45% |
 
-- **Tones** are neutral, accent, success, warning and danger, with no others and no synonyms. A tone is a word, not a token: its color is the token `color-<tone>` (`color-accent`, `color-success`, `color-warning`, `color-danger`), and neutral has no color of its own (see Tint). By meaning: waiting or no state, in progress or emphasis, good, attention, bad. The words shown belong to the app. A toned component with no tone is neutral.
+- **Tones** are neutral, accent, success, warning and danger, with no others and no synonyms. A tone is a word, not a token: its color is the token `color-<tone>` (`color-accent`, `color-success`, `color-warning`, `color-danger`), and neutral has no color of its own (see Tint). The words shown belong to the app. A toned component with no tone is neutral.
+- **Meanings.** Every meaning takes one of the five tones, or is a state, and always has its word; none has a color of its own.
+
+  | Meaning | Tone or state | Form |
+  |---|---|---|
+  | No state, or waiting | neutral | Its word |
+  | Information | accent | Its word, as any Notice or Chip in the tone |
+  | In progress, or emphasis | accent | Motion only while the work runs (Motion) |
+  | Good | success | Its word |
+  | Needs attention | warning | Its word |
+  | Bad, or destructive | danger | Its word |
+  | Pending: asked for, not yet begun | neutral | Its word, with no motion; once the work runs it is in progress |
+  | Unknown: the value cannot be known now | neutral | Its word, never a blank or a dash |
+  | Unavailable: cannot be used here | neutral | Its word; where a whole function is missing, a Work area and its hatch |
+  | Generated: made by a model, outside a conversation | neutral | A Chip with a word such as "Generated" beside what was made |
+  | Selected | the Selected state | Its mark (States) |
+  | Disabled | the Disabled state | `opacity-disabled` (States) |
 - **Tint.** A tone's background is 12% of its color behind text in its color. Neutral is `color-surface-2` behind `color-text-muted`, and its rail is `color-border-strong`.
 - **Links in running text and the link-variant button** are always underlined, offset 2, in every state, because an ink accent would otherwise blend with text. Navigation controls mark themselves by place and form.
 - **Contrast.** On `color-bg` and `color-surface`: 4.5:1 for `color-text`, `color-text-muted`, `color-accent`, the state colors and `color-brand-haze`; 3:1 for `color-border-strong`, series and icons. Also 4.5:1 for `color-text-muted` and `color-brand-haze` on `color-surface-2`, a tone on its own tint, text and muted text on a 12% row, `color-accent-contrast` on `color-accent` and `color-accent-hover`, and `color-surface` on `color-danger`. Steps stay apart: at least 1.08:1 between surfaces, 1.1:1 for `color-border` on `color-bg`, 1.2:1 on `color-surface`.
@@ -73,7 +105,7 @@ Colors are set only by a theme. A theme defines every value below for light and 
 
 ### Type
 
-Line height applies to paragraphs only; everywhere else text has none (Axioms).
+Line height applies to paragraphs only; everywhere else a line is the glyph height and is centered by its capitals (Axioms).
 
 | Step | Size / paragraph line height | Use |
 |---|---|---|
@@ -86,7 +118,7 @@ Line height applies to paragraphs only; everywhere else text has none (Axioms).
 - **Families.** `font-sans`: Segoe UI Variable Text, Segoe UI, system sans. `font-mono`: Cascadia Mono, Consolas, system mono. `font-brand`: Ubuntu, for the wordmark only.
 - **Weights.** 400 and 600; 500 only in the wordmark. No sixth size.
 - **Roles.** Screen and section titles: `size-type-body`, 600, with a real heading outline whose top heading is the screen title. Stat label: `size-type-meta`, muted, slight tracking. Key value: mono, `size-type-title`, 600, in its tone when it carries state. Group label in a side list: `size-type-meta`, 0.06em tracking.
-- **Case and style.** Uppercase only in scripts that have case, and never for meaning. Avoid decorative italics.
+- **Case and style.** Uppercase only in scripts that have case, and never for meaning. Decorative italics SHOULD NOT be used.
 
 ### Space and shape
 
@@ -131,7 +163,7 @@ State is exposed to assistive technology, not only drawn.
 - **Pulse.** A halo expanding from 55% of a mark's color to nothing, while a live state is real; a Dot holds its spread and its times.
 - **Wave.** A highlight crossing a value (`color-text-muted`, `color-text`, `color-text-muted`) or a border (`color-accent`), 2s, only while loading is real.
 - **Spin.** A sending indicator turns while sending is real.
-- **Glow.** A tight colored halo, opt-in, on a few key elements: a 1px ring at 50% plus a 2px blur spread 1px at 30%, so it hugs the edge and never fogs the surroundings. It names a tone (accent, success, warning, danger) or is absent, may breathe slowly (to a 1px ring at 70% and a 3px blur spread 2px at 40%, over 2.4s), and never replaces a border. No glow reaches further than 4px.
+- **Glow.** A tight colored halo that a few key elements MAY turn on: a 1px ring at 50% plus a 2px blur spread 1px at 30%, so it hugs the edge and never fogs the surroundings. It names a tone (accent, success, warning, danger) or is absent, MAY breathe slowly (to a 1px ring at 70% and a 3px blur spread 2px at 40%, over 2.4s), and never replaces a border. No glow reaches further than 4px.
 - **Hatch.** Thin diagonal lines in a shade of the color they cross, never a foreign color laid over it: lighter on light ground, darker on dark. A work area, an empty StatusArea and a meter fill each hold their shade and spacing; a meter's warning bar is striped in a paler amber in light mode and a deeper amber in dark.
 - **Reduced motion.** Under the platform's preference, loops stop and everything else takes 1ms. Nothing depends on motion to be understood.
 
@@ -145,13 +177,13 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 
 - Set in `font-brand`, weight 500, tracking -3% (`://` -2%), on a transparent background.
 - It is text, never an image. It is never translated, mirrored, set in mono or split across lines.
-- It is the link home: at the inline-start of a workbench header at `size-type-title`, followed by a divider and the screen title; or at `size-type-meta` above a centered title in a reading frame. A single-screen tool may let it be the whole title.
+- It is the link home: at the inline-start of a workbench header at `size-type-title`, followed by a divider and the screen title; or at `size-type-meta` above a centered title in a reading frame. A single-screen tool MAY let it be the whole title.
 - Deep purple `#6D28D9` is only the fallback for `lua` outside an app, with no theme to follow.
 
 ### Layout and density
 
 - **Density.** Compact: `size-type-body` body, 4px cards. Roomy: `size-type-prose` body, 8px cards. The rail follows the corner. Everything else is shared.
-- **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Prefer the container cut for anything that appears in containers of varying width.
+- **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Anything that appears in containers of varying width SHOULD use the container cut.
 - **Small:** a single column, critical information first, secondary behind disclosure, nothing silently removed. **Large:** use the space to compare, not to scale up a phone layout.
 - **Horizontal scroll** never reaches the page; a table or tab row scrolls inside itself.
 - **Scrollbar.** Every scrolling region uses the same one, the page included, and nothing styles its own. No arrows and no visible track: a fully rounded thumb 6 wide, centered in a 10 gutter, in `color-border-strong`, and `color-text-muted` under the pointer or while dragged. Where a platform allows only colors, it keeps its own thin bar in those colors. Touch platforms keep their overlay scrollbars, and forced colors keep the platform's.
@@ -164,7 +196,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 - **The user picks the locale,** defaulting to the platform's. Declare language and direction. A change applies without losing entered data.
 - **Layout is start and end, never left and right.** Mirror directional layout and progress. Isolate user content and mixed-direction text, which picks its own direction.
 - **Leave room:** no fixed width on anything holding text, nothing essential truncated without a way to read it, line heights and fallbacks that cover other scripts.
-- **Data is not translated.** Names, ids and enum values show as they are. Avoid idioms and untranslatable abbreviations.
+- **Data is not translated.** Names, ids and enum values show as they are. Idioms and untranslatable abbreviations SHOULD NOT be used.
 - **Test set:** the source language, one right-to-left locale, a pseudo-locale with 40% longer text, a phone and a large screen, light and dark, no enhancements, forced colors.
 
 ## 5. Structure

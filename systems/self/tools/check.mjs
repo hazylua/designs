@@ -16,6 +16,8 @@
 //              every variant, size and state resolves to a complete look; what an axis keeps stays equal; spacing is on
 //              the space scale; and every text and icon color it puts on a fill or a ground meets its contrast minimum
 //   parity     the values STYLES.md states (color table, type table, named sizes) equal the tokens; no bare type size in Components
+//   rules      rules.json against rules.schema.json; every check it names exists; every quote is in STYLES.md; every axiom and
+//              principle has a rule, and every SHOULD and MAY in STYLES.md lies in the quote of a rule of that level
 //   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
 //              warns when the release tag, v<version>, does not exist yet
 import { execFileSync } from "node:child_process";
@@ -24,6 +26,25 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// The checks this file runs, by the names rules.json gives in `verified.checks`.
+const CHECKS = {
+  "tokens.format": "every token file is in the W3C Design Tokens format, each value the right shape for its $type",
+  "tokens.resolve": "the resolver's files combine, every alias resolves in every mode and density, and a modifier's contexts declare the same tokens",
+  "tokens.shadows": "no shadow token has a blur",
+  "tokens.type-minimum": "no type step is under 12px",
+  "contrast.pairs": "the contrast pairs STYLES.md asks for, in each mode",
+  "contrast.series": "neighboring chart series stay apart, also for color-blind readers",
+  "components.schema": "each component file has the shape components.schema.json gives, and names only tokens, parts, states and components that exist",
+  "components.resolve": "every choice, state, condition and ground of a component resolves to a complete look",
+  "components.keeps": "what an axis keeps is equal across its values",
+  "components.spacing": "a component's spacing is on the space scale",
+  "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
+  "components.contrast": "every text, icon and line of a component meets its contrast minimum on what lies under it",
+  "parity.values": "the values STYLES.md states equal the tokens",
+  "parity.type-names": "Components and Patterns name a type token, never a bare size",
+  "rules.data": "rules.json has the shape rules.schema.json gives and matches STYLES.md",
+  "version.agree": "VERSION, tokens.json and the top CHANGELOG entry agree, and every Breaking item says what to do",
+};
 const read = (file) => readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n");
 const results = [];
 let current = null;
@@ -162,6 +183,14 @@ for (const combo of combos) {
   resolved[label] = { combo, tokens: out, defs: merged, from };
 }
 
+// STYLES.md, Depth: shadows have no blur. Type: 12px is the minimum.
+for (const [label, { tokens, defs }] of Object.entries(resolved)) {
+  for (const [name, def] of Object.entries(defs)) {
+    if (def.$type === "shadow" && tokens[name]?.blur && tokens[name].blur.value !== 0) fail(`${label}: ${name} has a blur of ${tokens[name].blur.value}${tokens[name].blur.unit}; shadows have none`);
+    if (/^size-type-/.test(name) && tokens[name] && (tokens[name].unit === "rem" ? tokens[name].value * 16 : tokens[name].value) < 12) fail(`${label}: ${name} is under 12px, the minimum`);
+  }
+}
+
 /* ---------------------------------------------------------------- contrast */
 section("contrast");
 const hexOf = (c) => (c && c.alpha === undefined ? "#" + c.components.map(hex2).join("") : null); // only opaque colors have a contrast ratio
@@ -272,10 +301,10 @@ if (componentFiles.length) {
 // The part of JSON Schema 2020-12 the component schema uses, and one keyword of its own: x-token-type, the $type a
 // referenced token must have. Errors name the path that failed.
 const jsonType = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "number" ? (Number.isInteger(v) ? "integer" : "number") : typeof v);
-function validate(s, v, path, errs = [], tokens = true) {
+function validate(s, v, path, errs = [], tokens = true, schema = componentSchema) {
   if (s === undefined || s === true) return errs;
   if (s === false) return errs.push(`${path}: not allowed here`), errs;
-  if (s.$ref) validate(componentSchema.$defs[s.$ref.replace("#/$defs/", "")], v, path, errs, tokens);
+  if (s.$ref) validate(schema.$defs[s.$ref.replace("#/$defs/", "")], v, path, errs, tokens, schema);
   const t = jsonType(v);
   if (s.type && s.type !== t && !(s.type === "number" && t === "integer")) return errs.push(`${path}: ${JSON.stringify(v)} is not ${s.type === "object" || s.type === "array" || s.type === "integer" ? "an " : "a "}${s.type}`), errs;
   if (s.enum && !s.enum.includes(v)) errs.push(`${path}: ${JSON.stringify(v)} is not one of ${s.enum.map((e) => JSON.stringify(e)).join(", ")}`);
@@ -295,23 +324,23 @@ function validate(s, v, path, errs = [], tokens = true) {
   if (t === "array") {
     if (s.minItems !== undefined && v.length < s.minItems) errs.push(`${path}: needs at least ${s.minItems} item(s)`);
     const prefix = s.prefixItems ?? [];
-    v.forEach((item, i) => validate(i < prefix.length ? prefix[i] : s.items, item, `${path}[${i}]`, errs, tokens));
+    v.forEach((item, i) => validate(i < prefix.length ? prefix[i] : s.items, item, `${path}[${i}]`, errs, tokens, schema));
   }
   if (t === "object") {
     for (const k of s.required ?? []) if (!(k in v)) errs.push(`${path}: "${k}" is missing`);
     for (const [k, item] of Object.entries(v)) {
-      if (s.propertyNames) validate(s.propertyNames, k, `${path} key "${k}"`, errs, tokens);
-      if (s.properties && k in s.properties) validate(s.properties[k], item, `${path}.${k}`, errs, tokens);
+      if (s.propertyNames) validate(s.propertyNames, k, `${path} key "${k}"`, errs, tokens, schema);
+      if (s.properties && k in s.properties) validate(s.properties[k], item, `${path}.${k}`, errs, tokens, schema);
       else if (s.additionalProperties === false) errs.push(`${path}.${k}: no such property`);
-      else validate(s.additionalProperties, item, `${path}.${k}`, errs, tokens);
+      else validate(s.additionalProperties, item, `${path}.${k}`, errs, tokens, schema);
     }
   }
   if (s.anyOf) {
     // The first form the value has the shape of decides, so a misspelled token is reported as one.
-    const fits = s.anyOf.find((sub) => !validate(sub, v, path, [], false).length);
-    if (fits) validate(fits, v, path, errs, tokens);
+    const fits = s.anyOf.find((sub) => !validate(sub, v, path, [], false, schema).length);
+    if (fits) validate(fits, v, path, errs, tokens, schema);
     else {
-      const tries = s.anyOf.map((sub) => validate(sub, v, path, [], tokens));
+      const tries = s.anyOf.map((sub) => validate(sub, v, path, [], tokens, schema));
       // An object is told what is wrong in the form it is closest to; a plain value is told what it may be.
       if (t !== "object" && s.title) errs.push(`${path}: ${JSON.stringify(v)} is not ${s.title}`);
       else errs.push(...tries.reduce((a, b) => (b.length < a.length ? b : a)));
@@ -721,6 +750,47 @@ else for (const m of spec.slice(components).matchAll(/\((?:mono, )?(?:12|13|14|1
   fail(`STYLES.md:${spec.slice(0, components + m.index).split("\n").length} "${m[0]}" is a bare type size: name the type token`);
 }
 
+/* ---------------------------------------------------------------- rules */
+// rules.json gives each rule of STYLES.md its level, scope and how it is verified; its words stay in STYLES.md.
+section("rules");
+let rules = [];
+try {
+  const rulesSchema = JSON.parse(read("rules.schema.json"));
+  const data = JSON.parse(read("rules.json"));
+  const shape = validate(rulesSchema, data, "rules.json", [], false, rulesSchema);
+  for (const e of shape) fail(e);
+  if (!shape.length) rules = data.rules;
+} catch (e) {
+  fail(`rules.json or rules.schema.json: ${e.message}`);
+}
+const ruleIds = new Set();
+for (const r of rules) {
+  const where = `rules.json ${r.id}`;
+  if (ruleIds.has(r.id)) fail(`${where}: two rules share this id`);
+  ruleIds.add(r.id);
+  for (const id of r.verified.checks ?? []) if (!CHECKS[id]) fail(`${where}: names the check ${id}, which does not exist (${Object.keys(CHECKS).join(", ")})`);
+  if (!spec.includes(r.quote)) fail(`${where}: its quote is not in STYLES.md: ${r.quote}`);
+  if (r.level !== "must" && !new RegExp(`\\b${r.level.toUpperCase()}\\b`).test(r.quote)) fail(`${where}: a ${r.level.toUpperCase()} rule's quote holds the word ${r.level.toUpperCase()}`);
+  if (["axioms", "principles"].includes(r.section) && r.level === "must" && !r.idea) fail(`${where}: an axiom or principle names the idea it serves`);
+}
+// Every numbered axiom and principle has a rule whose quote is its bold title.
+const doctrines = spec.slice(spec.search(/^## 2\. Axioms$/m), spec.search(/^## 4\. /m));
+for (const m of doctrines.matchAll(/^\d+\. (\*\*[^*]+\*\*)/gm)) {
+  if (!rules.some((r) => r.quote === m[1] && ["axioms", "principles"].includes(r.section))) fail(`STYLES.md:${lineOf(m[1])} ${m[1]} has no rule in rules.json`);
+}
+// Every SHOULD and MAY after the Levels paragraph lies in the quote of a rule of that level.
+const body = spec.search(/^## Summary$/m);
+for (const m of spec.matchAll(/\b(SHOULD|MAY)\b/g)) {
+  if (m.index < body) continue;
+  const covered = rules.some((r) => {
+    if (r.level !== m[1].toLowerCase()) return false;
+    for (let at = spec.indexOf(r.quote); at >= 0; at = spec.indexOf(r.quote, at + 1)) if (at <= m.index && m.index < at + r.quote.length) return true;
+    return false;
+  });
+  if (!covered) fail(`STYLES.md:${spec.slice(0, m.index).split("\n").length} says ${m[1]}, and no ${m[1]} rule in rules.json quotes it`);
+}
+current.ok = rules.length;
+
 /* ---------------------------------------------------------------- version */
 section("version");
 const SEMVER = /^\d+\.\d+\.\d+$/;
@@ -773,6 +843,8 @@ if (asJson) {
     combinations: Object.values(resolved).map((r) => ({ combo: r.combo, tokens: tokensOut(r) })),
     contrast,
     components: componentsOut,
+    rules,
+    checks: CHECKS,
     results,
   };
   process.stdout.write(JSON.stringify(out) + "\n");

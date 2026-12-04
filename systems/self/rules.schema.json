@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rules.schema.json",
+  "title": "The rules of Self",
+  "description": "Every axiom and principle of STYLES.md, and every statement in it that says SHOULD or MAY, as data. A rule's words stay in STYLES.md; this file gives its level, its scope and how it is verified, and `quote` finds it there. MUST, SHOULD and MAY mean what BCP 14 says. Tooling, such as the system's check, reads `x-check-ids` as the names of the checks it runs.",
+  "type": "object",
+  "required": ["rules"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": ["id", "title", "section", "level", "scope", "quote", "verified"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "A name that never changes once released, so an app or a deviation record can cite it."
+        },
+        "title": {
+          "type": "string",
+          "description": "What the rule is about, in a few words."
+        },
+        "section": {
+          "enum": ["axioms", "principles", "foundations", "components", "patterns"],
+          "description": "The part of STYLES.md that states it."
+        },
+        "idea": {
+          "enum": ["exact", "honest", "unassuming"],
+          "description": "The idea of the Philosophy it serves, for axioms and principles."
+        },
+        "level": {
+          "enum": ["must", "should", "may"],
+          "description": "A conforming implementation never breaks a MUST, breaks a SHOULD only with a recorded reason, and chooses freely under a MAY. The quote of a SHOULD or MAY rule holds that word in capitals."
+        },
+        "scope": {
+          "enum": ["universal", "self"],
+          "description": "`universal`: it holds for any interface built this way. `self`: it is Self's own style, which another system could choose differently."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Text that occurs in STYLES.md exactly as written here, where the rule is stated. For an axiom or a principle, its bold title as written, such as `**Nothing shifts.**`."
+        },
+        "verified": {
+          "type": "object",
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": ["checks"]
+            },
+            {
+              "required": ["review"]
+            }
+          ],
+          "properties": {
+            "checks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z]+\\.[a-z-]+$",
+                "x-check-ids": true
+              },
+              "description": "The checks that verify it, by name, as the system's check names them."
+            },
+            "review": {
+              "const": true,
+              "description": "A person verifies it, or the part no check covers, by running its Test in STYLES.md, or for a rule with no Test, by reading a screen against its words."
+            }
+          },
+          "description": "How it is verified: by named checks, by a person, or both."
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,31 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [17.0.0] - 2026-12-04
+
+The doctrines are formalized. Both axioms are refined, the principles take in the eight doctrines and split into universal ones and Self's own, every meaning maps onto the five tones or a state, and every rule gets a level, a scope and a way to verify it, as data in `rules.json`.
+
+### Breaking
+
+- **Axiom 2: text outside paragraphs is centered by its capitals.** Its line is still the glyph height (a line height of 1), but within its box the band from baseline to cap height of the font actually rendered is centered, not the em box. Text in a script without capitals centers its em box. Box heights and gaps do not change. Do: place every label, value, title, control and cell by the rendered font's cap height and baseline, centered on its box's block axis, keeping box heights and gaps; remove any per-component padding nudges that did this by eye; where the platform cannot read the metrics, keep em-box centering and record why.
+- **Axiom 1: what the reader causes may reflow, and keeps continuity.** Opening, closing, sorting, filtering, resizing, changing text size or zoom, turning the device, switching language, and responsive adaptation may move things; a change the reader did not cause still never does. Do: on every reflow the reader causes, keep what had focus and what they were looking at in view and in order, and lose nothing they entered.
+- **Information takes the accent tone.** Do: give information Notices and Chips the accent tone, with their word.
+- **Pending, unknown and unavailable are neutral, with their word.** Pending has no motion until the work runs; unknown is a word, never a blank or a dash; a whole function that is unavailable is a Work area with its hatch. Do: show these three in the neutral tone with a word from the catalog, and start motion only when the work starts.
+- **Generated content outside a conversation carries a neutral Chip with a word,** such as "Generated", beside what was made. Do: add that chip, its word from the catalog, wherever an app shows model-made content outside a conversation.
+- **The principles are regrouped and renumbered.** Universal: 1 Composition over decoration, 2 One meaning, one form, 3 One identity in every context, 4 Declared, never improvised, 5 Say what is true now, 6 Help the decision, 7 The baseline needs nothing, 8 No language is the default, 9 Everyone reaches everything. Self's own: 10 Quiet surfaces (was Quiet by default), 11 Depth is a step, 12 Compact and exact, 13 Data is set as data. Do: cite a rule by its id in `rules.json`, not by its number.
+- **A plain statement is a MUST.** What `STYLES.md` used to soften ("avoid", "prefer", "opt-in", "may") now says SHOULD or MAY in capitals, and everything else is mandatory. Do: where the app departs from a SHOULD, record the reason next to the choice, citing the rule's id.
+
+### Added
+
+- **`rules.json` and `rules.schema.json`:** every axiom and principle, every SHOULD and MAY, and the measurable foundations, each with an id, a level, a scope (universal or Self's own), the idea it serves, the text in `STYLES.md` that states it, and how it is verified: by named checks, by a person running its Test, or both.
+- **Two universal principles:** One identity in every context (a component keeps its role, keys, states and meaning wherever it sits) and Declared, never improvised (composition only through declared parts and axes, deterministic resolution, and a check for every rule that can be automated). Composition over decoration and semantic color integrity join principles 1 and 2.
+- **A Meanings table** in Color: information, pending, unknown, unavailable and generated beside the five tones, with selected and disabled as states.
+- **The check reads the rules:** the schema, that every check a rule names exists, that every quote is in `STYLES.md`, that every axiom and principle has a rule, and that every SHOULD and MAY lies in a rule of that level. It names its checks, lists them with `--json`, and adds two: no shadow token has a blur, and no type step is under 12px.
+
+### Changed
+
+- **`STYLES.md` is no longer called the single source of truth.** The specification is `STYLES.md` with the tokens, the component files and `rules.json`; `STYLES.md` says what each thing is for and why.
+
 ## [16.0.0] - 2026-12-04
 
 Every component is data: the 35 components STYLES.md names beside Button each have a file in `components/`, which the check validates, resolves in every choice, state, condition and ground, and measures. STYLES.md now says what each is for and states no value a file holds. Settling what the prose left open changed a few looks.
