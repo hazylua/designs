@@ -1,0 +1,1942 @@
+{
+  "generator": {
+    "name": "palette-generator",
+    "version": "0.1.0",
+    "materialColorUtilities": "0.4.0"
+  },
+  "input": {
+    "palettes": {
+      "primary": {
+        "source": "#5b6270"
+      },
+      "secondary": {
+        "from": "primary",
+        "hueShift": 0,
+        "chroma": 16,
+        "chromaFactor": 0.44
+      },
+      "tertiary": {
+        "from": "primary",
+        "hueShift": 60,
+        "chroma": 24,
+        "chromaFactor": 0.67
+      },
+      "neutral": {
+        "from": "primary",
+        "hueShift": 0,
+        "chroma": 2,
+        "chromaFactor": 1
+      },
+      "neutralVariant": {
+        "from": "primary",
+        "hueShift": 0,
+        "chroma": 6,
+        "chromaFactor": 1
+      },
+      "danger": {
+        "source": "#b3261e",
+        "harmonize": true,
+        "hueBand": [
+          10,
+          40
+        ]
+      },
+      "warning": {
+        "source": "#835a00",
+        "harmonize": true,
+        "hueBand": [
+          60,
+          95
+        ]
+      },
+      "success": {
+        "source": "#25683f",
+        "harmonize": true,
+        "hueBand": [
+          130,
+          170
+        ]
+      }
+    },
+    "harmonize": {
+      "toward": "primary",
+      "amount": 0.5,
+      "maxRotation": 15,
+      "minChroma": 8
+    },
+    "tones": [
+      0,
+      4,
+      6,
+      10,
+      12,
+      17,
+      20,
+      22,
+      24,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      87,
+      90,
+      92,
+      94,
+      95,
+      96,
+      98,
+      99,
+      100
+    ],
+    "roles": {
+      "surface": {
+        "light": [
+          "neutral",
+          98
+        ],
+        "dark": [
+          "neutral",
+          6
+        ]
+      },
+      "surfaceContainer": {
+        "light": [
+          "neutral",
+          94
+        ],
+        "dark": [
+          "neutral",
+          12
+        ]
+      },
+      "text": {
+        "light": [
+          "neutral",
+          10
+        ],
+        "dark": [
+          "neutral",
+          90
+        ]
+      },
+      "textMuted": {
+        "light": [
+          "neutralVariant",
+          30
+        ],
+        "dark": [
+          "neutralVariant",
+          80
+        ]
+      },
+      "outline": {
+        "light": [
+          "neutralVariant",
+          50
+        ],
+        "dark": [
+          "neutralVariant",
+          60
+        ]
+      },
+      "primary": {
+        "light": [
+          "primary",
+          40
+        ],
+        "dark": [
+          "primary",
+          80
+        ]
+      },
+      "onPrimary": {
+        "light": [
+          "primary",
+          100
+        ],
+        "dark": [
+          "primary",
+          20
+        ]
+      },
+      "secondary": {
+        "light": [
+          "secondary",
+          40
+        ],
+        "dark": [
+          "secondary",
+          80
+        ]
+      },
+      "tertiary": {
+        "light": [
+          "tertiary",
+          40
+        ],
+        "dark": [
+          "tertiary",
+          80
+        ]
+      },
+      "danger": {
+        "light": [
+          "danger",
+          40
+        ],
+        "dark": [
+          "danger",
+          70
+        ]
+      },
+      "onDanger": {
+        "light": [
+          "danger",
+          100
+        ],
+        "dark": [
+          "danger",
+          20
+        ]
+      },
+      "warning": {
+        "light": [
+          "warning",
+          40
+        ],
+        "dark": [
+          "warning",
+          80
+        ]
+      },
+      "success": {
+        "light": [
+          "success",
+          40
+        ],
+        "dark": [
+          "success",
+          80
+        ]
+      }
+    },
+    "checks": {
+      "contrast": [
+        {
+          "fg": "text",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "text",
+          "bg": "surfaceContainer",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "textMuted",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "primary",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "onPrimary",
+          "bg": "primary",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "secondary",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "tertiary",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "danger",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "onDanger",
+          "bg": "danger",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "warning",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "success",
+          "bg": "surface",
+          "min": 4.5,
+          "level": "error"
+        },
+        {
+          "fg": "outline",
+          "bg": "surface",
+          "min": 3,
+          "level": "error"
+        }
+      ],
+      "separation": [
+        {
+          "a": "surface",
+          "b": "surfaceContainer",
+          "min": 3,
+          "level": "error"
+        }
+      ],
+      "distinct": {
+        "roles": [
+          "primary",
+          "danger",
+          "warning",
+          "success"
+        ],
+        "min": 10,
+        "level": "error",
+        "cvd": [
+          "protanopia",
+          "deuteranopia",
+          "tritanopia"
+        ],
+        "minCvd": 5,
+        "levelCvd": "warning"
+      },
+      "semantic": {
+        "roles": [
+          "danger",
+          "warning",
+          "success"
+        ],
+        "hueTolerance": 5,
+        "minChroma": 5
+      }
+    }
+  },
+  "palettes": {
+    "primary": {
+      "hue": 260.95,
+      "chroma": 12.79,
+      "keyColor": "#707786",
+      "hueBand": null,
+      "trace": [
+        {
+          "step": "source",
+          "hex": "#5b6270",
+          "hue": 260.95,
+          "chroma": 12.79,
+          "tone": 41.42
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#070e1a",
+        "6": "#0c141f",
+        "10": "#151c28",
+        "12": "#19202c",
+        "17": "#232a36",
+        "20": "#2a313d",
+        "22": "#2e3542",
+        "24": "#323946",
+        "30": "#404754",
+        "40": "#585f6c",
+        "50": "#707786",
+        "60": "#8a91a0",
+        "70": "#a4abbb",
+        "80": "#c0c6d7",
+        "87": "#d3daeb",
+        "90": "#dce2f3",
+        "92": "#e2e8f9",
+        "94": "#e7eeff",
+        "95": "#ecf1ff",
+        "96": "#f0f3ff",
+        "98": "#f9f9ff",
+        "99": "#fdfbff",
+        "100": "#ffffff"
+      }
+    },
+    "secondary": {
+      "hue": 260.95,
+      "chroma": 5.63,
+      "keyColor": "#75777c",
+      "hueBand": null,
+      "trace": [
+        {
+          "step": "derive",
+          "from": "primary",
+          "hueShift": 0,
+          "hue": 260.95,
+          "chroma": 5.63,
+          "capped": true
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#0c0e12",
+        "6": "#111318",
+        "10": "#191c20",
+        "12": "#1e2024",
+        "17": "#282a2f",
+        "20": "#2e3035",
+        "22": "#333539",
+        "24": "#37393e",
+        "30": "#45474c",
+        "40": "#5d5e63",
+        "50": "#75777c",
+        "60": "#8f9096",
+        "70": "#aaabb1",
+        "80": "#c5c6cc",
+        "87": "#d9d9e0",
+        "90": "#e2e2e8",
+        "92": "#e7e8ee",
+        "94": "#ededf4",
+        "95": "#f0f0f6",
+        "96": "#f3f3f9",
+        "98": "#f9f9ff",
+        "99": "#fdfbff",
+        "100": "#ffffff"
+      }
+    },
+    "tertiary": {
+      "hue": 320.95,
+      "chroma": 8.57,
+      "keyColor": "#7e747e",
+      "hueBand": null,
+      "trace": [
+        {
+          "step": "derive",
+          "from": "primary",
+          "hueShift": 60,
+          "hue": 320.95,
+          "chroma": 8.57,
+          "capped": true
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#120c14",
+        "6": "#171119",
+        "10": "#201921",
+        "12": "#241d25",
+        "17": "#2f2830",
+        "20": "#352e36",
+        "22": "#3a323b",
+        "24": "#3e373f",
+        "30": "#4c444d",
+        "40": "#645c65",
+        "50": "#7e747e",
+        "60": "#988d98",
+        "70": "#b3a8b2",
+        "80": "#cfc3ce",
+        "87": "#e3d6e2",
+        "90": "#ebdfea",
+        "92": "#f1e4f0",
+        "94": "#f7eaf5",
+        "95": "#faedf8",
+        "96": "#fdf0fb",
+        "98": "#fff7fb",
+        "99": "#fffbff",
+        "100": "#ffffff"
+      }
+    },
+    "neutral": {
+      "hue": 260.95,
+      "chroma": 2,
+      "keyColor": "#787778",
+      "hueBand": null,
+      "trace": [
+        {
+          "step": "derive",
+          "from": "primary",
+          "hueShift": 0,
+          "hue": 260.95,
+          "chroma": 2,
+          "capped": false
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#0e0e0f",
+        "6": "#131315",
+        "10": "#1b1b1d",
+        "12": "#1f1f21",
+        "17": "#2a2a2b",
+        "20": "#303032",
+        "22": "#353536",
+        "24": "#39393a",
+        "30": "#474648",
+        "40": "#5f5e5f",
+        "50": "#787778",
+        "60": "#929092",
+        "70": "#acabac",
+        "80": "#c8c6c7",
+        "87": "#dcd9db",
+        "90": "#e4e2e3",
+        "92": "#eae7e9",
+        "94": "#f0edee",
+        "95": "#f3f0f1",
+        "96": "#f6f3f4",
+        "98": "#fbf8fa",
+        "99": "#fefbfd",
+        "100": "#ffffff"
+      }
+    },
+    "neutralVariant": {
+      "hue": 260.95,
+      "chroma": 6,
+      "keyColor": "#75777d",
+      "hueBand": null,
+      "trace": [
+        {
+          "step": "derive",
+          "from": "primary",
+          "hueShift": 0,
+          "hue": 260.95,
+          "chroma": 6,
+          "capped": false
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#0c0e13",
+        "6": "#111318",
+        "10": "#191c20",
+        "12": "#1d2024",
+        "17": "#282a2f",
+        "20": "#2e3035",
+        "22": "#33353a",
+        "24": "#37393e",
+        "30": "#45474c",
+        "40": "#5c5e64",
+        "50": "#75777d",
+        "60": "#8f9097",
+        "70": "#aaabb1",
+        "80": "#c5c6cd",
+        "87": "#d9d9e0",
+        "90": "#e1e2e9",
+        "92": "#e7e8ee",
+        "94": "#ededf4",
+        "95": "#f0f0f7",
+        "96": "#f3f3fa",
+        "98": "#f9f9ff",
+        "99": "#fdfbff",
+        "100": "#ffffff"
+      }
+    },
+    "danger": {
+      "hue": 10.98,
+      "chroma": 76.33,
+      "keyColor": "#d73b5e",
+      "hueBand": [
+        10,
+        40
+      ],
+      "trace": [
+        {
+          "step": "source",
+          "hex": "#b3261e",
+          "hue": 25.98,
+          "chroma": 76.33,
+          "tone": 39.69
+        },
+        {
+          "step": "harmonize",
+          "toward": "primary",
+          "from": 25.98,
+          "to": 10.98,
+          "rotation": -15
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#270007",
+        "6": "#30000b",
+        "10": "#400011",
+        "12": "#470014",
+        "17": "#5b001c",
+        "20": "#670021",
+        "22": "#6f0024",
+        "24": "#770027",
+        "30": "#910032",
+        "40": "#b51f47",
+        "50": "#d73b5e",
+        "60": "#fa5576",
+        "70": "#ff8798",
+        "80": "#ffb2bb",
+        "87": "#ffced2",
+        "90": "#ffd9dc",
+        "92": "#ffe1e3",
+        "94": "#ffe9ea",
+        "95": "#ffeced",
+        "96": "#fff0f0",
+        "98": "#fff8f7",
+        "99": "#fffbff",
+        "100": "#ffffff"
+      }
+    },
+    "warning": {
+      "hue": 63.72,
+      "chroma": 39.77,
+      "keyColor": "#a66926",
+      "hueBand": [
+        60,
+        95
+      ],
+      "trace": [
+        {
+          "step": "source",
+          "hex": "#835a00",
+          "hue": 78.72,
+          "chroma": 39.77,
+          "tone": 41.43
+        },
+        {
+          "step": "harmonize",
+          "toward": "primary",
+          "from": 78.72,
+          "to": 63.72,
+          "rotation": -15
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#1a0a00",
+        "6": "#210f00",
+        "10": "#2d1600",
+        "12": "#321a00",
+        "17": "#412300",
+        "20": "#4a2800",
+        "22": "#502c00",
+        "24": "#573000",
+        "30": "#6a3c00",
+        "40": "#89510d",
+        "50": "#a66926",
+        "60": "#c4823d",
+        "70": "#e29c54",
+        "80": "#ffb871",
+        "87": "#ffd2a9",
+        "90": "#ffdcbe",
+        "92": "#ffe3cc",
+        "94": "#ffeada",
+        "95": "#ffeee1",
+        "96": "#fff1e7",
+        "98": "#fff8f5",
+        "99": "#fffbff",
+        "100": "#ffffff"
+      }
+    },
+    "success": {
+      "hue": 170,
+      "chroma": 38.69,
+      "keyColor": "#2f8568",
+      "hueBand": [
+        130,
+        170
+      ],
+      "trace": [
+        {
+          "step": "source",
+          "hex": "#25683f",
+          "hue": 155.89,
+          "chroma": 38.69,
+          "tone": 38.99
+        },
+        {
+          "step": "harmonize",
+          "toward": "primary",
+          "from": 155.89,
+          "to": 170.89,
+          "rotation": 15
+        },
+        {
+          "step": "hue-band",
+          "band": [
+            130,
+            170
+          ],
+          "from": 170.89,
+          "to": 170
+        }
+      ],
+      "tones": {
+        "0": "#000000",
+        "4": "#00120a",
+        "6": "#00170f",
+        "10": "#002116",
+        "12": "#00251a",
+        "17": "#003123",
+        "20": "#003828",
+        "22": "#003d2c",
+        "24": "#004230",
+        "30": "#00513c",
+        "40": "#066c50",
+        "50": "#2f8568",
+        "60": "#4ca081",
+        "70": "#68bb9b",
+        "80": "#83d7b5",
+        "87": "#97ebc8",
+        "90": "#9ff3d1",
+        "92": "#a5f9d6",
+        "94": "#aaffdc",
+        "95": "#bcffe1",
+        "96": "#cbffe7",
+        "98": "#e7fff2",
+        "99": "#f4fff7",
+        "100": "#ffffff"
+      }
+    }
+  },
+  "roles": {
+    "light": {
+      "surface": {
+        "palette": "neutral",
+        "tone": 98,
+        "hex": "#fbf8fa",
+        "lstar": 97.85
+      },
+      "surfaceContainer": {
+        "palette": "neutral",
+        "tone": 94,
+        "hex": "#f0edee",
+        "lstar": 94
+      },
+      "text": {
+        "palette": "neutral",
+        "tone": 10,
+        "hex": "#1b1b1d",
+        "lstar": 9.84
+      },
+      "textMuted": {
+        "palette": "neutralVariant",
+        "tone": 30,
+        "hex": "#45474c",
+        "lstar": 30.14
+      },
+      "outline": {
+        "palette": "neutralVariant",
+        "tone": 50,
+        "hex": "#75777d",
+        "lstar": 50.04
+      },
+      "primary": {
+        "palette": "primary",
+        "tone": 40,
+        "hex": "#585f6c",
+        "lstar": 40.15
+      },
+      "onPrimary": {
+        "palette": "primary",
+        "tone": 100,
+        "hex": "#ffffff",
+        "lstar": 100
+      },
+      "secondary": {
+        "palette": "secondary",
+        "tone": 40,
+        "hex": "#5d5e63",
+        "lstar": 39.97
+      },
+      "tertiary": {
+        "palette": "tertiary",
+        "tone": 40,
+        "hex": "#645c65",
+        "lstar": 40.09
+      },
+      "danger": {
+        "palette": "danger",
+        "tone": 40,
+        "hex": "#b51f47",
+        "lstar": 40.01
+      },
+      "onDanger": {
+        "palette": "danger",
+        "tone": 100,
+        "hex": "#ffffff",
+        "lstar": 100
+      },
+      "warning": {
+        "palette": "warning",
+        "tone": 40,
+        "hex": "#89510d",
+        "lstar": 39.97
+      },
+      "success": {
+        "palette": "success",
+        "tone": 40,
+        "hex": "#066c50",
+        "lstar": 40.15
+      }
+    },
+    "dark": {
+      "surface": {
+        "palette": "neutral",
+        "tone": 6,
+        "hex": "#131315",
+        "lstar": 5.95
+      },
+      "surfaceContainer": {
+        "palette": "neutral",
+        "tone": 12,
+        "hex": "#1f1f21",
+        "lstar": 11.83
+      },
+      "text": {
+        "palette": "neutral",
+        "tone": 90,
+        "hex": "#e4e2e3",
+        "lstar": 90.06
+      },
+      "textMuted": {
+        "palette": "neutralVariant",
+        "tone": 80,
+        "hex": "#c5c6cd",
+        "lstar": 79.99
+      },
+      "outline": {
+        "palette": "neutralVariant",
+        "tone": 60,
+        "hex": "#8f9097",
+        "lstar": 59.91
+      },
+      "primary": {
+        "palette": "primary",
+        "tone": 80,
+        "hex": "#c0c6d7",
+        "lstar": 79.9
+      },
+      "onPrimary": {
+        "palette": "primary",
+        "tone": 20,
+        "hex": "#2a313d",
+        "lstar": 20.15
+      },
+      "secondary": {
+        "palette": "secondary",
+        "tone": 80,
+        "hex": "#c5c6cc",
+        "lstar": 79.96
+      },
+      "tertiary": {
+        "palette": "tertiary",
+        "tone": 80,
+        "hex": "#cfc3ce",
+        "lstar": 80.04
+      },
+      "danger": {
+        "palette": "danger",
+        "tone": 70,
+        "hex": "#ff8798",
+        "lstar": 70.07
+      },
+      "onDanger": {
+        "palette": "danger",
+        "tone": 20,
+        "hex": "#670021",
+        "lstar": 20.02
+      },
+      "warning": {
+        "palette": "warning",
+        "tone": 80,
+        "hex": "#ffb871",
+        "lstar": 80.03
+      },
+      "success": {
+        "palette": "success",
+        "tone": 80,
+        "hex": "#83d7b5",
+        "lstar": 80.05
+      }
+    }
+  },
+  "validation": {
+    "passed": true,
+    "counts": {
+      "error": 0,
+      "warning": 0
+    },
+    "results": [
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "text",
+          "surface"
+        ],
+        "measured": 16.3,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "text",
+          "surfaceContainer"
+        ],
+        "measured": 14.78,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "textMuted",
+          "surface"
+        ],
+        "measured": 8.81,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "surface"
+        ],
+        "measured": 6.09,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "onPrimary",
+          "primary"
+        ],
+        "measured": 6.43,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "secondary",
+          "surface"
+        ],
+        "measured": 6.13,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "tertiary",
+          "surface"
+        ],
+        "measured": 6.11,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger",
+          "surface"
+        ],
+        "measured": 6.12,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "onDanger",
+          "danger"
+        ],
+        "measured": 6.46,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "warning",
+          "surface"
+        ],
+        "measured": 6.13,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "success",
+          "surface"
+        ],
+        "measured": 6.09,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "outline",
+          "surface"
+        ],
+        "measured": 4.24,
+        "required": 3
+      },
+      {
+        "check": "separation",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "surface",
+          "surfaceContainer"
+        ],
+        "measured": 3.85,
+        "required": 3
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 14.85,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 7.32,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 9.95,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 16.72,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 12.57,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 12.28,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 12.38,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 12.76,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 10.7,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 8.21,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 6.98,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 7.51,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 12.03,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 9.64,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 6.04,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 8.67,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 18.66,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 6.76,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 6.35,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 19.43,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 13.87,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 7.95,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 9.05,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "light",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 15.87,
+        "required": 5
+      },
+      {
+        "check": "semantic",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger"
+        ],
+        "measured": {
+          "hue": 10.91,
+          "chroma": 76.22
+        },
+        "required": {
+          "band": [
+            10,
+            40
+          ],
+          "tolerance": 5,
+          "minChroma": 5
+        }
+      },
+      {
+        "check": "semantic",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "warning"
+        ],
+        "measured": {
+          "hue": 63.27,
+          "chroma": 39.89
+        },
+        "required": {
+          "band": [
+            60,
+            95
+          ],
+          "tolerance": 5,
+          "minChroma": 5
+        }
+      },
+      {
+        "check": "semantic",
+        "mode": "light",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "success"
+        ],
+        "measured": {
+          "hue": 169.37,
+          "chroma": 39.03
+        },
+        "required": {
+          "band": [
+            130,
+            170
+          ],
+          "tolerance": 5,
+          "minChroma": 5
+        }
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "text",
+          "surface"
+        ],
+        "measured": 14.39,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "text",
+          "surfaceContainer"
+        ],
+        "measured": 12.76,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "textMuted",
+          "surface"
+        ],
+        "measured": 10.9,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "surface"
+        ],
+        "measured": 10.87,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "onPrimary",
+          "primary"
+        ],
+        "measured": 7.66,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "secondary",
+          "surface"
+        ],
+        "measured": 10.89,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "tertiary",
+          "surface"
+        ],
+        "measured": 10.91,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger",
+          "surface"
+        ],
+        "measured": 8.1,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "onDanger",
+          "danger"
+        ],
+        "measured": 5.74,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "warning",
+          "surface"
+        ],
+        "measured": 10.91,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "success",
+          "surface"
+        ],
+        "measured": 10.92,
+        "required": 4.5
+      },
+      {
+        "check": "contrast",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "outline",
+          "surface"
+        ],
+        "measured": 5.84,
+        "required": 3
+      },
+      {
+        "check": "separation",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "surface",
+          "surfaceContainer"
+        ],
+        "measured": 5.88,
+        "required": 3
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 12.96,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 8.88,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 9.27,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "danger"
+        ],
+        "measured": 14.41,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 12.42,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 12.09,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 12.45,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "warning"
+        ],
+        "measured": 11.71,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 10.9,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 8.43,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 7.18,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "primary",
+          "success"
+        ],
+        "measured": 8.65,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 10.73,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 9.94,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 7.85,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "warning"
+        ],
+        "measured": 7.35,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 16.96,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 8.6,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 5.04,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "danger",
+          "success"
+        ],
+        "measured": 17.99,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "typical",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 13.66,
+        "required": 10
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "protanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 7.49,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "deuteranopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 8.95,
+        "required": 5
+      },
+      {
+        "check": "distinct",
+        "mode": "dark",
+        "vision": "tritanopia",
+        "level": "warning",
+        "ok": true,
+        "roles": [
+          "warning",
+          "success"
+        ],
+        "measured": 15.72,
+        "required": 5
+      },
+      {
+        "check": "semantic",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "danger"
+        ],
+        "measured": {
+          "hue": 11.21,
+          "chroma": 52.16
+        },
+        "required": {
+          "band": [
+            10,
+            40
+          ],
+          "tolerance": 5,
+          "minChroma": 5
+        }
+      },
+      {
+        "check": "semantic",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "warning"
+        ],
+        "measured": {
+          "hue": 63.94,
+          "chroma": 37.75
+        },
+        "required": {
+          "band": [
+            60,
+            95
+          ],
+          "tolerance": 5,
+          "minChroma": 5
+        }
+      },
+      {
+        "check": "semantic",
+        "mode": "dark",
+        "level": "error",
+        "ok": true,
+        "roles": [
+          "success"
+        ],
+        "measured": {
+          "hue": 169.67,
+          "chroma": 38.97
+        },
+        "required": {
+          "band": [
+            130,
+            170
+          ],
+          "tolerance": 5,
+          "minChroma": 5
+        }
+      }
+    ]
+  }
+}
