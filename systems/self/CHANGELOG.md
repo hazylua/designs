@@ -10,6 +10,14 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [15.0.0] - 2026-12-03
+
+Things in a column share an edge, as neighbors share a height and things on a line share a center.
+
+### Breaking
+
+- **A column of labelled values shares an edge.** In a list of labelled values (fields set in rows, settings, a control's labelled inputs, a list of names and descriptions), the labels take the width of the longest, so every value starts on one edge whatever its label's length, and numbers end on one. Until now each row sized its own label, and its value started wherever that label ended. Do: lay out every list of labelled values on shared columns (in CSS a grid whose rows are subgrids; elsewhere, size the label column to its longest label) instead of letting each row size its own.
+
 ## [14.0.0] - 2026-11-30
 
 Button is data: its parts, measurements, colors, states, role and keys are in `components/button.json`, which the check validates, resolves in every variant, size, state and ground, and measures. Settling what the prose left open changed three of its looks.

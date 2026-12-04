@@ -59,18 +59,29 @@ const MESSAGES = {
   "check.failed.other": "{count} check problems",
   "check.warning": "Warning: {text}",
   "check.problem": "Problem: {text}",
-  "section.color": "Color",
+  "section.overview": "Overview",
+  "section.colors": "Colors",
   "section.contrast": "Contrast",
-  "section.fontFamily": "Fonts",
-  "section.type": "Type sizes",
-  "section.dimension": "Sizes and shape",
-  "section.number": "Numbers",
-  "section.shadow": "Depth",
-  "section.motion": "Motion",
+  "section.typography": "Typography",
+  "section.spacing": "Spacing",
+  "section.radius": "Corner radius",
+  "section.shadows": "Shadows",
+  "section.opacity": "Opacity",
+  "section.timing": "Timing",
+  "section.assets": "Assets",
+  "section.files": "Files",
   "section.spec": "Specification",
+  "overview.cover": "{name}: {tagline}",
+  "assets.intro": "The wordmark, set from the tokens as the specification's Identity describes it, in each mode; and the standalone file.",
+  "assets.wordmarkIn": "The wordmark in {context}",
+  "assets.file": "The standalone file, {file}",
+  "assets.logoAlt": "The hazylua wordmark, as a standalone file",
+  "files.intro": "The system's definition files: the specification, the tokens and how they combine, the components, the assets and the check.",
   "section.components": "Components",
-  "components.intro": "Drawn from each component's file, not from code: the values of its largest axis down the side, its states across, in every context whose tokens change its look. Each cell is a still picture of one state, on the first ground the component may sit on.",
-  "component.file": "Defined in {file}",
+  "components.intro.one": "Every component the specification names, under its groups. {count} is defined as data and drawn here from its file, not from code: the values of its largest axis down the side, its states across, in every context whose tokens change its look. The rest are still prose.",
+  "components.intro.other": "Every component the specification names, under its groups. {count} are defined as data and drawn here from their files, not from code: the values of each one's largest axis down the side, its states across, in every context whose tokens change its look. The rest are still prose.",
+  "component.data": "Defined as data in {file}",
+  "component.prose": "Prose only: not yet defined as data",
   "component.rest": "at rest",
   "component.axis": "{axis} {value}",
   "sample.label": "Save",
@@ -532,6 +543,34 @@ function markdown(source, { tokenNames, linkBase, link = (h) => h }) {
   return { html: out.join("\n"), contents: contents.map((c) => ({ id: c.id, html: inline(c.text) })) };
 }
 
+/** The components a specification names: its Components section's groups (its ### headings) and, in each, the
+ *  entries that start with a bold name ("**Button.**", "- **Dot.**"), each with its markdown, nested lines dedented. */
+function componentCatalogue(text) {
+  const start = text.search(/^## \d+\. Components\s*$/m);
+  if (start < 0) return [];
+  const rest = text.slice(start).split("\n").slice(1);
+  const end = rest.findIndex((l) => /^## /.test(l));
+  const groups = [];
+  let entry = null;
+  for (const line of end < 0 ? rest : rest.slice(0, end)) {
+    const heading = line.match(/^### (.+)$/);
+    if (heading) {
+      groups.push({ title: heading[1].trim(), entries: [] });
+      entry = null;
+      continue;
+    }
+    const named = line.match(/^(- )?\*\*([^*]+?)\.?\*\*/);
+    if (named && groups.length) {
+      entry = { name: named[2], slug: named[2].toLowerCase().replace(/[^a-z0-9]+/g, "-"), bullet: Boolean(named[1]), lines: [named[1] ? line.slice(2) : line] };
+      groups.at(-1).entries.push(entry);
+      continue;
+    }
+    if (entry) entry.lines.push(entry.bullet && line.startsWith("  ") ? line.slice(2) : line);
+  }
+  for (const g of groups) for (const e of g.entries) e.md = e.lines.join("\n").trim();
+  return groups.filter((g) => g.entries.length);
+}
+
 /* ---------------------------------------------------------------- one system's page */
 /** What the system's check resolved: tokens, contrast pairs and results. */
 function resolveSystem(dir) {
@@ -624,7 +663,7 @@ async function render(dir, { served = false, site = null } = {}) {
     else if (tk.type === "shadow") inputs = ["offsetX", "offsetY", "blur", "spread"].map((part) => num(part, v[part].value, { step: 1, min: part === "blur" ? 0 : undefined, label: t(`adjust.${part}`), visible: t(`adjust.${part}`), unit: v[part].unit })).join("");
     if (!inputs) return "";
     const label = modifier ? t("adjust.groupIn", { token: name, context }) : t("adjust.group", { token: name });
-    const rows = tk.type === "shadow" ? " adjust--rows" : "";
+    const rows = tk.type === "shadow" || tk.type === "cubicBezier" ? " adjust--rows" : "";
     return `<div class="adjust adjust--${tk.type}${rows}" role="group" aria-label="${label}" data-token="${esc(name)}"${modifier ? ` data-mod="${esc(modifier)}" data-ctx="${esc(context)}"` : ""}>${legend ? `<span class="adjust__legend">${legend}</span>` : ""}${inputs}</div>`;
   }
 
@@ -648,20 +687,20 @@ async function render(dir, { served = false, site = null } = {}) {
     return `<article class="token" id="t-${esc(name)}" tabindex="0"><header><h3 class="mono">${esc(name)}</h3>${tag}</header><p class="role">${esc(base[name].description ?? "")}</p><div class="figures">${figures}</div></article>`;
   }
 
-  /* -------- sections */
+  /* -------- views, as the design-system artifact has them: one per token family */
   const isLineHeight = (n) => n.startsWith("line-height-") && base[`size-${n.slice(12)}`]?.type === "dimension";
   const groups = [
-    ["color", (n) => base[n].type === "color"],
-    ["fontFamily", (n) => base[n].type === "fontFamily" || base[n].type === "fontWeight"],
-    ["type", (n) => base[n].type === "dimension" && lineHeightOf(n)],
-    ["dimension", (n) => base[n].type === "dimension" && !lineHeightOf(n)],
-    ["number", (n) => base[n].type === "number" && !isLineHeight(n)],
-    ["shadow", (n) => base[n].type === "shadow"],
-    ["motion", (n) => base[n].type === "duration" || base[n].type === "cubicBezier"],
+    ["colors", (n) => base[n].type === "color"],
+    ["typography", (n) => base[n].type === "fontFamily" || base[n].type === "fontWeight" || (base[n].type === "dimension" && lineHeightOf(n))],
+    ["spacing", (n) => base[n].type === "dimension" && !lineHeightOf(n) && !/radius/.test(n)],
+    ["radius", (n) => base[n].type === "dimension" && /radius/.test(n)],
+    ["shadows", (n) => base[n].type === "shadow"],
+    ["opacity", (n) => base[n].type === "number" && !isLineHeight(n)],
+    ["timing", (n) => base[n].type === "duration" || base[n].type === "cubicBezier"],
   ]
     .map(([id, test]) => ({ id, names: tokenNames.filter(test) }))
     .filter((g) => g.names.length);
-  const sections = groups.map((g) => `<section id="${g.id}" aria-labelledby="h-${g.id}"><h2 id="h-${g.id}">${t(`section.${g.id}`)}</h2>${g.id === "motion" ? `<p class="note">${t("motion.intro")}</p>` : ""}<div class="grid">${g.names.map(card).join("")}</div></section>`);
+  const sections = groups.map((g) => `<section id="${g.id}" aria-labelledby="h-${g.id}"><h2 id="h-${g.id}">${t(`section.${g.id}`)}</h2>${g.id === "timing" ? `<p class="note">${t("motion.intro")}</p>` : ""}<div class="grid">${g.names.map(card).join("")}</div></section>`);
 
   const contrast = Object.entries(data.contrast ?? {});
   const contrastModifier = names.find((m) => contrast.every(([c]) => modifiers[m].contexts.includes(c)));
@@ -679,7 +718,7 @@ async function render(dir, { served = false, site = null } = {}) {
         return `<div class="panel ${contrastModifier ? `scope c-${k}` : "live"}"><h3 class="mono">${esc(context)}</h3><ul class="pairs">${rows}</ul></div>`;
       })
       .join("");
-    const at = groups[0]?.id === "color" ? 1 : 0;
+    const at = groups[0]?.id === "colors" ? 1 : 0;
     sections.splice(at, 0, `<section id="contrast" aria-labelledby="h-contrast"><h2 id="h-contrast">${t("section.contrast")}</h2><p class="note">${t("contrast.intro")}</p><div class="panels">${panels}</div></section>`);
     groups.splice(at, 0, { id: "contrast" });
   }
@@ -687,7 +726,12 @@ async function render(dir, { served = false, site = null } = {}) {
   const specFile = join(dir, "STYLES.md");
   const out = join(repo, "preview", system);
   let spec = null;
-  if (existsSync(specFile)) spec = markdown(readFileSync(specFile, "utf8"), { tokenNames: new Set(tokenNames), linkBase: served || site ? `../~/${repoPath(dir)}/` : relative(out, dir).split("\\").join("/") + "/", link: site ? site.link(repoPath(dir)) : undefined });
+  const specText = existsSync(specFile) ? readFileSync(specFile, "utf8").replace(/\r\n/g, "\n") : "";
+  // Links in the specification, and in anything taken from it, open the system's files as this page reaches them.
+  const specOptions = { tokenNames: new Set(tokenNames), linkBase: served || site ? `../~/${repoPath(dir)}/` : relative(out, dir).split("\\").join("/") + "/", link: site ? site.link(repoPath(dir)) : undefined };
+  if (specText) spec = markdown(specText, specOptions);
+  /** A file of the system, by its path in the system's folder, as this page links it. */
+  const systemFile = (path) => specOptions.linkBase + (specOptions.link ? specOptions.link(path) : path);
 
   /* -------- components, drawn from their data */
   // A value in CSS: a reference becomes its variable, so a cell follows an adjusted token like everything else.
@@ -760,54 +804,111 @@ async function render(dir, { served = false, site = null } = {}) {
     };
     return draw(anatomy.find((a) => !a.in));
   }
-  const componentFile = (file) => (served || site ? `../~/${repoPath(dir)}/${file}` : `${relative(out, dir).split("\\").join("/")}/${file}`);
   const components = data.components ?? [];
-  if (components.length) {
-    const blocks = components.map((c) => {
-      const { axes } = c.data;
-      // The axis with the most values runs down the side; every choice of the others is a table of its own.
-      const rowAxis = axes.reduce((a, b) => (Object.keys(b.values).length > Object.keys(a.values).length ? b : a));
-      const tableSets = axes.filter((ax) => ax !== rowAxis).reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), [{}]);
-      const states = [null, ...c.data.states.map((s) => s.state)];
-      // Drawn in every context of a modifier that changes a token the component names, the rest at their defaults.
-      const named = new Set((JSON.stringify(c.cells).match(/\{[a-z0-9-]+\}/g) ?? []).map((r) => r.slice(1, -1)));
-      const varying = names.filter((m) => [...named].some((n) => base[n] && new Set(modifiers[m].contexts.map((ctx) => S.plain(n, byKey[key(withContext(m, ctx))]))).size > 1));
-      const contexts = varying.reduce((acc, m) => acc.flatMap((cb) => modifiers[m].contexts.map((ctx) => ({ ...cb, [m]: ctx }))), [{ ...defaults }]);
-      const grounds = c.data.grounds;
-      const cellOf = (picks, state, ground = grounds[0]) => c.cells.find((x) => x.state === state && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
-      const atDefaults = Object.fromEntries(axes.filter((ax) => ax !== rowAxis).map((ax) => [ax.axis, ax.default]));
-      const differs = (v, ground) => states.some((s) => JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, ground).parts) !== JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s).parts));
-      const head = `<tr><th scope="col" class="mono">${esc(rowAxis.axis)}</th>${states.map((s) => `<th scope="col" class="mono">${s ? esc(s) : t("component.rest")}</th>`).join("")}</tr>`;
-      const onGrounds = grounds
-        .slice(1)
-        .map((g) => {
-          const rows = Object.keys(rowAxis.values).filter((v) => differs(v, g));
-          if (!rows.length) return "";
-          const caption = t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") });
-          const body = rows.map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, g))}</td>`).join("")}</tr>`).join("");
-          return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(g))}"><caption class="mono">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
-        })
-        .join("");
-      const tables = contexts
-        .map((cb) => {
-          const inner = tableSets
-            .map((tp) => {
-              const caption = Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ");
-              const rows = Object.keys(rowAxis.values)
-                .map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...tp, [rowAxis.axis]: v }, s))}</td>`).join("")}</tr>`)
-                .join("");
-              return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(grounds[0]))}">${caption ? `<caption class="mono">${caption}</caption>` : ""}<thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
-            })
-            .join("");
-          const label = varying.map((m) => cb[m]).join(" ");
-          return `<div class="cmp-context scope c-${key(cb)}">${label ? `<h4 class="mono">${esc(label)}</h4>` : ""}${inner}${onGrounds}</div>`;
-        })
-        .join("");
-      const link = `<a href="${esc(componentFile(c.file))}"><code>${esc(c.file)}</code></a>`;
-      return `<article class="cmp" id="component-${esc(c.name)}"><header><h3 class="mono">${esc(c.name)}</h3><p class="role">${esc(c.description)}</p><p class="muted">${rich("component.file", { file: link })}</p></header>${tables}</article>`;
-    });
-    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2><p class="note">${t("components.intro")}</p>${blocks.join("")}</section>`);
+  /** A component defined as data, drawn from its resolved cells: its largest axis down the side, its states across. */
+  function drawn(c) {
+    const { axes } = c.data;
+    // The axis with the most values runs down the side; every choice of the others is a table of its own.
+    const rowAxis = axes.reduce((a, b) => (Object.keys(b.values).length > Object.keys(a.values).length ? b : a));
+    const tableSets = axes.filter((ax) => ax !== rowAxis).reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), [{}]);
+    const states = [null, ...c.data.states.map((s) => s.state)];
+    // Drawn in every context of a modifier that changes a token the component names, the rest at their defaults.
+    const named = new Set((JSON.stringify(c.cells).match(/\{[a-z0-9-]+\}/g) ?? []).map((r) => r.slice(1, -1)));
+    const varying = names.filter((m) => [...named].some((n) => base[n] && new Set(modifiers[m].contexts.map((ctx) => S.plain(n, byKey[key(withContext(m, ctx))]))).size > 1));
+    const contexts = varying.reduce((acc, m) => acc.flatMap((cb) => modifiers[m].contexts.map((ctx) => ({ ...cb, [m]: ctx }))), [{ ...defaults }]);
+    const grounds = c.data.grounds;
+    const cellOf = (picks, state, ground = grounds[0]) => c.cells.find((x) => x.state === state && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
+    const atDefaults = Object.fromEntries(axes.filter((ax) => ax !== rowAxis).map((ax) => [ax.axis, ax.default]));
+    const differs = (v, ground) => states.some((s) => JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, ground).parts) !== JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s).parts));
+    const head = `<tr><th scope="col" class="mono">${esc(rowAxis.axis)}</th>${states.map((s) => `<th scope="col" class="mono">${s ? esc(s) : t("component.rest")}</th>`).join("")}</tr>`;
+    const onGrounds = grounds
+      .slice(1)
+      .map((g) => {
+        const rows = Object.keys(rowAxis.values).filter((v) => differs(v, g));
+        if (!rows.length) return "";
+        const caption = t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") });
+        const body = rows.map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, g))}</td>`).join("")}</tr>`).join("");
+        return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(g))}"><caption class="mono">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+      })
+      .join("");
+    const tables = contexts
+      .map((cb) => {
+        const inner = tableSets
+          .map((tp) => {
+            const caption = Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ");
+            const rows = Object.keys(rowAxis.values)
+              .map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...tp, [rowAxis.axis]: v }, s))}</td>`).join("")}</tr>`)
+              .join("");
+            return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(grounds[0]))}">${caption ? `<caption class="mono">${caption}</caption>` : ""}<thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+          })
+          .join("");
+        const label = varying.map((m) => cb[m]).join(" ");
+        return `<div class="cmp-context scope c-${key(cb)}">${label ? `<h4 class="mono">${esc(label)}</h4>` : ""}${inner}${onGrounds}</div>`;
+      })
+      .join("");
+    return tables;
+  }
+  // Every component the specification's Components section names, under its group and in its order: its own words, and
+  // its drawing where it is defined as data. A component defined as data that the section does not name comes last.
+  const catalogue = componentCatalogue(specText);
+  const bySlug = new Map(components.map((c) => [c.name, c]));
+  const unnamed = components.filter((c) => !catalogue.some((g) => g.entries.some((e) => e.slug === c.name)));
+  if (unnamed.length) catalogue.push({ title: t("section.components"), entries: unnamed.map((c) => ({ name: c.name, slug: c.name, md: c.description })) });
+  const entry = (e) => {
+    const c = bySlug.get(e.slug);
+    const status = c
+      ? `<p class="cmp-status cmp-status--data">${rich("component.data", { file: `<a href="${esc(systemFile(c.file))}"><code>${esc(c.file)}</code></a>` })}</p>`
+      : `<p class="cmp-status">${t("component.prose")}</p>`;
+    return `<article class="cmp" id="component-${esc(e.slug)}"><h4 class="cmp-name">${esc(e.name)}</h4><div class="cmp-words">${markdown(e.md, specOptions).html}${status}</div>${c ? `<div class="cmp-drawn">${drawn(c)}</div>` : ""}</article>`;
+  };
+  if (catalogue.length) {
+    const body = catalogue.map((g) => `<div class="cmp-group"><h3>${esc(g.title)}</h3><div class="cmp-list">${g.entries.map(entry).join("")}</div></div>`).join("");
+    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2><p class="note">${t("components.intro", { count: components.length })}</p><div class="cmp-groups">${body}</div></section>`);
     groups.push({ id: "components" });
+  }
+
+  /* -------- the overview: a cover drawn from the palette, then the specification */
+  // The tagline is the specification's own first sentence of its Summary. The blocks are the palette at full value on a
+  // 56px cell with an 8px gap, cut by size-radius-ctl, as the design-system artifact's cover arranges them.
+  const summary = specText.match(/^## Summary\s*\n+(.+)$/m)?.[1] ?? "";
+  const tagline = (summary.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? summary).replace(/[*`]/g, "");
+  const tagLines = tagline.split(" ").reduce((lines, word) => {
+    const last = lines.at(-1);
+    if (last !== undefined && `${last} ${word}`.length <= 52) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+    return lines;
+  }, []);
+  const BLOCKS = [
+    ["ink", 496, 26, 120, 56], ["ink", 624, 26, 56, 120], ["ink", 496, 90, 56, 120], ["ink", 560, 90, 56, 56], ["ink", 560, 154, 120, 56],
+    ["bs", 496, 218, 56, 56], ["s2", 560, 218, 120, 56], ["s2", 688, 26, 120, 56], ["ok", 816, 26, 120, 120], ["bs", 688, 90, 56, 56],
+    ["warn", 752, 90, 56, 120], ["bad", 688, 154, 56, 120], ["s2", 816, 154, 56, 120], ["bs", 880, 154, 56, 56], ["ink", 880, 218, 56, 56],
+  ];
+  const tagY = (i) => 272 - (tagLines.length - 1 - i) * 20;
+  const cover = `<svg class="cover" viewBox="0 0 960 300" role="img" aria-label="${t("overview.cover", { name: data.name, tagline })}"><rect class="cv-ground" width="960" height="300"/>${BLOCKS.map(([c, x, y, w, h]) => `<rect class="cv-b cv-${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join("")}<text class="cv-name" x="32" y="${tagY(0) - 30}">${esc(data.name)}</text><text class="cv-tag">${tagLines.map((l, i) => `<tspan x="32" y="${tagY(i)}">${esc(l)}</tspan>`).join("")}</text></svg>`;
+  const contents = spec ? `<nav aria-label="${t("spec.contents")}"><ul class="contents">${spec.contents.map((c) => `<li><a href="#${c.id}">${c.html}</a></li>`).join("")}</ul></nav>` : "";
+  sections.unshift(`<section id="overview" aria-labelledby="h-overview"><h2 id="h-overview" class="hidden">${t("section.overview")}</h2><div class="sheet">${cover}${spec ? `<div class="spec">${contents}${spec.html}</div>` : ""}</div></section>`);
+  groups.unshift({ id: "overview" });
+
+  /* -------- assets: the wordmark from the tokens, and the standalone file */
+  const wordmark = (tool) => `<span class="wordmark" dir="ltr"><span class="wm-haze">hazy</span><span class="wm-lua">lua</span><span class="wm-sep">://</span><span class="wm-tool">${esc(tool)}</span></span>`;
+  const modeContexts = darkModifier ? modifiers[darkModifier].contexts : [null];
+  const marks = modeContexts
+    .map((ctx) => `<figure class="mark ${ctx ? `scope c-${key(withContext(darkModifier, ctx))}` : "live"}"${ctx ? ` aria-label="${t("assets.wordmarkIn", { context: ctx })}"` : ""}><span class="mark__title">${wordmark("designs")}</span><span class="mark__meta">${wordmark("designs")}</span>${ctx ? `<figcaption class="mono">${esc(ctx)}</figcaption>` : ""}</figure>`)
+    .join("");
+  const logoPath = "brand/hazylua-logo.svg";
+  const logo = existsSync(join(dir, logoPath)) ? `<figure class="mark"><img src="${esc(systemFile(logoPath))}" alt="${t("assets.logoAlt")}" width="360"><figcaption>${rich("assets.file", { file: `<a href="${esc(systemFile(logoPath))}"><code>${esc(logoPath)}</code></a>` })}</figcaption></figure>` : "";
+  sections.push(`<section id="assets" aria-labelledby="h-assets"><h2 id="h-assets">${t("section.assets")}</h2><p class="note">${t("assets.intro")}</p><div class="marks">${marks}${logo}</div></section>`);
+  groups.push({ id: "assets" });
+
+  /* -------- files: the definition, as git tracks it */
+  let own = [];
+  try {
+    const prefix = `${repoPath(dir)}/`;
+    own = git(["ls-files", "-z", "--", repoPath(dir)]).split("\0").filter(Boolean).map((f) => f.slice(prefix.length));
+  } catch {}
+  if (own.length) {
+    sections.push(`<section id="files" aria-labelledby="h-files"><h2 id="h-files">${t("section.files")}</h2><p class="note">${t("files.intro")}</p><ul class="files mono">${own.map((f) => `<li><a href="${esc(systemFile(f))}">${esc(f)}</a></li>`).join("")}</ul></section>`);
+    groups.push({ id: "files" });
   }
 
   /* -------- the check's verdict */
@@ -830,9 +931,46 @@ a{color:var(--color-accent,LinkText)}
 [id]{scroll-margin-block-start:64px}
 code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--size-type-small,.8125rem);direction:ltr;unicode-bidi:isolate}
 .muted,.role,.note,.pair__min,.context,.follows,.unit,.adjust__legend,.num > span{color:var(--color-text-muted,GrayText)}
-.band{background:var(--color-surface,Canvas);border-block-end:1px solid var(--color-border,GrayText);padding:12px 16px;display:grid;gap:8px}
-.band h1{font-size:var(--size-type-title,1.125rem);font-weight:600;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-.band nav ul,.modifiers{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.band{background:var(--color-surface,Canvas);border-block-end:1px solid var(--color-border,GrayText);padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.band__id{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.band__divider{inline-size:1px;block-size:16px;background:var(--color-border-strong,GrayText)}
+.band h1{font-size:var(--size-type-body,.875rem);font-weight:600}
+.band__check{display:grid;gap:4px}
+.chip{display:inline-flex;align-items:center;block-size:20px;padding-inline:8px;border-radius:999px;background:var(--color-surface-2,ButtonFace);font-size:var(--size-type-meta,.75rem);font-weight:600}
+.wordmark{font-family:var(--font-brand,system-ui,sans-serif);font-weight:500;letter-spacing:-.03em;font-size:var(--size-type-title,1.125rem);white-space:nowrap;unicode-bidi:isolate}
+.wm-haze,.wm-sep{color:var(--color-brand-haze,GrayText)}
+.wm-sep{letter-spacing:-.02em}
+.wm-lua{color:var(--color-accent,CanvasText)}
+.wm-tool{color:var(--color-text,CanvasText)}
+.modifiers{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.shell{display:grid;grid-template-columns:minmax(0,1fr)}
+.side{padding:12px 16px 0;display:grid;gap:12px;min-inline-size:0}
+.side ul:first-child{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:2px 4px}
+.side a{display:block;padding:6px 12px 6px 8px;border-inline-start:var(--size-rail,3px) solid transparent;color:var(--color-text,CanvasText);font-weight:600;text-decoration:none;white-space:nowrap;line-height:1}
+.side a:hover{background:var(--color-surface-2,ButtonFace)}
+.side .modifiers{font-size:var(--size-type-meta,.75rem)}
+@media (min-width:64rem){.shell{grid-template-columns:240px minmax(0,1fr)}.side{position:sticky;inset-block-start:45px;align-self:start;max-block-size:calc(100vh - 45px);overflow:auto;padding:24px 0 24px 16px}.side ul:first-child{flex-direction:column}.side .modifiers{flex-direction:column;padding-inline-start:11px}}
+.hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sheet{inline-size:100%;max-inline-size:860px;margin-inline:auto;background:var(--color-surface,Canvas);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);overflow:hidden}
+.sheet .spec{padding:24px 16px;max-inline-size:none}
+@media (min-width:40rem){.sheet .spec{padding:32px 40px}}
+.cover{display:block;inline-size:100%;block-size:auto;border-block-end:1px solid var(--color-border,GrayText)}
+.cv-ground{fill:var(--color-bg,Canvas)}
+.cv-b{rx:var(--size-radius-ctl,4px)}
+.cv-ink{fill:var(--color-text,CanvasText)}
+.cv-s2{fill:var(--color-surface-2,ButtonFace)}
+.cv-bs{fill:var(--color-border-strong,GrayText)}
+.cv-ok{fill:var(--color-success,GrayText)}
+.cv-warn{fill:var(--color-warning,GrayText)}
+.cv-bad{fill:var(--color-danger,GrayText)}
+.cv-name{font-family:var(--font-sans,system-ui,sans-serif);font-size:120px;font-weight:600;letter-spacing:-.03em;fill:var(--color-text,CanvasText)}
+.cv-tag{font-family:var(--font-sans,system-ui,sans-serif);font-size:14px;fill:var(--color-text-muted,GrayText)}
+.marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.mark{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-inline-size:0;padding:16px;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px)}
+.mark__meta .wordmark{font-size:var(--size-type-meta,.75rem)}
+.mark img{max-inline-size:100%;block-size:auto}
+.mark figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
+.files{list-style:none;padding:0;display:grid;gap:4px}
 .verdict{font-weight:600}
 .verdict--bad{color:var(--color-danger,CanvasText)}
 .findings{font-size:var(--size-type-small,.8125rem)}
@@ -846,7 +984,7 @@ button{cursor:pointer;font-weight:600}
 button.primary{background:var(--color-accent,ButtonText);color:var(--color-accent-contrast,ButtonFace);border-color:transparent}
 #adjust-result{color:var(--color-text-muted,GrayText);font-size:var(--size-type-small,.8125rem)}
 button:disabled{opacity:var(--opacity-disabled,.55);cursor:default}
-main{max-inline-size:1240px;margin-inline:auto;padding:24px 16px 48px;display:grid;gap:32px}
+main{min-inline-size:0;max-inline-size:1240px;padding:24px 16px 48px;display:grid;gap:32px}
 section{display:grid;gap:12px;min-inline-size:0}
 h2{font-size:var(--size-type-title,1.125rem);font-weight:600;padding-block-end:8px;border-block-end:1px solid var(--color-border,GrayText)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
@@ -894,8 +1032,10 @@ span.sample{font-size:var(--size-type-prose,1rem);line-height:var(--line-height-
 .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
 .panel{background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;display:grid;gap:8px;align-content:start;min-inline-size:0}
 .panel h3{font-weight:600}
-.pairs{list-style:none;padding:0;display:grid;gap:4px}
-.pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 8px;font-size:var(--size-type-small,.8125rem)}
+/* The pairs share columns: every sample, name and ratio starts on one edge; ratios, being numbers, end on one. */
+.pairs{list-style:none;padding:0;display:grid;grid-template-columns:72px minmax(0,1fr) max-content;gap:4px 8px}
+.pair{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;row-gap:2px;font-size:var(--size-type-small,.8125rem)}
+.pair__ratio{text-align:end}
 .pair__sample{grid-row:span 2;inline-size:72px;padding:6px 8px;text-align:center;border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-ctl,4px);font-size:var(--size-type-small,.8125rem)}
 .pair__name{overflow-wrap:anywhere}
 .pair__min{grid-column:2 / -1;font-size:var(--size-type-meta,.75rem)}
@@ -923,12 +1063,26 @@ dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field
 .commit__warn{border-inline-start:var(--size-rail,3px) solid var(--color-warning,CanvasText);padding-inline-start:8px}
 #commit-problems:empty{display:none}
 footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:var(--size-type-small,.8125rem)}
-.cmp{display:grid;gap:12px}
-.cmp header{display:grid;gap:4px}
+.cmp-group{display:grid;gap:8px}
+.cmp-group h3{font-size:var(--size-type-prose,1rem);font-weight:600}
+/* Components share columns across every group: every name on one edge, every description on another. */
+.cmp-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 0}
+.cmp-group{grid-column:1/-1;grid-template-columns:subgrid}
+.cmp-group h3{grid-column:1/-1}
+.cmp-list{display:grid;grid-column:1/-1;grid-template-columns:subgrid;background:var(--color-surface,Canvas);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px)}
+.cmp{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:8px 16px;padding:12px;border-block-end:1px solid var(--color-border,GrayText);min-inline-size:0}
+.cmp:last-child{border-block-end:0}
+.cmp-name{font-size:var(--size-type-body,.875rem);font-weight:600}
+.cmp-words{display:grid;gap:8px;font-size:var(--size-type-small,.8125rem);max-inline-size:80ch;min-inline-size:0}
+.cmp-words ul{display:grid;gap:4px}
+.cmp-status{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
+.cmp-status--data{color:var(--color-text,CanvasText);font-weight:600}
+.cmp-drawn{grid-column:1/-1;display:grid;gap:12px;min-inline-size:0}
+@media (min-width:40rem){.cmp-groups{grid-template-columns:max-content minmax(0,1fr)}}
 .cmp-context{display:grid;gap:8px;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;min-inline-size:0}
 .cmp-matrix{background:var(--color-bg,Canvas);inline-size:auto}
 .cmp-matrix caption{text-align:start;padding:8px;color:var(--color-text-muted,GrayText)}
-.cmp-matrix td{padding:12px;vertical-align:middle;border-block-end:1px solid var(--color-border,GrayText)}
+.cmp-matrix td{position:relative;padding:12px;vertical-align:middle;border-block-end:1px solid var(--color-border,GrayText)}
 .cmp-matrix th[scope=row]{vertical-align:middle;background:var(--color-surface-2,ButtonFace)}
 .cmp-icon{flex:none;display:block}
 .cmp-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -941,7 +1095,7 @@ ${examples.css ?? ""}
 `;
 
   /* -------- the document */
-  const nav = [...groups.map((g) => ({ id: g.id, html: t(`section.${g.id}`) })), ...(spec ? [{ id: "spec", html: t("section.spec") }] : [])];
+  const nav = groups.map((g) => ({ id: g.id, html: t(`section.${g.id}`) }));
   const pageData = { name: data.name, version: data.version, locale: LOCALE, pending: served ? changedFiles(dir).length : 0, messages, combos, byKey, meta, contrast: Object.fromEntries(contrast.map(([c, pairs]) => [c, pairs.map((p) => ({ of: p.of, min: p.min }))])) };
   const html = `<!doctype html>
 <html lang="${LOCALE}" dir="${DIRECTION}">
@@ -954,10 +1108,8 @@ ${examples.css ?? ""}
 </head>
 <body>
 <header class="band">
-<h1>${t("page.heading", { name: data.name })} <span class="mono">${esc(data.version)}</span></h1>
-<ul class="modifiers muted">${names.map((m) => `<li class="mono">${t("modifier.contexts", { modifier: m, contexts: listFormat.format(modifiers[m].contexts) })}</li>`).join("")}</ul>
-${verdict}
-<nav aria-label="${t("nav.label")}"><ul>${nav.map((n) => `<li><a href="#${n.id}">${n.html}</a></li>`).join("")}</ul></nav>
+<div class="band__id">${wordmark("designs")}<span class="band__divider" aria-hidden="true"></span><h1>${t("page.heading", { name: data.name })}</h1><span class="chip mono">${esc(data.version)}</span></div>
+<div class="band__check">${verdict}</div>
 </header>
 <div class="adjustbar" role="group" aria-label="${t("adjust.bar")}">
 <output id="adjust-changed">${t("adjust.none")}</output>
@@ -965,10 +1117,12 @@ ${verdict}
 <output id="adjust-result"></output>
 <span class="adjustbar__actions">${served ? `<button type="button" id="adjust-save" class="primary" disabled>${t("adjust.save")}</button><button type="button" id="adjust-commit" disabled>${t("adjust.commit")}</button>` : ""}<button type="button" id="adjust-show" disabled>${t("adjust.show")}</button><button type="button" id="adjust-reset" disabled>${t("adjust.reset")}</button></span>
 </div>
+<div class="shell">
+<nav class="side" aria-label="${t("nav.label")}"><ul>${nav.map((n) => `<li><a href="#${n.id}">${n.html}</a></li>`).join("")}</ul><ul class="modifiers muted">${names.map((m) => `<li class="mono">${t("modifier.contexts", { modifier: m, contexts: listFormat.format(modifiers[m].contexts) })}</li>`).join("")}</ul></nav>
 <main>
 ${sections.join("\n")}
-${spec ? `<section id="spec" class="spec" aria-labelledby="h-spec"><h2 id="h-spec">${t("section.spec")}</h2><nav aria-label="${t("spec.contents")}"><ul class="contents">${spec.contents.map((c) => `<li><a href="#${c.id}">${c.html}</a></li>`).join("")}</ul></nav>${spec.html}</section>` : ""}
 </main>
+</div>
 <footer><p class="muted">${t("page.built")}</p></footer>
 <dialog id="adjust-dialog" aria-labelledby="adjust-dialog-title">
 <h2 id="adjust-dialog-title">${t("adjust.dialog.title")}</h2>
@@ -1113,6 +1267,7 @@ function repoFile(path) {
   const clean = path.replace(/\/+$/, "");
   if (tracked.includes(clean)) {
     const text = readFileSync(join(repo, ...clean.split("/")), "utf8");
+    if (clean.endsWith(".svg")) return { status: 200, type: "image/svg+xml; charset=utf-8", body: text };
     if (!clean.endsWith(".md")) return { status: 200, type: "text/plain; charset=utf-8", body: text };
     return { status: 200, type: "text/html; charset=utf-8", body: filePage(clean, markdown(text, { tokenNames: new Set(), linkBase: "" }).html) };
   }
@@ -1209,6 +1364,7 @@ function serve(dirs, port) {
           res.writeHead(302, { location: file.redirect });
           return res.end();
         }
+        res.setHeader("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'");
         return send(res, file.status, file.type, file.body);
       }
       const [, system, rest] = url.pathname.match(/^\/([\w-]+)\/(save|status|commit)?$/) ?? [];

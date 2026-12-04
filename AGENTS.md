@@ -10,6 +10,7 @@ How to work in this repository and how apps adopt a design system from it. The r
 - **Before changing a system, read its `STYLES.md` in full, then its `README.md`.** Do not assume they were loaded automatically.
 - If something is not specified, do not invent it: raise it, and record the decision in the system's `STYLES.md`.
 - A value lives in one place. A role several places share is a token, named as `STYLES.md` names it; a component's own measurement belongs to the component: in its file in `components/` where it has one, in `STYLES.md` where it does not yet. When a token changes, change `STYLES.md` where it states the value, in the same change.
+- **Definitions are data first.** Every value, binding, state, layout rule and constraint that can be data is data: tokens for the roles several places share, a component's file for a component. `STYLES.md` says what each thing is for and why, and states no value a file holds. The preview and the published site are drawn from that data alone; what is still prose shows there as prose, the work left to turn into data.
 - **Before concluding any change, run the system's check, `node systems/self/tools/check.mjs`, and fix what it reports.** It checks the token files, contrast, parity between `STYLES.md` and the tokens, and the version.
 
 ## Versioning
