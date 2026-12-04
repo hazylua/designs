@@ -1,0 +1,41 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "ledger-card",
+  "description": "Recurring information shown once as a card: a dotted frame with no fill, a rail of one tone across the top, a heading, a muted sentence, a dashed separator, the ledger and an optional secondary button. After it, only a running total.",
+  "semantics": { "display": { "role": "group" } },
+  "name-from": "heading",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The dotted frame." },
+    { "part": "rail", "type": "box", "in": "container", "description": "The rail, across the top, following the corner." },
+    { "part": "body", "type": "box", "in": "container", "description": "The card's content, 12 in." },
+    { "part": "heading", "type": "text", "in": "body", "description": "What it accounts for." },
+    { "part": "note", "type": "text", "in": "body", "description": "One muted sentence." },
+    { "part": "separated", "type": "box", "in": "body", "description": "The ledger, under a dashed separator." },
+    { "part": "ledger", "type": "component", "component": "ledger", "in": "separated", "description": "The ledger." },
+    { "part": "action", "type": "component", "component": "button", "in": "body", "optional": true, "picks": { "variant": "secondary" }, "description": "An optional secondary button." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "radius": "{size-radius-card}", "fill": "transparent", "foreground": "{color-text}", "border-width": 1, "border-style": "dotted", "border-color": "{color-border-strong}", "clip": true },
+    "rail": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "{size-rail}", "radius": { "start-start": "{size-radius-card}", "start-end": "{size-radius-card}" }, "fill": "var:rail", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "body": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "padding-block": 12, "padding-inline": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "heading": { "font": "{font-sans}", "size": "{size-type-prose}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
+    "note": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow" },
+    "separated": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "padding-block-start": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "dashed", "border-color": "{color-border-strong}", "border-block-start-width": 1 }
+  },
+  "axes": [
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": { "description": "No state.", "vars": { "rail": "{color-border-strong}" } },
+        "accent": { "description": "In progress, or emphasis.", "vars": { "rail": "{color-accent}" } },
+        "success": { "description": "Good.", "vars": { "rail": "{color-success}" } },
+        "warning": { "description": "Needs attention.", "vars": { "rail": "{color-warning}" } },
+        "danger": { "description": "Bad.", "vars": { "rail": "{color-danger}" } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [{ "example": "Usage this month", "picks": { "tone": "accent" }, "text": { "heading": "Usage this month", "note": "Counted when each answer is sent." } }]
+}

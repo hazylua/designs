@@ -1,0 +1,528 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "table",
+  "description": "Rows of values under their headers, in a hairline frame. Text at the start; numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. It keeps its main column readable and truncates only secondary text.",
+  "semantics": {
+    "display": {
+      "role": "table"
+    }
+  },
+  "name-from": "caption",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "columns": {
+      "type": "list",
+      "description": "The number columns after the first."
+    },
+    "rows": {
+      "type": "list",
+      "description": "The rows."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The frame, on color-surface; it scrolls inside itself, never the page."
+    },
+    {
+      "part": "caption",
+      "type": "text",
+      "in": "container",
+      "description": "What the table shows; a sorted table says its order here, in words."
+    },
+    {
+      "part": "head",
+      "type": "box",
+      "in": "container",
+      "description": "The header row."
+    },
+    {
+      "part": "head-name",
+      "type": "box",
+      "in": "head",
+      "description": "The first header, at the start."
+    },
+    {
+      "part": "head-name-text",
+      "type": "text",
+      "in": "head-name",
+      "description": "Its words; as a sort link, its state exposed."
+    },
+    {
+      "part": "sort",
+      "type": "icon",
+      "in": "head-name",
+      "optional": true,
+      "description": "A 10px arrow showing the sort."
+    },
+    {
+      "part": "head-number",
+      "type": "box",
+      "in": "head",
+      "repeat": "columns",
+      "description": "A number column's header, at the end."
+    },
+    {
+      "part": "head-number-text",
+      "type": "text",
+      "in": "head-number",
+      "description": "Its words."
+    },
+    {
+      "part": "group",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "A group's row: its name at 600, a count chip and a rollup chip at the end, so the table reads closed."
+    },
+    {
+      "part": "group-name",
+      "type": "text",
+      "in": "group",
+      "description": "The group's name."
+    },
+    {
+      "part": "group-chips",
+      "type": "box",
+      "in": "group",
+      "description": "Its chips."
+    },
+    {
+      "part": "group-count",
+      "type": "component",
+      "component": "chip",
+      "in": "group-chips",
+      "picks": {
+        "content": "technical"
+      },
+      "description": "How many rows it holds."
+    },
+    {
+      "part": "group-rollup",
+      "type": "component",
+      "component": "chip",
+      "in": "group-chips",
+      "description": "Its rollup."
+    },
+    {
+      "part": "row",
+      "type": "box",
+      "in": "container",
+      "repeat": "rows",
+      "description": "A row, a hairline above it."
+    },
+    {
+      "part": "name",
+      "type": "box",
+      "in": "row",
+      "description": "The row's first cell."
+    },
+    {
+      "part": "name-text",
+      "type": "text",
+      "in": "name",
+      "description": "Its words."
+    },
+    {
+      "part": "number",
+      "type": "box",
+      "in": "row",
+      "repeat": "columns",
+      "description": "A number cell."
+    },
+    {
+      "part": "number-text",
+      "type": "text",
+      "in": "number",
+      "description": "Its number."
+    },
+    {
+      "part": "total",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The total row: 600, muted, with a top hairline."
+    },
+    {
+      "part": "total-name",
+      "type": "box",
+      "in": "total",
+      "description": "Total."
+    },
+    {
+      "part": "total-name-text",
+      "type": "text",
+      "in": "total-name",
+      "description": "Its word."
+    },
+    {
+      "part": "total-number",
+      "type": "box",
+      "in": "total",
+      "repeat": "columns",
+      "description": "A column's total."
+    },
+    {
+      "part": "total-number-text",
+      "type": "text",
+      "in": "total-number",
+      "description": "Its number."
+    }
+  ],
+  "messages": {
+    "table.total": "Total"
+  },
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": "{size-radius-card}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "scroll": "inline",
+      "clip": true
+    },
+    "caption": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "head": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "{color-surface-2}",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "head-name": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 4,
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "head-name-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "sort": {
+      "size": 10,
+      "glyph": "arrow-up",
+      "color": "current",
+      "mirror": false
+    },
+    "head-number": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "head-number-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "align": "end"
+    },
+    "group": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "gap": 12,
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "{color-surface-2}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-start-width": 1,
+      "wrap": true
+    },
+    "group-name": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "group-chips": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "gap": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "row": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-start-width": 1
+    },
+    "name": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "name-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "number": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "number-text": {
+      "font": "{font-mono}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr",
+      "align": "end"
+    },
+    "total": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-start-width": 1
+    },
+    "total-name": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "total-name-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "content": "message:table.total"
+    },
+    "total-number": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "total-number-text": {
+      "font": "{font-mono}",
+      "size": "{size-type-small}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr",
+      "align": "end"
+    }
+  },
+  "axes": [
+    {
+      "axis": "spacing",
+      "default": "regular",
+      "values": {
+        "regular": {
+          "description": "Cells 12 by 8."
+        },
+        "tight": {
+          "description": "The tight option: cells 8 by 6.",
+          "look": {
+            "head-name": {
+              "padding-block": 6,
+              "padding-inline": 8
+            },
+            "head-number": {
+              "padding-block": 6,
+              "padding-inline": 8
+            },
+            "name": {
+              "padding-block": 6,
+              "padding-inline": 8
+            },
+            "number": {
+              "padding-block": 6,
+              "padding-inline": 8
+            },
+            "total-name": {
+              "padding-block": 6,
+              "padding-inline": 8
+            },
+            "total-number": {
+              "padding-block": 6,
+              "padding-inline": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "frame",
+      "default": "framed",
+      "values": {
+        "framed": {
+          "description": "In its own hairline frame."
+        },
+        "in-panel": {
+          "description": "Inside a Panel's body, which frames it: no frame or fill of its own.",
+          "look": {
+            "container": {
+              "border-width": 0,
+              "fill": "transparent",
+              "radius": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Sorted, with a group and a total",
+      "show": [
+        "sort",
+        "group",
+        "total"
+      ],
+      "text": {
+        "caption": "Services, by requests, most first.",
+        "head-name-text": "Service",
+        "head-number-text": "Requests",
+        "group-name": "Edge",
+        "name-text": "gateway",
+        "number-text": "1,284",
+        "total-number-text": "3,852"
+      }
+    }
+  ]
+}

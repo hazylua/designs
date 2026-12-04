@@ -1,0 +1,328 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "composer",
+  "description": "Where a message is written and sent: a band at the foot of the conversation with one field, whose end cap is the send button, and a one-sentence footnote. It sends at the baseline and is never disabled in the first render. Empty or sending, the cap drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
+  "semantics": {
+    "action": {
+      "role": "textbox",
+      "keys": {
+        "Enter": "activate"
+      }
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "messages": {
+    "composer.send": "Send",
+    "composer.sending": "Sending"
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The band, a hairline above it and a shadow cast upward."
+    },
+    {
+      "part": "field",
+      "type": "box",
+      "in": "container",
+      "description": "The field and its end cap, sharing corners."
+    },
+    {
+      "part": "input",
+      "type": "box",
+      "in": "field",
+      "description": "Where the message is written."
+    },
+    {
+      "part": "text",
+      "type": "text",
+      "in": "input",
+      "description": "The message, or a muted placeholder when empty."
+    },
+    {
+      "part": "send",
+      "type": "box",
+      "in": "field",
+      "description": "The send button: the field's end cap, full height, one divider."
+    },
+    {
+      "part": "arrow",
+      "type": "icon",
+      "in": "send",
+      "description": "The send arrow."
+    },
+    {
+      "part": "indicator",
+      "type": "box",
+      "in": "send",
+      "description": "Shown while sending, in the arrow's place."
+    },
+    {
+      "part": "spinner",
+      "type": "box",
+      "in": "indicator",
+      "description": "A turning ring."
+    },
+    {
+      "part": "name",
+      "type": "text",
+      "in": "send",
+      "description": "The button's name, for assistive technology."
+    },
+    {
+      "part": "footnote",
+      "type": "text",
+      "in": "container",
+      "description": "One sentence below the field."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 6,
+      "padding-block": 8,
+      "padding-inline": 16,
+      "radius": 0,
+      "fill": "{color-bg}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-start-width": 1,
+      "shadow": "{shadow-edge-up}"
+    },
+    "field": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": "{size-radius-card}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "clip": true
+    },
+    "input": {
+      "direction": "row",
+      "align": "start",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "padding-block": 12,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "cursor": "text",
+      "grow": true
+    },
+    "text": {
+      "font": "{font-sans}",
+      "size": "{size-type-prose}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow",
+      "direction": "auto"
+    },
+    "send": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 48,
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-accent}",
+      "foreground": "{color-accent-contrast}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "border-inline-start-width": 1,
+      "cursor": "pointer",
+      "transition": "{duration-fast}"
+    },
+    "arrow": {
+      "size": 20,
+      "glyph": "arrow-up",
+      "color": "current",
+      "mirror": false
+    },
+    "indicator": {
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0,
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "visible": false
+    },
+    "spinner": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 16,
+      "height": 16,
+      "radius": 8,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 2,
+      "border-style": "solid",
+      "border-color": "current",
+      "border-block-start-color": "transparent",
+      "effect": "spin"
+    },
+    "name": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "visible": false,
+      "content": "message:composer.send"
+    },
+    "footnote": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow",
+      "align": "center"
+    }
+  },
+  "axes": [
+    {
+      "axis": "content",
+      "default": "written",
+      "values": {
+        "written": {
+          "description": "A message is written: the cap in color-accent."
+        },
+        "empty": {
+          "description": "Nothing written yet: a muted placeholder, and the cap dropped to color-surface-2.",
+          "look": {
+            "text": {
+              "color": "{color-text-muted}"
+            },
+            "send": {
+              "fill": "{color-surface-2}",
+              "foreground": "{color-text-muted}"
+            }
+          },
+          "states": {
+            "hover": {
+              "send": {
+                "fill": "{color-surface-2}"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "on": "send",
+      "look": {
+        "send": {
+          "fill": "{color-accent-hover}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "on": "input",
+      "look": {
+        "field": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "sending",
+      "trigger": "declared",
+      "look": {
+        "send": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text-muted}"
+        },
+        "arrow": {
+          "visible": false
+        },
+        "indicator": {
+          "visible": true
+        },
+        "name": {
+          "content": "message:composer.sending"
+        }
+      },
+      "exposes": "aria-busy",
+      "blocks": [
+        "activate"
+      ],
+      "suppresses": [
+        "hover"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "example": "Written",
+      "text": {
+        "text": "How many requests did the gateway answer at its peak?",
+        "footnote": "Answers can be wrong. Check what matters."
+      }
+    },
+    {
+      "example": "Empty",
+      "picks": {
+        "content": "empty"
+      },
+      "text": {
+        "text": "Ask about these values",
+        "footnote": "Answers can be wrong. Check what matters."
+      }
+    },
+    {
+      "example": "Sending",
+      "state": "sending",
+      "text": {
+        "text": "How many requests did the gateway answer at its peak?",
+        "footnote": "Answers can be wrong. Check what matters."
+      }
+    }
+  ]
+}

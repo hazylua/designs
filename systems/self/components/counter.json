@@ -1,0 +1,38 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "counter",
+  "description": "A count against a limit, in a mono chip. Past the limit it says by how much, in words, in the danger tone.",
+  "semantics": { "display": { "role": "none" } },
+  "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+  "inputs": {
+    "count": { "type": "integer", "min": 0, "description": "How many there are." },
+    "limit": { "type": "integer", "min": 0, "description": "How many there may be." },
+    "excess": { "type": "integer", "min": 1, "description": "By how much the count is past the limit." }
+  },
+  "messages": {
+    "counter.past": "{excess} over the limit"
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "Its place." },
+    { "part": "chip", "type": "component", "component": "chip", "in": "container", "picks": { "content": "technical" }, "description": "A technical chip with the count." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "chip": { "content": "{count} / {limit}" }
+  },
+  "axes": [
+    {
+      "axis": "standing",
+      "default": "within",
+      "values": {
+        "within": { "description": "At or under the limit." },
+        "past": { "description": "Over the limit: by how much, in words.", "look": { "chip": { "picks": { "content": "technical", "tone": "danger" }, "content": "message:counter.past" } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "Within the limit", "inputs": { "count": 188, "limit": 250 } },
+    { "example": "Past it", "picks": { "standing": "past" }, "inputs": { "count": 262, "limit": 250, "excess": 12 } }
+  ]
+}

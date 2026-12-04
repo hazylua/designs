@@ -1,0 +1,172 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "popover",
+  "description": "A floating layer holding a short explanation, opened by a small round button beside what it explains. It opens 4 from its button, or centered where there is no room, and works on touch, where hover does not. Escape and a press outside close it, and focus returns.",
+  "semantics": {
+    "action": {
+      "role": "button",
+      "keys": {
+        "Enter": "toggle",
+        "Space": "toggle",
+        "Escape": "close"
+      },
+      "outside": "close",
+      "returns-focus": true
+    },
+    "display": {
+      "role": "status",
+      "live": "polite"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The button and its layer."
+    },
+    {
+      "part": "button",
+      "type": "box",
+      "in": "container",
+      "description": "A 16px circle; its hit area reaches 4 past it on a fine pointer, and the full hit area on a coarse one."
+    },
+    {
+      "part": "glyph",
+      "type": "icon",
+      "in": "button",
+      "description": "A muted 10px glyph."
+    },
+    {
+      "part": "layer",
+      "type": "box",
+      "in": "container",
+      "description": "The explanation's layer, anchored to the button."
+    },
+    {
+      "part": "text",
+      "type": "text",
+      "in": "layer",
+      "description": "The explanation, about 36 characters a line."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "button": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 16,
+      "height": 16,
+      "radius": 8,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "glyph": {
+      "size": 10,
+      "glyph": "info",
+      "color": "current",
+      "mirror": false
+    },
+    "layer": {
+      "position": "anchored",
+      "offset": 4,
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": {
+        "characters": 36
+      },
+      "max-width": "fill",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": "{size-radius-card}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "shadow": "{shadow-pop}",
+      "text-size": "{size-type-small}",
+      "visible": false
+    },
+    "text": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "axes": [],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "on": "button",
+      "look": {
+        "button": {
+          "foreground": "{color-text}",
+          "border-color": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "on": "button",
+      "look": {
+        "button": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "open",
+      "trigger": "declared",
+      "look": {
+        "layer": {
+          "visible": true
+        }
+      },
+      "exposes": "aria-expanded"
+    }
+  ],
+  "examples": [
+    {
+      "example": "Open",
+      "state": "open",
+      "text": {
+        "text": "Counted when each answer is sent, so a long answer counts once."
+      }
+    }
+  ]
+}

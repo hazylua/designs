@@ -1,0 +1,134 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "spark",
+  "description": "A small trend line, always beside the number it trends. It is scaled to its own range, so never compared by height.",
+  "semantics": {
+    "display": {
+      "role": "none"
+    }
+  },
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "values": {
+      "type": "list",
+      "description": "The values over time, oldest first. A missing value breaks the line."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "Its frame, 56 by 28, with no axis."
+    },
+    {
+      "part": "trend",
+      "type": "line",
+      "in": "container",
+      "description": "The values as a line with a wash under it, newest at the inline-end; it mirrors in right-to-left."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": 56,
+      "height": 28,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "var:tone",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "trend": {
+      "width": "fill",
+      "height": "fill",
+      "stroke": "current",
+      "stroke-width": 2,
+      "join": "round",
+      "cap": "round",
+      "dash": "solid",
+      "wash": 0.1,
+      "mirror": true
+    }
+  },
+  "axes": [
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": {
+          "description": "No direction is good or bad.",
+          "vars": {
+            "tone": "{color-border-strong}"
+          }
+        },
+        "accent": {
+          "description": "Emphasis.",
+          "vars": {
+            "tone": "{color-accent}"
+          }
+        },
+        "success": {
+          "description": "Moving the good way, beside a Delta of the same tone.",
+          "vars": {
+            "tone": "{color-success}"
+          }
+        },
+        "warning": {
+          "description": "Needs attention.",
+          "vars": {
+            "tone": "{color-warning}"
+          }
+        },
+        "danger": {
+          "description": "Moving the bad way, beside a Delta of the same tone.",
+          "vars": {
+            "tone": "{color-danger}"
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "A week rising, the good way",
+      "picks": {
+        "tone": "success"
+      },
+      "inputs": {
+        "values": [
+          3,
+          4,
+          4,
+          6,
+          5,
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "example": "Two missing days break the line",
+      "picks": {
+        "tone": "danger"
+      },
+      "inputs": {
+        "values": [
+          8,
+          7,
+          null,
+          null,
+          5,
+          4,
+          2
+        ]
+      }
+    }
+  ]
+}

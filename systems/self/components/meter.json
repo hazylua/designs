@@ -1,0 +1,77 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "meter",
+  "description": "A share of a whole: an inset track and a fill in its tone, hatched with a shade of that tone, with a cap on its leading edge. Assistive technology reads the number.",
+  "semantics": { "display": { "role": "meter" } },
+  "name-from": "caption-text",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "inputs": {
+    "value": { "type": "number", "min": 0, "max": 1, "description": "The share, from 0 to 1." },
+    "shown": { "type": "text", "description": "The number as it reads, formatted in the locale." },
+    "low-is-healthy": { "type": "boolean", "default": false, "description": "Whether a low value is the healthy one." }
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The meter." },
+    { "part": "caption", "type": "box", "in": "container", "optional": true, "description": "The caption row: the caption at the start, the number at the end." },
+    { "part": "caption-text", "type": "text", "in": "caption", "description": "What it measures." },
+    { "part": "number", "type": "text", "in": "caption", "description": "The number, in the tone for warning and danger." },
+    { "part": "bar", "type": "box", "in": "container", "description": "The track, 8 tall, inset on color-surface-2 with a hairline." },
+    { "part": "fill", "type": "box", "in": "bar", "description": "The share, in its tone, hatched with a shade of it." },
+    { "part": "cap", "type": "box", "in": "fill", "description": "A 2px cap on the leading edge." },
+    { "part": "tick-75", "type": "box", "in": "bar", "optional": true, "description": "A tick at 75%." },
+    { "part": "tick-90", "type": "box", "in": "bar", "optional": true, "description": "A tick at 90%." },
+    { "part": "cell-number", "type": "text", "in": "container", "optional": true, "description": "In a table cell, the number beside the bare bar." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "effect": "none" },
+    "caption": { "direction": "row", "align": "baseline", "justify": "space-between", "width": "fill", "height": "hug", "gap": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "caption-text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow" },
+    "number": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 600, "color": "{color-text}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{shown}" },
+    "bar": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": 8, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "current", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "clip": true },
+    "fill": { "direction": "row", "align": "stretch", "justify": "end", "width": { "input": "value" }, "height": "fill", "radius": "{size-radius-ctl}", "fill": "var:tone", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "pattern": { "kind": "hatch", "color": { "mix": ["var:tone", "{color-surface}", 0.32] }, "gap": 4 } },
+    "cap": { "direction": "row", "align": "stretch", "justify": "start", "width": 2, "height": "fill", "radius": 0, "fill": { "alpha": ["{color-accent-contrast}", 0.7] }, "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "tick-75": { "position": "overlay", "inset-inline-start": { "at": 0.75 }, "inset-block-start": 0, "inset-block-end": 0, "direction": "row", "align": "stretch", "justify": "start", "width": 1, "height": "fill", "radius": 0, "fill": { "alpha": ["{color-border-strong}", 0.6] }, "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "tick-90": { "position": "overlay", "inset-inline-start": { "at": 0.9 }, "inset-block-start": 0, "inset-block-end": 0, "direction": "row", "align": "stretch", "justify": "start", "width": 1, "height": "fill", "radius": 0, "fill": { "alpha": ["{color-border-strong}", 0.6] }, "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "cell-number": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 600, "color": "{color-text}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{shown}" }
+  },
+  "axes": [
+    {
+      "axis": "tone",
+      "default": "accent",
+      "values": {
+        "accent": { "description": "Under 75%.", "vars": { "tone": "{color-accent}" } },
+        "success": { "description": "Under 75%, where low means healthy.", "vars": { "tone": "{color-success}" } },
+        "warning": { "description": "From 75%.", "vars": { "tone": "{color-warning}" }, "look": { "number": { "color": "var:tone" }, "cell-number": { "color": "var:tone" } } },
+        "danger": { "description": "From 90%.", "vars": { "tone": "{color-danger}" }, "look": { "number": { "color": "var:tone" }, "cell-number": { "color": "var:tone" } } }
+      }
+    },
+    {
+      "axis": "place",
+      "default": "block",
+      "values": {
+        "block": { "description": "On its own, with an optional caption row." },
+        "cell": { "description": "In a table cell: a bare 64px bar with the number beside it.", "requires": ["cell-number"], "look": { "container": { "direction": "row", "align": "center", "width": "hug", "gap": 8 }, "bar": { "width": 64 } } }
+      }
+    },
+    {
+      "axis": "glow",
+      "default": "off",
+      "values": {
+        "off": { "description": "No glow." },
+        "on": { "description": "A tight glow in its tone.", "look": { "bar": { "effect": "glow", "effect-color": "var:tone" } } }
+      }
+    }
+  ],
+  "derive": [
+    { "axis": "tone", "value": "danger", "when": { "value": { "min": 0.9 } } },
+    { "axis": "tone", "value": "warning", "when": { "value": { "min": 0.75 } } },
+    { "axis": "tone", "value": "success", "when": { "low-is-healthy": true } },
+    { "axis": "tone", "value": "accent", "when": {} }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "40%, with its caption", "show": ["caption"], "inputs": { "value": 0.4, "shown": "40%" }, "text": { "caption-text": "Disk" } },
+    { "example": "82%, with ticks", "show": ["caption", "tick-75", "tick-90"], "inputs": { "value": 0.82, "shown": "82%" }, "text": { "caption-text": "Memory" } },
+    { "example": "95%, in a table cell", "picks": { "place": "cell" }, "inputs": { "value": 0.95, "shown": "95%" } }
+  ]
+}

@@ -86,6 +86,12 @@ const MESSAGES = {
   "component.axis": "{axis} {value}",
   "sample.label": "Save",
   "sample.iconLabel": "Close",
+  "sample.text": "Saved three values.",
+  "sample.word": "Live",
+  "sample.title": "Could not refresh",
+  "sample.message": "The last good values stay on screen.",
+  "sample.detail": "metrics.internal:443",
+  "component.examples": "Examples",
   "contrast.intro": "Every pair the check measures, drawn in its two colors. A pair below its minimum fails the check.",
   "contrast.ratio": "{ratio}:1",
   "contrast.minimum": "minimum {ratio}:1",
@@ -242,14 +248,14 @@ function shared() {
   const sideHex = (side, tokens) => {
     if (typeof side === "string") return hexOf(side, tokens);
     if (side.mix) {
-      const [a, b] = side.mix.slice(0, 2).map((n) => hexOf(n, tokens));
+      const [a, b] = side.mix.slice(0, 2).map((n) => sideHex(n, tokens));
       return a && b ? tint(b, a, side.mix[2]) : null;
     }
     const [color, base] = side.tint.map((n) => hexOf(n, tokens));
     return color && base ? tint(color, base) : null;
   };
   const sideCss = (side) =>
-    typeof side === "string" ? `var(--${side})` : side.mix ? `color-mix(in srgb,var(--${side.mix[0]}),var(--${side.mix[1]}) ${Math.round(side.mix[2] * 10000) / 100}%)` : `color-mix(in srgb,var(--${side.tint[0]}) 12%,var(--${side.tint[1]}))`;
+    typeof side === "string" ? `var(--${side})` : side.mix ? `color-mix(in srgb,${sideCss(side.mix[0])},${sideCss(side.mix[1])} ${Math.round(side.mix[2] * 10000) / 100}%)` : `color-mix(in srgb,var(--${side.tint[0]}) 12%,var(--${side.tint[1]}))`;
   const pairRatio = (pair, tokens) => {
     const [fg, bg] = [sideHex(pair.of.fg, tokens), sideHex(pair.of.bg, tokens)];
     return fg && bg ? ratio(fg, bg) : null;
@@ -736,23 +742,85 @@ async function render(dir, { served = false, site = null } = {}) {
   /* -------- components, drawn from their data */
   // A value in CSS: a reference becomes its variable, so a cell follows an adjusted token like everything else.
   const cssVar = (v) => `var(--${v.slice(1, -1)})`;
-  const cssLen = (v) => (typeof v === "number" ? `${v}px` : cssVar(v));
-  const cssColor = (v) =>
-    v === "transparent" ? "transparent" : v === "current" ? "currentColor" : typeof v === "string" ? cssVar(v) : `color-mix(in srgb,${cssColor(v.mix[0])},${cssColor(v.mix[1])} ${Math.round(v.mix[2] * 10000) / 100}%)`;
-  const cssExtent = (v) => (v === "hug" ? "auto" : v === "fill" ? "100%" : cssLen(v));
-  const FLEX = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", "space-between": "space-between" };
-  function boxCss(s, ground) {
-    const d = ["display:inline-flex", "box-sizing:border-box", "flex:none"];
+  const pct = (n) => `${Math.round(n * 10000) / 100}%`;
+  const cssLen = (v) => (typeof v === "number" ? `${v}px` : v === "auto" ? "auto" : cssVar(v));
+  const cssColor = (v) => {
+    if (v === undefined || v === "transparent") return "transparent";
+    if (v === "current") return "currentColor";
+    if (typeof v === "string") return v.startsWith("{") ? cssVar(v) : "transparent";
+    if (v.mix) return `color-mix(in srgb,${cssColor(v.mix[0])},${cssColor(v.mix[1])} ${pct(v.mix[2])})`;
+    if (v.alpha) return `color-mix(in srgb,${cssColor(v.alpha[0])} ${pct(v.alpha[1])},transparent)`;
+    return "transparent";
+  };
+  const FLEX = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", baseline: "baseline", "space-between": "space-between" };
+  const SIDES = ["block-start", "block-end", "inline-start", "inline-end"];
+  const CORNERS = { "start-start": "border-start-start-radius", "start-end": "border-start-end-radius", "end-start": "border-end-start-radius", "end-end": "border-end-end-radius" };
+  const radiusCss = (r) => (r === "full" ? "9999px" : cssLen(r));
+  /** An extent in CSS. One that depends on an input reads the drawing's inputs; one in lines asks how tall a line is. */
+  const cssExtent = (v, inputs = {}, lines) => {
+    if (v === "hug") return "auto";
+    if (v === "fill") return "100%";
+    if (v && typeof v === "object") {
+      if (v.fraction !== undefined) return pct(v.fraction);
+      if (v.input !== undefined) return pct(Math.max(0, Math.min(1, Number(inputs[v.input] ?? 0.6))));
+      if (v.lines !== undefined) return lines ? lines(v.lines) : "auto";
+      if (v.characters !== undefined) return `${v.characters}ch`;
+    }
+    return cssLen(v);
+  };
+  function boxCss(s, ground, inputs, lines) {
+    const overlay = s.position === "overlay";
+    // A drawing has no layers of its own: an anchored part is drawn after its anchor, at its offset, and a page part
+    // as a stretch of page tall enough to show what it places.
+    const anchored = s.position === "anchored";
+    const page = s.position === "page";
+    const d = ["display:inline-flex", "box-sizing:border-box", "flex:none", `position:${overlay ? "absolute" : s.position === "sticky" ? "sticky" : "relative"}`];
+    if (s.visible === false) d.push(anchored ? "display:none" : "visibility:hidden");
+    if (anchored && s.offset !== undefined) d.push(`margin-block-start:${cssLen(s.offset)}`);
+    if (page) d.push("min-block-size:240px", "z-index:0");
     if (s.direction) d.push(`flex-direction:${s.direction}`);
     if (s.align) d.push(`align-items:${FLEX[s.align]}`);
     if (s.justify) d.push(`justify-content:${FLEX[s.justify]}`);
-    for (const [prop, css] of [["gap", "gap"], ["padding-block", "padding-block"], ["padding-inline", "padding-inline"], ["min-width", "min-inline-size"], ["min-height", "min-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssLen(s[prop])}`);
-    if (s.width !== undefined) d.push(`inline-size:${cssExtent(s.width)}`);
-    if (s.height !== undefined) d.push(`block-size:${cssExtent(s.height)}`);
-    if (s.radius !== undefined) d.push(`border-radius:${s.radius === "full" ? "9999px" : cssLen(s.radius)}`);
+    if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
+    if (s.wrap) d.push("flex-wrap:wrap");
+    if (s.grow) d.push("flex:1 1 0", "min-inline-size:0");
+    if (s.clip) d.push("overflow:hidden");
+    if (s["text-size"]) d.push(`font-size:${cssVar(s["text-size"])}`);
+    for (const prop of ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"]) if (s[prop] !== undefined) d.push(`${prop}:${cssLen(s[prop])}`);
+    for (const [prop, css] of [["min-width", "min-inline-size"], ["min-height", "min-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssLen(s[prop])}`);
+    for (const [prop, css] of [["max-width", "max-inline-size"], ["max-height", "max-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssExtent(s[prop], inputs, lines)}`);
+    // An overlay held between two insets takes its size from them.
+    const heldInline = overlay && s["inset-inline-start"] !== undefined && s["inset-inline-end"] !== undefined;
+    const heldBlock = overlay && s["inset-block-start"] !== undefined && s["inset-block-end"] !== undefined;
+    if (s.width !== undefined && !(heldInline && s.width === "fill")) d.push(`inline-size:${cssExtent(s.width, inputs, lines)}`);
+    if (s.height !== undefined && !(heldBlock && s.height === "fill") && !(page && s.height === "fill")) d.push(`block-size:${cssExtent(s.height, inputs, lines)}`);
+    for (const side of SIDES) {
+      const v = s[`inset-${side}`];
+      if (v === undefined) continue;
+      if (v && typeof v === "object" && v.at !== undefined) d.push(`inset-${side}:${pct(v.at)}`);
+      else if (v && typeof v === "object" && v.along !== undefined) {
+        const share = Math.max(0, Math.min(1, Number(inputs?.[v.along] ?? 0.6)));
+        const own = side.startsWith("inline") ? cssExtent(s.width, inputs) : cssExtent(s.height, inputs);
+        d.push(`inset-${side}:calc((100% - ${own}) * ${share})`);
+      } else d.push(`inset-${side}:${cssLen(v)}`);
+    }
+    if (s.radius !== undefined) {
+      if (s.radius && typeof s.radius === "object") for (const [corner, css] of Object.entries(CORNERS)) d.push(`${css}:${s.radius[corner] === undefined ? "0" : radiusCss(s.radius[corner])}`);
+      else d.push(`border-radius:${radiusCss(s.radius)}`);
+    }
     if (s.fill) d.push(`background-color:${cssColor(s.fill)}`);
+    if (s.pattern) {
+      const color = cssColor(s.pattern.color);
+      const gap = s.pattern.gap === undefined ? "8px" : cssLen(s.pattern.gap);
+      if (s.pattern.kind === "hatch") d.push(`background-image:repeating-linear-gradient(45deg,${color} 0 1px,transparent 1px ${gap})`);
+      else d.push(`background-image:radial-gradient(circle,${color} 0.75px,transparent 1px)`, "background-size:4px 100%", "background-repeat:repeat-x", "background-position:0 50%");
+    }
     if (s.foreground) d.push(`color:${cssColor(s.foreground)}`);
     if (s["border-width"] !== undefined) d.push(`border:${cssLen(s["border-width"])} ${s["border-style"] ?? "solid"} ${cssColor(s["border-color"] ?? "transparent")}`);
+    for (const side of SIDES) {
+      if (s[`border-${side}-width`] !== undefined) d.push(`border-${side}-width:${cssLen(s[`border-${side}-width`])}`);
+      if (s[`border-${side}-color`] !== undefined) d.push(`border-${side}-color:${cssColor(s[`border-${side}-color`])}`);
+    }
     if (s["ring-width"]) d.push(`outline:${cssLen(s["ring-width"])} solid ${cssColor(s["ring-color"] ?? "current")}`, `outline-offset:${cssLen(s["ring-offset"] ?? 0)}`);
     if (s.opacity !== undefined) d.push(`opacity:${typeof s.opacity === "number" ? s.opacity : cssVar(s.opacity)}`);
     const shadows = [];
@@ -760,90 +828,195 @@ async function render(dir, { served = false, site = null } = {}) {
     if (s["inset-ring-width"]) shadows.push(`inset 0 0 0 ${cssLen(s["inset-ring-width"])} ${cssColor(s["inset-ring-color"] ?? "current")}`);
     if (shadows.length) d.push(`box-shadow:${shadows.join(",")}`);
     if (s.cursor) d.push(`cursor:${s.cursor}`);
+    if (s.scroll === "inline") d.push("overflow-x:auto");
+    if (s.scroll === "block") d.push("overflow-y:auto");
     if (s.transition !== undefined) {
       const time = typeof s.transition === "number" ? `${s.transition}ms` : cssVar(s.transition);
       d.push(`transition:background-color ${time},border-color ${time},color ${time}`);
     }
     if (s.effect === "wave") d.push(`--fx-fill:${s.fill && s.fill !== "transparent" ? cssColor(s.fill) : cssColor(ground)}`);
+    if (s.effect === "pulse" || s.effect === "glow") {
+      d.push(`--fx-color:${cssColor(s["effect-color"] ?? s.fill)}`);
+      if (s["effect-duration"] !== undefined) d.push(`--fx-duration:${typeof s["effect-duration"] === "number" ? `${s["effect-duration"]}ms` : cssVar(s["effect-duration"])}`);
+      if (s["effect-spread"] !== undefined) d.push(`--fx-spread:${cssLen(s["effect-spread"])}`);
+    }
     return d.join(";");
   }
   function textCss(s) {
     const d = [];
-    if (s.font) d.push(`font-family:${cssVar(s.font)}`);
-    if (s.size) d.push(`font-size:${cssVar(s.size)}`);
-    if (s.weight) d.push(`font-weight:${s.weight}`);
+    if (s.font && s.font !== "inherit") d.push(`font-family:${cssVar(s.font)}`);
+    if (s.size && s.size !== "inherit") d.push(`font-size:${cssVar(s.size)}`);
+    if (s.weight && s.weight !== "inherit") d.push(`font-weight:${s.weight}`);
     if (s.color) d.push(`color:${s.color === "current" ? "inherit" : cssColor(s.color)}`);
     // A line has no line height (the axiom); a paragraph takes its type step's.
-    d.push(s.flow === "paragraph" && s.size ? `line-height:var(--line-height-${s.size.slice(6, -1)})` : "line-height:1");
+    d.push(s.flow === "paragraph" && s.size && s.size !== "inherit" ? `line-height:var(--line-height-${s.size.slice(6, -1)})` : s.flow === "paragraph" ? "line-height:inherit" : "line-height:1");
     if (s.wrap === false) d.push("white-space:nowrap");
+    if (s.overflow === "truncate") d.push("overflow:hidden", "text-overflow:ellipsis", "min-inline-size:0");
+    if (s.overflow === "scroll") d.push("overflow:auto", "min-inline-size:0");
     if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
+    if (s.tracking !== undefined) d.push(`letter-spacing:${s.tracking}em`);
+    if (s.numeric === "tabular") d.push("font-variant-numeric:tabular-nums");
+    if (s.align) d.push(`text-align:${s.align}`);
+    if (s.direction === "ltr") d.push("direction:ltr", "unicode-bidi:isolate");
+    if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
     return d.join(";");
   }
-  // The page's own sample glyph: a cross, in the icon foundation's 2px round stroke at any size.
-  const glyph = (s) =>
-    `<svg class="cmp-icon" width="${s.size}" height="${s.size}" viewBox="0 0 16 16" aria-hidden="true" style="${s.color && s.color !== "current" ? `color:${cssColor(s.color)}` : ""}${s.visible === false ? ";display:none" : ""}"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
-  /** One resolved look, as the parts its anatomy lists: optional parts only where a chosen value requires them. */
-  function drawCell(component, cell) {
+  // The page's own drawings of the icon catalog's glyphs, in the icon foundation's 2px round stroke at any size.
+  const GLYPHS = {
+    close: { d: "M4 4l8 8M12 4l-8 8" },
+    "triangle-up": { d: "M8 3.5l5 8h-10z", fill: true },
+    "triangle-down": { d: "M8 12.5l5-8h-10z", fill: true },
+    "chevron-down": { d: "M4 6l4 4 4-4" },
+    check: { d: "M3 8.5l3 3 7-7" },
+    "arrow-up": { d: "M8 13V3M4 7l4-4 4 4" },
+    "arrow-end": { d: "M3 8h10M9 4l4 4-4 4" },
+    plus: { d: "M8 3v10M3 8h10" },
+    info: { d: "M8 7v5M8 4.5v.5" },
+    menu: { d: "M3 4h10M3 8h10M3 12h10" },
+    sum: { d: "M12 3.5H4l4.5 4.5L4 12.5h8" },
+  };
+  const glyph = (s) => {
+    const g = GLYPHS[s.glyph ?? "close"] ?? GLYPHS.close;
+    const style = [s.color && s.color !== "current" ? `color:${cssColor(s.color)}` : "", s.visible === false ? "visibility:hidden" : ""].filter(Boolean).join(";");
+    return `<svg class="cmp-icon" width="${s.size}" height="${s.size}" viewBox="0 0 16 16" aria-hidden="true" style="${style}"><path d="${g.d}" fill="${g.fill ? "currentColor" : "none"}" stroke="${g.fill ? "none" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  };
+  /** A line part: the drawing's values, or a gentle rise, scaled to their own range; a missing value breaks it. */
+  function lineSvg(s, inputs) {
+    const values = Array.isArray(inputs.values) ? inputs.values : [4, 5, 4, 6, 5, 7, 8];
+    const nums = values.filter((v) => typeof v === "number");
+    const [min, max] = [Math.min(...nums), Math.max(...nums)];
+    const span = max - min || 1;
+    const x = (i) => (values.length > 1 ? (i / (values.length - 1)) * 100 : 50);
+    const y = (v) => 8 + (1 - (v - min) / span) * 84;
+    const runs = [];
+    values.forEach((v, i) => {
+      if (typeof v !== "number") return runs.push(null);
+      if (!runs.length || runs.at(-1) === null) runs.push([]);
+      runs.at(-1).push([x(i), y(v)]);
+    });
+    const paths = runs.filter(Boolean);
+    const wash = s.wash ? paths.map((r) => `<path d="M${r[0][0]} 100L${r.map(([a, b]) => `${a} ${b}`).join("L")}L${r.at(-1)[0]} 100z" fill="currentColor" fill-opacity="${s.wash}" stroke="none"/>`).join("") : "";
+    const strokes = paths.map((r) => `<path d="M${r.map(([a, b]) => `${a} ${b}`).join("L")}" fill="none" stroke="currentColor" stroke-width="${typeof s["stroke-width"] === "number" ? s["stroke-width"] : 2}" stroke-linejoin="${s.join ?? "round"}" stroke-linecap="${s.cap ?? "round"}"${s.dash === "dashed" ? ' stroke-dasharray="4 3"' : ""} vector-effect="non-scaling-stroke"/>`).join("");
+    const placed = s.position === "overlay" ? ["position:absolute", ...["block-start", "block-end", "inline-start", "inline-end"].filter((side) => s[`inset-${side}`] !== undefined).map((side) => `inset-${side}:${cssLen(s[`inset-${side}`])}`)] : [`inline-size:${cssExtent(s.width, inputs)}`, `block-size:${cssExtent(s.height, inputs)}`];
+    const style = [`color:${cssColor(s.stroke)}`, ...placed, "display:block", "overflow:visible"].join(";");
+    return `<svg class="cmp-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="${style}">${wash}${strokes}</svg>`;
+  }
+  const fill = (template, inputs) => template.replace(/\{([a-z][a-z0-9-]*)\}/g, (_, k) => (inputs[k] === undefined ? k : String(inputs[k])));
+  /** What a text part says in a drawing: its content, a holder's words, an example's, or the page's sample. */
+  function words(component, partName, s, ctx) {
+    // A holder's words go where the name comes from, or for a component named by its context, to its first text part.
+    const named = component.data["name-from"] === "context" ? component.data.anatomy.find((p) => p.type === "text")?.part : component.data["name-from"];
+    if (ctx.override !== undefined && partName === named) return ctx.override;
+    if (ctx.text?.[partName] !== undefined) return ctx.text[partName];
+    const content = s.content ?? component.data.anatomy.find((p) => p.part === partName)?.content;
+    if (content?.startsWith("message:")) return fill(component.data.messages?.[content.slice(8)] ?? content.slice(8), ctx.inputs);
+    if (content !== undefined) return fill(content, ctx.inputs);
+    if (messages[`sample.${partName}`] !== undefined) return t(`sample.${partName}`);
+    if (partName === component.data["name-from"]) return t(ctx.iconOnly ? "sample.iconLabel" : "sample.label");
+    return t("sample.text");
+  }
+  /** One resolved look, as the parts its anatomy lists: optional parts only where a chosen value requires them, or an
+   *  example shows them; a part that repeats, three times, or once per item where it is text repeating a list the
+   *  drawing has, saying that item. */
+  function drawCell(component, cell, ctx = {}) {
+    ctx = { inputs: {}, ...ctx };
     const { anatomy, axes } = component.data;
-    const required = new Set(axes.flatMap((ax) => ax.values[cell.picks[ax.axis]].requires ?? []));
-    const present = (a) => !a.optional || required.has(a.part);
-    const label = t(required.size ? "sample.iconLabel" : "sample.label");
-    const draw = (a) => {
-      const s = cell.parts[a.part];
-      if (a.type === "box") {
-        const inside = anatomy.filter((x) => x.in === a.part && present(x)).map(draw).join("");
-        return `<span class="cmp-box${s.effect && s.effect !== "none" ? ` fx-${s.effect}` : ""}" style="${esc(boxCss(s, cell.ground))}">${inside}</span>`;
-      }
-      if (a.type === "text") {
-        // A waving value keeps its underline in the color it would have had.
-        const line = s.effect === "wave" ? `;--fx-line:${s.color === "current" ? cssColor(cell.parts[a.in].foreground) : cssColor(s.color)}` : "";
-        const cls = s.visible === false ? "cmp-hidden" : `cmp-text${s.effect === "wave" ? " fx-wave-text" : ""}`;
-        return `<span class="${cls}" style="${esc(textCss(s) + line)}">${label}</span>`;
-      }
-      return glyph(s);
+    const required = new Set([...axes.flatMap((ax) => ax.values[cell.picks[ax.axis]].requires ?? []), ...(ctx.show ?? [])]);
+    const present = (p) => !p.optional || required.has(p.part);
+    ctx.iconOnly = axes.some((ax) => (ax.values[cell.picks[ax.axis]].requires ?? []).some((r) => anatomy.find((p) => p.part === r)?.type === "icon"));
+    // How tall n lines of a box's paragraph text are, with the block padding and border around them.
+    const lines = (boxName) => (n) => {
+      const inside = (name) => anatomy.filter((p) => p.in === name).flatMap((p) => [p, ...inside(p.part)]);
+      const para = inside(boxName).find((p) => p.type === "text" && cell.parts[p.part].flow === "paragraph" && cell.parts[p.part].size?.startsWith?.("{"));
+      if (!para) return "auto";
+      const holder = cell.parts[para.in];
+      const step = cell.parts[para.part].size.slice(6, -1);
+      const pad = (typeof holder["padding-block"] === "number" ? holder["padding-block"] : 0) * 2 + (typeof holder["border-width"] === "number" ? holder["border-width"] : 0) * 2;
+      return `calc(${n} * var(--size-${step}) * var(--line-height-${step}) + ${pad}px)`;
     };
-    return draw(anatomy.find((a) => !a.in));
+    const draw = (p, text) => {
+      const s = cell.parts[p.part];
+      if (p.type === "box") {
+        const each = (x) => (["text", "component"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => draw(x, String(item))) : [draw(x), draw(x), draw(x)]);
+        const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x)])).join("");
+        const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
+        return `<span class="cmp-box${fx}" style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part)))}">${inside}</span>`;
+      }
+      if (p.type === "text") {
+        // A waving value keeps its underline in the color it would have had.
+        const line = s.effect === "wave" ? `;--fx-line:${s.color === "current" ? cssColor(cell.parts[p.in].foreground) : cssColor(s.color)}` : "";
+        const cls = s.visible === false ? "cmp-hidden" : `cmp-text${s.effect === "wave" ? " fx-wave-text" : ""}`;
+        return `<span class="${cls}"${s.direction === "ltr" ? ' dir="ltr"' : ""} style="${esc(textCss(s) + line)}">${esc(text ?? words(component, p.part, s, ctx))}</span>`;
+      }
+      if (p.type === "icon") return glyph(ctx.glyph ? { ...s, glyph: ctx.glyph } : s);
+      if (p.type === "line") return lineSvg(s, ctx.inputs);
+      if (p.type === "component") {
+        const held = components.find((x) => x.name === p.component);
+        if (!held) return "";
+        const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(p.picks ?? {}), ...(s.picks ?? {}) };
+        const ground = held.data.grounds.includes(cell.ground) ? cell.ground : held.data.grounds[0];
+        const heldCell = held.cells.find((x) => !x.condition && x.state === (s.state ?? null) && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
+        if (!heldCell) return "";
+        const content = s.content ?? p.content;
+        const said = text !== undefined ? text : ctx.text?.[p.part] !== undefined ? ctx.text[p.part] : content === undefined ? undefined : content.startsWith("message:") ? fill(component.data.messages?.[content.slice(8)] ?? content.slice(8), ctx.inputs) : fill(content, ctx.inputs);
+        // A held component draws with its own sample values; the holder gives it only its words.
+        const out = drawCell(held, heldCell, { inputs: held.examples?.[0]?.inputs ?? {}, override: said, show: s.show, glyph: s.glyph });
+        return s.visible === false ? `<span style="visibility:hidden;display:inline-flex">${out}</span>` : out;
+      }
+      return "";
+    };
+    return draw(anatomy.find((p) => !p.in));
   }
   const components = data.components ?? [];
-  /** A component defined as data, drawn from its resolved cells: its largest axis down the side, its states across. */
+  /** A component defined as data, drawn from its resolved cells: its largest axis down the side and its states across,
+   *  or, when it has no states, its next axis across; the rest at their defaults in one table, then each of their other
+   *  values in a table of its own, the others still at their defaults. */
   function drawn(c) {
     const { axes } = c.data;
-    // The axis with the most values runs down the side; every choice of the others is a table of its own.
-    const rowAxis = axes.reduce((a, b) => (Object.keys(b.values).length > Object.keys(a.values).length ? b : a));
-    const tableSets = axes.filter((ax) => ax !== rowAxis).reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), [{}]);
-    const states = [null, ...c.data.states.map((s) => s.state)];
+    const bySize = [...axes].sort((x, y) => Object.keys(y.values).length - Object.keys(x.values).length);
+    const rowAxis = bySize[0] ?? null;
+    const rowValues = rowAxis ? Object.keys(rowAxis.values) : [c.name];
+    const stateNames = c.data.states.map((s) => s.state);
+    const colAxis = stateNames.length ? null : bySize[1] ?? null;
+    const columns = colAxis
+      ? Object.keys(colAxis.values).map((v) => ({ label: v, picks: { [colAxis.axis]: v }, state: null }))
+      : [null, ...stateNames].map((s) => ({ label: s ?? message("component.rest"), picks: {}, state: s }));
+    const rest = axes.filter((ax) => ax !== rowAxis && ax !== colAxis);
+    const rowPick = (v) => (rowAxis ? { [rowAxis.axis]: v } : {});
     // Drawn in every context of a modifier that changes a token the component names, the rest at their defaults.
     const named = new Set((JSON.stringify(c.cells).match(/\{[a-z0-9-]+\}/g) ?? []).map((r) => r.slice(1, -1)));
     const varying = names.filter((m) => [...named].some((n) => base[n] && new Set(modifiers[m].contexts.map((ctx) => S.plain(n, byKey[key(withContext(m, ctx))]))).size > 1));
     const contexts = varying.reduce((acc, m) => acc.flatMap((cb) => modifiers[m].contexts.map((ctx) => ({ ...cb, [m]: ctx }))), [{ ...defaults }]);
     const grounds = c.data.grounds;
-    const cellOf = (picks, state, ground = grounds[0]) => c.cells.find((x) => x.state === state && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
-    const atDefaults = Object.fromEntries(axes.filter((ax) => ax !== rowAxis).map((ax) => [ax.axis, ax.default]));
-    const differs = (v, ground) => states.some((s) => JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, ground).parts) !== JSON.stringify(cellOf({ ...atDefaults, [rowAxis.axis]: v }, s).parts));
-    const head = `<tr><th scope="col" class="mono">${esc(rowAxis.axis)}</th>${states.map((s) => `<th scope="col" class="mono">${s ? esc(s) : t("component.rest")}</th>`).join("")}</tr>`;
+    const cellOf = (picks, state, ground = grounds[0]) => c.cells.find((x) => !x.condition && x.state === state && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
+    const atDefaults = Object.fromEntries(rest.map((ax) => [ax.axis, ax.default]));
+    const tableSets = [atDefaults, ...rest.flatMap((ax) => Object.keys(ax.values).filter((v) => v !== ax.default).map((v) => ({ ...atDefaults, [ax.axis]: v })))];
+    const cellAt = (tp, v, col, ground) => cellOf({ ...tp, ...rowPick(v), ...col.picks }, col.state, ground);
+    const differs = (v, ground) => columns.some((col) => JSON.stringify(cellAt(atDefaults, v, col, ground)?.parts) !== JSON.stringify(cellAt(atDefaults, v, col)?.parts));
+    const head = `<tr><th scope="col" class="mono">${esc(rowAxis?.axis ?? "")}${colAxis ? ` / ${esc(colAxis.axis)}` : ""}</th>${columns.map((col) => `<th scope="col" class="mono">${esc(col.label)}</th>`).join("")}</tr>`;
+    const row = (tp, v, ground) => `<tr><th scope="row" class="mono">${esc(v)}</th>${columns.map((col) => { const cell = cellAt(tp, v, col, ground); return `<td>${cell ? drawCell(c, cell) : ""}</td>`; }).join("")}</tr>`;
     const onGrounds = grounds
       .slice(1)
       .map((g) => {
-        const rows = Object.keys(rowAxis.values).filter((v) => differs(v, g));
+        const rows = rowValues.filter((v) => differs(v, g));
         if (!rows.length) return "";
-        const caption = t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") });
-        const body = rows.map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...atDefaults, [rowAxis.axis]: v }, s, g))}</td>`).join("")}</tr>`).join("");
-        return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(g))}"><caption class="mono">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+        const caption = t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") || "\u2014" });
+        return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(g))}"><caption class="mono">${caption}</caption><thead>${head}</thead><tbody>${rows.map((v) => row(atDefaults, v, g)).join("")}</tbody></table></div>`;
       })
       .join("");
+    const examples = (c.examples ?? []).length
+      ? `<div class="cmp-examples" role="group" aria-label="${t("component.examples")}">${c.examples.map((ex) => `<figure class="cmp-example" style="background:${esc(cssColor(ex.ground))}">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text })}<figcaption>${esc(ex.example)}</figcaption></figure>`).join("")}</div>`
+      : "";
     const tables = contexts
       .map((cb) => {
         const inner = tableSets
           .map((tp) => {
             const caption = Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ");
-            const rows = Object.keys(rowAxis.values)
-              .map((v) => `<tr><th scope="row" class="mono">${esc(v)}</th>${states.map((s) => `<td>${drawCell(c, cellOf({ ...tp, [rowAxis.axis]: v }, s))}</td>`).join("")}</tr>`)
-              .join("");
-            return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(grounds[0]))}">${caption ? `<caption class="mono">${caption}</caption>` : ""}<thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+            return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(grounds[0]))}">${caption ? `<caption class="mono">${caption}</caption>` : ""}<thead>${head}</thead><tbody>${rowValues.map((v) => row(tp, v)).join("")}</tbody></table></div>`;
           })
           .join("");
         const label = varying.map((m) => cb[m]).join(" ");
-        return `<div class="cmp-context scope c-${key(cb)}">${label ? `<h4 class="mono">${esc(label)}</h4>` : ""}${inner}${onGrounds}</div>`;
+        return `<div class="cmp-context scope c-${key(cb)}">${label ? `<h4 class="mono">${esc(label)}</h4>` : ""}${inner}${onGrounds}${examples}</div>`;
       })
       .join("");
     return tables;
@@ -1077,20 +1250,29 @@ footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:v
 .cmp-words ul{display:grid;gap:4px}
 .cmp-status{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
 .cmp-status--data{color:var(--color-text,CanvasText);font-weight:600}
-.cmp-drawn{grid-column:1/-1;display:grid;gap:12px;min-inline-size:0}
+.cmp-drawn{grid-column:1/-1;display:grid;gap:12px;min-inline-size:0;contain:inline-size}
 @media (min-width:40rem){.cmp-groups{grid-template-columns:max-content minmax(0,1fr)}}
-.cmp-context{display:grid;gap:8px;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;min-inline-size:0}
+.cmp-context{display:grid;gap:8px;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
 .cmp-matrix{background:var(--color-bg,Canvas);inline-size:auto}
 .cmp-matrix caption{text-align:start;padding:8px;color:var(--color-text-muted,GrayText)}
 .cmp-matrix td{position:relative;padding:12px;vertical-align:middle;border-block-end:1px solid var(--color-border,GrayText)}
 .cmp-matrix th[scope=row]{vertical-align:middle;background:var(--color-surface-2,ButtonFace)}
 .cmp-icon{flex:none;display:block}
+.cmp-line{flex:none}
+.cmp-examples{display:flex;flex-wrap:wrap;gap:12px}
+.cmp-example{flex:1 1 auto;display:grid;gap:8px;align-content:start;justify-items:start;padding:12px;border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);min-inline-size:0;max-inline-size:100%;grid-template-columns:minmax(0,1fr)}
+.cmp-example figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
+.fx-pulse{animation:fx-pulse var(--fx-duration,2.4s) ease-out infinite}
+@keyframes fx-pulse{from{box-shadow:0 0 0 0 var(--fx-color)}to{box-shadow:0 0 0 var(--fx-spread,6px) transparent}}
+.fx-spin{animation:fx-spin 1s linear infinite}
+@keyframes fx-spin{to{transform:rotate(1turn)}}
+.fx-glow{box-shadow:0 0 0 1px color-mix(in srgb,var(--fx-color) 50%,transparent),0 0 2px 1px color-mix(in srgb,var(--fx-color) 30%,transparent)}
 .cmp-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fx-wave{border-color:transparent!important;background:linear-gradient(var(--fx-fill),var(--fx-fill)) padding-box,linear-gradient(90deg,var(--color-border-strong) 30%,var(--color-accent) 50%,var(--color-border-strong) 70%) 0 0/300% 100% border-box!important;animation:fx-wave 2s linear infinite}
 .fx-wave-text{color:transparent!important;background:linear-gradient(90deg,var(--color-text-muted) 30%,var(--color-text) 50%,var(--color-text-muted) 70%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;text-decoration-color:var(--fx-line,currentColor);animation:fx-wave-text 2s linear infinite}
 @keyframes fx-wave{from{background-position:0 0,100% 0}to{background-position:0 0,0 0}}
 @keyframes fx-wave-text{from{background-position:100% 0}to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}.fx-wave,.fx-wave-text{animation:none}}
+@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}.fx-wave,.fx-wave-text,.fx-pulse,.fx-spin{animation:none}}
 ${examples.css ?? ""}
 `;
 

@@ -1,0 +1,298 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "text-control",
+  "description": "Where text is entered or chosen: a single line, several lines, or a select. Its outline is always clearly visible; a placeholder never replaces a label.",
+  "semantics": {
+    "action": {
+      "role": "textbox"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "messages": {
+    "text-control.reveal": "Show"
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The control's box: its outline, its fill and its hit area, which is its box."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "container",
+      "description": "What was entered or chosen, or the placeholder in its place."
+    },
+    {
+      "part": "reveal",
+      "type": "component",
+      "component": "button",
+      "in": "container",
+      "optional": true,
+      "picks": {
+        "variant": "icon",
+        "size": "sm"
+      },
+      "content": "message:text-control.reveal",
+      "description": "Shows a sensitive value."
+    },
+    {
+      "part": "chevron",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "A select's own chevron, 8 wide, 8 from the inline-end edge and 8 from the value."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "{size-control-h}",
+      "gap": 8,
+      "padding-block": 0,
+      "padding-inline": 8,
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "opacity": 1,
+      "cursor": "text",
+      "transition": "{duration-fast}"
+    },
+    "value": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "scroll"
+    },
+    "chevron": {
+      "size": 8,
+      "glyph": "chevron-down",
+      "color": "{color-text-muted}",
+      "mirror": false
+    }
+  },
+  "axes": [
+    {
+      "axis": "kind",
+      "default": "single",
+      "values": {
+        "single": {
+          "description": "One line."
+        },
+        "multi": {
+          "description": "Several lines: it grows with its text.",
+          "look": {
+            "container": {
+              "height": "hug",
+              "min-height": "{size-control-h}",
+              "align": "start",
+              "padding-block": 6
+            },
+            "value": {
+              "flow": "paragraph",
+              "wrap": true,
+              "overflow": "grow"
+            }
+          }
+        },
+        "select": {
+          "description": "A choice from a list: its own chevron; the value truncates before it. It keeps the platform's list on touch.",
+          "requires": [
+            "chevron"
+          ],
+          "semantics": {
+            "action": {
+              "role": "combobox",
+              "keys": {
+                "Enter": "activate",
+                "Space": "activate",
+                "ArrowDown": "next",
+                "ArrowUp": "previous"
+              }
+            }
+          },
+          "look": {
+            "container": {
+              "cursor": "pointer"
+            },
+            "value": {
+              "overflow": "truncate"
+            }
+          },
+          "states": {
+            "hover": {
+              "chevron": {
+                "color": "{color-text}"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "content",
+      "default": "text",
+      "values": {
+        "text": {
+          "description": "Words."
+        },
+        "technical": {
+          "description": "Paths, keys and numbers, set in mono.",
+          "look": {
+            "value": {
+              "font": "{font-mono}",
+              "direction": "ltr"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "filled",
+      "default": "value",
+      "values": {
+        "value": {
+          "description": "Holding a value."
+        },
+        "placeholder": {
+          "description": "Empty: the placeholder, in color-text-muted.",
+          "look": {
+            "value": {
+              "color": "{color-text-muted}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "sensitive",
+      "default": "no",
+      "values": {
+        "no": {
+          "description": "A value anyone may see."
+        },
+        "yes": {
+          "description": "A secret, hidden until revealed: it has a reveal button.",
+          "requires": [
+            "reveal"
+          ]
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over"
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "container": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "invalid",
+      "trigger": "declared",
+      "exposes": "aria-invalid",
+      "look": {
+        "container": {
+          "border-color": "{color-danger}"
+        }
+      }
+    },
+    {
+      "state": "disabled",
+      "trigger": "declared",
+      "exposes": "aria-disabled",
+      "blocks": [
+        "activate"
+      ],
+      "suppresses": [
+        "hover"
+      ],
+      "contrast": "exempt",
+      "look": {
+        "container": {
+          "opacity": "{opacity-disabled}",
+          "cursor": "not-allowed"
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "touch",
+      "when": {
+        "pointer": "coarse"
+      },
+      "look": {
+        "container": {
+          "height": "{size-target-min}"
+        },
+        "value": {
+          "size": "{size-type-prose}"
+        }
+      }
+    },
+    {
+      "condition": "forced",
+      "when": {
+        "forced-colors": true
+      },
+      "look": {
+        "chevron": {
+          "visible": false
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "A path",
+      "picks": {
+        "content": "technical"
+      },
+      "text": {
+        "value": "systems/self/tokens.json"
+      }
+    },
+    {
+      "example": "A select",
+      "picks": {
+        "kind": "select"
+      },
+      "text": {
+        "value": "Compact"
+      }
+    },
+    {
+      "example": "A secret",
+      "picks": {
+        "sensitive": "yes"
+      },
+      "text": {
+        "value": "••••••••"
+      }
+    }
+  ]
+}

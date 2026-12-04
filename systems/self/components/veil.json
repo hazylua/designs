@@ -1,0 +1,197 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "veil",
+  "description": "Covers a region whose content is about to change or cannot be trusted, so the change happens out of sight and nothing around it moves. A layer exactly the region's size, with no blur, appearing at once; what is under it stays faintly visible and cannot be reached. It carries a word for what is happening, waving, or a Notice, at the block-start of the region and in view while it scrolls. Only the affected region is covered. It goes when the change is done, and the new content is simply there.",
+  "semantics": {
+    "display": {
+      "role": "status",
+      "live": "polite",
+      "blocks": true
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The region."
+    },
+    {
+      "part": "content",
+      "type": "text",
+      "in": "container",
+      "description": "Stands for the region's own content."
+    },
+    {
+      "part": "layer",
+      "type": "box",
+      "in": "container",
+      "description": "The veil, exactly the region's size."
+    },
+    {
+      "part": "label",
+      "type": "box",
+      "in": "layer",
+      "optional": true,
+      "description": "The word's label."
+    },
+    {
+      "part": "word",
+      "type": "text",
+      "in": "label",
+      "description": "What is happening, in a word or two."
+    },
+    {
+      "part": "carrier",
+      "type": "box",
+      "in": "layer",
+      "optional": true,
+      "description": "Lifts a Notice off the veil."
+    },
+    {
+      "part": "notice",
+      "type": "component",
+      "component": "notice",
+      "in": "carrier",
+      "description": "What is happening, when it needs a sentence."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "layer": {
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0,
+      "direction": "column",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "padding-block": 12,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": {
+        "alpha": [
+          "{color-bg}",
+          0.6
+        ]
+      },
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "label": {
+      "position": "sticky",
+      "inset-block-start": 0,
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "hug",
+      "max-width": "fill",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": "{size-radius-card}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}"
+    },
+    "word": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "effect": "wave"
+    },
+    "carrier": {
+      "position": "sticky",
+      "inset-block-start": 0,
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "max-width": 520,
+      "height": "hug",
+      "radius": "{size-radius-card}",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "shadow": "{shadow-pop}"
+    }
+  },
+  "axes": [
+    {
+      "axis": "carrier",
+      "default": "word",
+      "values": {
+        "word": {
+          "description": "A word on a label, waving.",
+          "requires": [
+            "label"
+          ]
+        },
+        "notice": {
+          "description": "A Notice, opaque, lifted with shadow-pop.",
+          "requires": [
+            "carrier"
+          ]
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Refreshing",
+      "text": {
+        "content": "Requests per second for each service over the last hour. The gateway answered 1,284 a second at its peak, the cache 912, and the search index 211. Each value is the mean of one minute, sampled every ten seconds; a gap means no sample arrived. The next refresh replaces every value at once.",
+        "word": "Refreshing"
+      }
+    },
+    {
+      "example": "With a Notice",
+      "picks": {
+        "carrier": "notice"
+      },
+      "text": {
+        "content": "Requests per second for each service over the last hour. The gateway answered 1,284 a second at its peak, the cache 912, and the search index 211. Each value is the mean of one minute, sampled every ten seconds; a gap means no sample arrived. The next refresh replaces every value at once.",
+        "notice": "These values are an hour old."
+      }
+    }
+  ]
+}

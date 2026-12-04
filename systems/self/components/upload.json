@@ -1,0 +1,48 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "upload",
+  "description": "The platform's file chooser filling a dotted box. Solid color-accent under the pointer and in focus; solid color-success with a 12% tint once loaded, with the file's name and size in mono. Dropping a file works at the baseline.",
+  "semantics": { "action": { "role": "button", "keys": { "Enter": "activate", "Space": "activate" } } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "inputs": {
+    "file": { "type": "text", "description": "The loaded file's name." },
+    "size": { "type": "text", "description": "Its size, formatted in the locale." }
+  },
+  "messages": {
+    "upload.choose": "Choose a file",
+    "upload.none": "No file chosen, or drop one here"
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The dotted box." },
+    { "part": "chooser", "type": "box", "in": "container", "description": "The chooser's button and its words." },
+    { "part": "choose", "type": "component", "component": "button", "in": "chooser", "content": "message:upload.choose", "description": "The platform's choose button, in the secondary look." },
+    { "part": "hint", "type": "text", "in": "chooser", "description": "What is chosen, or that nothing is." },
+    { "part": "status", "type": "box", "in": "container", "optional": true, "description": "The loaded file." },
+    { "part": "file", "type": "text", "in": "status", "description": "The file's name." },
+    { "part": "size", "type": "text", "in": "status", "description": "The file's size." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text}", "border-width": 1, "border-style": "dotted", "border-color": "{color-border-strong}", "cursor": "pointer", "transition": "{duration-fast}" },
+    "chooser": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block": 12, "padding-inline": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "wrap": true },
+    "hint": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow", "content": "message:upload.none" },
+    "status": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block-end": 12, "padding-inline": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "wrap": true },
+    "file": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate", "direction": "ltr", "content": "{file}" },
+    "size": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr", "content": "{size}" }
+  },
+  "axes": [
+    {
+      "axis": "loaded",
+      "default": "no",
+      "values": {
+        "no": { "description": "Nothing chosen yet." },
+        "yes": { "description": "A file is chosen: solid color-success with its 12% tint.", "requires": ["status"], "look": { "container": { "border-style": "solid", "border-color": "{color-success}", "fill": { "mix": ["ground", "{color-success}", 0.12] } } } }
+      }
+    }
+  ],
+  "states": [
+    { "state": "hover", "trigger": "pointer-over", "look": { "container": { "border-style": "solid", "border-color": "{color-accent}" } } },
+    { "state": "focus", "trigger": "focus-visible", "look": { "container": { "border-style": "solid", "border-color": "{color-accent}" } } }
+  ],
+  "examples": [{ "example": "Loaded", "picks": { "loaded": "yes" }, "inputs": { "file": "tokens.json", "size": "4.2 KB" } }]
+}

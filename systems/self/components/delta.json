@@ -1,0 +1,62 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "delta",
+  "description": "A change: a 10px triangle, a sign and a mono value, on one center. Its direction is carried by the triangle, the sign and a hidden word; its tone says good or bad.",
+  "semantics": { "display": { "role": "none" } },
+  "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+  "inputs": {
+    "value": { "type": "text", "description": "The size of the change, formatted in the locale, without a sign." },
+    "good": { "type": "enum", "values": ["up", "down", "neither"], "default": "up", "description": "Which way is good." }
+  },
+  "messages": {
+    "delta.up": "up",
+    "delta.down": "down",
+    "delta.flat": "unchanged"
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "Triangle, sign and value on one center." },
+    { "part": "mark", "type": "icon", "in": "container", "description": "The triangle; a vertical arrow, so it does not mirror. Flat keeps its place empty." },
+    { "part": "value", "type": "text", "in": "container", "description": "The sign and the value." },
+    { "part": "word", "type": "text", "in": "container", "description": "The direction in words, read and not shown." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "gap": 6, "radius": 0, "fill": "transparent", "foreground": "var:tone", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "mark": { "size": 10, "color": "current", "mirror": false },
+    "value": { "font": "{font-mono}", "size": "inherit", "weight": 600, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr" },
+    "word": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "visible": false }
+  },
+  "axes": [
+    {
+      "axis": "direction",
+      "default": "up",
+      "values": {
+        "up": { "description": "Rose.", "look": { "mark": { "glyph": "triangle-up" }, "value": { "content": "+{value}" }, "word": { "content": "message:delta.up" } } },
+        "down": { "description": "Fell.", "look": { "mark": { "glyph": "triangle-down" }, "value": { "content": "−{value}" }, "word": { "content": "message:delta.down" } } },
+        "flat": { "description": "Did not change: no triangle, its place kept.", "look": { "mark": { "glyph": "triangle-up", "visible": false }, "value": { "content": "{value}" }, "word": { "content": "message:delta.flat" } } }
+      }
+    },
+    {
+      "axis": "outcome",
+      "default": "good",
+      "values": {
+        "good": { "description": "Moved the good way.", "vars": { "tone": "{color-success}" } },
+        "bad": { "description": "Moved the bad way.", "vars": { "tone": "{color-danger}" } },
+        "neutral": { "description": "Flat, or neither way is good.", "vars": { "tone": "{color-text-muted}" } }
+      }
+    }
+  ],
+  "derive": [
+    { "axis": "outcome", "value": "neutral", "when": { "direction": "flat" } },
+    { "axis": "outcome", "value": "neutral", "when": { "good": "neither" } },
+    { "axis": "outcome", "value": "good", "when": { "direction": "up", "good": "up" } },
+    { "axis": "outcome", "value": "good", "when": { "direction": "down", "good": "down" } },
+    { "axis": "outcome", "value": "bad", "when": { "direction": "up", "good": "down" } },
+    { "axis": "outcome", "value": "bad", "when": { "direction": "down", "good": "up" } }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "Up, and up is good", "picks": { "direction": "up" }, "inputs": { "value": "4.2%", "good": "up" } },
+    { "example": "Up, where down is good", "picks": { "direction": "up" }, "inputs": { "value": "12 ms", "good": "down" } },
+    { "example": "Flat", "picks": { "direction": "flat" }, "inputs": { "value": "0" } }
+  ]
+}

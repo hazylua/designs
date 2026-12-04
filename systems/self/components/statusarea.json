@@ -1,0 +1,310 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "statusarea",
+  "description": "A small notice board with its own address, usually empty, holding at most one message. A later message erases an earlier one: no queue, no history, no timer.",
+  "semantics": {
+    "display": {
+      "role": "status",
+      "live": "polite",
+      "focusable": true
+    }
+  },
+  "name-from": "text",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "time": {
+      "type": "text",
+      "description": "When the message arrived, formatted as a technical time."
+    }
+  },
+  "messages": {
+    "statusarea.close": "Close"
+  },
+  "anatomy": [
+    {
+      "part": "area",
+      "type": "box",
+      "description": "The place: a hairline frame with the lighter hatch, visibly reserved, the same whether or not a message has been there. It never changes size."
+    },
+    {
+      "part": "message",
+      "type": "box",
+      "in": "area",
+      "description": "One piece, opaque over the hatch, the full size of the place. A longer message scrolls inside it."
+    },
+    {
+      "part": "text",
+      "type": "text",
+      "in": "message",
+      "description": "The message, starting with a keyword at 600 in its tone."
+    },
+    {
+      "part": "time",
+      "type": "text",
+      "in": "message",
+      "description": "When it arrived."
+    },
+    {
+      "part": "close",
+      "type": "component",
+      "component": "button",
+      "in": "message",
+      "picks": {
+        "variant": "icon"
+      },
+      "description": "Its close button, on the edge. Its space is kept whether or not it shows."
+    }
+  ],
+  "base": {
+    "area": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": {
+        "lines": 1
+      },
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "pattern": {
+        "kind": "hatch",
+        "color": {
+          "alpha": [
+            "{color-text}",
+            0.05
+          ]
+        },
+        "gap": 8
+      }
+    },
+    "message": {
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0,
+      "direction": "row",
+      "align": "start",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "gap": 8,
+      "padding-block": 6,
+      "padding-inline": 12,
+      "radius": "{size-radius-ctl}",
+      "fill": {
+        "mix": [
+          "{color-surface}",
+          "var:tone",
+          0.12
+        ]
+      },
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-inline-start-width": "{size-rail}",
+      "border-inline-start-color": "var:rail",
+      "scroll": "block",
+      "enter": "wipe"
+    },
+    "text": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "scroll"
+    },
+    "time": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "direction": "ltr",
+      "content": "{time}"
+    },
+    "close": {
+      "content": "message:statusarea.close"
+    }
+  },
+  "axes": [
+    {
+      "axis": "content",
+      "default": "empty",
+      "values": {
+        "empty": {
+          "description": "No message: the hatch inside the hairline, and no text.",
+          "look": {
+            "message": {
+              "visible": false
+            }
+          }
+        },
+        "message": {
+          "description": "One message over the place."
+        }
+      }
+    },
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": {
+          "description": "No state.",
+          "vars": {
+            "tone": "{color-text}",
+            "rail": "{color-border-strong}"
+          },
+          "look": {
+            "message": {
+              "fill": "{color-surface-2}"
+            }
+          }
+        },
+        "accent": {
+          "description": "In progress, or emphasis.",
+          "vars": {
+            "tone": "{color-accent}",
+            "rail": "{color-accent}"
+          }
+        },
+        "success": {
+          "description": "Good.",
+          "vars": {
+            "tone": "{color-success}",
+            "rail": "{color-success}"
+          }
+        },
+        "warning": {
+          "description": "Needs attention.",
+          "vars": {
+            "tone": "{color-warning}",
+            "rail": "{color-warning}"
+          }
+        },
+        "danger": {
+          "description": "Bad.",
+          "vars": {
+            "tone": "{color-danger}",
+            "rail": "{color-danger}"
+          }
+        }
+      }
+    },
+    {
+      "axis": "arrival",
+      "default": "wipe",
+      "values": {
+        "wipe": {
+          "description": "The whole message sweeps over the old one from the reading start; it mirrors by direction."
+        },
+        "roll": {
+          "description": "The old message leaves upward as the new one comes in from below.",
+          "look": {
+            "message": {
+              "enter": "roll"
+            }
+          }
+        },
+        "fade": {
+          "description": "The entrance: fading in over 6px from above.",
+          "look": {
+            "message": {
+              "enter": "fade"
+            }
+          }
+        },
+        "words": {
+          "description": "Words appear in reading order, whole, so joined scripts keep their shapes.",
+          "look": {
+            "message": {
+              "enter": "words"
+            }
+          }
+        },
+        "cut": {
+          "description": "At once.",
+          "look": {
+            "message": {
+              "enter": "cut"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "closable",
+      "default": "yes",
+      "values": {
+        "yes": {
+          "description": "Its close button shows."
+        },
+        "no": {
+          "description": "No close button; its space is kept.",
+          "look": {
+            "close": {
+              "visible": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "narrow",
+      "when": {
+        "container-below": 512
+      },
+      "look": {
+        "area": {
+          "height": {
+            "lines": 2
+          }
+        }
+      }
+    },
+    {
+      "condition": "still",
+      "when": {
+        "reduced-motion": true
+      },
+      "look": {
+        "message": {
+          "enter": "cut"
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Empty"
+    },
+    {
+      "example": "A message",
+      "picks": {
+        "content": "message",
+        "tone": "success"
+      },
+      "inputs": {
+        "time": "14:02:09"
+      },
+      "text": {
+        "text": "Saved. Three values were written to the token files."
+      }
+    }
+  ]
+}

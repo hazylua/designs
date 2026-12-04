@@ -1,0 +1,30 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "switch",
+  "description": "On or off, told by the knob's place and the fill. It always has a name.",
+  "semantics": { "action": { "role": "switch", "keys": { "Space": "toggle", "Enter": "toggle" } } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The switch, 28 by 16." },
+    { "part": "knob", "type": "box", "in": "container", "description": "The square knob, 10 across, 2 from the edge." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": 28, "height": 16, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "current", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "opacity": 1, "cursor": "pointer", "transition": "{duration-fast}", "hit-min": "{size-target-min}" },
+    "knob": { "position": "overlay", "inset-block-start": 2, "inset-block-end": 2, "inset-inline-start": 2, "direction": "row", "align": "center", "justify": "center", "width": 10, "height": "fill", "radius": 2, "fill": "{color-text-muted}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "transition": "{duration-fast}" }
+  },
+  "axes": [
+    {
+      "axis": "on",
+      "default": "off",
+      "values": {
+        "off": { "description": "Off: color-surface-2, the knob muted at the start." },
+        "on": { "description": "On: color-accent, the knob color-accent-contrast at the end.", "look": { "container": { "fill": "{color-accent}", "border-color": "{color-accent}" }, "knob": { "fill": "{color-accent-contrast}", "inset-inline-start": 14 } } }
+      }
+    }
+  ],
+  "states": [
+    { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } },
+    { "state": "disabled", "trigger": "declared", "exposes": "aria-disabled", "blocks": ["toggle"], "contrast": "exempt", "look": { "container": { "opacity": "{opacity-disabled}", "cursor": "not-allowed" } } }
+  ]
+}

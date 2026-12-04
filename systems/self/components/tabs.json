@@ -1,0 +1,25 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "tabs",
+  "description": "The views of a tool, in the header's second row: a row of Tabs, one current, that scrolls inside itself rather than wrapping. Its padding keeps a focused tab's ring inside the scroll.",
+  "semantics": { "destination": { "role": "navigation" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "inputs": {
+    "views": { "type": "list", "description": "The other views' names." }
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The row." },
+    { "part": "current", "type": "component", "component": "tab", "in": "container", "description": "The current view." },
+    { "part": "view", "type": "component", "component": "tab", "in": "container", "repeat": "views", "description": "Another view." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "padding-block": 4, "padding-inline": 4, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "scroll": "inline" },
+    "current": { "state": "current" }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    { "example": "Four views", "inputs": { "views": ["Latency", "Errors", "Settings"] }, "text": { "current": "Requests" } }
+  ]
+}

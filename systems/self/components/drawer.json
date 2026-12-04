@@ -1,0 +1,91 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "drawer",
+  "description": "A floating layer read beside the page, at its inline-end edge, over color-scrim: 400 wide, or the full width where the page is narrower. It holds a Panel at the edge frame, whose title band stays in view while it scrolls. Escape and a press outside close it, and focus returns.",
+  "semantics": {
+    "display": {
+      "role": "dialog",
+      "keys": {
+        "Escape": "close"
+      },
+      "outside": "close",
+      "blocks": true,
+      "returns-focus": true
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "page",
+      "type": "box",
+      "description": "The scrim over the page, which holds the drawer at its inline-end."
+    },
+    {
+      "part": "container",
+      "type": "box",
+      "in": "page",
+      "description": "The drawer, as tall as the page; it scrolls inside itself."
+    },
+    {
+      "part": "panel",
+      "type": "component",
+      "component": "panel",
+      "in": "container",
+      "picks": {
+        "frame": "edge"
+      },
+      "description": "What it holds, with a close button in its title band."
+    }
+  ],
+  "base": {
+    "page": {
+      "position": "page",
+      "direction": "row",
+      "align": "stretch",
+      "justify": "end",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-scrim}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": 400,
+      "max-width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-inline-start-width": 1,
+      "shadow": "{shadow-pop}",
+      "scroll": "block"
+    },
+    "panel": {
+      "show": [
+        "close"
+      ]
+    }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    {
+      "example": "Beside the page",
+      "text": {
+        "panel": "Request details"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "message",
+  "description": "One turn of a conversation. The user's sits in a bubble at the inline-end; the assistant's has no bubble and fills the column. Hierarchy comes from alignment and background, not avatars or colors. Each takes its direction from its content, and emphasis inside it is 600. Pieces attached to it sit 12 apart.",
+  "semantics": { "display": { "role": "group" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The turn's row, across the column." },
+    { "part": "bubble", "type": "box", "in": "container", "description": "The bubble, or for the assistant the column itself." },
+    { "part": "text", "type": "text", "in": "bubble", "description": "What was said." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "start", "justify": "end", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "bubble": { "direction": "column", "align": "stretch", "justify": "start", "width": "hug", "max-width": { "fraction": 0.8 }, "height": "hug", "gap": 12, "padding-block": 8, "padding-inline": 12, "radius": "{size-radius-bubble}", "fill": "{color-surface-2}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "text": { "font": "{font-sans}", "size": "{size-type-prose}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow", "direction": "auto" }
+  },
+  "axes": [
+    {
+      "axis": "from",
+      "default": "user",
+      "values": {
+        "user": { "description": "A bubble at the inline-end, at most 80% of the column." },
+        "assistant": { "description": "No bubble: it fills the column.", "look": { "container": { "justify": "start" }, "bubble": { "width": "fill", "max-width": "fill", "padding-block": 0, "padding-inline": 0, "radius": 0, "fill": "transparent" } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "From the user", "text": { "text": "How many requests did the gateway answer at its peak?" } },
+    { "example": "From the assistant", "picks": { "from": "assistant" }, "text": { "text": "1,284 a second, at 14:02. The cache answered 912 a second at the same minute, so most requests never reached the services behind it." } }
+  ]
+}

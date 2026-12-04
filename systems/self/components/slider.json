@@ -1,0 +1,262 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "slider",
+  "description": "A value along a range: an outlined track, a square thumb and the exact value beside it in mono. Its ring shows whatever lies beneath, the track cut away behind it.",
+  "semantics": {
+    "action": {
+      "role": "slider",
+      "keys": {
+        "ArrowRight": "increment",
+        "ArrowUp": "increment",
+        "ArrowLeft": "decrement",
+        "ArrowDown": "decrement",
+        "Home": "first",
+        "End": "last",
+        "PageUp": "increment",
+        "PageDown": "decrement"
+      }
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "value": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "description": "Where the value sits in its range, from 0 to 1."
+    },
+    "recommended": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "description": "Where the recommended value sits, when there is one."
+    },
+    "shown": {
+      "type": "text",
+      "description": "The exact value, formatted in the locale."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The slider and its value, on one center."
+    },
+    {
+      "part": "control",
+      "type": "box",
+      "in": "container",
+      "description": "The control: as tall as a control, its track centered in it."
+    },
+    {
+      "part": "track",
+      "type": "box",
+      "in": "control",
+      "description": "The track, outlined, on color-surface-2."
+    },
+    {
+      "part": "tick",
+      "type": "box",
+      "in": "control",
+      "optional": true,
+      "description": "A 2px tick at the recommended value."
+    },
+    {
+      "part": "thumb",
+      "type": "box",
+      "in": "control",
+      "description": "The square thumb at the value, with a 2px ring that shows what lies beneath."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "container",
+      "description": "The exact value."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "opacity": 1
+    },
+    "control": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "{size-control-h}",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "cursor": "pointer",
+      "grow": true
+    },
+    "track": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 8,
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-surface-2}",
+      "foreground": "current",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}"
+    },
+    "tick": {
+      "position": "overlay",
+      "inset-inline-start": {
+        "along": "recommended"
+      },
+      "inset-block-start": 6,
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 2,
+      "height": 16,
+      "radius": 0,
+      "fill": "{color-text-muted}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "thumb": {
+      "position": "overlay",
+      "inset-inline-start": {
+        "along": "value"
+      },
+      "inset-block-start": 6,
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 16,
+      "height": 16,
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-accent}",
+      "foreground": "current",
+      "border-width": 2,
+      "border-style": "solid",
+      "border-color": "{color-surface}",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}"
+    },
+    "value": {
+      "font": "{font-mono}",
+      "size": "inherit",
+      "weight": "inherit",
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr",
+      "reserve": "longest",
+      "content": "{shown}"
+    }
+  },
+  "axes": [
+    {
+      "axis": "enhanced",
+      "default": "no",
+      "values": {
+        "no": {
+          "description": "At the baseline, where the thumb's place is not known to the page: the ring is color-surface."
+        },
+        "yes": {
+          "description": "Enhanced: the ring is transparent and the track is cut away behind the thumb, so what lies beneath shows.",
+          "look": {
+            "thumb": {
+              "border-color": "transparent"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "thumb": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "disabled",
+      "trigger": "declared",
+      "exposes": "aria-disabled",
+      "blocks": [
+        "increment",
+        "decrement",
+        "first",
+        "last"
+      ],
+      "contrast": "exempt",
+      "look": {
+        "container": {
+          "opacity": "{opacity-disabled}"
+        },
+        "control": {
+          "cursor": "not-allowed"
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "touch",
+      "when": {
+        "pointer": "coarse"
+      },
+      "look": {
+        "control": {
+          "height": "{size-target-min}"
+        },
+        "thumb": {
+          "width": 24,
+          "height": 24,
+          "inset-block-start": 8
+        },
+        "tick": {
+          "inset-block-start": 12
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "With a recommended value",
+      "show": [
+        "tick"
+      ],
+      "inputs": {
+        "value": 0.62,
+        "recommended": 0.4,
+        "shown": "62%"
+      }
+    }
+  ]
+}

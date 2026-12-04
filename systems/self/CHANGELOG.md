@@ -10,6 +10,32 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [16.0.0] - 2026-12-04
+
+Every component is data: the 35 components STYLES.md names beside Button each have a file in `components/`, which the check validates, resolves in every choice, state, condition and ground, and measures. STYLES.md now says what each is for and states no value a file holds. Settling what the prose left open changed a few looks.
+
+### Breaking
+
+- **A Chip on `color-surface-2` sits on `color-surface`,** as on a tinted row: its tint over `color-surface`, and a neutral chip plain `color-surface`. A warning or danger tint over `color-surface-2` left its label under 4.5:1. Do: on a title band, a table header or a group row, fill chips with `color-surface` and lay their tint over it.
+- **A neutral Dot is `color-border-strong`.** Neutral has no color of its own. Do: draw neutral dots, and a neutral Spark, in `color-border-strong`.
+- **A Spark sits only on `color-bg` or `color-surface`.** On `color-surface-2` a neutral spark falls under 3:1. Do: move sparks off `color-surface-2` fills.
+- **A Counter past its limit is in the danger tone.** Do: give the counter's chip the danger tone once the count passes the limit, with the words saying by how much.
+- **A flat Delta shows no glyph, and keeps its place.** Do: hide the triangle of a flat delta, keeping its width.
+- **A failure Notice's close button sits at its block-start and inline-end.** Do: move it there.
+- **A Drawer's only edge is the hairline facing the page,** with no rounding, and it holds a Panel whose title band stays in view. Do: remove a drawer's other borders and its radius.
+- **A press outside never closes a Dialog,** which waits for its decision; Escape does. Do: close dialogs only by their actions, their close button and Escape.
+
+### Added
+
+- **35 component files:** Dot, Spark; Field, Fieldset, Text control, Slider, Switch, Upload, Segmented; Chip, Counter, Delta, Notice, StatusArea; Stat, Meter, Table, Chart, Ledger, Ledger card, Output; Panel, Dialog, Popover, Drawer, Veil, Work area; Tab, Tabs, Side item; Conversation, Message, Message meta, Running total, Composer. Floating layer is now the rule Dialog, Popover and Drawer share; Field, Tabs and Message are split into the pieces above.
+- **The schema grows to hold them:** lines, held components (their choices, state, words, shown parts and glyph), inputs and the rules that derive a choice from them, conditions (touch, a narrow container, reduced motion, forced colors), messages, examples, extents in fractions, inputs, lines and characters, insets along an input, patterns, per-side padding and borders, per-corner radius, `overlay`, `sticky`, `anchored` and `page` positions, scroll, wrap, grow and clip, text tracking, numerals, alignment, direction and content, states on one part (`on`), and semantics for closing outside, blocking what is under and returning focus.
+- **The check validates them:** every held component and its choices, inputs and derive rules, conditions, examples and messages; that a part sharing a row grows rather than fills; that layers are placed where they can be; and the contrast of every text, icon and line, compositing translucent fills.
+- **Stated where the specification was silent:** values the prose left open take those of the design-system artifact's stylesheet. Panel titles are `size-type-body`, 600, and a panel may have a close button. A Dialog keeps 16 from the page's edges. A Popover's button grows to the full hit area on a coarse pointer. Tabs keep room for a focused tab's ring inside their scroll. A Composer's empty cap stays dropped under the pointer, and sending blocks a second send.
+
+### Changed
+
+- **STYLES.md §6 says what each component is for;** its values are in the component's file. Pulse and Hatch no longer repeat component values.
+
 ## [15.0.0] - 2026-12-03
 
 Things in a column share an edge, as neighbors share a height and things on a line share a center.

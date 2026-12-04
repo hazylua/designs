@@ -2,13 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "components.schema.json",
   "title": "A component of Self",
-  "description": "One component as data: its parts, its look as values and token references, its variants and sizes, its states, its role and keys. A part's look in a given variant, size and state is resolved in this order, a later value winning: `base`; each axis's chosen value, in the order `axes` lists them; then each chosen axis value's look on the ground the component sits on; then, for each active state in the order `states` lists them, the state named by its `as` (if any), the state's own `look`, each chosen axis value's look for that state, and that value's look for that state on its ground. A state named in an active state's `suppresses` is not active. A reference `{token}` is a token of the system, resolved in the current mode and density. A number is a length in device-independent pixels, an opacity from 0 to 1, or a duration in milliseconds, as the property says. Tooling, such as the system's check, reads `x-token-type` as the type a referenced token must have and `x-required-resolved` as the properties a part must have once resolved.",
+  "description": "One component as data: its parts, its look as values and token references, its variants and sizes, its states, its role and keys. A part's look in a given variant, size, state and ground is resolved in this order, a later value winning: `base`; each axis's chosen value, in the order `axes` lists them; then each chosen axis value's look on the ground the component sits on; then the look of each active condition, in the order `conditions` lists them; then, for each active state in the order `states` lists them, the state named by its `as` (if any), the state's own `look`, each chosen axis value's look for that state, and that value's look for that state on its ground. A state named in an active state's `suppresses` is not active. Before that, each rule of `derive` that matches the chosen values and the inputs sets the value of its axis; the first matching rule for an axis wins. Last, every `var:<name>` is replaced by the value the chosen axis values give that name (a later axis winning), and `ground` by the ground's color. A reference `{token}` is a token of the system, resolved in the current mode and density. A number is a length in device-independent pixels, an opacity from 0 to 1, or a duration in milliseconds, as the property says. Tooling, such as the system's check, reads `x-token-type` as the type a referenced token must have and `x-required-resolved` as the properties a part must have once resolved.",
   "type": "object",
   "required": [
     "name",
     "description",
     "semantics",
-    "name-from",
     "grounds",
     "anatomy",
     "base",
@@ -31,11 +30,12 @@
     },
     "semantics": {
       "type": "object",
-      "description": "How assistive technology and the keyboard know it, by use: `action` when it acts, `destination` when it goes somewhere.",
+      "description": "How assistive technology and the keyboard know it, by use: `action` when it acts, `destination` when it goes somewhere, `display` when it only shows something.",
       "propertyNames": {
         "enum": [
           "action",
-          "destination"
+          "destination",
+          "display"
         ]
       },
       "additionalProperties": {
@@ -43,8 +43,15 @@
       }
     },
     "name-from": {
-      "$ref": "#/$defs/partName",
-      "description": "The text part whose message is the accessible name, even where it is not visible."
+      "anyOf": [
+        {
+          "$ref": "#/$defs/partName"
+        },
+        {
+          "const": "context"
+        }
+      ],
+      "description": "The text part whose message is the accessible name, even where it is not visible; or `context`, where the name comes from around it, as a control's from its Field's label. Absent only where every use's role is `none`."
     },
     "grounds": {
       "type": "array",
@@ -79,6 +86,47 @@
         "$ref": "#/$defs/state"
       },
       "description": "States, in the order they apply. Later states win over earlier ones."
+    },
+    "inputs": {
+      "type": "object",
+      "description": "What the caller supplies besides the parts' messages: values a look or a rule depends on, such as a meter's value or a counter's limit.",
+      "propertyNames": {
+        "$ref": "#/$defs/inputName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "derive": {
+      "type": "array",
+      "description": "Rules that set an axis's value from other axes' values and inputs. The first rule for an axis whose `when` holds sets it; a caller does not set a derived axis.",
+      "items": {
+        "$ref": "#/$defs/deriveRule"
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "description": "Looks that apply while something about the place holds: a coarse pointer, a narrow container, a density. Applied after the axes and before the states.",
+      "items": {
+        "$ref": "#/$defs/condition"
+      }
+    },
+    "examples": {
+      "type": "array",
+      "description": "Inputs and choices a page draws the component with. Documentation, not behavior: a renderer shows them; nothing else reads them.",
+      "items": {
+        "$ref": "#/$defs/example"
+      }
+    },
+    "messages": {
+      "type": "object",
+      "description": "The component's own text in the source language, by identifier, with named placeholders for its inputs: what a content `message:<id>` shows. Other languages are translations of it, kept where the app keeps its catalog.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*(.[a-z0-9-]+)+$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
     }
   },
   "$defs": {
@@ -94,19 +142,22 @@
       "enum": [
         "activate",
         "close",
+        "dismiss",
         "next",
         "previous",
         "first",
         "last",
         "increment",
-        "decrement"
+        "decrement",
+        "select",
+        "toggle",
+        "copy"
       ]
     },
     "semantic": {
       "type": "object",
       "required": [
-        "role",
-        "keys"
+        "role"
       ],
       "additionalProperties": false,
       "properties": {
@@ -117,24 +168,43 @@
             "checkbox",
             "switch",
             "radio",
+            "radiogroup",
             "tab",
+            "tablist",
+            "tabpanel",
             "textbox",
             "combobox",
+            "listbox",
             "slider",
             "menuitem",
             "option",
             "dialog",
+            "alertdialog",
+            "tooltip",
             "status",
             "alert",
+            "log",
             "progressbar",
             "meter",
-            "img"
+            "img",
+            "figure",
+            "group",
+            "region",
+            "list",
+            "listitem",
+            "table",
+            "row",
+            "cell",
+            "columnheader",
+            "rowheader",
+            "navigation",
+            "none"
           ],
           "description": "A WAI-ARIA role. Each platform maps it to its own accessibility interface."
         },
         "keys": {
           "type": "object",
-          "description": "Key to action, with keys named as the WAI-ARIA Authoring Practices name them.",
+          "description": "Key to action, with keys named as the WAI-ARIA Authoring Practices name them. Absent where it takes no keys of its own.",
           "propertyNames": {
             "enum": [
               "Enter",
@@ -154,6 +224,30 @@
           "additionalProperties": {
             "$ref": "#/$defs/action"
           }
+        },
+        "live": {
+          "enum": [
+            "off",
+            "polite",
+            "assertive"
+          ],
+          "description": "How a change is announced. `off` unless said."
+        },
+        "focusable": {
+          "type": "boolean",
+          "description": "Takes focus though it is not a control, such as a region that scrolls inside itself."
+        },
+        "outside": {
+          "$ref": "#/$defs/action",
+          "description": "What a press outside it does."
+        },
+        "blocks": {
+          "type": "boolean",
+          "description": "Nothing under it can be reached, by pointer, keyboard or assistive technology, while it is there."
+        },
+        "returns-focus": {
+          "type": "boolean",
+          "description": "When it closes, focus goes back to what opened it."
         }
       }
     },
@@ -173,9 +267,11 @@
           "enum": [
             "box",
             "text",
-            "icon"
+            "icon",
+            "line",
+            "component"
           ],
-          "description": "A box holds other parts; text is a message from the catalog; an icon is a drawn glyph named from the icon catalog."
+          "description": "A box holds other parts; text is a message from the catalog or a value; an icon is a drawn glyph named from the icon catalog; a line is a series of values drawn as a path; a component is another component of the system, at the choices `picks` names."
         },
         "in": {
           "$ref": "#/$defs/partName",
@@ -187,6 +283,26 @@
         },
         "description": {
           "type": "string"
+        },
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "For a component part: the component's name."
+        },
+        "picks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "For a component part: the values of its axes; the rest at their defaults."
+        },
+        "repeat": {
+          "$ref": "#/$defs/inputName",
+          "description": "A list input: the part appears once per item."
+        },
+        "content": {
+          "type": "string",
+          "description": "What a text part says, when it is not a message the caller supplies: an input's name in braces, `{count}`, or a fixed mark such as a sign."
         }
       }
     },
@@ -201,7 +317,7 @@
       }
     },
     "style": {
-      "title": "the properties of a box, a text or an icon",
+      "title": "the properties of a box, a text, an icon, a line or a component part",
       "anyOf": [
         {
           "$ref": "#/$defs/boxStyle"
@@ -211,6 +327,12 @@
         },
         {
           "$ref": "#/$defs/iconStyle"
+        },
+        {
+          "$ref": "#/$defs/lineStyle"
+        },
+        {
+          "$ref": "#/$defs/componentStyle"
         }
       ]
     },
@@ -313,6 +435,30 @@
               }
             }
           }
+        },
+        "vars": {
+          "type": "object",
+          "description": "Named colors this value sets, read as `var:<name>` in any look: a tone sets `var:tone` once instead of every look repeating it.",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/colorSource"
+          }
+        },
+        "semantics": {
+          "type": "object",
+          "description": "Overrides the component's semantics while this value is chosen: a failure is an alert where a notice is a status.",
+          "propertyNames": {
+            "enum": [
+              "action",
+              "destination",
+              "display"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/semantic"
+          }
         }
       }
     },
@@ -383,6 +529,10 @@
             "exempt"
           ],
           "description": "Whether its colors are held to the contrast minimums. Measured unless said otherwise."
+        },
+        "on": {
+          "$ref": "#/$defs/partName",
+          "description": "The part whose pointer or focus makes it active, for a state triggered by pointer or focus. The whole component unless said."
         }
       }
     },
@@ -435,7 +585,7 @@
       "x-token-type": "shadow"
     },
     "color": {
-      "title": "a color: a {color-…} token, \"transparent\", \"current\" or a mix",
+      "title": "a color: a {color-…} token, \"transparent\", \"current\", \"ground\", a var:, a mix or a translucent color",
       "anyOf": [
         {
           "$ref": "#/$defs/colorRef"
@@ -443,9 +593,13 @@
         {
           "enum": [
             "transparent",
-            "current"
+            "current",
+            "ground"
           ],
-          "description": "`current` is the foreground of the box the part sits in."
+          "description": "`current` is the foreground of the box the part sits in; `ground` the surface the component sits on."
+        },
+        {
+          "$ref": "#/$defs/varRef"
         },
         {
           "type": "object",
@@ -459,10 +613,10 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/colorRef"
+                  "$ref": "#/$defs/colorSource"
                 },
                 {
-                  "$ref": "#/$defs/colorRef"
+                  "$ref": "#/$defs/colorSource"
                 },
                 {
                   "type": "number",
@@ -472,6 +626,31 @@
               ],
               "items": false,
               "minItems": 3
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "alpha"
+          ],
+          "additionalProperties": false,
+          "description": "A color at the given opacity, over whatever is beneath.",
+          "properties": {
+            "alpha": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/colorSource"
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 2
             }
           }
         }
@@ -490,7 +669,7 @@
       ]
     },
     "extent": {
-      "title": "an extent: \"hug\", \"fill\" or a length",
+      "title": "an extent: \"hug\", \"fill\", a length, a share of the parent, an input's share, lines or characters",
       "anyOf": [
         {
           "enum": [
@@ -501,6 +680,62 @@
         },
         {
           "$ref": "#/$defs/length"
+        },
+        {
+          "type": "object",
+          "required": [
+            "fraction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fraction": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          },
+          "description": "A share of the parent's inner size."
+        },
+        {
+          "type": "object",
+          "required": [
+            "input"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "$ref": "#/$defs/inputName"
+            }
+          },
+          "description": "The share of the parent's inner size a number input from 0 to 1 gives."
+        },
+        {
+          "type": "object",
+          "required": [
+            "lines"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lines": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "As tall as this many lines of the box's paragraph text, plus its block padding."
+        },
+        {
+          "type": "object",
+          "required": [
+            "characters"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "characters": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "As wide as this many characters of the box's text, at the box's text size."
         }
       ]
     },
@@ -557,9 +792,10 @@
             "start",
             "center",
             "end",
-            "stretch"
+            "stretch",
+            "baseline"
           ],
-          "description": "On the cross axis."
+          "description": "On the cross axis. `baseline` lines text of different sizes up on one baseline."
         },
         "justify": {
           "enum": [
@@ -579,6 +815,18 @@
         "padding-inline": {
           "$ref": "#/$defs/length"
         },
+        "padding-block-start": {
+          "$ref": "#/$defs/length"
+        },
+        "padding-block-end": {
+          "$ref": "#/$defs/length"
+        },
+        "padding-inline-start": {
+          "$ref": "#/$defs/length"
+        },
+        "padding-inline-end": {
+          "$ref": "#/$defs/length"
+        },
         "width": {
           "$ref": "#/$defs/extent"
         },
@@ -591,15 +839,14 @@
         "min-height": {
           "$ref": "#/$defs/length"
         },
+        "max-width": {
+          "$ref": "#/$defs/extent"
+        },
+        "max-height": {
+          "$ref": "#/$defs/extent"
+        },
         "radius": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/length"
-            },
-            {
-              "const": "full"
-            }
-          ]
+          "$ref": "#/$defs/radius"
         },
         "fill": {
           "$ref": "#/$defs/color"
@@ -615,10 +862,36 @@
           "enum": [
             "solid",
             "dotted",
+            "dashed",
             "none"
-          ]
+          ],
+          "description": "`dotted` is the round dots STYLES.md draws; `dashed` only for a ledger's separator."
         },
         "border-color": {
+          "$ref": "#/$defs/color"
+        },
+        "border-block-start-width": {
+          "$ref": "#/$defs/length"
+        },
+        "border-block-end-width": {
+          "$ref": "#/$defs/length"
+        },
+        "border-inline-start-width": {
+          "$ref": "#/$defs/length"
+        },
+        "border-inline-end-width": {
+          "$ref": "#/$defs/length"
+        },
+        "border-block-start-color": {
+          "$ref": "#/$defs/color"
+        },
+        "border-block-end-color": {
+          "$ref": "#/$defs/color"
+        },
+        "border-inline-start-color": {
+          "$ref": "#/$defs/color"
+        },
+        "border-inline-end-color": {
           "$ref": "#/$defs/color"
         },
         "ring-width": {
@@ -655,6 +928,7 @@
           "enum": [
             "default",
             "pointer",
+            "text",
             "not-allowed"
           ]
         },
@@ -675,6 +949,117 @@
             "glow"
           ],
           "description": "One of the motions STYLES.md names, run while the state that sets it is real."
+        },
+        "effect-color": {
+          "$ref": "#/$defs/color",
+          "description": "The color a pulse or glow takes."
+        },
+        "effect-duration": {
+          "$ref": "#/$defs/duration",
+          "description": "One cycle of a looping effect."
+        },
+        "effect-spread": {
+          "$ref": "#/$defs/length",
+          "description": "How far a pulse's halo or a glow reaches."
+        },
+        "position": {
+          "enum": [
+            "flow",
+            "overlay",
+            "sticky",
+            "anchored",
+            "page"
+          ],
+          "description": "`flow` takes its place among its siblings. `overlay` lies over its parent box without taking space, placed by its insets. `sticky` takes its place, then stays in view at its block-start inset while the region around it scrolls. `anchored` lies over the page in its own layer, against the part before it (its anchor) on the block-end side, `offset` from it, taking no space; where there is no room it flips to the other side. `page` covers the whole page in its own layer, over everything, and only on the root."
+        },
+        "inset-block-start": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-block-end": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-inline-start": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-inline-end": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "pattern": {
+          "type": "object",
+          "required": [
+            "kind",
+            "color"
+          ],
+          "additionalProperties": false,
+          "description": "A pattern over the fill: `hatch` is thin diagonal lines `gap` apart, `dots` a row of round dots centered on the box's block axis, as STYLES.md's Dots draws them.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "hatch",
+                "dots"
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "gap": {
+              "$ref": "#/$defs/length"
+            },
+            "width": {
+              "$ref": "#/$defs/length"
+            }
+          }
+        },
+        "scroll": {
+          "enum": [
+            "none",
+            "inline",
+            "block"
+          ],
+          "description": "Content larger than the box scrolls inside it on this axis."
+        },
+        "wrap": {
+          "type": "boolean",
+          "description": "Children that do not fit on one line wrap to the next."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "false hides the part and keeps its place."
+        },
+        "align-self": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ]
+        },
+        "enter": {
+          "enum": [
+            "none",
+            "wipe",
+            "roll",
+            "fade",
+            "words",
+            "cut"
+          ],
+          "description": "How the part arrives when it replaces another: the arrivals STYLES.md names. Under reduced motion every arrival is a cut."
+        },
+        "text-size": {
+          "$ref": "#/$defs/typeSizeRef",
+          "description": "The type size text inside takes where it says `inherit`."
+        },
+        "clip": {
+          "type": "boolean",
+          "description": "Content that overflows is cut at the box's edge, its corners included."
+        },
+        "grow": {
+          "type": "boolean",
+          "description": "Takes the space its row or column leaves over."
+        },
+        "offset": {
+          "$ref": "#/$defs/length",
+          "description": "For an anchored part: the gap between it and its anchor."
         }
       }
     },
@@ -692,17 +1077,32 @@
       ],
       "properties": {
         "font": {
-          "$ref": "#/$defs/fontRef"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fontRef"
+            },
+            {
+              "const": "inherit"
+            }
+          ]
         },
         "size": {
-          "$ref": "#/$defs/typeSizeRef"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/typeSizeRef"
+            },
+            {
+              "const": "inherit"
+            }
+          ]
         },
         "weight": {
           "enum": [
             400,
-            600
+            600,
+            "inherit"
           ],
-          "description": "500 belongs to the wordmark alone."
+          "description": "500 belongs to the wordmark alone; `inherit` takes the surrounding text's."
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -747,6 +1147,51 @@
             "wave"
           ],
           "description": "The wave across a value, while the state that sets it is real."
+        },
+        "tracking": {
+          "type": "number",
+          "minimum": -0.1,
+          "maximum": 0.2,
+          "description": "Letter spacing, in em."
+        },
+        "numeric": {
+          "enum": [
+            "proportional",
+            "tabular"
+          ]
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "auto",
+            "ltr"
+          ],
+          "description": "`ltr` sets data, which never reorders inside right-to-left text, isolated from it."
+        },
+        "reserve": {
+          "enum": [
+            "none",
+            "longest"
+          ],
+          "description": "`longest` keeps the width of the longest message the part can show, so a change of message moves nothing."
+        },
+        "align-self": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "What the text says when the caller does not supply it as a message: an input in braces, `{count} / {limit}`, or a catalog message's identifier after `message:`."
         }
       }
     },
@@ -760,17 +1205,471 @@
       "properties": {
         "size": {
           "enum": [
+            8,
             10,
             16,
             20
           ],
-          "description": "10 beside small data, 16 in controls, 20 for a primary glyph."
+          "description": "10 beside small data, 16 in controls, 20 for a primary glyph; 8 is a select's chevron alone."
         },
         "color": {
           "$ref": "#/$defs/color"
         },
         "visible": {
           "type": "boolean"
+        },
+        "glyph": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The glyph's name in the icon catalog."
+        },
+        "mirror": {
+          "type": "boolean",
+          "description": "Mirrored in right-to-left: directional glyphs are."
+        }
+      }
+    },
+    "inputName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "type",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "number",
+            "integer",
+            "text",
+            "boolean",
+            "enum",
+            "list"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "For an enum: its values."
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "default": {},
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "deriveRule": {
+      "type": "object",
+      "required": [
+        "axis",
+        "value",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "when": {
+          "type": "object",
+          "description": "Axis or input name to the value it must have, or for a number input to a range { \"min\", \"below\" }. An empty object always holds.",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "below": {
+                    "type": "number"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "required": [
+        "condition",
+        "when",
+        "look"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "when": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "pointer": {
+              "enum": [
+                "coarse",
+                "fine"
+              ]
+            },
+            "container-below": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The component's container is narrower than this many pixels, scaled with the reader's text size."
+            },
+            "window-below": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "reduced-motion": {
+              "type": "boolean"
+            },
+            "forced-colors": {
+              "type": "boolean"
+            },
+            "direction": {
+              "enum": [
+                "ltr",
+                "rtl"
+              ]
+            }
+          }
+        },
+        "look": {
+          "$ref": "#/$defs/look"
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": [
+        "example"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "example": {
+          "type": "string",
+          "description": "What it shows, in a few words."
+        },
+        "picks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "inputs": {
+          "type": "object"
+        },
+        "state": {
+          "type": "string"
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/partName"
+          },
+          "description": "Optional parts the example shows."
+        },
+        "text": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/partName"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Sample words for text parts, and for a held component the words its name comes from, in the source language."
+        }
+      }
+    },
+    "varRef": {
+      "type": "string",
+      "pattern": "^var:[a-z][a-z0-9-]*$"
+    },
+    "colorSource": {
+      "title": "a {color-…} token, \"ground\" or a var:",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colorRef"
+        },
+        {
+          "const": "ground",
+          "description": "The surface the component sits on."
+        },
+        {
+          "$ref": "#/$defs/varRef"
+        }
+      ]
+    },
+    "lengthOrAuto": {
+      "title": "a length, \"auto\", or a place along the parent",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/length"
+        },
+        {
+          "const": "auto"
+        },
+        {
+          "type": "object",
+          "required": [
+            "along"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "along": {
+              "$ref": "#/$defs/inputName"
+            }
+          },
+          "description": "Along the parent's inner size at the share a number input from 0 to 1 gives, less the part's own size: where a thumb sits at its value."
+        },
+        {
+          "type": "object",
+          "required": [
+            "at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "description": "Along the parent's inner size at a fixed share: where a tick sits."
+        }
+      ]
+    },
+    "radius": {
+      "title": "a radius: a length, \"full\", or one per logical corner",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/length"
+        },
+        {
+          "const": "full"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "start-start": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/length"
+                },
+                {
+                  "const": "full"
+                }
+              ]
+            },
+            "start-end": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/length"
+                },
+                {
+                  "const": "full"
+                }
+              ]
+            },
+            "end-start": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/length"
+                },
+                {
+                  "const": "full"
+                }
+              ]
+            },
+            "end-end": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/length"
+                },
+                {
+                  "const": "full"
+                }
+              ]
+            }
+          },
+          "description": "Corners named block then inline: `start-start` is the block-start, inline-start corner. A corner left out is square."
+        }
+      ]
+    },
+    "lineStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-required-resolved": [
+        "stroke",
+        "stroke-width",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/extent"
+        },
+        "height": {
+          "$ref": "#/$defs/extent"
+        },
+        "stroke": {
+          "$ref": "#/$defs/color"
+        },
+        "stroke-width": {
+          "$ref": "#/$defs/length"
+        },
+        "join": {
+          "enum": [
+            "round",
+            "miter"
+          ]
+        },
+        "cap": {
+          "enum": [
+            "round",
+            "butt"
+          ]
+        },
+        "dash": {
+          "enum": [
+            "solid",
+            "dashed"
+          ]
+        },
+        "wash": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the area under the line, in its color; 0 for none."
+        },
+        "end-dot": {
+          "$ref": "#/$defs/length"
+        },
+        "end-ring": {
+          "$ref": "#/$defs/length"
+        },
+        "end-ring-color": {
+          "$ref": "#/$defs/color"
+        },
+        "mirror": {
+          "type": "boolean",
+          "description": "Newest at the inline-end, mirrored in right-to-left."
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "position": {
+          "enum": [
+            "flow",
+            "overlay"
+          ],
+          "description": "`overlay` lays the line over its parent box, as series lie over one plot."
+        },
+        "inset-block-start": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-block-end": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-inline-start": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-inline-end": {
+          "$ref": "#/$defs/lengthOrAuto"
+        }
+      }
+    },
+    "componentStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A component part's own place: only how it sits, never how it looks; its look is its component's.",
+      "properties": {
+        "position": {
+          "enum": [
+            "flow",
+            "overlay"
+          ]
+        },
+        "inset-block-start": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-block-end": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-inline-start": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "inset-inline-end": {
+          "$ref": "#/$defs/lengthOrAuto"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "align-self": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "What the held component's text says, as a text's content."
+        },
+        "picks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The held component's axis values in this look."
+        },
+        "state": {
+          "$ref": "#/$defs/stateName",
+          "description": "The held component's state in this look, as a failing field's control is invalid."
+        },
+        "glyph": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The glyph of the held component's icon, named from the icon catalog."
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/partName"
+          },
+          "description": "Optional parts of the held component that it shows."
         }
       }
     }

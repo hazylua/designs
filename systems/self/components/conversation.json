@@ -1,0 +1,32 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "conversation",
+  "description": "The column of a conversation: Messages 16 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
+  "semantics": { "display": { "role": "log", "live": "polite" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The column." },
+    { "part": "asked", "type": "component", "component": "message", "in": "container", "description": "A message from the user." },
+    { "part": "meta", "type": "component", "component": "message-meta", "in": "container", "optional": true, "description": "Something about the conversation." },
+    { "part": "answered", "type": "component", "component": "message", "in": "container", "picks": { "from": "assistant" }, "description": "The assistant's answer." },
+    { "part": "total", "type": "component", "component": "running-total", "in": "container", "optional": true, "description": "What it has used so far." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 16, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    {
+      "example": "A turn, a change and a total",
+      "show": ["meta", "total"],
+      "text": {
+        "asked": "How many requests did the gateway answer at its peak?",
+        "meta": "Switched to the faster model",
+        "answered": "1,284 a second, at 14:02. The cache answered 912 a second at the same minute.",
+        "total": "1,920 tokens so far"
+      }
+    }
+  ]
+}

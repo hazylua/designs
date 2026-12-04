@@ -326,10 +326,12 @@ const mixHex = (a, b, p) => "#" + rgb(a).map((x, i) => Math.round(x * (1 - p) + 
 // STYLES.md, Space and shape: multiples 1, 2, 3, 4, 6 and 8 of size-space, and 0.5 and 1.5 inside a component.
 const spaceUnit = toPx(atRest?.tokens["size-space"]);
 const SPACE = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 8].map((m) => m * spaceUnit);
-const SPACE_PROPS = ["gap", "padding-block", "padding-inline"];
-// STYLES.md, Contrast: 4.5:1 for text. A glyph is not text: 3:1, as for border-strong and series marks.
-const MINIMUM = { text: 4.5, icon: 3 };
+const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
+// STYLES.md, Contrast: 4.5:1 for text; 3:1 for icons, and for a line, a mark as series marks are.
+const MINIMUM = { text: 4.5, icon: 3, line: 3 };
 
+// First every file is read and checked against the schema, so a part can name another component.
+const loaded = [];
 for (const name of componentFiles) {
   const where = `components/${name}`;
   let c;
@@ -345,20 +347,56 @@ for (const name of componentFiles) {
     for (const e of shape) fail(e);
     continue;
   }
+  loaded.push({ name, where, c });
+}
+const byName = new Map(loaded.map(({ c }) => [c.name, c]));
+// A component may hold another, never itself, however far down.
+const holds = (c) => c.anatomy.filter((p) => p.type === "component").map((p) => p.component);
+for (const { where, c } of loaded) {
+  const seen = [];
+  const walk = (n) => {
+    if (seen.includes(n)) return n === c.name;
+    seen.push(n);
+    return holds(byName.get(n) ?? { anatomy: [] }).some(walk);
+  };
+  if (holds(c).some(walk)) fail(`${where}: holds itself through its component parts`);
+}
+
+for (const { name, where, c } of loaded) {
   const before = current.fails.length;
   const problem = (m) => fail(`${where}: ${m}`);
   if (c.name !== name.replace(/\.json$/, "")) problem(`its name is "${c.name}", its file ${name}`);
+  const inputs = c.inputs ?? {};
+  const axisNames = c.axes.map((ax) => ax.axis);
 
-  // Parts: one root, each in an earlier box, the name from a text part.
+  // Parts: one root, each in an earlier box, the name from a text part; a component part names a component and its choices.
   const parts = {};
-  for (const a of c.anatomy) {
-    if (parts[a.part]) problem(`two parts are named ${a.part}`);
-    if (a.in && parts[a.in]?.type !== "box") problem(`part ${a.part} is in "${a.in}", which is not an earlier box part`);
-    parts[a.part] = a;
+  const held = {}; // a component part to the component it holds
+  for (const p of c.anatomy) {
+    if (parts[p.part]) problem(`two parts are named ${p.part}`);
+    if (p.in && parts[p.in]?.type !== "box") problem(`part ${p.part} is in "${p.in}", which is not an earlier box part`);
+    if (p.type === "component") {
+      const other = byName.get(p.component);
+      if (!other) problem(`part ${p.part} holds "${p.component}", which is not a component`);
+      else for (const [axis, value] of Object.entries(p.picks ?? {})) {
+        const ax = other.axes.find((x) => x.axis === axis);
+        if (!ax) problem(`part ${p.part} chooses ${axis}, which ${p.component} has no axis for`);
+        else if (!ax.values[value]) problem(`part ${p.part} chooses ${axis} ${value}, which ${p.component} does not have`);
+      }
+    } else if (p.component || p.picks) problem(`part ${p.part} names a component, but is a ${p.type}`);
+    if (p.repeat && inputs[p.repeat]?.type !== "list") problem(`part ${p.part} repeats per "${p.repeat}", which is not a list input`);
+    for (const m of (p.content ?? "").matchAll(/\{([a-z][a-z0-9-]*)\}/g)) if (!inputs[m[1]]) problem(`part ${p.part} shows {${m[1]}}, which is not an input`);
+    if (p.type === "component" && byName.get(p.component)) held[p.part] = byName.get(p.component);
+    parts[p.part] = p;
   }
-  const roots = c.anatomy.filter((a) => !a.in);
+  const roots = c.anatomy.filter((p) => !p.in);
   if (roots.length !== 1) problem(`${roots.length} parts have no "in"; exactly one, the root, has none`);
-  if (parts[c["name-from"]]?.type !== "text") problem(`name-from is "${c["name-from"]}", which is not a text part`);
+  const roles = [c.semantics, ...c.axes.flatMap((ax) => Object.values(ax.values).map((v) => v.semantics ?? {}))].flatMap((sem) => Object.values(sem).map((u) => u.role));
+  if (c["name-from"] === undefined) {
+    if (roles.some((r) => r !== "none")) problem("has no name-from, but a role that needs a name");
+  } else if (c["name-from"] !== "context" && parts[c["name-from"]]?.type !== "text") problem(`name-from is "${c["name-from"]}", which is not a text part`);
+  for (const [n, input] of Object.entries(inputs)) if (input.type === "enum" && !input.values?.length) problem(`input ${n} is an enum with no values`);
+  for (const [id, text] of Object.entries(c.messages ?? {})) for (const m of text.matchAll(/{([a-z][a-z0-9-]*)}/g)) if (!inputs[m[1]]) problem(`message ${id} names {${m[1]}}, which is not an input`);
 
   // States and axes name only what exists.
   const stateNames = c.states.map((s) => s.state);
@@ -366,11 +404,14 @@ for (const name of componentFiles) {
   for (const s of c.states) {
     if (s.as && !(stateNames.indexOf(s.as) >= 0 && stateNames.indexOf(s.as) < stateNames.indexOf(s.state))) problem(`state ${s.state} takes the look of "${s.as}", which is not an earlier state`);
     for (const x of s.suppresses ?? []) if (!stateNames.includes(x)) problem(`state ${s.state} suppresses "${x}", which is not a state`);
+    if (s.on && !parts[s.on]) problem(`state ${s.state} is on "${s.on}", which is not a part`);
+    if (s.on && s.trigger === "declared") problem(`state ${s.state} is declared, so it is on the whole component, not on ${s.on}`);
     for (const use of typeof s.exposes === "object" ? Object.keys(s.exposes) : []) if (!c.semantics[use]) problem(`state ${s.state} exposes something for "${use}", which semantics does not define`);
   }
-  if (new Set(c.axes.map((ax) => ax.axis)).size !== c.axes.length) problem("two axes share a name");
+  if (new Set(axisNames).size !== axisNames.length) problem("two axes share a name");
   for (const ax of c.axes) {
     if (!ax.values[ax.default]) problem(`axis ${ax.axis} defaults to "${ax.default}", which is not one of its values`);
+    if (inputs[ax.axis]) problem(`${ax.axis} is both an axis and an input`);
     for (const [part, props] of Object.entries(ax.keeps ?? {})) {
       const allowed = componentSchema.$defs[`${parts[part]?.type}Style`]?.properties ?? {};
       if (!parts[part]) problem(`axis ${ax.axis} keeps properties of "${part}", which is not a part`);
@@ -385,6 +426,44 @@ for (const name of componentFiles) {
       }
     }
   }
+  // Derived axes: an axis that exists, a value it has, and a condition on axes and inputs that exist.
+  const holdsWhen = (when, picks, given) =>
+    Object.entries(when).every(([k, want]) => {
+      if (axisNames.includes(k)) return picks[k] === want;
+      const v = given[k] ?? inputs[k]?.default;
+      if (want && typeof want === "object") return typeof v === "number" && (want.min === undefined || v >= want.min) && (want.below === undefined || v < want.below);
+      return v === want;
+    });
+  for (const [i, rule] of (c.derive ?? []).entries()) {
+    const ax = c.axes.find((x) => x.axis === rule.axis);
+    if (!ax) problem(`derive rule ${i + 1} sets ${rule.axis}, which is not an axis`);
+    else if (!ax.values[rule.value]) problem(`derive rule ${i + 1} sets ${rule.axis} to ${rule.value}, which it does not have`);
+    for (const [k, want] of Object.entries(rule.when)) {
+      const kx = c.axes.find((x) => x.axis === k);
+      if (kx) {
+        if (typeof want !== "string" || !kx.values[want]) problem(`derive rule ${i + 1} asks ${k} to be ${JSON.stringify(want)}, which it cannot be`);
+      } else if (!inputs[k]) problem(`derive rule ${i + 1} reads ${k}, which is neither an axis nor an input`);
+      else if (want && typeof want === "object" && !["number", "integer"].includes(inputs[k].type)) problem(`derive rule ${i + 1} gives ${k} a range, but it is not a number`);
+    }
+  }
+  const derived = (picks, given = {}) => {
+    const out = { ...picks };
+    const set = new Set();
+    for (const rule of c.derive ?? []) if (!set.has(rule.axis) && holdsWhen(rule.when, out, given)) {
+      out[rule.axis] = rule.value;
+      set.add(rule.axis);
+    }
+    return out;
+  };
+  const conditionNames = (c.conditions ?? []).map((x) => x.condition);
+  if (new Set(conditionNames).size !== conditionNames.length) problem("two conditions share a name");
+  for (const ex of c.examples ?? []) {
+    for (const [axis, v] of Object.entries(ex.picks ?? {})) if (!c.axes.find((x) => x.axis === axis)?.values[v]) problem(`example "${ex.example}" chooses ${axis} ${v}, which does not exist`);
+    for (const k of Object.keys(ex.inputs ?? {})) if (!inputs[k]) problem(`example "${ex.example}" gives ${k}, which is not an input`);
+    for (const p of ex.show ?? []) if (!parts[p]?.optional) problem(`example "${ex.example}" shows ${p}, which is not an optional part`);
+    for (const p of Object.keys(ex.text ?? {})) if (!["text", "component"].includes(parts[p]?.type)) problem(`example "${ex.example}" gives words to ${p}, which is neither a text part nor a held component`);
+    if (ex.state && !stateNames.includes(ex.state)) problem(`example "${ex.example}" is in ${ex.state}, which is not a state`);
+  }
 
   // Every look styles real parts with the properties of their type, and spaces on the scale.
   const looks = [
@@ -396,6 +475,7 @@ for (const name of componentFiles) {
         ...Object.entries(value["on-ground"] ?? {}).flatMap(([g, on]) => [[`${ax.axis} ${v} on ${g}`, on.look], ...Object.entries(on.states ?? {}).map(([s, look]) => [`${ax.axis} ${v} on ${g} when ${s}`, look])]),
       ]),
     ),
+    ...(c.conditions ?? []).map((x) => [`condition ${x.condition}`, x.look]),
     ...c.states.map((s) => [`state ${s.state}`, s.look]),
   ];
   for (const [label, look] of looks) {
@@ -406,19 +486,59 @@ for (const name of componentFiles) {
       }
       for (const e of validate({ $ref: `#/$defs/${parts[part].type}Style` }, style, `${label}, ${part}`)) problem(e);
       for (const prop of SPACE_PROPS) if (typeof style[prop] === "number" && !SPACE.includes(style[prop])) problem(`${label}, ${part}: ${prop} ${style[prop]} is not on the space scale (${SPACE.join(", ")})`);
+      const said = String(style.content ?? "").match(/^message:(.+)$/)?.[1];
+      if (said && !(c.messages ?? {})[said]) problem(`${label}, ${part} says message ${said}, which messages does not hold`);
+      for (const m of String(style.content ?? "").matchAll(/\{([a-z][a-z0-9-]*)\}/g)) if (!inputs[m[1]]) problem(`${label}, ${part} shows {${m[1]}}, which is not an input`);
+      if (style.state && held[part] && !held[part].states.some((x) => x.state === style.state)) problem(`${label}, ${part} is in ${style.state}, which ${parts[part].component} does not have`);
+      for (const side of ["inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]) if (style[side]?.along && inputs[style[side].along]?.type !== "number") problem(`${label}, ${part}: ${side} follows ${style[side].along}, which is not a number input`);
+      if (style.picks && held[part]) for (const [axis, v] of Object.entries(style.picks)) if (!held[part].axes.find((x) => x.axis === axis)?.values[v]) problem(`${label}, ${part} chooses ${axis} ${v}, which ${parts[part].component} does not have`);
+      if (style.show && held[part]) for (const x of style.show) if (!held[part].anatomy.find((p) => p.part === x)?.optional) problem(`${label}, ${part} shows ${x}, which is not an optional part of ${parts[part].component}`);
     }
+  }
+  // A page layer is the root; an anchored part lies against the part before it, so there must be one.
+  for (const p of c.anatomy) {
+    const s = c.base[p.part];
+    if (s?.position === "page" && p.in) problem(`${p.part} covers the page, which only the root does`);
+    if (s?.position === "anchored" && !c.anatomy.slice(0, c.anatomy.indexOf(p)).some((x) => x.in === p.in)) problem(`${p.part} is anchored, and nothing comes before it in ${p.in} to anchor it`);
+    if (s?.offset !== undefined && s.position !== "anchored") problem(`${p.part} has an offset, which only an anchored part uses`);
+  }
+  // A part cannot take the whole of a row or column it shares: it grows into what the others leave.
+  for (const p of c.anatomy) {
+    const parent = p.in && c.base[p.in];
+    const s = c.base[p.part];
+    if (!parent || !s || s.position === "overlay" || s.grow) continue;
+    const along = parent.direction === "row" ? "width" : parent.direction === "column" ? "height" : null;
+    const shared = c.anatomy.some((x) => x.in === p.in && x.part !== p.part && c.base[x.part]?.position !== "overlay");
+    if (along && s[along] === "fill" && shared) problem(`${p.part} fills the ${parent.direction} of ${p.in}, which it shares; give it grow, so it takes what the others leave`);
   }
   if (current.fails.length > before) continue;
 
-  // Resolve every variant, size and state on every ground, in the order the schema states.
-  const resolveLook = (picks, active, ground) => {
-    const out = Object.fromEntries(c.anatomy.map((a) => [a.part, {}]));
+  // Resolve every choice, state and ground (and, on the first ground, every condition), in the order the schema states.
+  const varsFor = (picks) => Object.assign({}, ...c.axes.map((ax) => ax.values[picks[ax.axis]].vars ?? {}));
+  const unset = new Set();
+  const substitute = (v, vars, ground) => {
+    if (typeof v === "string") {
+      if (v === "ground") return ground;
+      if (v.startsWith("var:")) {
+        const to = vars[v.slice(4)];
+        if (to === undefined) return unset.add(v.slice(4)), v;
+        return substitute(to, vars, ground);
+      }
+      return v;
+    }
+    if (Array.isArray(v)) return v.map((x) => substitute(x, vars, ground));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, substitute(x, vars, ground)]));
+    return v;
+  };
+  const resolveLook = (picks, active, ground, condition = null) => {
+    const out = Object.fromEntries(c.anatomy.map((p) => [p.part, {}]));
     const apply = (look) => {
       for (const [part, style] of Object.entries(look ?? {})) Object.assign(out[part], style);
     };
     apply(c.base);
     for (const ax of c.axes) apply(ax.values[picks[ax.axis]].look);
     for (const ax of c.axes) apply(ax.values[picks[ax.axis]]["on-ground"]?.[ground]?.look);
+    for (const x of c.conditions ?? []) if (x.condition === condition) apply(x.look);
     const on = new Set(active);
     for (const s of c.states) if (on.has(s.state)) for (const x of s.suppresses ?? []) on.delete(x);
     for (const s of c.states) {
@@ -429,25 +549,33 @@ for (const name of componentFiles) {
         for (const ax of c.axes) apply(ax.values[picks[ax.axis]]["on-ground"]?.[ground]?.states?.[n]);
       }
     }
-    return out;
+    return substitute(out, varsFor(picks), ground);
   };
   const pickSets = c.axes.reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), [{}]);
-  const cells = c.grounds.flatMap((ground) => pickSets.flatMap((picks) => [null, ...stateNames].map((state) => ({ picks, state, ground, parts: resolveLook(picks, state ? [state] : [], ground) }))));
-  const cellName = (cell) => [c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.ground === c.grounds[0] ? null : `on ${refOf(cell.ground)}`].filter(Boolean).join(", ");
+  const cells = [
+    ...c.grounds.flatMap((ground) => pickSets.flatMap((picks) => [null, ...stateNames].map((state) => ({ picks, state, ground, condition: null, parts: resolveLook(picks, state ? [state] : [], ground) })))),
+    ...conditionNames.flatMap((condition) => pickSets.flatMap((picks) => [null, ...stateNames].map((state) => ({ picks, state, ground: c.grounds[0], condition, parts: resolveLook(picks, state ? [state] : [], c.grounds[0], condition) })))),
+  ];
+  for (const n of unset) problem(`var:${n} is used, but some choice of axes sets no ${n}`);
+  const examples = (c.examples ?? []).map((ex) => {
+    const picks = derived({ ...Object.fromEntries(c.axes.map((ax) => [ax.axis, ax.default])), ...(ex.picks ?? {}) }, ex.inputs ?? {});
+    return { ...ex, picks, ground: c.grounds[0], parts: resolveLook(picks, ex.state ? [ex.state] : [], c.grounds[0]) };
+  });
+  const cellName = (cell) => [c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition, cell.ground === c.grounds[0] ? null : `on ${refOf(cell.ground)}`].filter(Boolean).join(", ");
 
   // Complete: every part has every property its type needs, in every cell.
   const missing = new Set();
-  for (const cell of cells) for (const a of c.anatomy) for (const prop of componentSchema.$defs[`${a.type}Style`]["x-required-resolved"] ?? []) {
-    if (cell.parts[a.part][prop] === undefined && !missing.has(`${a.part}.${prop}`)) {
-      missing.add(`${a.part}.${prop}`);
-      problem(`${a.part} has no ${prop} in ${cellName(cell)}`);
+  for (const cell of cells) for (const p of c.anatomy) for (const prop of componentSchema.$defs[`${p.type}Style`]?.["x-required-resolved"] ?? []) {
+    if (cell.parts[p.part][prop] === undefined && !missing.has(`${p.part}.${prop}`)) {
+      missing.add(`${p.part}.${prop}`);
+      problem(`${p.part} has no ${prop} in ${cellName(cell)}`);
     }
   }
   // Kept: what an axis keeps is equal across its values, at rest, whatever the other axes are.
   for (const ax of c.axes) {
     for (const [part, props] of Object.entries(ax.keeps ?? {})) {
       const groups = {};
-      for (const cell of cells.filter((x) => !x.state)) {
+      for (const cell of cells.filter((x) => !x.state && !x.condition)) {
         const others = [...c.axes.filter((o) => o !== ax).map((o) => cell.picks[o.axis]), cell.ground === c.grounds[0] ? "" : `on ${refOf(cell.ground)}`].join(" ").trim();
         (groups[others] ??= []).push(cell);
       }
@@ -458,43 +586,58 @@ for (const name of componentFiles) {
     }
   }
 
-  // Contrast: each visible text and icon, in its color, on the nearest fill around it, or on every ground where there
-  // is none. Each pair of colors is measured once, under the first look that makes it.
+  // Contrast: each visible text, icon and line, in its color, on what lies under it: the nearest opaque fill, with any
+  // translucent fills above it laid over, or the ground. Each pair of colors is measured once, under the first look
+  // that makes it. A side is a token, or one side moved toward another: { mix: [side, side, share] }.
   const parentOf = (part) => parts[part].in;
   const colorSide = (expr) => {
     const ref = refOf(expr);
     if (ref) return ref;
-    if (expr && expr.mix) return { mix: [refOf(expr.mix[0]), refOf(expr.mix[1]), expr.mix[2]] };
-    return null;
-  };
-  const foreground = (cell, part) => {
-    let expr = cell.parts[part].color;
-    for (let box = parentOf(part); expr === "current" && box; box = parentOf(box)) expr = cell.parts[box].foreground;
-    return colorSide(expr);
-  };
-  const fillUnder = (cell, part) => {
-    for (let box = parentOf(part); box; box = parentOf(box)) {
-      const fill = cell.parts[box].fill;
-      if (fill !== "transparent") return colorSide(fill);
+    if (expr && expr.mix) {
+      const [x, y] = expr.mix.slice(0, 2).map(colorSide);
+      return x && y ? { mix: [x, y, expr.mix[2]] } : null;
     }
     return null;
+  };
+  const isTranslucent = (expr) => Boolean(expr && expr.alpha);
+  const under = (cell, part) => {
+    const layers = [];
+    for (let box = parentOf(part); box; box = parentOf(box)) {
+      const fill = cell.parts[box].fill;
+      if (fill === undefined || fill === "transparent") continue;
+      if (isTranslucent(fill)) {
+        layers.push(fill);
+        continue;
+      }
+      return { base: colorSide(fill), layers, on: "its fill" };
+    }
+    return { base: refOf(cell.ground), layers, on: refOf(cell.ground) };
+  };
+  const over = (base, layers) => layers.reduceRight((acc, l) => (acc && colorSide(l.alpha[0]) ? { mix: [acc, colorSide(l.alpha[0]), l.alpha[1]] } : null), base);
+  const foreground = (cell, part) => {
+    let expr = cell.parts[part][parts[part].type === "line" ? "stroke" : "color"];
+    for (let box = parentOf(part); expr === "current" && box; box = parentOf(box)) expr = cell.parts[box].foreground;
+    return expr;
   };
   const sideKey = (side) => JSON.stringify(side);
   const measured = new Set();
   const pairs = [];
   for (const cell of cells) {
     if (cell.state && c.states.find((s) => s.state === cell.state).contrast === "exempt") continue;
-    for (const a of c.anatomy.filter((x) => x.type !== "box")) {
-      if (cell.parts[a.part].visible === false) continue;
-      const fg = foreground(cell, a.part);
-      const fill = fillUnder(cell, a.part);
-      const backs = fill ? [[fill, "its fill"]] : [[refOf(cell.ground), refOf(cell.ground)]];
-      for (const [bg, on] of backs) {
-        const k = sideKey([fg, bg, MINIMUM[a.type]]);
-        if (measured.has(k)) continue;
-        measured.add(k);
-        pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state].filter(Boolean).join(", ")}: ${a.part} on ${on}`, fg, bg, min: MINIMUM[a.type] });
+    for (const p of c.anatomy.filter((x) => ["text", "icon", "line"].includes(x.type))) {
+      if (cell.parts[p.part].visible === false) continue;
+      const { base, layers, on } = under(cell, p.part);
+      const bg = over(base, layers);
+      const fgExpr = foreground(cell, p.part);
+      const fg = isTranslucent(fgExpr) ? (bg && colorSide(fgExpr.alpha[0]) ? { mix: [bg, colorSide(fgExpr.alpha[0]), fgExpr.alpha[1]] } : null) : colorSide(fgExpr);
+      if (!fg || !bg) {
+        problem(`${p.part} in ${cellName(cell)}: its color or what lies under it cannot be measured`);
+        continue;
       }
+      const k = sideKey([fg, bg, MINIMUM[p.type]]);
+      if (measured.has(k)) continue;
+      measured.add(k);
+      pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part} on ${on}`, fg, bg, min: MINIMUM[p.type] });
     }
   }
   for (const [mode, list] of Object.entries(contrast)) {
@@ -502,8 +645,8 @@ for (const name of componentFiles) {
     const hexOfSide = (side) => {
       if (typeof side === "string") return hexOf(set?.tokens[side]);
       if (side && side.mix) {
-        const [a, b] = side.mix.slice(0, 2).map((n) => hexOf(set?.tokens[n]));
-        return a && b ? mixHex(a, b, side.mix[2]) : null;
+        const [x, y] = side.mix.slice(0, 2).map(hexOfSide);
+        return x && y ? mixHex(x, y, side.mix[2]) : null;
       }
       return null;
     };
@@ -519,7 +662,7 @@ for (const name of componentFiles) {
     }
   }
   current.ok = (current.ok ?? 0) + cells.length;
-  componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells });
+  componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells, examples });
 }
 
 /* ---------------------------------------------------------------- parity */

@@ -1,0 +1,51 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "dot",
+  "description": "A small round mark in a tone, always with a word or an accessible name. It may pulse while a live state is real.",
+  "semantics": { "display": { "role": "img" } },
+  "name-from": "label",
+  "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The dot and its word, on one center." },
+    { "part": "mark", "type": "box", "in": "container", "description": "The dot." },
+    { "part": "label", "type": "text", "in": "container", "description": "The word the dot stands with or, hidden, its accessible name. It takes the size of the text around it." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "gap": 6, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "mark": { "direction": "row", "align": "center", "justify": "center", "width": 8, "height": 8, "radius": "full", "fill": "var:tone", "foreground": "var:tone", "border-width": 0, "border-style": "none", "border-color": "transparent", "effect": "none", "effect-color": { "alpha": ["var:tone", 0.55] }, "effect-spread": 6 },
+    "label": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "line", "wrap": false, "overflow": "grow" }
+  },
+  "axes": [
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": { "description": "Waiting, or no state.", "vars": { "tone": "{color-border-strong}" } },
+        "accent": { "description": "In progress, or emphasis.", "vars": { "tone": "{color-accent}" } },
+        "success": { "description": "Good.", "vars": { "tone": "{color-success}" } },
+        "warning": { "description": "Needs attention.", "vars": { "tone": "{color-warning}" } },
+        "danger": { "description": "Bad.", "vars": { "tone": "{color-danger}" } }
+      }
+    },
+    {
+      "axis": "word",
+      "default": "shown",
+      "values": {
+        "shown": { "description": "With its word beside it." },
+        "hidden": { "description": "Alone, its word read but not shown.", "look": { "label": { "visible": false } } }
+      }
+    },
+    {
+      "axis": "pulse",
+      "default": "none",
+      "values": {
+        "none": { "description": "Still." },
+        "live": { "description": "Pulsing slowly while live.", "look": { "mark": { "effect": "pulse", "effect-duration": 2400 } } },
+        "connecting": { "description": "Pulsing faster while connecting.", "look": { "mark": { "effect": "pulse", "effect-duration": 1200 } } },
+        "reconnecting": { "description": "Pulsing fastest while reconnecting.", "look": { "mark": { "effect": "pulse", "effect-duration": 900 } } }
+      }
+    }
+  ],
+  "conditions": [{ "condition": "still", "when": { "reduced-motion": true }, "look": { "mark": { "effect": "none" } } }],
+  "states": []
+}

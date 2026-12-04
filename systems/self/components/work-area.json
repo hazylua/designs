@@ -1,0 +1,43 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "work-area",
+  "description": "Where a function needs an enhancement: a hatched frame and, centered, a localized message saying so. It is information, not an error: no close button, never a toast. When the function runs, hatch and padding go and its result fills the area.",
+  "semantics": { "display": { "role": "region" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The area." },
+    { "part": "notice", "type": "box", "in": "container", "optional": true, "description": "The message's box, centered." },
+    { "part": "message", "type": "text", "in": "notice", "description": "What the function needs, localized." },
+    { "part": "result", "type": "text", "in": "container", "optional": true, "description": "Stands for what the function makes, once it runs." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "min-height": 192, "radius": "{size-radius-card}", "fill": "{color-bg}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}" },
+    "notice": { "direction": "column", "align": "center", "justify": "center", "width": "hug", "max-width": { "characters": 36 }, "height": "hug", "padding-block": 8, "padding-inline": 12, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "text-size": "{size-type-body}" },
+    "message": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow", "align": "center" },
+    "result": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }
+  },
+  "axes": [
+    {
+      "axis": "state",
+      "default": "waiting",
+      "values": {
+        "waiting": { "description": "The function cannot run yet: hatched, with the message centered.", "requires": ["notice"], "look": { "container": { "align": "center", "justify": "center", "padding-block": 16, "padding-inline": 16, "pattern": { "kind": "hatch", "color": { "mix": ["{color-bg}", "{color-text}", 0.12] }, "gap": 8 } } } },
+        "ready": { "description": "The function runs: its result fills the area.", "requires": ["result"] }
+      }
+    },
+    {
+      "axis": "frame",
+      "default": "framed",
+      "values": {
+        "framed": { "description": "In its own hairline frame." },
+        "in-panel": { "description": "Inside a Panel's body, which frames it: no frame of its own.", "look": { "container": { "border-width": 0, "radius": 0 } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "Waiting for an enhancement", "text": { "message": "This chart needs JavaScript to draw. The table below holds the same values." } },
+    { "example": "Ready", "picks": { "state": "ready" }, "text": { "result": "The chart, drawn." } }
+  ]
+}

@@ -1,0 +1,465 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "chart",
+  "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
+  "semantics": {
+    "display": {
+      "role": "figure"
+    }
+  },
+  "name-from": "caption",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "values": {
+      "type": "list",
+      "description": "The first series' values over time; a gap in data breaks the line."
+    },
+    "other": {
+      "type": "list",
+      "description": "The second series' values."
+    },
+    "ticks": {
+      "type": "list",
+      "description": "The value axis's ticks, clean steps."
+    },
+    "dates": {
+      "type": "list",
+      "description": "The time axis's labels: its ends and extremes, never every point."
+    }
+  },
+  "messages": {
+    "chart.twin": "Show as a table"
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The chart."
+    },
+    {
+      "part": "legend",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The legend, above the plot, for two or more series; a dashed series has a dashed key."
+    },
+    {
+      "part": "key",
+      "type": "box",
+      "in": "legend",
+      "description": "A series' key: its short line and its name."
+    },
+    {
+      "part": "key-line",
+      "type": "box",
+      "in": "key",
+      "description": "The short line in the series' color."
+    },
+    {
+      "part": "key-name",
+      "type": "text",
+      "in": "key",
+      "description": "The series' name."
+    },
+    {
+      "part": "frame",
+      "type": "box",
+      "in": "container",
+      "description": "The value axis and the plot."
+    },
+    {
+      "part": "axis",
+      "type": "box",
+      "in": "frame",
+      "description": "The value axis's ticks."
+    },
+    {
+      "part": "tick",
+      "type": "text",
+      "in": "axis",
+      "repeat": "ticks",
+      "description": "A tick, mono."
+    },
+    {
+      "part": "plot",
+      "type": "box",
+      "in": "frame",
+      "description": "The plot, 160 tall, with 1px gridlines."
+    },
+    {
+      "part": "grid",
+      "type": "box",
+      "in": "plot",
+      "description": "The gridlines."
+    },
+    {
+      "part": "line",
+      "type": "line",
+      "in": "plot",
+      "description": "The first series: a 2px line with round joins, a 10% wash only when it is the only series, and an 8px end dot with a 2px ring."
+    },
+    {
+      "part": "second",
+      "type": "line",
+      "in": "plot",
+      "optional": true,
+      "description": "The second series."
+    },
+    {
+      "part": "projection",
+      "type": "line",
+      "in": "plot",
+      "optional": true,
+      "description": "A projection, dashed, starting from the last measured value."
+    },
+    {
+      "part": "dates",
+      "type": "box",
+      "in": "container",
+      "description": "The time axis."
+    },
+    {
+      "part": "date",
+      "type": "text",
+      "in": "dates",
+      "repeat": "dates",
+      "description": "A date, mono."
+    },
+    {
+      "part": "caption",
+      "type": "text",
+      "in": "container",
+      "description": "What a point means and when it was taken."
+    },
+    {
+      "part": "twin",
+      "type": "text",
+      "in": "container",
+      "description": "The way to the table twin."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "legend": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "wrap": true
+    },
+    "key": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "gap": 6,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "key-line": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 12,
+      "height": 2,
+      "radius": 0,
+      "fill": "{color-series-1}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "key-name": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "frame": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "axis": {
+      "direction": "column",
+      "align": "end",
+      "justify": "space-between",
+      "width": "hug",
+      "height": 160,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "tick": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr"
+    },
+    "plot": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": 160,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "grid": {
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0,
+      "direction": "column",
+      "align": "stretch",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-inline-start-width": 0,
+      "border-inline-end-width": 0
+    },
+    "line": {
+      "width": "fill",
+      "height": "fill",
+      "stroke": "{color-series-1}",
+      "stroke-width": 2,
+      "join": "round",
+      "cap": "round",
+      "dash": "solid",
+      "wash": 0.1,
+      "end-dot": 8,
+      "end-ring": 2,
+      "end-ring-color": "ground",
+      "mirror": true,
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0
+    },
+    "second": {
+      "width": "fill",
+      "height": "fill",
+      "stroke": "{color-series-2}",
+      "stroke-width": 2,
+      "join": "round",
+      "cap": "round",
+      "dash": "solid",
+      "wash": 0,
+      "end-dot": 8,
+      "end-ring": 2,
+      "end-ring-color": "ground",
+      "mirror": true,
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0
+    },
+    "projection": {
+      "width": "fill",
+      "height": "fill",
+      "stroke": "{color-series-1}",
+      "stroke-width": 2,
+      "join": "round",
+      "cap": "round",
+      "dash": "dashed",
+      "wash": 0,
+      "mirror": true,
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0
+    },
+    "dates": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "date": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr"
+    },
+    "caption": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "twin": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "content": "message:chart.twin"
+    }
+  },
+  "axes": [
+    {
+      "axis": "series",
+      "default": "one",
+      "values": {
+        "one": {
+          "description": "A single series: a 10% wash under it, no legend."
+        },
+        "several": {
+          "description": "Two or more series: no wash, a legend above.",
+          "requires": [
+            "legend",
+            "second"
+          ],
+          "look": {
+            "line": {
+              "wash": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "One series, with a projection",
+      "show": [
+        "projection"
+      ],
+      "inputs": {
+        "values": [
+          12,
+          14,
+          13,
+          17,
+          16,
+          19,
+          21
+        ],
+        "ticks": [
+          "30",
+          "15",
+          "0"
+        ],
+        "dates": [
+          "Mon",
+          "Sun"
+        ]
+      },
+      "text": {
+        "caption": "Requests per second, sampled each hour."
+      }
+    },
+    {
+      "example": "Two series",
+      "picks": {
+        "series": "several"
+      },
+      "inputs": {
+        "values": [
+          8,
+          9,
+          12,
+          11,
+          14,
+          13,
+          15
+        ],
+        "ticks": [
+          "20",
+          "10",
+          "0"
+        ],
+        "dates": [
+          "Mon",
+          "Sun"
+        ]
+      },
+      "text": {
+        "key-name": "gateway",
+        "caption": "Requests per second, per service."
+      }
+    }
+  ]
+}

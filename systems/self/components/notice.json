@@ -1,0 +1,303 @@
+{
+  "$schema": "../components.schema.json",
+  "name": "notice",
+  "description": "A message in a tone, announced politely. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
+  "semantics": {
+    "display": {
+      "role": "status",
+      "live": "polite"
+    }
+  },
+  "name-from": "message",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The frame: a hairline, the card corner and the tone's tint."
+    },
+    {
+      "part": "edge",
+      "type": "box",
+      "in": "container",
+      "description": "The rail as the inline-start edge, where the corner is small. Zero wide where the rail is a bar."
+    },
+    {
+      "part": "bar",
+      "type": "box",
+      "in": "container",
+      "description": "The rail as a rounded bar 12 from the edge, where the corner is large and a side border would become a crescent. Zero wide where the rail is the edge."
+    },
+    {
+      "part": "head",
+      "type": "box",
+      "in": "container",
+      "description": "The title and the close button, on one line."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "head",
+      "optional": true,
+      "description": "A failure's optional title."
+    },
+    {
+      "part": "close",
+      "type": "component",
+      "component": "button",
+      "in": "head",
+      "optional": true,
+      "picks": {
+        "variant": "icon"
+      },
+      "description": "A failure's close button, at the block-start and inline-end."
+    },
+    {
+      "part": "message",
+      "type": "text",
+      "in": "container",
+      "description": "The message in clear language. In conversation it starts with a keyword at 600 and ends with a fact."
+    },
+    {
+      "part": "detail",
+      "type": "text",
+      "in": "container",
+      "optional": true,
+      "description": "Technical detail, on its own mono line."
+    },
+    {
+      "part": "retry",
+      "type": "component",
+      "component": "button",
+      "in": "container",
+      "optional": true,
+      "content": "message:notice.retry",
+      "description": "Try again, when there is a path."
+    }
+  ],
+  "messages": {
+    "notice.retry": "Try again",
+    "notice.close": "Close"
+  },
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 4,
+      "padding-block": 8,
+      "padding-inline-start": "{size-notice-start}",
+      "padding-inline-end": 12,
+      "radius": "{size-radius-card}",
+      "fill": {
+        "mix": [
+          "ground",
+          "var:tone",
+          0.12
+        ]
+      },
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}"
+    },
+    "edge": {
+      "position": "overlay",
+      "inset-inline-start": 0,
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "{size-rail-edge}",
+      "height": "fill",
+      "radius": {
+        "start-start": "{size-radius-card}",
+        "end-start": "{size-radius-card}"
+      },
+      "fill": "var:rail",
+      "foreground": "var:rail",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "bar": {
+      "position": "overlay",
+      "inset-inline-start": 12,
+      "inset-block-start": 8,
+      "inset-block-end": 8,
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "{size-rail-bar}",
+      "height": "fill",
+      "radius": "full",
+      "fill": "var:rail",
+      "foreground": "var:rail",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "head": {
+      "direction": "row",
+      "align": "start",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "gap": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 600,
+      "color": "var:tone",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "message": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "detail": {
+      "font": "{font-mono}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "scroll",
+      "direction": "ltr"
+    },
+    "close": {
+      "content": "message:notice.close"
+    }
+  },
+  "axes": [
+    {
+      "axis": "kind",
+      "default": "notice",
+      "values": {
+        "notice": {
+          "description": "A message to note."
+        },
+        "failure": {
+          "description": "Something failed: the danger tone, a full danger border, announced at once, always closable.",
+          "requires": [
+            "close"
+          ],
+          "semantics": {
+            "display": {
+              "role": "alert",
+              "live": "assertive"
+            }
+          },
+          "look": {
+            "container": {
+              "border-color": "{color-danger}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": {
+          "description": "No state: color-surface-2, with a color-border-strong rail.",
+          "vars": {
+            "tone": "{color-text}",
+            "rail": "{color-border-strong}"
+          },
+          "look": {
+            "container": {
+              "fill": "{color-surface-2}"
+            }
+          }
+        },
+        "accent": {
+          "description": "In progress, or emphasis.",
+          "vars": {
+            "tone": "{color-accent}",
+            "rail": "{color-accent}"
+          }
+        },
+        "success": {
+          "description": "Good.",
+          "vars": {
+            "tone": "{color-success}",
+            "rail": "{color-success}"
+          }
+        },
+        "warning": {
+          "description": "Needs attention.",
+          "vars": {
+            "tone": "{color-warning}",
+            "rail": "{color-warning}"
+          }
+        },
+        "danger": {
+          "description": "Bad.",
+          "vars": {
+            "tone": "{color-danger}",
+            "rail": "{color-danger}"
+          }
+        }
+      }
+    }
+  ],
+  "derive": [
+    {
+      "axis": "tone",
+      "value": "danger",
+      "when": {
+        "kind": "failure"
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "A warning",
+      "picks": {
+        "tone": "warning"
+      },
+      "text": {
+        "message": "Limit approaching. 12 answers left."
+      }
+    },
+    {
+      "example": "A failure, with a path back",
+      "picks": {
+        "kind": "failure"
+      },
+      "show": [
+        "title",
+        "detail",
+        "retry"
+      ],
+      "text": {
+        "title": "Could not refresh",
+        "message": "The last good values stay on screen.",
+        "detail": "metrics.internal:443"
+      }
+    }
+  ]
+}
