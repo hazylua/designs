@@ -93,7 +93,7 @@ The failing examples are on purpose. They show what the checks catch.
 
 ## Serving it
 
-The page is a static folder with relative links, so it works at any path. It is not published yet: the `hazylua-github` Worker in [tools/cloudflare/](../cloudflare) serves only `hazylua.dev/github/*`, and serving `/tools/palette-generator/` needs a route change there.
+The page is a static folder with relative links, so it works at any path. It is published at [hazylua.dev/tools/palette-generator/](https://hazylua.dev/tools/palette-generator/) by the same Worker as the designs site ([tools/cloudflare/](../cloudflare)), and at the Worker's workers.dev address under the same path. Every push to `master` publishes it again.
 
 ## Vendor
 

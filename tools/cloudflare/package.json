@@ -2,7 +2,7 @@
   "name": "hazylua-github",
   "private": true,
   "type": "module",
-  "description": "Serves hazylua.dev/github/*: the designs site, built by tools/preview.mjs --site.",
+  "description": "Serves hazylua.dev/github/* (the designs site, from tools/preview.mjs --site) and hazylua.dev/tools/* (the palette generator, from tools/palette-generator/site.mjs --site).",
   "scripts": {
     "build": "node build.mjs",
     "deploy": "node build.mjs && cf deploy dist"
