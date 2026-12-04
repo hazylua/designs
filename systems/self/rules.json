@@ -1,0 +1,366 @@
+{
+  "$schema": "rules.schema.json",
+  "description": "Every rule of Self: its level, its scope and how it is verified. Its words are in STYLES.md, where `quote` finds it.",
+  "rules": [
+    {
+      "id": "nothing-shifts",
+      "title": "Nothing shifts",
+      "section": "axioms",
+      "idea": "exact",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**Nothing shifts.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "text-centered-by-capitals",
+      "title": "Text outside paragraphs is centered by its capitals",
+      "section": "axioms",
+      "idea": "exact",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Text outside paragraphs is centered by its capitals.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "composition-over-decoration",
+      "title": "Composition over decoration",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**Composition over decoration.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "one-meaning-one-form",
+      "title": "One meaning, one form",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**One meaning, one form.**",
+      "verified": {
+        "checks": [
+          "components.schema"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "one-identity-in-every-context",
+      "title": "One identity in every context",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**One identity in every context.**",
+      "verified": {
+        "checks": [
+          "components.schema",
+          "components.resolve"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "declared-never-improvised",
+      "title": "Declared, never improvised",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**Declared, never improvised.**",
+      "verified": {
+        "checks": [
+          "tokens.resolve",
+          "components.schema",
+          "components.resolve",
+          "components.keeps",
+          "rules.data"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "say-what-is-true-now",
+      "title": "Say what is true now",
+      "section": "principles",
+      "idea": "honest",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**Say what is true now.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "help-the-decision",
+      "title": "Help the decision",
+      "section": "principles",
+      "idea": "honest",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**Help the decision.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "the-baseline-needs-nothing",
+      "title": "The baseline needs nothing",
+      "section": "principles",
+      "idea": "unassuming",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**The baseline needs nothing.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "no-language-is-the-default",
+      "title": "No language is the default",
+      "section": "principles",
+      "idea": "unassuming",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**No language is the default.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "everyone-reaches-everything",
+      "title": "Everyone reaches everything",
+      "section": "principles",
+      "idea": "unassuming",
+      "level": "must",
+      "scope": "universal",
+      "quote": "**Everyone reaches everything.**",
+      "verified": {
+        "checks": [
+          "contrast.pairs",
+          "components.contrast"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "quiet-surfaces",
+      "title": "Quiet surfaces",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Quiet surfaces.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "depth-is-a-step",
+      "title": "Depth is a step, not a blur",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Depth is a step, not a blur.**",
+      "verified": {
+        "checks": [
+          "tokens.shadows",
+          "contrast.pairs"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "compact-and-exact",
+      "title": "Compact and exact",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Compact and exact.**",
+      "verified": {
+        "checks": [
+          "tokens.type-minimum",
+          "components.spacing",
+          "components.keeps"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "data-is-set-as-data",
+      "title": "Data is set as data",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Data is set as data.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "tone-meanings",
+      "title": "Every meaning takes a tone or a state",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Meanings.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "contrast-minimums",
+      "title": "Contrast minimums",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Contrast.** On",
+      "verified": {
+        "checks": [
+          "contrast.pairs",
+          "components.contrast"
+        ]
+      }
+    },
+    {
+      "id": "series-distinguishable",
+      "title": "Series stay distinguishable",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Series** colors are identity",
+      "verified": {
+        "checks": [
+          "contrast.series"
+        ]
+      }
+    },
+    {
+      "id": "space-scale",
+      "title": "Space on one scale",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Space** is one unit",
+      "verified": {
+        "checks": [
+          "components.spacing"
+        ]
+      }
+    },
+    {
+      "id": "stated-values-match-tokens",
+      "title": "What STYLES.md states equals the data",
+      "section": "foundations",
+      "level": "must",
+      "scope": "universal",
+      "quote": "the data holds every value",
+      "verified": {
+        "checks": [
+          "parity.values",
+          "parity.type-names"
+        ]
+      }
+    },
+    {
+      "id": "gradients-rare",
+      "title": "Gradients are rare",
+      "section": "principles",
+      "level": "should",
+      "scope": "self",
+      "quote": "gradients SHOULD be rare",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "flair",
+      "title": "Small flair",
+      "section": "principles",
+      "level": "may",
+      "scope": "self",
+      "quote": "Small flair MAY appear when it says something",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "decorative-italics",
+      "title": "No decorative italics",
+      "section": "foundations",
+      "level": "should",
+      "scope": "self",
+      "quote": "Decorative italics SHOULD NOT be used",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "glow-opt-in",
+      "title": "Glow is opt-in",
+      "section": "foundations",
+      "level": "may",
+      "scope": "self",
+      "quote": "a few key elements MAY turn on",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "glow-breathes",
+      "title": "Glow may breathe",
+      "section": "foundations",
+      "level": "may",
+      "scope": "self",
+      "quote": "MAY breathe slowly",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "wordmark-as-title",
+      "title": "The wordmark as the whole title",
+      "section": "foundations",
+      "level": "may",
+      "scope": "self",
+      "quote": "A single-screen tool MAY let it be the whole title",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "container-cut",
+      "title": "Prefer the container cut",
+      "section": "foundations",
+      "level": "should",
+      "scope": "self",
+      "quote": "SHOULD use the container cut",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "no-idioms",
+      "title": "No idioms",
+      "section": "foundations",
+      "level": "should",
+      "scope": "universal",
+      "quote": "Idioms and untranslatable abbreviations SHOULD NOT be used",
+      "verified": {
+        "review": true
+      }
+    }
+  ]
+}
