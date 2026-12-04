@@ -1,0 +1,100 @@
+# Palette generator
+
+Phase 2A of the Self plan: a deterministic way to generate Self's color palettes from a few source colors, and to check them. It is tooling: it reads nothing from `systems/` yet and writes nothing there. A palette it produces becomes part of Self only through a normal release (phase 2B decides how generated palettes map onto Self's tokens).
+
+The page is unstyled on purpose (browser defaults, the generated colors as swatches) until it adopts Self.
+
+```bash
+node tools/palette-generator/site.mjs                 # the page at http://127.0.0.1:5311/
+node tools/palette-generator/site.mjs --site <folder> # the page as static files, for any host and any path
+node tools/palette-generator/cli.mjs [config.json]    # JSON on stdout; exit 1 if an error-level check fails, 2 on a bad config
+node tools/palette-generator/cli.mjs --examples       # regenerates examples/*.json
+node --test tools/palette-generator/test/*.test.mjs
+```
+
+Plain Node 22 or later, no install: Material Color Utilities is vendored (see [vendor/](#vendor)).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `engine/` | The generator. Plain ES modules with no DOM and no Node APIs, so the page and the CLI run the same code. `defaults.mjs` holds every default value with the reason for it. |
+| `index.html`, `app.mjs`, `messages.mjs` | The page. `app.mjs` reads the form and draws the result; `messages.mjs` is its message catalog. |
+| `cli.mjs`, `site.mjs` | Command line and local server / static export. |
+| `examples/` | Representative configs (`<name>.config.json`) and what they generate (`<name>.json`). The tests fail when the two drift apart. |
+| `vendor/material-color-utilities/` | The HCT color model and tonal palettes from Material Color Utilities 0.4.0, unchanged. |
+
+## Method
+
+### Color space
+
+Everything happens in **HCT** (hue, chroma, tone), Material's color model: hue and chroma from CAM16, tone is CIE L\*. Tone is what makes the method work. Two colors at the same tone have nearly the same WCAG luminance, whatever their hue, so contrast is decided by tone distance alone, and a role defined as "palette P at tone T" has predictable contrast for any source color. Distances between colors are measured in **CAM16-UCS** (ΔE′), the uniform space that comes with the same model.
+
+### Pipeline
+
+1. **Resolve the config.** The caller's config is merged over `engine/defaults.mjs`: palettes and roles one entry at a time (`null` removes one), `harmonize` key by key, `tones` and each list of checks whole. Any reference to a palette or role that does not exist, a cycle between palettes or an out-of-range number is an error with a stable code (`invalid-color`, `unknown-palette`, `palette-cycle`, `invalid-number`, ...). Nothing falls back silently.
+2. **Resolve each palette's hue and chroma.** A palette comes either from a `source` color (its hue and chroma; `chroma` can override) or `from` another palette (its hue plus `hueShift`, with `chroma` and an optional `chromaFactor` cap relative to the base).
+3. **Harmonize** the palettes marked `harmonize`. Material's rule: rotate the hue toward the target (`harmonize.toward`, the primary by default) by `amount` of the difference (0.5), at most `maxRotation` degrees (15). When the target's chroma is below `minChroma` (8) its hue is noise, so nothing rotates. Self 17's accent, `#111111`, is such a grey.
+4. **Hold hue bands.** A palette with a `hueBand` keeps its hue inside it. A hue that harmonization pushed out is moved to the nearest edge. This is what keeps danger red, warning amber and success green next to any primary.
+5. **Generate tones.** Material's `TonalPalette` at every tone in `tones`. The default is Material's 24 tones, dense at both ends where surfaces sit, but any list from 0 to 100 works (`examples/teal-fine-tones` uses 22 tones in steps of 5).
+6. **Resolve roles.** A role is a palette and a tone per mode, for example `primary: light ["primary", 40], dark ["primary", 80]`. The defaults define only the roles the checks need. Naming the full role set is phase 2B's work.
+7. **Validate** (below), and return everything with a trace.
+
+The output is `{ generator, input, palettes, roles, validation }`. Each palette carries its final hue, chroma, key color, its tones as hex, and a `trace` of the steps from source to result (source, derive, harmonize, hue band), so any value can be followed back to the input and rule that produced it.
+
+### Default palettes
+
+| Palette | Made from | Why |
+|---|---|---|
+| primary | `#5b6270`, Self's brand haze | The one chromatic color in Self's identity today. |
+| secondary | primary, chroma 16, at most 0.44 of primary's | Material's tonal spot (primary 36, secondary 16). The cap keeps the proportion when the primary is quieter than 36. |
+| tertiary | primary + 60°, chroma 24, at most 0.67 of primary's | Same, for Material's tertiary. |
+| neutral | primary, chroma 2, at most primary's | Below Material's 4: Self's surfaces are restrained (Self 17's are chroma 0). |
+| neutralVariant | primary, chroma 6, at most primary's | Below Material's 8, for outlines and muted text. |
+| danger | `#b3261e`, harmonized, hue 10–40 | Self 17's danger, which is also Material's error. |
+| warning | `#835a00`, harmonized, hue 60–95 | Self 17's warning. |
+| success | `#25683f`, harmonized, hue 130–170 | Self 17's success. |
+
+### Validation
+
+Every check runs in light and dark mode. Each result records what was measured, what was required and at which level. `error` fails the run, `warning` is reported only.
+
+| Check | Measures | Default |
+|---|---|---|
+| contrast | WCAG 2 contrast ratio between two roles | 4.5:1 for text, accent and status colors on surfaces and for on-colors on their fills, 3:1 for the outline. Errors. |
+| separation | L\* difference between roles that sit on each other | surface and surfaceContainer at least 3 apart. Error. |
+| distinct | CAM16-UCS distance between every pair of primary, danger, warning and success, with typical vision and with protanopia, deuteranopia and tritanopia simulated (Machado et al. 2009, full severity) | 10 with typical vision (error), 5 with a deficiency (warning). |
+| semantic | The hue and chroma of danger, warning and success at their role tones | Within the palette's hue band ±5° (gamut mapping moves hue slightly at the ends) and chroma of 5 or more. Error. |
+
+The distinct thresholds are calibrated on Self 17. Its status colors and brand haze are at least 11.3 apart with typical vision. Under deuteranopia, though, danger and warning are only 2.0 apart. Self never carries status by color alone (an icon and text go with it), so a deficiency failure is a warning, not an error.
+
+The defaults pass every check. One default exists because of a check: dark danger sits at tone 70, not 80 like the other status roles. At 80 it was 9 from warning and 3 from success under deuteranopia. Self 17's own dark danger is at tone 66.
+
+### Examples
+
+| Example | Primary | Result |
+|---|---|---|
+| `self` | `#5b6270` (defaults) | passes, no warnings |
+| `self-17-accent` | `#111111` | passes. Harmonization is skipped because the primary is grey. One deuteranopia warning (danger and warning), the same weakness Self 17 has. |
+| `blue` | `#2a78d6` | passes, no warnings |
+| `orange` | `#c2570c` | fails: an orange primary is too close to danger and warning, and harmonization pulls them closer still |
+| `teal-fine-tones` | `#008f8f`, 22 tones | fails: a teal primary is too close to success, which the hue band already holds at 170 |
+
+The failing examples are on purpose. They show what the checks catch.
+
+## Limits and open questions
+
+- **Harmonization only pulls.** With a primary whose hue sits near a status hue (orange, teal), harmonizing makes them closer. The checks report it, but the generator does not fix it. Options for later: harmonize away from a nearby primary, skip harmonization within some angle, or give status roles different tones from the primary.
+- **Roles are a minimum.** Only the roles the checks need are defined, with Material's tones (40/80, 100/20). How they map to Self's tokens (`color-bg`, `color-surface-2`, `color-accent`, ...) and whether Self keeps its achromatic accent is phase 2B.
+- **Separation is measured in L\*,** while Self 17's check states surface steps as contrast ratios (1.08:1 between surfaces). The two should become one rule in 2B.
+- **CVD simulation** is the Machado model at full severity on sRGB: a standard approximation, not a guarantee for every viewer.
+- **The page has one language.** The catalog is ready for others, but the right-to-left and pseudo-locales AGENTS.md asks of apps are not added yet.
+- **What came from ui-color-utils.** The engine replaces `src/core/scheme.ts` in [hazylua/ui-color-utils](https://github.com/hazylua/ui-color-utils), which builds fixed Material schemes through `SchemeTonalSpot` and friends. Here every palette rule is data, so the method belongs to Self and can be checked. From that repository: the hex normalization, and the idea of a scheme as a pure function that runs on server and client alike.
+
+## Serving it
+
+The page is a static folder with relative links, so it works at any path. It is published at [hazylua.dev/tools/palette-generator/](https://hazylua.dev/tools/palette-generator/) by the same Worker as the designs site ([tools/cloudflare/](../cloudflare)), and at the Worker's workers.dev address under the same path. Every push to `master` publishes it again.
+
+## Vendor
+
+`vendor/material-color-utilities/` holds 8 files of [@material/material-color-utilities](https://www.npmjs.com/package/@material/material-color-utilities) 0.4.0 (Apache 2.0, `LICENSE` beside them), copied unchanged apart from removing source-map comments: `hct/` (HCT, CAM16, the solver, viewing conditions), `palettes/tonal_palette.js` and three of `utils/`. They are vendored because the package's `exports` map blocks importing single modules and its full entry point fails to load in 0.4.0 (an import without its `.js` extension in `scheme/`). Vendoring also keeps the tool free of installs. To update, copy the same files from a newer version, run the tests, and regenerate the examples.
