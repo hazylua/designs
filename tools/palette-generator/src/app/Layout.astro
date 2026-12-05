@@ -1,0 +1,22 @@
+---
+// Unstyled on purpose: browser defaults only, until the page adopts Self.
+type Props = { title: string; locale: string };
+const { title, locale } = Astro.props;
+---
+
+<!doctype html>
+<html lang={locale} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <link rel="alternate" type="text/plain" href="llms.txt" title="Guide for language models" />
+    <link rel="service-desc" type="application/openapi+json" href="openapi.json" />
+  </head>
+  <body>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

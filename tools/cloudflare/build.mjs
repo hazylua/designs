@@ -3,11 +3,12 @@
 //   designs/index.html                 the page at /designs/, listing what the repository publishes
 //   designs/systems/                   the design systems' site, from `node tools/preview.mjs --site`
 //   designs/tools/index.html           the page at /designs/tools/, listing the tools published here
-//   designs/tools/palette-generator/   the palette generator, from `node tools/palette-generator/site.mjs --site`
+//   designs/tools/palette-generator/   the palette generator's static files (its Astro build's dist/client/); its API and
+//                                      MCP routes run in worker.ts, not from files
 //   _headers                   a text type for files without an extension (VERSION), which a browser would otherwise download
-// Tooling, not part of any definition: plain Node 22 or later, no dependencies beyond wrangler for deploying.
+// Tooling, not part of any definition: Node 22.18 or later, and pnpm for the palette generator's build.
 import { execFileSync } from "node:child_process";
-import { readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,14 +26,17 @@ const MESSAGES = {
   "repo.tools": "Tools",
   "tools.title": "designs: tools",
   "tools.intro": "Tools built in the designs repository.",
-  "tools.paletteGenerator": "Palette generator: tonal palettes for Self from a few source colors, checked in light and dark mode",
+  "tools.paletteGenerator": "Palette generator: tonal palettes for Self from a few source colors, checked in light and dark mode, with a JSON API and an MCP server",
 };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 rmSync(dist, { recursive: true, force: true });
 execFileSync(process.execPath, [join(repo, "tools", "preview.mjs"), "--site", join(root, "systems")], { stdio: "inherit" });
 rmSync(join(root, "systems", ".preview-site")); // the site's own marker, not something to serve
-execFileSync(process.execPath, [join(repo, "tools", "palette-generator", "site.mjs"), "--site", join(root, "tools", "palette-generator")], { stdio: "inherit" });
+const paletteGenerator = join(repo, "tools", "palette-generator");
+execFileSync("pnpm", ["install", "--frozen-lockfile"], { cwd: paletteGenerator, stdio: "inherit" });
+execFileSync("pnpm", ["build"], { cwd: paletteGenerator, stdio: "inherit" });
+cpSync(join(paletteGenerator, "dist", "client"), join(root, "tools", "palette-generator"), { recursive: true });
 
 // A plain list page for a folder: its title, a line, and links to what it holds.
 const listing = (folder, title, intro, links) =>

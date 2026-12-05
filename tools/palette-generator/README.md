@@ -4,23 +4,33 @@ Phase 2A of the Self plan: a deterministic way to generate Self's color palettes
 
 The page is unstyled on purpose (browser defaults, the generated colors as swatches) until it adopts Self.
 
+The same engine answers over HTTP as JSON and as an MCP server, so scripts and AI assistants can use it without the page (see [API and MCP](#api-and-mcp)).
+
 ```bash
-node tools/palette-generator/site.mjs                 # the page at http://127.0.0.1:5311/
-node tools/palette-generator/site.mjs --site <folder> # the page as static files, for any host and any path
-node tools/palette-generator/cli.mjs [config.json]    # JSON on stdout; exit 1 if an error-level check fails, 2 on a bad config
-node tools/palette-generator/cli.mjs --examples       # regenerates examples/*.json
-node --test tools/palette-generator/test/*.test.mjs
+cd tools/palette-generator
+pnpm install
+pnpm dev                       # the page, API and MCP server at http://localhost:4321/designs/tools/palette-generator/
+pnpm build && pnpm start       # the production build on plain Node (PORT and HOST set the address)
+pnpm verify                    # astro check, oxlint, dependency-cruiser, oxfmt --check and vitest
+node cli.ts [config.json]      # JSON on stdout; exit 1 if an error-level check fails, 2 on a bad config
+node cli.ts --examples         # regenerates examples/*.json
 ```
 
-Plain Node 22 or later, no install: Material Color Utilities is vendored (see [vendor/](#vendor)).
+Node 22.18 or later (it runs `cli.ts` without a build) and pnpm. Built on the web starter stack: Astro with the Server module (Node adapter), React for the page, Zod at the API boundary.
 
 ## Layout
 
+The code follows domain buckets: each folder under `src/` exposes its public surface in `index.ts`, and dependency-cruiser fails the lint when one reaches into another's files.
+
 | Path | What |
 |---|---|
-| `engine/` | The generator. Plain ES modules with no DOM and no Node APIs, so the page and the CLI run the same code. `defaults.mjs` holds every default value with the reason for it. |
-| `index.html`, `app.mjs`, `messages.mjs` | The page. `app.mjs` reads the form and draws the result; `messages.mjs` is its message catalog. |
-| `cli.mjs`, `site.mjs` | Command line and local server / static export. |
+| `src/palettes/` | The engine. Pure TypeScript in `rules/`, with no DOM, no Node APIs and no I/O, so the page, the CLI, the API and the MCP server run the same code. `rules/defaults.ts` holds every default value with the reason for it; `types.ts` the shapes of the config and the result. `generate()` returns a result: the palettes, or a config error with a stable code. |
+| `src/api/` | The HTTP API. `operations.ts` is a table of what it can do; `wire.ts` the Zod schemas of each request and response; `handler.ts` a plain fetch handler (web-standard `Request` in, `Response` out); `openapi.ts` and `llms.ts` build `openapi.json` and `llms.txt` from the same table. |
+| `src/mcp/` | The MCP server: one tool per API operation, with the same schemas. |
+| `src/editor/` | The page: a React island (`PaletteGenerator.tsx`), its state and the changes to it as plain functions (`state.ts`), and its message catalog (`messages.ts`). |
+| `src/app/` | Wiring: the page layout, the path the tool is served at (`paths.ts`), and `server.ts`, which answers the API and MCP routes for hosts that run code beside static files. |
+| `src/pages/` | Astro's routes: the page, `openapi.json` and `llms.txt` (built as static files), and `api/[operation]` and `mcp` (run on request). |
+| `cli.ts` | Command line. |
 | `examples/` | Representative configs (`<name>.config.json`) and what they generate (`<name>.json`). The tests fail when the two drift apart. |
 | `vendor/material-color-utilities/` | The HCT color model and tonal palettes from Material Color Utilities 0.4.0, unchanged. |
 
@@ -88,13 +98,37 @@ The failing examples are on purpose. They show what the checks catch.
 - **Roles are a minimum.** Only the roles the checks need are defined, with Material's tones (40/80, 100/20). How they map to Self's tokens (`color-bg`, `color-surface-2`, `color-accent`, ...) and whether Self keeps its achromatic accent is phase 2B.
 - **Separation is measured in L\*,** while Self 17's check states surface steps as contrast ratios (1.08:1 between surfaces). The two should become one rule in 2B.
 - **CVD simulation** is the Machado model at full severity on sRGB: a standard approximation, not a guarantee for every viewer.
-- **The page has one language.** The catalog is ready for others, but the right-to-left and pseudo-locales AGENTS.md asks of apps are not added yet.
+- **The page has one language.** The catalog is ready for others, but the right-to-left and pseudo-locales AGENTS.md asks of apps are not added yet. API and MCP responses are data and error codes, not translated text.
 - **What came from ui-color-utils.** The engine replaces `src/core/scheme.ts` in [hazylua/ui-color-utils](https://github.com/hazylua/ui-color-utils), which builds fixed Material schemes through `SchemeTonalSpot` and friends. Here every palette rule is data, so the method belongs to Self and can be checked. From that repository: the hex normalization, and the idea of a scheme as a pure function that runs on server and client alike.
+
+## API and MCP
+
+Every operation answers `GET` with query parameters and `POST` with a JSON body, below the tool's path (`/designs/tools/palette-generator/` on hazylua.dev):
+
+| Operation | Path | What |
+|---|---|---|
+| `getDefaults` | `api/defaults` | The complete default config. |
+| `generatePalettes` | `api/generate` | The pipeline above: a config's changes in, `{ generator, input, palettes, roles, validation }` out. Over GET, the config goes as JSON in `config`. |
+| `measureContrast` | `api/contrast` | WCAG 2 ratio of `foreground` on `background`, and which thresholds it meets. |
+| `measureDistance` | `api/distance` | CAM16-UCS distance between `a` and `b`, with typical vision and each simulated deficiency. |
+| `simulateColorVision` | `api/simulate` | A `color` as seen with protanopia, deuteranopia and tritanopia. |
+
+```bash
+curl -X POST https://hazylua.dev/designs/tools/palette-generator/api/generate -d '{"palettes":{"primary":{"source":"#2a78d6"}}}'
+```
+
+Errors are `{ "error": { "code", "detail" } }`: 400 for a malformed request (not JSON, or not the schema; the detail lists each issue by path), 422 for a config the engine can't use (its code, such as `unknown-palette`), 404 for an unknown operation. Failed checks are not errors: they are in `validation`. Responses allow any origin, since the API is public, read-only and uses no cookies.
+
+`openapi.json` describes every operation, and `llms.txt` is a short guide for language models. Both are built from the operations table, as are the MCP tools.
+
+`mcp` is an MCP server over Streamable HTTP: add `https://hazylua.dev/designs/tools/palette-generator/mcp` to an AI client as a remote MCP server, with no authentication. Its tools are the operations above, with the same input and output schemas, marked read-only. It is stateless (no session, plain JSON responses, no event stream), so it runs on any host without storage.
 
 ## Serving it
 
-The page is a static folder with relative links, so it works at any path. It is published at [hazylua.dev/designs/tools/palette-generator/](https://hazylua.dev/designs/tools/palette-generator/) by the same Worker as the design systems' site ([tools/cloudflare/](../cloudflare)), and at the site's workers.dev address under the same path. Every push to `master` publishes it again.
+`pnpm build` writes the page, `openapi.json` and `llms.txt` to `dist/client/`, and a Node server for everything, the API and MCP routes included, to `dist/server/entry.mjs`. Astro's `base` is the path in `src/app/paths.ts`, so the build serves at that path on any host.
+
+On hazylua.dev, the designs Worker ([tools/cloudflare/](../cloudflare)) serves `dist/client/` as static files and runs `src/app/server.ts` for the API and MCP paths only. It is also at the site's workers.dev address under the same path. Every push to `master` publishes it again.
 
 ## Vendor
 
-`vendor/material-color-utilities/` holds 8 files of [@material/material-color-utilities](https://www.npmjs.com/package/@material/material-color-utilities) 0.4.0 (Apache 2.0, `LICENSE` beside them), copied unchanged apart from removing source-map comments: `hct/` (HCT, CAM16, the solver, viewing conditions), `palettes/tonal_palette.js` and three of `utils/`. They are vendored because the package's `exports` map blocks importing single modules and its full entry point fails to load in 0.4.0 (an import without its `.js` extension in `scheme/`). Vendoring also keeps the tool free of installs. To update, copy the same files from a newer version, run the tests, and regenerate the examples.
+`vendor/material-color-utilities/` holds 8 files of [@material/material-color-utilities](https://www.npmjs.com/package/@material/material-color-utilities) 0.4.0 (Apache 2.0, `LICENSE` beside them), copied unchanged apart from removing source-map comments: `hct/` (HCT, CAM16, the solver, viewing conditions), `palettes/tonal_palette.js` and three of `utils/`. They are vendored because the package's `exports` map blocks importing single modules and its full entry point fails to load in 0.4.0 (an import without its `.js` extension in `scheme/`). Vendoring also pins the color math the examples depend on. To update, copy the same files from a newer version, run the tests, and regenerate the examples.

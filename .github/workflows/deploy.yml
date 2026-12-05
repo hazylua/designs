@@ -1,5 +1,6 @@
-# Builds what hazylua.dev/designs/ serves into static files (tools/cloudflare/dist/) and uploads them to Cloudflare on every push to master.
-# The build is plain Node with no host in it; only the last step is Cloudflare's. Needs two repository secrets:
+# Builds what hazylua.dev/designs/ serves into static files (tools/cloudflare/dist/) and uploads them to Cloudflare, with
+# the Worker that answers the palette generator's API and MCP routes, on every push to master. The build is plain Node
+# and pnpm with no host in it; only the last step is Cloudflare's. Needs two repository secrets:
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 name: Deploy
 
@@ -20,6 +21,9 @@ jobs:
         working-directory: tools/cloudflare
     steps:
       - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: tools/palette-generator/package.json
       - uses: actions/setup-node@v5
         with:
           node-version: 22
