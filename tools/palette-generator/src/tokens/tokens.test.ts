@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { systemPaletteConfig, systemPaletteSchema } from "../api/index.ts";
 import { DEFAULT_CONFIG, generate, type PaletteResult } from "../palettes/index.ts";
 import { primitiveName, standaloneConfig, tokenFiles } from "./index.ts";
 
@@ -81,6 +82,19 @@ describe("systems", () => {
     const expected = tokenFiles(result, onDisk);
     if (!expected.ok) throw new Error(expected.error.code);
     expect(onDisk, `run node cli.ts --tokens ../../systems/${name}`).toEqual(expected.value);
+  });
+
+  test.each(withPalettes)("%s palettes.json has exactly the generator's config shape", (name) => {
+    const parsed = systemPaletteConfig.safeParse(readJson(new URL(`${name}/palettes.json`, systems)));
+    expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
+  });
+
+  test.each(withPalettes)("%s palettes.schema.json is the generator's current schema", (name) => {
+    expect(readJson(new URL(`${name}/palettes.schema.json`, systems)), `run node cli.ts --tokens ../../systems/${name}`).toEqual(systemPaletteSchema());
+  });
+
+  test("a misspelled key is refused", () => {
+    expect(systemPaletteConfig.safeParse({ ...minimal, palettes: { ink: { sorce: "#5b6270" } } }).success).toBe(false);
   });
 
   test("primitive names are kind first, then palette and tone", () => {

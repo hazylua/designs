@@ -23,9 +23,10 @@ Every color comes from the palette generator. `palettes.json` states Self's pale
 
 ### Added
 
-- **`palettes.json`:** the palette generator's config for Self, stating every palette, setting and role, with nothing left to the generator's defaults.
+- **`palettes.json` and `palettes.schema.json`:** the palette generator's config for Self, stating every palette, setting and role, with nothing left to the generator's defaults, and its shape as JSON Schema.
+- **The check reads `palettes.json`** (`palettes.data`): its shape, and that every color role is an alias to the palette tone it names in each mode.
 - **Palette tone tokens** in `tokens.json`, `color-palette-<palette>-<tone>`, one for each tone a color role uses, from the palettes primary, neutral, neutral-variant, danger, warning, success, series-1 to series-6 and lua.
-- **A drift test** in `tools/palette-generator`: it fails when Self's token files differ from what `palettes.json` generates, and `node cli.ts --tokens ../../systems/self` writes them.
+- **A drift test** in `tools/palette-generator`: it fails when Self's token files differ from what `palettes.json` generates, when `palettes.json` has a key the generator's config does not, or when `palettes.schema.json` is not the generator's current schema. `node cli.ts --tokens ../../systems/self` writes the tokens and the schema.
 
 ## [17.0.0] - 2026-12-04
 

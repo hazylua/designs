@@ -3,11 +3,13 @@
 //   node cli.ts config.json     a config merged over the defaults (see src/palettes/rules/defaults.ts)
 //   node cli.ts --examples      rewrites examples/<name>.json from examples/<name>.config.json
 //   node cli.ts --tokens <dir>  writes the colors of the design system in <dir> (systems/self) from its palettes.json
-//                               into its tokens.json and tokens/light.json and tokens/dark.json
+//                               into its tokens.json and tokens/light.json and tokens/dark.json, and the shape
+//                               palettes.json must have into its palettes.schema.json
 // Exit status: 0 when every error-level check passes, 1 when one fails, 2 when the config can't be used.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generate, type ConfigOverrides, type PaletteResult } from "./src/palettes/index.ts";
+import { systemPaletteConfig, systemPaletteSchema } from "./src/api/index.ts";
 import { standaloneConfig, tokenFiles, type TokenFiles } from "./src/tokens/index.ts";
 
 const args = process.argv.slice(2);
@@ -42,7 +44,12 @@ if (args[0] === "--examples") {
     console.error("usage: node cli.ts --tokens <system-folder>");
     process.exit(2);
   }
-  const config = standaloneConfig(JSON.parse(readFileSync(join(dir, "palettes.json"), "utf8")));
+  const parsed = systemPaletteConfig.safeParse(read(join(dir, "palettes.json")));
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) console.error(`palettes.json ${issue.path.join(".")}: ${issue.message}`);
+    process.exit(2);
+  }
+  const config = standaloneConfig(parsed.data);
   if (!config.ok) {
     console.error(`config error: ${config.error.code} ${JSON.stringify(config.error.detail)}`);
     process.exit(2);
@@ -59,6 +66,7 @@ if (args[0] === "--examples") {
     process.exit(2);
   }
   for (const key of ["base", "light", "dark"] as const) writeFileSync(paths[key], `${JSON.stringify(files.value[key], null, 2)}\n`);
+  writeFileSync(join(dir, "palettes.schema.json"), `${JSON.stringify(systemPaletteSchema(), null, 2)}\n`);
   const { error, warning } = result.validation.counts;
   console.log(`wrote ${Object.values(paths).join(", ")}: ${error} errors, ${warning} warnings`);
   process.exit(result.validation.passed ? 0 : 1);

@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, palettes.schema.json.",
+      "type": "string"
+    },
+    "$description": {
+      "description": "What the file is for.",
+      "type": "string"
+    },
+    "palettes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "description": "Source color: the palette takes its hue and chroma. Use either source or from.",
+            "type": "string"
+          },
+          "from": {
+            "description": "Name of the palette to derive from. Use either source or from.",
+            "type": "string"
+          },
+          "hueShift": {
+            "description": "With from: degrees added to the base palette's hue.",
+            "type": "number"
+          },
+          "chroma": {
+            "description": "Chroma to use instead of the source's or the base's.",
+            "type": "number"
+          },
+          "chromaFactor": {
+            "description": "With from: caps chroma at this fraction of the base's chroma.",
+            "type": "number"
+          },
+          "harmonize": {
+            "description": "Rotate the hue toward harmonize.toward.",
+            "type": "boolean"
+          },
+          "hueBand": {
+            "description": "Hue range the palette must stay in; a hue outside moves to the nearest edge.",
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "additionalProperties": false,
+        "description": "How a palette is made."
+      },
+      "description": "Every palette, by name."
+    },
+    "harmonize": {
+      "type": "object",
+      "properties": {
+        "toward": {
+          "type": "string",
+          "description": "Palette that harmonized palettes rotate toward."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Fraction of the hue difference to rotate, 0 to 1."
+        },
+        "maxRotation": {
+          "type": "number",
+          "description": "Most degrees to rotate."
+        },
+        "minChroma": {
+          "type": "number",
+          "description": "Below this target chroma the target is grey and nothing rotates."
+        }
+      },
+      "required": [
+        "toward",
+        "amount",
+        "maxRotation",
+        "minChroma"
+      ],
+      "additionalProperties": false
+    },
+    "tones": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Tones (0 to 100) to generate for every palette."
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "light": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[palette name, tone 0 to 100]."
+          },
+          "dark": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[palette name, tone 0 to 100]."
+          }
+        },
+        "required": [
+          "light",
+          "dark"
+        ],
+        "additionalProperties": false,
+        "description": "A role's palette and tone in each mode."
+      },
+      "description": "One role per color token, named as the token."
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "contrast": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fg": {
+                "type": "string"
+              },
+              "bg": {
+                "type": "string"
+              },
+              "min": {
+                "type": "number",
+                "description": "Minimum WCAG 2 ratio."
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "error",
+                  "warning"
+                ],
+                "description": "\"error\" fails the run; \"warning\" is reported only."
+              }
+            },
+            "required": [
+              "fg",
+              "bg",
+              "min"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "separation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "string"
+              },
+              "min": {
+                "type": "number",
+                "description": "Minimum L* difference."
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "error",
+                  "warning"
+                ],
+                "description": "\"error\" fails the run; \"warning\" is reported only."
+              }
+            },
+            "required": [
+              "a",
+              "b",
+              "min"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "distinct": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "roles": {
+                  "description": "Every pair of these roles is compared.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Minimum CAM16-UCS distance with typical vision."
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning"
+                  ],
+                  "description": "\"error\" fails the run; \"warning\" is reported only."
+                },
+                "cvd": {
+                  "description": "Deficiencies to simulate.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "protanopia",
+                      "deuteranopia",
+                      "tritanopia"
+                    ]
+                  }
+                },
+                "minCvd": {
+                  "type": "number",
+                  "description": "Minimum distance with a simulated deficiency."
+                },
+                "levelCvd": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning"
+                  ],
+                  "description": "\"error\" fails the run; \"warning\" is reported only."
+                }
+              },
+              "required": [
+                "min",
+                "minCvd"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "semantic": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "roles": {
+                  "description": "Roles whose palette has a hueBand they must keep.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hueTolerance": {
+                  "type": "number"
+                },
+                "minChroma": {
+                  "type": "number"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning"
+                  ],
+                  "description": "\"error\" fails the run; \"warning\" is reported only."
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "What the result is checked against, in both modes."
+    }
+  },
+  "required": [
+    "palettes",
+    "harmonize",
+    "tones",
+    "roles",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "description": "A design system's palette config: every palette, setting, role and check stated.",
+  "title": "palettes.json"
+}
