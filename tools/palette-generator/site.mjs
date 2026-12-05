@@ -2,7 +2,7 @@
 //   node tools/palette-generator/site.mjs                  serves http://127.0.0.1:5311/
 //   node tools/palette-generator/site.mjs --port 8080      on another port
 //   node tools/palette-generator/site.mjs --site <folder>  writes the page and its modules to <folder>
-// Every link in the page is relative, so the folder works under any path, such as /tools/palette-generator/.
+// Every link in the page is relative, so the folder works under any path, such as /designs/tools/palette-generator/.
 import { cpSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
