@@ -5,7 +5,7 @@
 //   designs/tools/index.html           the page at /designs/tools/, listing the tools published here
 //   designs/tools/palette-generator/   the palette generator, from `node tools/palette-generator/site.mjs --site`
 //   _headers                   a text type for files without an extension (VERSION), which a browser would otherwise download
-// Tooling, not part of any definition: plain Node 22 or later, no dependencies beyond cf for deploying.
+// Tooling, not part of any definition: plain Node 22 or later, no dependencies beyond wrangler for deploying.
 import { execFileSync } from "node:child_process";
 import { readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";

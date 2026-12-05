@@ -93,7 +93,7 @@ The failing examples are on purpose. They show what the checks catch.
 
 ## Serving it
 
-The page is a static folder with relative links, so it works at any path. It is published at [hazylua.dev/designs/tools/palette-generator/](https://hazylua.dev/designs/tools/palette-generator/) by the same Worker as the design systems' site ([tools/cloudflare/](../cloudflare)), and at the Worker's workers.dev address under the same path. Every push to `master` publishes it again.
+The page is a static folder with relative links, so it works at any path. It is published at [hazylua.dev/designs/tools/palette-generator/](https://hazylua.dev/designs/tools/palette-generator/) by the same Worker as the design systems' site ([tools/cloudflare/](../cloudflare)), and at the site's workers.dev address under the same path. Every push to `master` publishes it again.
 
 ## Vendor
 
