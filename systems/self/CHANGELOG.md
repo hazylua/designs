@@ -10,6 +10,23 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [18.0.0] - 2026-12-05
+
+Every color comes from the palette generator. `palettes.json` states Self's palettes and gives each color token a palette and a tone per mode; the tones become tokens of their own, and every color role is an alias to one. Self takes the generator's defaults: the primary is the brand haze, the neutrals carry a trace of it, and the status colors are harmonized toward it within their hue bands.
+
+### Breaking
+
+- **Every color value changes except white.** Light / dark: `color-bg` #f3f0f1 / #0b0b0c, `color-surface` #ffffff / #171719, `color-surface-2` #e7e4e6 / #282829, `color-border` #d6d4d5 / #373738, `color-border-strong` #85868c / #78797f, `color-text` #111112 / #f0edee, `color-text-muted` #5f6166 / #a2a3a9, `color-accent` #0a111c / #f4f6ff, `color-accent-hover` #323946 / #ffffff, `color-accent-contrast` #ffffff / #0a111c, `color-brand-haze` #5a616f / #ced4e5, `color-brand-lua-fallback` #6c26d8. Do: take the new values from the token files; replace any of the old hexes an app wrote by hand with its token.
+- **The status colors move 15° toward the brand haze, inside their hue bands.** `color-success` #00694e / #70c3a3 (toward teal), `color-warning` #8c5410 / #f2aa60 (toward orange), `color-danger` #b51f47 / #ff738a (toward crimson). Do: take the new values; check any illustration or asset that matched the old status colors.
+- **The series colors are generated from one palette each,** so their dark values take the light value's hue and chroma: series 1 to 6 are #2877d5 #c13985 #707e02 #6250d6 #c2570c #049090 in light and #3e87e5 #e154a0 #8f9e2a #8e7fff #e06d26 #32a5a5 in dark. Do: take the new values.
+- **Color roles are aliases.** In `tokens/light.json` and `tokens/dark.json` every color role's `$value` is now a reference such as `{color-palette-neutral-95}`, not a color. Do: resolve aliases when reading the token files (the resolver format already requires it), or read resolved values from `node systems/self/tools/check.mjs --json`.
+
+### Added
+
+- **`palettes.json`:** the palette generator's config for Self, stating every palette, setting and role, with nothing left to the generator's defaults.
+- **Palette tone tokens** in `tokens.json`, `color-palette-<palette>-<tone>`, one for each tone a color role uses, from the palettes primary, neutral, neutral-variant, danger, warning, success, series-1 to series-6 and lua.
+- **A drift test** in `tools/palette-generator`: it fails when Self's token files differ from what `palettes.json` generates, and `node cli.ts --tokens ../../systems/self` writes them.
+
 ## [17.0.0] - 2026-12-04
 
 The doctrines are formalized. Both axioms are refined, the principles take in the eight doctrines and split into universal ones and Self's own, every meaning maps onto the five tones or a state, and every rule gets a level, a scope and a way to verify it, as data in `rules.json`.

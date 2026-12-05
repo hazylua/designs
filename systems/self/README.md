@@ -8,7 +8,8 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 |---|---|
 | [STYLES.md](STYLES.md) | What each thing is for and why: axioms, principles, foundations, components and patterns. With the tokens, the component files and `rules.json` it is the specification |
 | [rules.json](rules.json), [rules.schema.json](rules.schema.json) | Every axiom and principle, and every SHOULD and MAY, as data: its level, its scope (universal or Self's own) and how it is verified, by a named check or by a person |
-| [tokens.json](tokens.json) | Every token that does not change with mode or density, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/) |
+| [palettes.json](palettes.json) | Where every color comes from: the palette generator's config, with Self's palettes and, for each color token, a palette and a tone per mode |
+| [tokens.json](tokens.json) | Every token that does not change with mode or density, including the palette tones (`color-palette-<palette>-<tone>`) the colors point to, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/) |
 | [tokens/](tokens) | `light.json` and `dark.json` (every color), `compact.json` and `roomy.json` (the density tokens) |
 | [tokens.resolver.json](tokens.resolver.json) | How those files combine, in the [Design Tokens resolver format](https://www.designtokens.org/tr/2025.10/resolver/) |
 | [components.schema.json](components.schema.json) | The shape of a component as data, in JSON Schema 2020-12, and the order a look resolves in |
@@ -24,7 +25,8 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 A token's name is the name `STYLES.md` uses, and starts with the kind of value it holds: `color-`, `size-`, `line-height-`, `opacity-`, `duration-`, `ease-`, `font-` or `shadow-`. So `color-bg`, `color-surface-2`, `size-type-meta`, `line-height-type-meta`, `size-radius-card`. The kind is the token's `$type` in words, so a tool can tell what a token is from its name alone. Every name sits at the top level of its file, with a `$type`, a `$value` and a `$description` that says what it is for.
 
 - **Resolving.** Read `tokens.json`, then one mode file, then one density file; a later file wins. `tokens.resolver.json` says exactly this, with light and compact as the defaults, so a tool that reads the resolver format needs nothing else.
-- **Aliases.** A value written `"{size-rail}"` is the value of the token `size-rail`. The shadows name their color this way (`{color-shadow-edge}`), so they follow the mode.
+- **Aliases.** A value written `"{size-rail}"` is the value of the token `size-rail`. The shadows name their color this way (`{color-shadow-edge}`), so they follow the mode, and every color role names its palette tone this way (`color-bg` is `{color-palette-neutral-95}` in light).
+- **Colors are generated.** `palettes.json` is the definition; the palette tokens and the aliases in the mode files are what the palette generator writes from it (`node cli.ts --tokens ../../systems/self` in `tools/palette-generator`), and its tests fail when the files and the config disagree. Change a color in `palettes.json`, never in the token files.
 - **Values.** Colors are sRGB, with `hex` beside the components for reading; a translucent color has `alpha`. Sizes are `px` or `rem` (type and space scale with the reader's text size), durations `ms`, easing four numbers.
 - **What is not a token.** A value the specification derives from tokens stays in the specification: a tone's 12% tint, the hatch, the glow. A token holds a role that several places share; a component's own measurements belong to the component, in its file in `components/`.
 - **One theme.** `neutral` is the only theme, so the colors are the mode files. A second theme would be a third modifier in the resolver, with its own light and dark files.

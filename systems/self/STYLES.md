@@ -8,7 +8,7 @@ Names in `code` are design tokens, whose values are in [tokens.json](tokens.json
 
 ## Summary
 
-This system makes sleek, dense working tools that look like precise instruments and tell the truth. Flat surfaces in three steps, hard edges, light rounding, monospaced data and five tones give it its look: neutral greys with ink as the only accent. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
+This system makes sleek, dense working tools that look like precise instruments and tell the truth. Flat surfaces in three steps, hard edges, light rounding, monospaced data and five tones give it its look: near-neutral greys with a trace of the brand haze, and ink as the only accent. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
 
 ## 1. Philosophy
 
@@ -62,23 +62,25 @@ Universal principles hold for any interface built this way. Self's own principle
 
 Colors are set only by a theme. A theme defines every value below for light and dark, and changes nothing else. Theme and mode are separate choices; mode is light, dark or system. `neutral` is the default and only theme.
 
+Every color comes from the palette generator, and none is picked by hand. [palettes.json](palettes.json) states Self's palettes, each made from a source color or derived from another, with the status palettes harmonized toward the primary and held in their hue bands, and gives each color token a palette and a tone for each mode. Every tone a token uses is a token of its own, `color-palette-<palette>-<tone>`, and each color below is an alias to one. To change a color, change `palettes.json` and generate the tokens again; the values below follow. The primary is the brand haze, so the neutrals carry a trace of its blue, a little more for muted text and strong edges, and the accent is its darkest and lightest ink. `color-scrim` and the shadow colors are black with transparency, outside the palettes.
+
 | Token | Role | Light | Dark |
 |---|---|---|---|
-| `color-bg` | Ground: what the page rests on | `#f1f1f1` | `#0b0b0b` |
-| `color-surface` | Sheet: where content is read | `#ffffff` | `#181818` |
-| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#e6e6e6` | `#272727` |
-| `color-border` | Hairline that separates | `#d4d4d4` | `#363636` |
-| `color-border-strong` | Control outlines, dotted edges | `#858585` | `#7a7a7a` |
-| `color-text` | Main text | `#111111` | `#ededed` |
-| `color-text-muted` | Secondary text; nothing lighter exists | `#636363` | `#a3a3a3` |
-| `color-accent` | Link, selection, progress, primary action, focus ring | `#111111` | `#f5f5f5` |
-| `color-accent-hover` | Accent under the pointer | `#3a3a3a` | `#ffffff` |
-| `color-accent-contrast` | Text and marks on accent | `#ffffff` | `#111111` |
-| `color-success` | Good | `#25683f` | `#6cc493` |
-| `color-warning` | Needs attention | `#835a00` | `#e0b24d` |
-| `color-danger` | Bad; destructive | `#b3261e` | `#f0807a` |
-| `color-brand-haze` | "hazy" and "://" in the wordmark | `#5b6270` | `#d1d5db` |
-| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#2a78d6 #c23a86 #6f7d00 #6250d6 #c2570c #008f8f` | `#3987e5 #d95c9f #8f9e12 #9085e9 #d9711f #00a6a6` |
+| `color-bg` | Ground: what the page rests on | `#f3f0f1` | `#0b0b0c` |
+| `color-surface` | Sheet: where content is read | `#ffffff` | `#171719` |
+| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#e7e4e6` | `#282829` |
+| `color-border` | Hairline that separates | `#d6d4d5` | `#373738` |
+| `color-border-strong` | Control outlines, dotted edges | `#85868c` | `#78797f` |
+| `color-text` | Main text | `#111112` | `#f0edee` |
+| `color-text-muted` | Secondary text; nothing lighter exists | `#5f6166` | `#a2a3a9` |
+| `color-accent` | Link, selection, progress, primary action, focus ring | `#0a111c` | `#f4f6ff` |
+| `color-accent-hover` | Accent under the pointer | `#323946` | `#ffffff` |
+| `color-accent-contrast` | Text and marks on accent | `#ffffff` | `#0a111c` |
+| `color-success` | Good | `#00694e` | `#70c3a3` |
+| `color-warning` | Needs attention | `#8c5410` | `#f2aa60` |
+| `color-danger` | Bad; destructive | `#b51f47` | `#ff738a` |
+| `color-brand-haze` | "hazy" and "://" in the wordmark | `#5a616f` | `#ced4e5` |
+| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#2877d5 #c13985 #707e02 #6250d6 #c2570c #049090` | `#3e87e5 #e154a0 #8f9e2a #8e7fff #e06d26 #32a5a5` |
 | `color-scrim` | Behind a modal layer | Black 45% | Black 45% |
 
 - **Tones** are neutral, accent, success, warning and danger, with no others and no synonyms. A tone is a word, not a token: its color is the token `color-<tone>` (`color-accent`, `color-success`, `color-warning`, `color-danger`), and neutral has no color of its own (see Tint). The words shown belong to the app. A toned component with no tone is neutral.
@@ -178,7 +180,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 - Set in `font-brand`, weight 500, tracking -3% (`://` -2%), on a transparent background.
 - It is text, never an image. It is never translated, mirrored, set in mono or split across lines.
 - It is the link home: at the inline-start of a workbench header at `size-type-title`, followed by a divider and the screen title; or at `size-type-meta` above a centered title in a reading frame. A single-screen tool MAY let it be the whole title.
-- Deep purple `#6D28D9` is only the fallback for `lua` outside an app, with no theme to follow.
+- Deep purple `#6C26D8` is only the fallback for `lua` outside an app, with no theme to follow.
 
 ### Layout and density
 
