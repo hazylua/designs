@@ -1,13 +1,14 @@
-# Checks the palette generator on every pull request and push that touches it: types, lint, bucket boundaries,
-# formatting and tests (pnpm verify), then the production build.
+# Checks the palette generator on every pull request and push that touches it or a system's colors: types, lint,
+# bucket boundaries, formatting and tests (pnpm verify, which includes the test that a system's tokens equal its
+# palettes.json), then the production build.
 name: Palette generator
 
 on:
   pull_request:
-    paths: ["tools/palette-generator/**", "tools/cloudflare/**", ".github/workflows/palette-generator.yml"]
+    paths: ["tools/palette-generator/**", "tools/cloudflare/**", "systems/*/palettes.json", "systems/*/palettes.schema.json", "systems/*/tokens.json", "systems/*/tokens/**", ".github/workflows/palette-generator.yml"]
   push:
     branches: [master]
-    paths: ["tools/palette-generator/**", "tools/cloudflare/**", ".github/workflows/palette-generator.yml"]
+    paths: ["tools/palette-generator/**", "tools/cloudflare/**", "systems/*/palettes.json", "systems/*/palettes.schema.json", "systems/*/tokens.json", "systems/*/tokens/**", ".github/workflows/palette-generator.yml"]
 
 jobs:
   verify:

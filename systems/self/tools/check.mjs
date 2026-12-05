@@ -16,6 +16,9 @@
 //              every variant, size and state resolves to a complete look; what an axis keeps stays equal; spacing is on
 //              the space scale; and every text and icon color it puts on a fill or a ground meets its contrast minimum
 //   parity     the values STYLES.md states (color table, type table, named sizes) equal the tokens; no bare type size in Components
+//   palettes   palettes.json against palettes.schema.json, and each role it names is a color token that is an alias to
+//              color-palette-<palette>-<tone> in each mode, as palettes.json says (the values themselves are the palette
+//              generator's to check: tools/palette-generator's tests regenerate them)
 //   rules      rules.json against rules.schema.json; every check it names exists; every quote is in STYLES.md; every axiom and
 //              principle has a rule, and every SHOULD and MAY in STYLES.md lies in the quote of a rule of that level
 //   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
@@ -42,6 +45,7 @@ const CHECKS = {
   "components.contrast": "every text, icon and line of a component meets its contrast minimum on what lies under it",
   "parity.values": "the values STYLES.md states equal the tokens",
   "parity.type-names": "Components and Patterns name a type token, never a bare size",
+  "palettes.data": "palettes.json has the shape palettes.schema.json gives, and every color role points at the palette tone it names",
   "rules.data": "rules.json has the shape rules.schema.json gives and matches STYLES.md",
   "version.agree": "VERSION, tokens.json and the top CHANGELOG entry agree, and every Breaking item says what to do",
 };
@@ -748,6 +752,35 @@ const components = spec.search(/^## \d+\. Components$/m);
 if (components < 0) fail("STYLES.md has no Components section");
 else for (const m of spec.slice(components).matchAll(/\((?:mono, )?(?:12|13|14|16|18)(?:px)?, (?:400|600|muted)|\bmono at (?:12|13|14|16|18)\b/g)) {
   fail(`STYLES.md:${spec.slice(0, components + m.index).split("\n").length} "${m[0]}" is a bare type size: name the type token`);
+}
+
+/* ---------------------------------------------------------------- palettes */
+// palettes.json is the palette generator's config for this system. This checks its shape and that the token files
+// follow it; that the tones hold the colors it generates is checked by the generator, which has the color science.
+section("palettes");
+if (existsSync(join(root, "palettes.json"))) {
+  try {
+    const palettesSchema = JSON.parse(read("palettes.schema.json"));
+    const config = JSON.parse(read("palettes.json"));
+    const shape = validate(palettesSchema, config, "palettes.json", [], false, palettesSchema);
+    for (const e of shape) fail(e);
+    if (!shape.length) {
+      const files = { base: JSON.parse(read("tokens.json")), light: JSON.parse(read("tokens/light.json")), dark: JSON.parse(read("tokens/dark.json")) };
+      for (const [role, spec] of Object.entries(config.roles)) {
+        const want = (mode) => `{color-palette-${spec[mode][0]}-${spec[mode][1]}}`;
+        if (role in files.light && role in files.dark) {
+          for (const mode of ["light", "dark"]) {
+            if (files[mode][role].$value !== want(mode)) fail(`palettes.json ${role}: tokens/${mode}.json has ${JSON.stringify(files[mode][role].$value)}, palettes.json says ${want(mode)}`);
+          }
+        } else if (role in files.base) {
+          if (files.base[role].$value !== want("light") || want("light") !== want("dark")) fail(`palettes.json ${role}: tokens.json has ${JSON.stringify(files.base[role].$value)}, palettes.json says ${want("light")} in light and ${want("dark")} in dark`);
+        } else fail(`palettes.json ${role}: no such token`);
+        for (const mode of ["light", "dark"]) if (!(want(mode).slice(1, -1) in files.base)) fail(`palettes.json ${role}: tokens.json has no ${want(mode).slice(1, -1)}`);
+      }
+    }
+  } catch (e) {
+    fail(`palettes.json or palettes.schema.json: ${e.message}`);
+  }
 }
 
 /* ---------------------------------------------------------------- rules */
