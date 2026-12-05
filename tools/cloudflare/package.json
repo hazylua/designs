@@ -2,7 +2,7 @@
   "name": "hazylua-designs",
   "private": true,
   "type": "module",
-  "description": "Serves hazylua.dev/designs/*: the design systems' site at /designs/systems/ (tools/preview.mjs --site) and the palette generator at /designs/tools/palette-generator/ (tools/palette-generator/site.mjs --site).",
+  "description": "Serves hazylua.dev/designs/*: the design systems' site at /designs/systems/ (tools/preview.mjs --site) and the palette generator at /designs/tools/palette-generator/ (its Astro build, plus its API and MCP routes in worker.ts).",
   "scripts": {
     "build": "node build.mjs",
     "deploy": "node build.mjs && wrangler deploy"

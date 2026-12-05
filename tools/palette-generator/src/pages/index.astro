@@ -1,0 +1,32 @@
+---
+import Layout from "../app/Layout.astro";
+import { createTranslator, PaletteGenerator } from "../editor/index.ts";
+import { GENERATOR_VERSION, MCU_VERSION } from "../palettes/index.ts";
+
+const LOCALE = "en";
+const t = createTranslator(LOCALE);
+const example = `api/generate?config=${encodeURIComponent(JSON.stringify({ palettes: { primary: { source: "#2a78d6" } } }))}`;
+---
+
+<Layout title={t("page.title")} locale={LOCALE}>
+  <h1>{t("page.title")}</h1>
+  <p>{t("page.intro")}</p>
+  <p>{t("page.engine", { version: GENERATOR_VERSION, mcu: MCU_VERSION })}</p>
+  <section>
+    <h2>{t("access.title")}</h2>
+    <p>{t("access.intro")}</p>
+    <ul>
+      <li><a href="openapi.json">{t("access.openapi")}</a></li>
+      <li><a href="llms.txt">{t("access.llms")}</a></li>
+      <li>{t("access.mcp")}: <code id="mcp-url">mcp</code></li>
+      <li><a href={example}>{t("access.example")}</a></li>
+    </ul>
+  </section>
+  <noscript><p>The generator runs in the browser and needs JavaScript. Without it, use the API above or run <code>node cli.ts</code> in tools/palette-generator.</p></noscript>
+  <PaletteGenerator client:only="react" locale={LOCALE} />
+  <script>
+    // Show the MCP address in full, since AI clients need an absolute URL.
+    const code = document.getElementById("mcp-url");
+    if (code) code.textContent = new URL("mcp", location.href).href;
+  </script>
+</Layout>

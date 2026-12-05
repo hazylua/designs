@@ -1,7 +1,8 @@
 // The default configuration. Every value the generator uses is here or in the caller's config: nothing in the engine
 // picks a color or a threshold on its own. A caller's config is merged over this one key by key (see resolveConfig).
+import type { PaletteConfig } from "../types.ts";
 
-export const DEFAULT_CONFIG = {
+export const DEFAULT_CONFIG: PaletteConfig = {
   // How a palette is made. A palette has either a `source` color or is derived `from` another palette.
   //   source       a #rrggbb color; the palette takes its hue and chroma (its tone is irrelevant: every tone is generated)
   //   from         the palette to derive from; must be defined in this object, else it is an error
