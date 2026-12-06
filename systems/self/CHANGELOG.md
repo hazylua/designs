@@ -21,6 +21,7 @@ Agents can read Self and write interfaces with it without guessing. A manifest n
 - **`deviations` and `unsupported` in an interface** (`schemas/interface.schema.json`): each SHOULD rule departed from, by id, with the reason; each requirement left out, with what the system lacks. The check's `interfaces.contract` refuses a deviation from a MUST, a MAY or an unknown rule.
 - **An interface written by an agent,** `examples/alert-settings.interface.json`, with its resolved file: a latency alert's settings in a workbench frame, with three requirements recorded as unsupported.
 - **A rejected interface** in `tools/test/fixtures/`, and tests of the manifest and the queries.
+- **Outside the system:** the repository's `tools/adapters/html.mjs` draws a resolved interface as HTML and CSS, and the design-review tool takes whole screens as candidates and answers agents over MCP.
 
 ### Changed
 

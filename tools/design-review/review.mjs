@@ -32,6 +32,7 @@ import {
   panelValues,
   readHistory,
   readPair,
+  screensOf,
   sessionId,
   systemDir,
   tryChanges,
@@ -40,6 +41,7 @@ import {
   writeHistory,
 } from "./candidate.mjs";
 import { PROTOCOL_VERSIONS, answerMcp } from "./mcp.mjs";
+import { resolvedToHtml } from "../adapters/html.mjs";
 
 /* ---------------------------------------------------------------- the screen's own text */
 // One catalog, addressed by identifier, with named placeholders and plural categories, as tools/preview.mjs keeps.
@@ -593,8 +595,13 @@ async function drawCandidate(id, body) {
     writeHistory(id, h);
     let html = null;
     if (!tried.problems.length) {
-      const focus = focusOf(differences(base.data, tried.data), tried.data, r.show);
-      if (focus.tokens.length || focus.components.length || focus.contrast) html = (await render(tried.dir, { focus, data: tried.data, examplesFrom: systemDir(h.system) })).html;
+      // A screen is drawn as its resolved interface, by the HTML adapter; any other change by the preview's page.
+      const screens = screensOf(candidate);
+      if (screens.length) html = resolvedToHtml(JSON.parse(readFileSync(join(tried.dir, "examples", `${screens[0]}.resolved.json`), "utf8")), tried.dir).html;
+      else {
+        const focus = focusOf(differences(base.data, tried.data), tried.data, r.show);
+        if (focus.tokens.length || focus.components.length || focus.contrast) html = (await render(tried.dir, { focus, data: tried.data, examplesFrom: systemDir(h.system) })).html;
+      }
     }
     const values = panelValues(r.candidates[side], base.file).map((v) => ({ path: v.path, original: v.value, value: getAt(candidate, v.path) }));
     return { check: r.checks[side], html, values };

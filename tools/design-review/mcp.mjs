@@ -70,7 +70,7 @@ function reviewTools({ screen }) {
     {
       name: "propose_pair",
       description:
-        "Shows a person two candidates for one prompt, side by side on the review screen. A candidate is data: whole files (components/<name>.json, palettes.json) and token value changes ({file, token, $value}); `by` names the model that made it. Each is tried on a copy of the system, on top of what the session keeps, and must pass the system's check: when one fails, nothing is shown and the problems come back. Without a session, starts one. Then call await_verdict.",
+        "Shows a person two candidates for one prompt, side by side on the review screen. A candidate is data: whole files (components/<name>.json, palettes.json, or examples/<name>.interface.json for a whole screen) and token value changes ({file, token, $value}); `by` names the model that made it. Each is tried on a copy of the system, on top of what the session keeps, and must pass the system's check: when one fails, nothing is shown and the problems come back. Without a session, starts one. Then call await_verdict.",
       inputSchema: {
         type: "object",
         required: ["prompt", "candidates"],

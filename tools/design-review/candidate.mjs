@@ -4,7 +4,8 @@
 // generator's dependencies installed (pnpm install in tools/palette-generator).
 //
 // A candidate is data, never code: { by, note?, files?, tokens? }.
-//   files   whole files of the system, by their path in the system's folder: components/<name>.json or palettes.json.
+//   files   whole files of the system, by their path in the system's folder: components/<name>.json, palettes.json, or
+//           examples/<name>.interface.json, a whole screen.
 //   tokens  value changes, as tools/preview.mjs saves them: { file, token, $value }, to a token that has a value of its
 //           own. Colors are not changed here when the system has a palettes.json: they change there.
 // A pair is { prompt, system, show?, candidates: { a, b } }; see pair.schema.json.
@@ -24,7 +25,7 @@ export const systemDir = (system) => join(repo, "systems", system);
 export const SIDES = ["a", "b"];
 export const VERDICTS = ["a", "b", "reject", "scrap", "retry"];
 const PARITY = "parity"; // the check's section comparing what STYLES.md states with the tokens
-const FILE_PATH = /^(components\/[a-z0-9-]+\.json|palettes\.json)$/;
+const FILE_PATH = /^(components\/[a-z0-9-]+\.json|palettes\.json|examples\/[a-z0-9-]+\.interface\.json)$/;
 const NAME = /^[a-z0-9-]+$/;
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const isPrimitive = (v) => v === null || ["string", "number", "boolean"].includes(typeof v);
@@ -43,7 +44,7 @@ export function candidateProblems(c, at) {
     if (!isObject(c.files)) out.push(`${at}.files must be an object`);
     else
       for (const [path, content] of Object.entries(c.files)) {
-        if (!FILE_PATH.test(path)) out.push(`${at}.files: ${path} is not a file a candidate can change (components/<name>.json or palettes.json)`);
+        if (!FILE_PATH.test(path)) out.push(`${at}.files: ${path} is not a file a candidate can change (components/<name>.json, palettes.json or examples/<name>.interface.json)`);
         if (!isObject(content)) out.push(`${at}.files: ${path} must be the whole file, as an object`);
       }
   }
@@ -313,6 +314,9 @@ export function differences(before, after) {
   const components = (after.components ?? []).filter((c) => oldComponents.get(c.name) !== JSON.stringify(c.data)).map((c) => c.name);
   return { tokens: [...tokens].filter((n) => !followed.has(n)), components, colors: [...tokens].some((n) => types[n]?.type === "color") };
 }
+
+/** The interfaces a candidate gives whole, by name: a screen candidate is drawn as its resolved interface. */
+export const screensOf = (changes) => Object.keys(changes.files ?? {}).map((p) => p.match(/^examples\/([a-z0-9-]+)\.interface\.json$/)?.[1]).filter(Boolean);
 
 /** What a candidate's page draws: the tokens it changes, the components it changes or that use a changed token,
  *  the components its pair names, and the contrast pairs when a color changed. */

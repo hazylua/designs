@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  candidateProblems,
   decide,
   discard,
   generatorDir,
@@ -15,6 +16,7 @@ import {
   pairProblems,
   panelValues,
   readPair,
+  screensOf,
   relayout,
   sessionId,
   systemDir,
@@ -134,4 +136,11 @@ test("a history file has the fields history.schema.json requires", () => {
   assert.deepEqual(Object.keys(h).filter((k) => k !== "$schema").sort(), [...s.required].sort());
   assert.deepEqual(Object.keys(r).sort(), [...s.$defs.round.required].sort());
   assert.deepEqual(Object.keys(pair).sort(), [...schema("pair.schema.json").required].sort());
+});
+
+test("a screen candidate gives an interface whole, and is drawn as one", () => {
+  const { candidates } = readPair("alert-screen.json");
+  assert.deepEqual(screensOf(candidates.a), ["alert-screen"]);
+  assert.deepEqual(screensOf({ tokens: [] }), []);
+  assert.deepEqual(candidateProblems({ by: "hand", files: { "examples/x.resolved.json": {} } }, "c").length, 1);
 });
