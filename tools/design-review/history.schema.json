@@ -43,7 +43,7 @@
       "required": ["pair", "prompt", "show", "candidates", "checks", "verdict", "reason", "tweaks", "openedAt", "at"],
       "additionalProperties": false,
       "properties": {
-        "pair": { "type": "string", "description": "The pair file the round came from, in pairs/." },
+        "pair": { "type": ["string", "null"], "description": "The pair file the round came from, in pairs/; null when an agent proposed it through the MCP server." },
         "prompt": { "type": "string" },
         "show": { "type": "array", "items": { "type": "string" } },
         "candidates": {

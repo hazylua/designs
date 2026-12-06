@@ -10,6 +10,22 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [20.1.0] - 2026-12-06
+
+Agents can read Self and write interfaces with it without guessing. A manifest names everything the system has, a query module answers what an agent needs to ask, and the interface file carries the generation contract: a departure from a SHOULD is recorded with its reason, a requirement the system cannot meet is named instead of improvised, and the check enforces both.
+
+### Added
+
+- **The manifest,** `manifest.json`, and its shape, `schemas/manifest.schema.json`: name and version, the contexts (mode, density), every token by kind with its meaning, every component with its axes, values, states, grounds and slots, every pattern with its kind, purpose and regions, the rules by id and level, the schemas, the examples and the tools. `tools/manifest.mjs --write` writes it from the definitions; the check's `manifest` section fails when it is stale.
+- **The query module,** `tools/query.mjs`: `get_manifest`, `get_component`, `get_pattern`, `find_patterns`, `list_tokens`, `get_rules` (with each rule's sentence from `STYLES.md`), `validate_interface`, `resolve_interface` (with a JSON Pointer to explain one value) and `read_file`, as a command and as functions. The design-review tool offers each as an MCP tool.
+- **`deviations` and `unsupported` in an interface** (`schemas/interface.schema.json`): each SHOULD rule departed from, by id, with the reason; each requirement left out, with what the system lacks. The check's `interfaces.contract` refuses a deviation from a MUST, a MAY or an unknown rule.
+- **An interface written by an agent,** `examples/alert-settings.interface.json`, with its resolved file: a latency alert's settings in a workbench frame, with three requirements recorded as unsupported.
+- **A rejected interface** in `tools/test/fixtures/`, and tests of the manifest and the queries.
+
+### Changed
+
+- **The check reports a value of the wrong shape in the form closest to it among those of the same type,** so an item with a property it may not have is told so, not that it is not a string.
+
 ## [20.0.0] - 2026-12-06
 
 Interfaces resolve to values. A resolver turns an interface into its resolved specification, every property traced to the look and token that gave it, and the check resolves every example in every mode and density: every item must lie on a ground it lists, and every color must pass on what lies under it. Patterns gain grounds and are contrast-checked, and the verdict tint becomes data.

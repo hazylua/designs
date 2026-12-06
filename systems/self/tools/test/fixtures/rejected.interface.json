@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../schemas/interface.schema.json",
+  "name": "rejected",
+  "description": "What an agent writes when it improvises: an invented variant, a raw color, a component the system lacks, and a departure from a MUST. Kept to show what validation rejects.",
+  "system": "self",
+  "version": "20.1.0",
+  "root": {
+    "pattern": "workbench-frame",
+    "fill": {
+      "actions": [
+        { "component": "button", "picks": { "variant": "tertiary" }, "text": { "label": "Export" } },
+        { "component": "dot", "picks": { "tone": "#ff6600" }, "text": { "label": "Live" } }
+      ],
+      "content": [
+        { "component": "color-picker", "text": { "label": "Alert color" } },
+        { "component": "panel", "text": { "title": "Threshold" }, "fill": { "content": ["The last hour."] } }
+      ],
+      "status": ["Saved"]
+    }
+  },
+  "deviations": [
+    { "rule": "nothing-shifts", "reason": "The chart grows as data arrives." }
+  ]
+}

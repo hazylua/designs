@@ -1,0 +1,784 @@
+{
+  "$schema": "schemas/manifest.schema.json",
+  "name": "self",
+  "title": "Self",
+  "version": "20.1.0",
+  "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
+  "contexts": {
+    "mode": {
+      "description": "Light or dark. The neutral theme is the only theme; a second theme would be a third modifier.",
+      "default": "light",
+      "values": ["light","dark"]
+    },
+    "density": {"description":"Compact for tools, roomy for conversation.","default":"compact","values":["compact","roomy"]}
+  },
+  "tokens": {
+    "resolver": "tokens.resolver.json",
+    "palette": {
+      "source": "palettes.json",
+      "names": [
+        "color-palette-danger-40",
+        "color-palette-danger-66",
+        "color-palette-lua-37",
+        "color-palette-neutral-100",
+        "color-palette-neutral-16",
+        "color-palette-neutral-23",
+        "color-palette-neutral-3",
+        "color-palette-neutral-5",
+        "color-palette-neutral-8",
+        "color-palette-neutral-85",
+        "color-palette-neutral-91",
+        "color-palette-neutral-94",
+        "color-palette-neutral-95",
+        "color-palette-neutral-variant-41",
+        "color-palette-neutral-variant-51",
+        "color-palette-neutral-variant-56",
+        "color-palette-neutral-variant-67",
+        "color-palette-primary-100",
+        "color-palette-primary-24",
+        "color-palette-primary-41",
+        "color-palette-primary-5",
+        "color-palette-primary-85",
+        "color-palette-primary-97",
+        "color-palette-series-1-50",
+        "color-palette-series-1-56",
+        "color-palette-series-2-47",
+        "color-palette-series-2-57",
+        "color-palette-series-3-50",
+        "color-palette-series-3-62",
+        "color-palette-series-4-43",
+        "color-palette-series-4-60",
+        "color-palette-series-5-50",
+        "color-palette-series-5-59",
+        "color-palette-series-6-54",
+        "color-palette-series-6-62",
+        "color-palette-success-39",
+        "color-palette-success-73",
+        "color-palette-warning-41",
+        "color-palette-warning-75"
+      ]
+    },
+    "color": {
+      "color-accent": {"type":"color","description":"Link, selection, progress, primary action, focus ring.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-accent-contrast": {"type":"color","description":"Text and marks on accent.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-accent-hover": {"type":"color","description":"Accent under the pointer.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-bg": {"type":"color","description":"Ground: what the page rests on.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-border": {"type":"color","description":"Hairline that separates.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-border-strong": {"type":"color","description":"Control outlines, dotted edges, the scrollbar thumb.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-brand-haze": {"type":"color","description":"\"hazy\" and \"://\" in the wordmark.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-brand-lua-fallback": {
+        "type": "color",
+        "description": "\"lua\" in the wordmark, only outside an app, where there is no theme accent to follow.",
+        "in": ["tokens.json"]
+      },
+      "color-danger": {"type":"color","description":"Bad; destructive.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-scrim": {"type":"color","description":"Behind a modal layer, in both modes.","in":["tokens.json"]},
+      "color-series-1": {
+        "type": "color",
+        "description": "Chart identity 1 of 6, in this fixed order. Identity, never state.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-series-2": {
+        "type": "color",
+        "description": "Chart identity 2 of 6, in this fixed order. Identity, never state.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-series-3": {
+        "type": "color",
+        "description": "Chart identity 3 of 6, in this fixed order. Identity, never state.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-series-4": {
+        "type": "color",
+        "description": "Chart identity 4 of 6, in this fixed order. Identity, never state.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-series-5": {
+        "type": "color",
+        "description": "Chart identity 5 of 6, in this fixed order. Identity, never state.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-series-6": {
+        "type": "color",
+        "description": "Chart identity 6 of 6, in this fixed order. Identity, never state.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-shadow-edge": {
+        "type": "color",
+        "description": "The color of shadow-edge and shadow-edge-up. A dark band on a light page keeps the light value.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-shadow-pop": {"type":"color","description":"The color of shadow-pop, under a floating layer.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-success": {"type":"color","description":"Good.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-surface": {"type":"color","description":"Sheet: where content is read.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-surface-2": {
+        "type": "color",
+        "description": "Fill within a sheet: title bands, hover, tracks, neutral chips.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-text": {"type":"color","description":"Main text.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-text-muted": {"type":"color","description":"Secondary text; nothing lighter exists.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-warning": {"type":"color","description":"Needs attention.","in":["tokens/light.json","tokens/dark.json"]}
+    },
+    "duration": {
+      "duration-enter": {
+        "type": "duration",
+        "description": "An element entering, and a StatusArea's arrival. Nothing but a loop is longer.",
+        "in": ["tokens.json"]
+      },
+      "duration-fast": {"type":"duration","description":"Response to touch and hover.","in":["tokens.json"]}
+    },
+    "ease": {"ease-enter":{"type":"cubicBezier","description":"The easing of an element entering.","in":["tokens.json"]}},
+    "font": {
+      "font-brand": {"type":"fontFamily","description":"The wordmark only, at weight 500.","in":["tokens.json"]},
+      "font-mono": {
+        "type": "fontFamily",
+        "description": "Data: numbers, ids, hosts, paths, versions, times, codes, commands and log lines.",
+        "in": ["tokens.json"]
+      },
+      "font-sans": {"type":"fontFamily","description":"Everything but data and the wordmark.","in":["tokens.json"]}
+    },
+    "line-height": {
+      "line-height-type-base": {"type":"number","description":"Body paragraph line height at this density.","in":["tokens/compact.json","tokens/roomy.json"]},
+      "line-height-type-body": {"type":"number","description":"Line height of size-type-body, for paragraphs only; other text has none.","in":["tokens.json"]},
+      "line-height-type-meta": {"type":"number","description":"Line height of size-type-meta, for paragraphs only; other text has none.","in":["tokens.json"]},
+      "line-height-type-prose": {"type":"number","description":"Line height of size-type-prose, for paragraphs only; other text has none.","in":["tokens.json"]},
+      "line-height-type-small": {"type":"number","description":"Line height of size-type-small, for paragraphs only; other text has none.","in":["tokens.json"]},
+      "line-height-type-title": {"type":"number","description":"Line height of size-type-title, for paragraphs only; other text has none.","in":["tokens.json"]}
+    },
+    "opacity": {
+      "opacity-disabled": {"type":"number","description":"A disabled control.","in":["tokens.json"]},
+      "opacity-faded": {"type":"number","description":"Stale values, and rows left out of a what-if.","in":["tokens.json"]}
+    },
+    "shadow": {
+      "shadow-edge": {"type":"shadow","description":"From a top band, 2 down, no blur.","in":["tokens.json"]},
+      "shadow-edge-up": {"type":"shadow","description":"From a bottom band, 2 up, no blur.","in":["tokens.json"]},
+      "shadow-pop": {"type":"shadow","description":"Under a floating layer, 3 down, no blur.","in":["tokens.json"]}
+    },
+    "size": {
+      "size-control-h": {"type":"dimension","description":"The height of every button and control.","in":["tokens.json"]},
+      "size-notice-start": {
+        "type": "dimension",
+        "description": "Inline-start padding of a Notice, which makes room for an inset bar.",
+        "in": ["tokens/compact.json","tokens/roomy.json"]
+      },
+      "size-radius-bubble": {"type":"dimension","description":"Speech.","in":["tokens.json"]},
+      "size-radius-card": {"type":"dimension","description":"Containers.","in":["tokens/compact.json","tokens/roomy.json"]},
+      "size-radius-ctl": {"type":"dimension","description":"Controls.","in":["tokens.json"]},
+      "size-rail": {"type":"dimension","description":"The strip of one tone that marks state on an edge.","in":["tokens.json"]},
+      "size-rail-bar": {
+        "type": "dimension",
+        "description": "Width of a toned rail drawn as a rounded inset bar, because a side border on a large radius becomes a crescent. Zero where the rail is the edge.",
+        "in": ["tokens/compact.json","tokens/roomy.json"]
+      },
+      "size-rail-edge": {
+        "type": "dimension",
+        "description": "Width of a toned rail drawn as the inline-start edge. Zero where the rail is an inset bar instead.",
+        "in": ["tokens/compact.json","tokens/roomy.json"]
+      },
+      "size-space": {
+        "type": "dimension",
+        "description": "4px, the one spacing unit, used at multiples 1, 2, 3, 4, 6 and 8; 0.5 and 1.5 only inside a component.",
+        "in": ["tokens.json"]
+      },
+      "size-target-min": {"type":"dimension","description":"The minimum hit area on a coarse pointer.","in":["tokens.json"]},
+      "size-type-base": {"type":"dimension","description":"Body text size at this density.","in":["tokens/compact.json","tokens/roomy.json"]},
+      "size-type-body": {"type":"dimension","description":"14px. Compact body.","in":["tokens.json"]},
+      "size-type-meta": {"type":"dimension","description":"12px. Labels, table headers, chips, metadata. The minimum.","in":["tokens.json"]},
+      "size-type-prose": {"type":"dimension","description":"16px. Roomy body; fields on touch.","in":["tokens.json"]},
+      "size-type-small": {"type":"dimension","description":"13px. Supporting text; mono data beside body text.","in":["tokens.json"]},
+      "size-type-title": {"type":"dimension","description":"18px. Dialog titles, key values, the utility wordmark.","in":["tokens.json"]}
+    }
+  },
+  "components": [
+    {
+      "name": "button",
+      "file": "components/button.json",
+      "description": "Acts on something, or goes to a destination with the same look. Sized to its label.",
+      "axes": {
+        "size": {"default":"md","values":["md","sm"]},
+        "variant": {"default":"secondary","values":["primary","secondary","danger","ghost","link","icon"]}
+      },
+      "states": ["hover","pressed","focus","selected","busy","disabled"],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "chart",
+      "file": "components/chart.json",
+      "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
+      "axes": {"series":{"default":"one","values":["one","several"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "chip",
+      "file": "components/chip.json",
+      "description": "A short word in a tone: a pill that never wraps, its label centered on both axes.",
+      "axes": {
+        "content": {"default":"word","values":["word","technical"]},
+        "row": {"default":"plain","values":["plain","tinted"]},
+        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "composer",
+      "file": "components/composer.json",
+      "description": "Where a message is written and sent: a band at the foot of the conversation with one field, whose end cap is the send button, and a one-sentence footnote. It sends at the baseline and is never disabled in the first render. Empty or sending, the cap drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
+      "axes": {"content":{"default":"written","values":["written","empty"]}},
+      "states": ["hover","focus","sending"],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "conversation",
+      "file": "components/conversation.json",
+      "description": "The column of a conversation: Messages 16 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "counter",
+      "file": "components/counter.json",
+      "description": "A count against a limit, in a mono chip. Past the limit it says by how much, in words, in the danger tone.",
+      "axes": {"standing":{"default":"within","values":["within","past"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "delta",
+      "file": "components/delta.json",
+      "description": "A change: a 10px triangle, a sign and a mono value, on one center. Its direction is carried by the triangle, the sign and a hidden word; its tone says good or bad.",
+      "axes": {"direction":{"default":"up","values":["up","down","flat"]},"outcome":{"default":"good","values":["good","bad","neutral"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "dialog",
+      "file": "components/dialog.json",
+      "description": "A floating layer that blocks for a decision, over color-scrim. Its title and actions stay while a long body scrolls. Actions sit at the inline-end, the secondary before the primary. Opens at the baseline where the platform allows; otherwise it is its own page.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["content"]
+    },
+    {
+      "name": "dot",
+      "file": "components/dot.json",
+      "description": "A small round mark in a tone, always with a word or an accessible name. It may pulse while a live state is real.",
+      "axes": {
+        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]},
+        "word": {"default":"shown","values":["shown","hidden"]},
+        "pulse": {"default":"none","values":["none","live","connecting","reconnecting"]}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "drawer",
+      "file": "components/drawer.json",
+      "description": "A floating layer read beside the page, at its inline-end edge, over color-scrim: 400 wide, or the full width where the page is narrower. It holds a Panel at the edge frame, whose title band stays in view while it scrolls. Escape and a press outside close it, and focus returns.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "field",
+      "file": "components/field.json",
+      "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button.",
+      "axes": {"failing":{"default":"never","values":["never","can","failed"]}},
+      "states": ["disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "fieldset",
+      "file": "components/fieldset.json",
+      "description": "A group of fields under a legend: the legend 8 from what follows and 2 from its description; the fields 16 apart.",
+      "axes": {},
+      "states": ["disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "ledger-card",
+      "file": "components/ledger-card.json",
+      "description": "Recurring information shown once as a card: a dotted frame with no fill, a rail of one tone across the top, a heading, a muted sentence, a dashed separator, the ledger and an optional secondary button. After it, only a running total.",
+      "axes": {"tone":{"default":"neutral","values":["neutral","accent","success","warning","danger"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "ledger",
+      "file": "components/ledger.json",
+      "description": "Labels and values joined by a dotted leader, centered on the label's text box: the label muted in the sans face at the start, the value mono at the end, a total row at 600.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "message-meta",
+      "file": "components/message-meta.json",
+      "description": "A line about the conversation rather than in it, centered between two hairlines, such as a change of model; technical values in it are mono.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "message",
+      "file": "components/message.json",
+      "description": "One turn of a conversation. The user's sits in a bubble at the inline-end; the assistant's has no bubble and fills the column. Hierarchy comes from alignment and background, not avatars or colors. Each takes its direction from its content, and emphasis inside it is 600. Pieces attached to it sit 12 apart.",
+      "axes": {"from":{"default":"user","values":["user","assistant"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "meter",
+      "file": "components/meter.json",
+      "description": "A share of a whole: an inset track and a fill in its tone, hatched with a shade of that tone, with a cap on its leading edge. Assistive technology reads the number.",
+      "axes": {
+        "tone": {"default":"accent","values":["accent","success","warning","danger"]},
+        "place": {"default":"block","values":["block","cell"]},
+        "glow": {"default":"off","values":["off","on"]}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "notice",
+      "file": "components/notice.json",
+      "description": "A message in a tone, announced politely. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
+      "axes": {
+        "kind": {"default":"notice","values":["notice","failure"]},
+        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "output",
+      "file": "components/output.json",
+      "description": "Generated text to take away, selected whole with one click. It does not wrap, because a line broken at a hyphen misreads; it scrolls inside itself and can take focus.",
+      "axes": {},
+      "states": ["focus"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "panel",
+      "file": "components/panel.json",
+      "description": "A titled region of a tool: a frame on color-surface with a title band above its body. The title truncates to one line; title and actions share the band, which wraps before anything overlaps. Optional: a rail and a chip for state, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
+      "axes": {
+        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]},
+        "body": {"default":"padded","values":["padded","flush"]},
+        "frame": {"default":"framed","values":["framed","edge"]},
+        "glow": {"default":"off","values":["off","on"]}
+      },
+      "states": ["loading"],
+      "grounds": ["color-bg"],
+      "slots": ["content"]
+    },
+    {
+      "name": "popover",
+      "file": "components/popover.json",
+      "description": "A floating layer holding a short explanation, opened by a small round button beside what it explains. It opens 4 from its button, or centered where there is no room, and works on touch, where hover does not. Escape and a press outside close it, and focus returns.",
+      "axes": {},
+      "states": ["hover","focus","open"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "running-total",
+      "file": "components/running-total.json",
+      "description": "A centered tag keeping a total for the conversation, such as what it has used. It updates in place, without animating and without being announced.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "segmented",
+      "file": "components/segmented.json",
+      "description": "An exclusive choice among a few: a well with its options, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
+      "axes": {"kind":{"default":"choices","values":["choices","links"]}},
+      "states": ["hover","focus","disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "side-item",
+      "file": "components/side-item.json",
+      "description": "One item in a side list, full width: its name and a line of metadata, a rail at the start. Hover and selection change its fill and rail, never its size.",
+      "axes": {},
+      "states": ["hover","focus","selected"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "slider",
+      "file": "components/slider.json",
+      "description": "A value along a range: an outlined track, a square thumb and the exact value beside it in mono. Its ring shows whatever lies beneath, the track cut away behind it.",
+      "axes": {"enhanced":{"default":"no","values":["no","yes"]}},
+      "states": ["focus","disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "spark",
+      "file": "components/spark.json",
+      "description": "A small trend line, always beside the number it trends. It is scaled to its own range, so never compared by height.",
+      "axes": {"tone":{"default":"neutral","values":["neutral","accent","success","warning","danger"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "stat",
+      "file": "components/stat.json",
+      "description": "One figure in a bordered tile: a label, the value, an optional mono unit, an optional Delta, and optional content below. Empty, it keeps its place and says None.",
+      "axes": {
+        "tone": {"default":"none","values":["none","accent","success","warning","danger"]},
+        "content": {"default":"value","values":["value","empty"]}
+      },
+      "states": ["stale"],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "statusarea",
+      "file": "components/statusarea.json",
+      "description": "A small notice board with its own address, usually empty, holding at most one message. A later message erases an earlier one: no queue, no history, no timer.",
+      "axes": {
+        "content": {"default":"empty","values":["empty","message"]},
+        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]},
+        "arrival": {"default":"wipe","values":["wipe","roll","fade","words","cut"]},
+        "closable": {"default":"yes","values":["yes","no"]}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "switch",
+      "file": "components/switch.json",
+      "description": "On or off, told by the knob's place and the fill. It always has a name.",
+      "axes": {"on":{"default":"off","values":["off","on"]}},
+      "states": ["focus","disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "tab",
+      "file": "components/tab.json",
+      "description": "One view of a tool, as a link with its own address. It never wraps; a row of tabs scrolls inside itself before it squeezes one.",
+      "axes": {},
+      "states": ["hover","focus","current"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "table",
+      "file": "components/table.json",
+      "description": "Rows of values under their headers, in a hairline frame. Text at the start; numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. It keeps its main column readable and truncates only secondary text.",
+      "axes": {
+        "spacing": {"default":"regular","values":["regular","tight"]},
+        "frame": {"default":"framed","values":["framed","in-panel"]},
+        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"],"per":"row"}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["mark"]
+    },
+    {
+      "name": "tabs",
+      "file": "components/tabs.json",
+      "description": "The views of a tool, in the header's second row: a row of Tabs, one current, that scrolls inside itself rather than wrapping. Its padding keeps a focused tab's ring inside the scroll.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "text-control",
+      "file": "components/text-control.json",
+      "description": "Where text is entered or chosen: a single line, several lines, or a select. Its outline is always clearly visible; a placeholder never replaces a label.",
+      "axes": {
+        "kind": {"default":"single","values":["single","multi","select"]},
+        "content": {"default":"text","values":["text","technical"]},
+        "filled": {"default":"value","values":["value","placeholder"]},
+        "sensitive": {"default":"no","values":["no","yes"]}
+      },
+      "states": ["hover","focus","invalid","disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "upload",
+      "file": "components/upload.json",
+      "description": "The platform's file chooser filling a dotted box. Solid color-accent under the pointer and in focus; solid color-success with a 12% tint once loaded, with the file's name and size in mono. Dropping a file works at the baseline.",
+      "axes": {"loaded":{"default":"no","values":["no","yes"]}},
+      "states": ["hover","focus"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "veil",
+      "file": "components/veil.json",
+      "description": "Covers a region whose content is about to change or cannot be trusted, so the change happens out of sight and nothing around it moves. A layer exactly the region's size, with no blur, appearing at once; what is under it stays faintly visible and cannot be reached. It carries a word for what is happening, waving, or a Notice, at the block-start of the region and in view while it scrolls. Only the affected region is covered. It goes when the change is done, and the new content is simply there.",
+      "axes": {"carrier":{"default":"word","values":["word","notice"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["content"]
+    },
+    {
+      "name": "wordmark",
+      "file": "components/wordmark.json",
+      "description": "The tool's identity and its link home: `hazy`, `lua`, `://` and the tool's name as four runs of text, never an image, never translated, mirrored or split across lines.",
+      "axes": {"size":{"default":"title","values":["title","meta"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "work-area",
+      "file": "components/work-area.json",
+      "description": "Where a function needs an enhancement: a hatched frame and, centered, a localized message saying so. It is information, not an error: no close button, never a toast. When the function runs, hatch and padding go and its result fills the area.",
+      "axes": {"state":{"default":"waiting","values":["waiting","ready"]},"frame":{"default":"framed","values":["framed","in-panel"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["result"]
+    }
+  ],
+  "patterns": [
+    {
+      "name": "confirmation",
+      "file": "patterns/confirmation.json",
+      "kind": "composition",
+      "description": "Asking before something that cannot be undone: a Dialog naming what will happen, the safe way out first, and the action in the danger variant when it destroys something.",
+      "grounds": ["color-bg"],
+      "regions": [],
+      "states": ["asking","acting","failed"]
+    },
+    {
+      "name": "form",
+      "file": "patterns/form.json",
+      "kind": "composition",
+      "description": "Asking for several values at once: fields in reading order, grouped under legends where they belong together, and the actions after them. Errors sit beside their controls, and nothing entered is lost on a failure.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": ["fields"],
+      "states": ["editing","submitting","failed"]
+    },
+    {
+      "name": "inner-navigation",
+      "file": "patterns/inner-navigation.json",
+      "kind": "composition",
+      "description": "A detail layer over the content, with the main view still live beneath it: it wipes in from the inline-start edge and reverses to leave.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": ["main","content"],
+      "states": ["closed","open"]
+    },
+    {
+      "name": "live-data",
+      "file": "patterns/live-data.json",
+      "kind": "behavior",
+      "description": "A view of data that streams in: it says whether it is connected, keeps the last values when the connection drops, and never blanks the screen.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": [],
+      "states": ["connecting","live","lost","mismatched"]
+    },
+    {
+      "name": "narrow-screens",
+      "file": "patterns/narrow-screens.json",
+      "kind": "behavior",
+      "description": "How a table gives up width: secondary columns hide first, under the container cut of the table's own width; shorter labels are separate catalog messages, never cut words; a name drops a prefix its group row already shows.",
+      "grounds": [],
+      "regions": [],
+      "states": []
+    },
+    {
+      "name": "polled-data",
+      "file": "patterns/polled-data.json",
+      "kind": "behavior",
+      "description": "A view refreshed on a schedule: a status line names the source and the data's age, and a failed refresh leaves the last data in place, marked stale.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": [],
+      "states": ["fresh","refreshing","stale"]
+    },
+    {
+      "name": "preferences",
+      "file": "patterns/preferences.json",
+      "kind": "composition",
+      "description": "Theme, mode and language as ordinary form choices, stored where the first render can read them, so they apply with no flash.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": [],
+      "states": []
+    },
+    {
+      "name": "ranges-and-filters",
+      "file": "patterns/ranges-and-filters.json",
+      "kind": "composition",
+      "description": "Choosing what a screen shows: one row above everything it scopes, each choice a link with its own address.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": ["filters"],
+      "states": []
+    },
+    {
+      "name": "reading-frame",
+      "file": "patterns/reading-frame.json",
+      "kind": "frame",
+      "description": "The frame of a tool people read in, such as a conversation: one column at a comfortable measure, a centered title, and on a large screen an aside repeating the facts the stream tells.",
+      "grounds": ["color-bg"],
+      "regions": ["stream","aside"],
+      "states": []
+    },
+    {
+      "name": "release-notes",
+      "file": "patterns/release-notes.json",
+      "kind": "composition",
+      "description": "What changed in a tool people return to: a version chip beside the wordmark opens a Drawer, where each release shows its version, its date and one line starting \"Focus:\".",
+      "grounds": ["color-bg"],
+      "regions": [],
+      "states": []
+    },
+    {
+      "name": "request-states",
+      "file": "patterns/request-states.json",
+      "kind": "behavior",
+      "description": "How a region that asks for data moves from asking to showing: each state looks different, feedback sits beside what caused it, and only the waiting region is blocked.",
+      "grounds": [],
+      "regions": [],
+      "states": ["initial","loading","success","empty","failed","updating"]
+    },
+    {
+      "name": "threshold",
+      "file": "patterns/threshold.json",
+      "kind": "composition",
+      "description": "Choosing a limit: a Slider in a Field, the exact value beside it, a way back to the recommended value, and the outcome as a chip.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": [],
+      "states": ["recommended","moved"]
+    },
+    {
+      "name": "trust-figures",
+      "file": "patterns/trust-figures.json",
+      "kind": "behavior",
+      "description": "How an estimate and the health of the data behind it are shown: an estimate carries a tilde and words saying it is directional; data health is a Stat of its own, with the reason in a Popover.",
+      "grounds": ["color-bg"],
+      "regions": [],
+      "states": ["within","past"]
+    },
+    {
+      "name": "verdict-table",
+      "file": "patterns/verdict-table.json",
+      "kind": "composition",
+      "description": "A table whose every row carries one verdict, computed once: a tint in its tone, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone, and everything else on the row stays neutral.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": [],
+      "states": ["verdict","none"]
+    },
+    {
+      "name": "what-if",
+      "file": "patterns/what-if.json",
+      "kind": "composition",
+      "description": "Trying a plan before acting on it: stats for today, with the plan, the saving and the change, over a table with a Switch per row, updated with each toggle.",
+      "grounds": ["color-bg"],
+      "regions": [],
+      "states": []
+    },
+    {
+      "name": "workbench-frame",
+      "file": "patterns/workbench-frame.json",
+      "kind": "frame",
+      "description": "The frame of a tool people work in: a header with the wordmark, the screen's title and its views, content that scrolls alone, and a footer for status.",
+      "grounds": ["color-bg"],
+      "regions": ["actions","sidebar","content","status"],
+      "states": []
+    }
+  ],
+  "rules": [
+    {"id":"nothing-shifts","title":"Nothing shifts","level":"must","scope":"universal"},
+    {"id":"text-centered-by-capitals","title":"Text outside paragraphs is centered by its capitals","level":"must","scope":"self"},
+    {"id":"composition-over-decoration","title":"Composition over decoration","level":"must","scope":"universal"},
+    {"id":"one-meaning-one-form","title":"One meaning, one form","level":"must","scope":"universal"},
+    {"id":"one-identity-in-every-context","title":"One identity in every context","level":"must","scope":"universal"},
+    {"id":"declared-never-improvised","title":"Declared, never improvised","level":"must","scope":"universal"},
+    {"id":"say-what-is-true-now","title":"Say what is true now","level":"must","scope":"universal"},
+    {"id":"help-the-decision","title":"Help the decision","level":"must","scope":"universal"},
+    {"id":"the-baseline-needs-nothing","title":"The baseline needs nothing","level":"must","scope":"universal"},
+    {"id":"no-language-is-the-default","title":"No language is the default","level":"must","scope":"universal"},
+    {"id":"everyone-reaches-everything","title":"Everyone reaches everything","level":"must","scope":"universal"},
+    {"id":"quiet-surfaces","title":"Quiet surfaces","level":"must","scope":"self"},
+    {"id":"depth-is-a-step","title":"Depth is a step, not a blur","level":"must","scope":"self"},
+    {"id":"compact-and-exact","title":"Compact and exact","level":"must","scope":"self"},
+    {"id":"data-is-set-as-data","title":"Data is set as data","level":"must","scope":"self"},
+    {"id":"tone-meanings","title":"Every meaning takes a tone or a state","level":"must","scope":"self"},
+    {"id":"contrast-minimums","title":"Contrast minimums","level":"must","scope":"self"},
+    {"id":"series-distinguishable","title":"Series stay distinguishable","level":"must","scope":"self"},
+    {"id":"space-scale","title":"Space on one scale","level":"must","scope":"self"},
+    {"id":"stated-values-match-tokens","title":"What STYLES.md states equals the data","level":"must","scope":"universal"},
+    {"id":"gradients-rare","title":"Gradients are rare","level":"should","scope":"self"},
+    {"id":"flair","title":"Small flair","level":"may","scope":"self"},
+    {"id":"decorative-italics","title":"No decorative italics","level":"should","scope":"self"},
+    {"id":"glow-opt-in","title":"Glow is opt-in","level":"may","scope":"self"},
+    {"id":"glow-breathes","title":"Glow may breathe","level":"may","scope":"self"},
+    {"id":"wordmark-as-title","title":"The wordmark as the whole title","level":"may","scope":"self"},
+    {"id":"container-cut","title":"Prefer the container cut","level":"should","scope":"self"},
+    {"id":"no-idioms","title":"No idioms","level":"should","scope":"universal"}
+  ],
+  "schemas": {
+    "components": "schemas/components.schema.json",
+    "interface": "schemas/interface.schema.json",
+    "manifest": "schemas/manifest.schema.json",
+    "palettes": "schemas/palettes.schema.json",
+    "patterns": "schemas/patterns.schema.json",
+    "resolved": "schemas/resolved.schema.json",
+    "rules": "schemas/rules.schema.json"
+  },
+  "examples": [
+    {
+      "name": "alert-settings",
+      "description": "A workbench tool screen for setting when a service raises a latency alert: the threshold and who is told, saved as a form. Written by an agent from the request \"a settings screen for a latency alert: the threshold in milliseconds, who gets notified, a switch to turn the alert on, a color picker for the alert's color, and Save\", through the MCP server's tools.",
+      "interface": "examples/alert-settings.interface.json",
+      "resolved": "examples/alert-settings.resolved.json"
+    },
+    {
+      "name": "conversation",
+      "description": "A reading-frame tool for a conversation with a model: the conversation and its composer, and on a large screen the session's cost beside it.",
+      "interface": "examples/conversation.interface.json",
+      "resolved": "examples/conversation.resolved.json"
+    },
+    {
+      "name": "latency-review",
+      "description": "A workbench tool for reviewing service latency against a threshold: the verdict per service, and the threshold that decides it.",
+      "interface": "examples/latency-review.interface.json",
+      "resolved": "examples/latency-review.resolved.json"
+    }
+  ],
+  "resolution": {
+    "order": "STYLES.md §5 Resolution",
+    "looks": "schemas/components.schema.json",
+    "interface": "schemas/interface.schema.json",
+    "resolved": "schemas/resolved.schema.json"
+  },
+  "tools": {
+    "check": "node systems/self/tools/check.mjs",
+    "resolve": "node systems/self/tools/resolve.mjs <interface>",
+    "query": "node systems/self/tools/query.mjs <operation> [<json>]"
+  }
+}

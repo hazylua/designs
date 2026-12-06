@@ -43,6 +43,32 @@
     "root": {
       "$ref": "components.schema.json#/$defs/placed",
       "description": "The outermost item, usually a frame pattern."
+    },
+    "deviations": {
+      "type": "array",
+      "description": "Each SHOULD rule the interface departs from, with the reason. A MUST cannot be departed from, and a MAY needs no record.",
+      "items": {
+        "type": "object",
+        "required": ["rule", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "type": "string", "description": "The rule's id in rules.json." },
+          "reason": { "type": "string", "description": "Why the interface departs from it." }
+        }
+      }
+    },
+    "unsupported": {
+      "type": "array",
+      "description": "Each requirement the system cannot meet, so it is left out of the tree rather than improvised.",
+      "items": {
+        "type": "object",
+        "required": ["requirement", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "requirement": { "type": "string", "description": "What was asked for, in the asker's terms." },
+          "reason": { "type": "string", "description": "What the system lacks: the component, pattern, choice or token it would need." }
+        }
+      }
     }
   }
 }

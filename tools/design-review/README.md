@@ -2,10 +2,10 @@
 
 A local screen for judging design candidates two at a time. A pair of candidates for one prompt is drawn side by side, each with a panel of the values it sets; you pick one, reject both with a reason, scrap the round or ask for another pair. Every round is written to a history file. When a session ends you keep what you picked, which writes it into the system's files for a normal release, or drop it.
 
-This is the first step of the review tool: the screen and the history, fed by pair files written by hand. An MCP server that lets an AI write the pairs and read the verdicts comes later, and whole screens as candidates after patterns become data.
+Pairs come from files written by hand, or from an agent through the tool's MCP server. Whole screens as candidates come next.
 
 ```bash
-node tools/design-review/review.mjs                      # the screen at http://127.0.0.1:5311/ (--port to change)
+node tools/design-review/review.mjs                      # the screen at http://127.0.0.1:5311/ and MCP at /mcp (--port to change)
 node tools/design-review/review.mjs --check <pair.json>  # a pair file's shape, and each candidate against the check
 node --test tools/design-review/test/*.test.mjs          # the tests
 ```
@@ -47,6 +47,17 @@ A pair file in `pairs/` ([pair.schema.json](pair.schema.json)):
 4. Then load the next pair, built on what is kept so far, or end the session: **Keep** or **Drop**.
 
 What a session keeps is every picked candidate with its tweaks, in round order; a later pick of the same file or token replaces an earlier one.
+
+## MCP
+
+`review.mjs` also serves an MCP server at `http://127.0.0.1:5311/mcp` ([mcp.mjs](mcp.mjs)): Streamable HTTP, stateless, one JSON answer per request, for local clients only (a request naming another host or coming from another origin is refused). In Claude Code: `claude mcp add --transport http design-review http://127.0.0.1:5311/mcp`.
+
+- **The system's questions:** every operation of the system's `tools/query.mjs` (`get_manifest`, `get_component`, `get_pattern`, `find_patterns`, `list_tokens`, `get_rules`, `validate_interface`, `resolve_interface`, `read_file`), each run in a fresh process so it answers from the files as they are. Each takes an optional `system`.
+- **`propose_pair`:** a prompt and two candidates in the shape of a pair file, `by` naming the model. Both are tried on top of what the session keeps; when either fails the check, nothing is shown and the problems come back to the agent. Otherwise the pair becomes the session's next round (a new session without `session`), and the answer gives the screen's address for it. The screen shows a waiting session's new round within two seconds.
+- **`await_verdict`:** waits up to 50 seconds for the last round's verdict, then answers `pending` (ask again), `decided` (the verdict, the reason, the tweaks, and the picked candidate with them) or `ended`.
+- **`get_session`:** a session's rounds and what it keeps, or every session.
+
+Keeping, dropping and committing stay on the screen, with the person. A round an agent proposed has no pair file; its history records `pair` as null.
 
 ## History
 

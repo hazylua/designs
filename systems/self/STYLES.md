@@ -227,7 +227,7 @@ The shapes are in [schemas/](schemas): a component in `components.schema.json`, 
 
 An interface becomes values in stages, and only the first takes judgment:
 
-1. **Requirements and composition.** A person or an agent writes the interface: which patterns and components, their choices, state, inputs and words. It is the one place where AI can help, and it can only name what the system has.
+1. **Requirements and composition.** A person or an agent writes the interface: which patterns and components, their choices, state, inputs and words. It is the one place where AI can help, and it can only name what the system has. What it cannot do with what the system has, it records in the interface instead of improvising: each recommendation it departs from, with its reason, and each requirement the system cannot meet with what is missing.
 2. **Structure.** Each item takes its axes' defaults, the caller's choices and what its derive rules set, shows the optional parts it asks for, and finds the ground it lies on.
 3. **Theme.** Every token resolves in the interface's context, its mode and density, through the token resolver.
 4. **Looks.** Each component and pattern resolves its look in the order its schema states.

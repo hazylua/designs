@@ -210,6 +210,8 @@ export function tryChanges(system, changes, { into = null } = {}) {
   // Resolved interfaces follow the definitions, as the color tokens follow palettes.json: write them again, and the
   // check then reports only what the change breaks (an item off its ground, a color under its minimum).
   if (existsSync(join(dir, "tools", "resolve.mjs"))) spawnSync(process.execPath, [join(dir, "tools", "resolve.mjs"), "--write"], { encoding: "utf8" });
+  // The manifest names every component's axes and states, so a changed component file changes it too.
+  if (existsSync(join(dir, "tools", "manifest.mjs"))) spawnSync(process.execPath, [join(dir, "tools", "manifest.mjs"), "--write"], { encoding: "utf8" });
   const data = resolveSystem(dir);
   const fails = (keep) => data.results.filter((r) => keep(r.name)).flatMap((r) => r.fails.map((f) => `${r.name}: ${f}`));
   problems.push(...fails((name) => name !== PARITY));

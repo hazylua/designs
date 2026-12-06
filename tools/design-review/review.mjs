@@ -4,11 +4,12 @@
 // the system's files and commits them, as tools/preview.mjs --serve does; it never pushes or tags.
 // Tooling, not part of any definition: plain Node 22.18 or later, no dependencies.
 //
-//   node tools/design-review/review.mjs                  serves the screen at http://127.0.0.1:5311/ (--port to change)
+//   node tools/design-review/review.mjs                  serves the screen at http://127.0.0.1:5311/ (--port to change),
+//                                                        and the MCP server for agents at http://127.0.0.1:5311/mcp (mcp.mjs)
 //   node tools/design-review/review.mjs --check <pair>   checks a pair file in pairs/: its shape, and each candidate
 //                                                        against the system's check; exits 1 when one fails
 //
-// Candidates come from pair files in pairs/ (written by hand for now; see README.md). A candidate is drawn only after it
+// Candidates come from pair files in pairs/, written by hand, or from an agent through the MCP server (see README.md). A candidate is drawn only after it
 // passes the system's check, run on a scratch copy of the system with the candidate applied.
 import { createServer } from "node:http";
 import { basename, join } from "node:path";
@@ -38,6 +39,7 @@ import {
   upsertTweak,
   writeHistory,
 } from "./candidate.mjs";
+import { PROTOCOL_VERSIONS, answerMcp } from "./mcp.mjs";
 
 /* ---------------------------------------------------------------- the screen's own text */
 // One catalog, addressed by identifier, with named placeholders and plural categories, as tools/preview.mjs keeps.
@@ -61,6 +63,8 @@ const MESSAGES = {
   "session.meta": "{system} {version}, started {date}",
   "round.heading": "Round {count}: {prompt}",
   "round.pair": "From {pair}",
+  "round.proposed": "Proposed by an agent",
+  "next.waiting": "An agent can propose the next pair; it shows here when it does.",
   "candidate.label": "Candidate {side}",
   "candidate.by": "Made by {by}",
   "candidate.checking": "Checking",
@@ -187,7 +191,20 @@ function client(S, DATA) {
     const head = el("header", { class: "session-head" }, el("a", { href: "#" }, message("session.back")), el("h2", {}, h.prompt), el("p", { class: "muted" }, message("session.meta", { system: h.system, version: h.version, date: date(h.startedAt) })));
     const open = h.rounds.at(-1)?.verdict === null ? h.rounds.at(-1) : null;
     app.replaceChildren(head, ...(open ? [round(id, h, open)] : [summary(h), next(id, view)]));
+    // An agent adds rounds through the MCP server: while the session waits for a pair, look for one.
+    clearTimeout(watching);
+    if (!open && !h.outcome) {
+      const rounds = h.rounds.length;
+      const look = async () => {
+        if (location.hash !== `#s/${id}`) return;
+        const now = await api(`api/sessions/${id}`).catch(() => null);
+        if (now && (now.history.rounds.length !== rounds || now.history.outcome)) return session(id);
+        watching = setTimeout(look, 2000);
+      };
+      watching = setTimeout(look, 2000);
+    }
   }
+  let watching = null;
 
   /** A pointer as a reader reads it: the file or the token, then the keys inside, with no escapes. */
   function label(candidate, path) {
@@ -220,7 +237,7 @@ function client(S, DATA) {
       el("div", { class: "row" }, Object.values(verdictButtons)),
       el("p", { class: "muted" }, message("verdict.retryNote")),
     );
-    return el("section", { class: "round" }, el("h3", {}, message("round.heading", { count: number_, prompt: r.prompt })), el("p", { class: "muted mono" }, message("round.pair", { pair: r.pair })), el("div", { class: "pair" }, columns), verdict);
+    return el("section", { class: "round" }, el("h3", {}, message("round.heading", { count: number_, prompt: r.prompt })), el("p", { class: "muted mono" }, r.pair ? message("round.pair", { pair: r.pair }) : message("round.proposed")), el("div", { class: "pair" }, columns), verdict);
   }
   /** One candidate: its check, its drawing and its values. Every edit asks the server to try it and draw it again. */
   function candidateView(id, r, side, onCheck) {
@@ -352,6 +369,7 @@ function client(S, DATA) {
       { class: "card" },
       el("h3", {}, message("next.heading")),
       el("p", { class: "muted" }, message("next.note")),
+      el("p", { class: "muted" }, message("next.waiting")),
       el("div", { class: "row" }, el("label", { for: "next-pair" }, message("home.pair")), select, el("button", { class: "primary", onclick: () => act(async () => (await api(`api/sessions/${id}/rounds`, { pair: select.value }), reload())) }, message("next.round"))),
       el("p", { class: "muted" }, view.kept ? message("next.keepNote") : message("next.nothingKept")),
       el("div", { class: "row" }, el("button", { disabled: !view.kept, onclick: () => act(async () => (await api(`api/sessions/${id}/keep`, {}), reload())) }, message("next.keep")), el("button", { onclick: () => act(async () => (await api(`api/sessions/${id}/drop`, {}), reload())) }, message("next.drop"))),
@@ -643,6 +661,7 @@ function serve(port) {
         const first = readdirSync(join(repo, "systems")).sort().find((d) => existsSync(join(systemDir(d), "tools", "check.mjs")));
         return send(res, 200, "text/html; charset=utf-8", page(resolveSystem(systemDir(first))));
       }
+      if (url.pathname === "/mcp") return mcp(req, res, port, json, send);
       if (url.pathname === "/api/state" && req.method === "GET") return json(res, 200, { pairs: pairList(), sessions: listSessions() });
       const [, id, action] = url.pathname.match(/^\/api\/sessions(?:\/([\w-]+))?(?:\/(rounds|draw|verdict|keep|drop|status|commit))?$/) ?? [];
       if (url.pathname.startsWith("/api/sessions") && req.method === "GET") {
@@ -686,6 +705,42 @@ function serve(port) {
       send(res, 500, "text/plain; charset=utf-8", e.message);
     }
   }).listen(port, "127.0.0.1", () => console.log(`design review at http://127.0.0.1:${port}/ (Ctrl+C to stop)`));
+}
+
+/* ---------------------------------------------------------------- MCP */
+// Streamable HTTP without sessions or streams: POST one JSON-RPC message, get one JSON answer. Only local clients: the
+// server listens on 127.0.0.1, and a request that names another host or comes from a web page elsewhere is refused,
+// so a page in the reader's browser cannot reach it through DNS rebinding.
+async function mcp(req, res, port, json, send) {
+  const local = [`127.0.0.1:${port}`, `localhost:${port}`];
+  if (!local.includes(req.headers.host)) return json(res, 403, { error: "only local clients" });
+  if (req.headers.origin && !local.some((h) => req.headers.origin === `http://${h}`)) return json(res, 403, { error: "only local clients" });
+  if (req.method !== "POST") {
+    res.writeHead(405, { allow: "POST" });
+    return res.end();
+  }
+  const version = req.headers["mcp-protocol-version"];
+  if (version && !PROTOCOL_VERSIONS.includes(version)) return json(res, 400, { error: `protocol version ${version} is not supported: ${PROTOCOL_VERSIONS.join(", ")}` });
+  let raw = "";
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 4_000_000) return json(res, 413, { error: "too large" });
+  }
+  let message;
+  try {
+    message = JSON.parse(raw);
+  } catch {
+    return json(res, 400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "not JSON" } });
+  }
+  const deps = { screen: (id) => `http://127.0.0.1:${port}/#s/${id}`, listSessions };
+  // A proposal writes a session's history, as the screen does, so it waits its turn with the screen's own changes.
+  const isProposal = message?.method === "tools/call" && message.params?.name === "propose_pair";
+  const answer = isProposal ? await serial(() => answerMcp(message, deps)) : await answerMcp(message, deps);
+  if (answer === null) {
+    res.writeHead(202);
+    return res.end();
+  }
+  return send(res, 200, "application/json; charset=utf-8", JSON.stringify(answer));
 }
 
 /* ---------------------------------------------------------------- checking a pair */
