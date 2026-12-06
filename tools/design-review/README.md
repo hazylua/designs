@@ -43,7 +43,7 @@ A pair file in `pairs/` ([pair.schema.json](pair.schema.json)):
 ## A session
 
 1. Start a session from a pair. Its first round shows that pair.
-2. Each candidate shows whether it passes the check, its drawing, and its values: every value it sets that differs from what the session keeps so far (a new file shows all of them; descriptions are left out). Edit a value and the candidate is tried and drawn again; the edit is a tweak, and "Put back" undoes it.
+2. Each candidate shows whether it passes the check, its drawing, and its values. **Lock scrolling** (on until you turn it off, and remembered) keeps the two drawings, and the two value lists, scrolled to the same place: every value it sets that differs from what the session keeps so far (a new file shows all of them; descriptions are left out). Edit a value and the candidate is tried and drawn again; the edit is a tweak, and "Put back" undoes it.
 3. Give a verdict: **Pick A** or **Pick B** (only a candidate that passes), **Reject both** (a reason is required), **Scrap the round**, or **Try again** (another pair for the same prompt). A reason can go with any verdict.
 4. Then load the next pair, built on what is kept so far, or end the session: **Keep** or **Drop**.
 

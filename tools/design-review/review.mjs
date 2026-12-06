@@ -66,6 +66,8 @@ const MESSAGES = {
   "round.heading": "Round {count}: {prompt}",
   "round.pair": "From {pair}",
   "round.proposed": "Proposed by an agent",
+  "round.lock": "Lock scrolling",
+  "round.lockNote": "Scrolling one candidate's drawing or values scrolls the other's to the same place.",
   "next.waiting": "An agent can propose the next pair; it shows here when it does.",
   "candidate.label": "Candidate {side}",
   "candidate.by": "Made by {by}",
@@ -222,7 +224,8 @@ function client(S, DATA) {
     const number_ = h.rounds.length;
     const verdictButtons = {};
     const reason = el("textarea", { id: "reason", rows: 2 });
-    const columns = SIDES.map((side) => candidateView(id, r, side, (passed) => {
+    const lock = scrollLock();
+    const columns = SIDES.map((side) => candidateView(id, r, side, lock, (passed) => {
       verdictButtons[side].disabled = !passed;
     }));
     const decideWith = (verdict) => act(async () => {
@@ -239,23 +242,59 @@ function client(S, DATA) {
       el("div", { class: "row" }, Object.values(verdictButtons)),
       el("p", { class: "muted" }, message("verdict.retryNote")),
     );
-    return el("section", { class: "round" }, el("h3", {}, message("round.heading", { count: number_, prompt: r.prompt })), el("p", { class: "muted mono" }, r.pair ? message("round.pair", { pair: r.pair }) : message("round.proposed")), el("div", { class: "pair" }, columns), verdict);
+    return el("section", { class: "round" }, el("h3", {}, message("round.heading", { count: number_, prompt: r.prompt })), el("p", { class: "muted mono" }, r.pair ? message("round.pair", { pair: r.pair }) : message("round.proposed")), lock.control, el("div", { class: "pair" }, columns), verdict);
   }
   /** One candidate: its check, its drawing and its values. Every edit asks the server to try it and draw it again. */
-  function candidateView(id, r, side, onCheck) {
+  /**
+   * Keeps the two candidates' scrolling together while the lock is on: each kind of scroller (the drawing, the
+   * values) is registered per side, and scrolling one moves its twin to the same offset. The choice is remembered.
+   */
+  function scrollLock() {
+    const KEY = "design-review.lockScroll";
+    const box = el("input", { type: "checkbox", id: "lock-scroll", checked: localStorage.getItem(KEY) !== "off" });
+    box.addEventListener("change", () => localStorage.setItem(KEY, box.checked ? "on" : "off"));
+    const scrollers = {}; // kind -> side -> a function giving the element (or window) that scrolls
+    // A scroller the lock just moved fires its own scroll event; it is not passed back, or a twin that cannot scroll
+    // as far (its content is shorter) would pull the one being scrolled back to where it stopped.
+    const movedAt = new Map();
+    const position = (t) => (t.document ? [t.scrollX, t.scrollY] : [t.scrollLeft, t.scrollTop]);
+    function follow(kind, side) {
+      if (!box.checked) return;
+      const from = scrollers[kind]?.[side]?.();
+      const twin = scrollers[kind]?.[side === "a" ? "b" : "a"]?.();
+      if (!from || !twin || performance.now() - (movedAt.get(from) ?? -Infinity) < 120) return;
+      const [left, top] = position(from);
+      const [x, y] = position(twin);
+      if (x === left && y === top) return;
+      movedAt.set(twin, performance.now());
+      twin.scrollTo(left, top);
+    }
+    /** Registers a scroller; call again when it is replaced, as an iframe's window is on every drawing. */
+    function add(kind, side, get) {
+      (scrollers[kind] ??= {})[side] = get;
+      get()?.addEventListener("scroll", () => follow(kind, side), { passive: true });
+    }
+    const control = el("div", { class: "row" }, box, el("label", { for: "lock-scroll" }, message("round.lock")), el("span", { class: "muted" }, message("round.lockNote")));
+    return { control, add };
+  }
+
+  function candidateView(id, r, side, lock, onCheck) {
     const candidate = r.candidates[side];
     const check = el("p", { class: "check" }, message("candidate.checking"));
     const problems = el("ul", { class: "problems" });
     const release = el("div", { class: "warn", hidden: true });
     const frame = el("iframe", { class: "frame", title: message("candidate.frame", { side: side.toUpperCase() }), hidden: true });
     frame.addEventListener("load", () => {
+      lock.add("drawing", side, () => frame.contentWindow);
       const doc = frame.contentDocument;
       if (doc) frame.style.blockSize = `${doc.documentElement.scrollHeight}px`;
     });
     const nothing = el("p", { class: "muted", hidden: true }, message("candidate.nothing"));
     const rows = el("tbody");
     const filter = el("input", { type: "search", placeholder: message("panel.filter"), "aria-label": message("panel.filter") });
-    const panel = el("details", { class: "panel", open: true }, el("summary", {}, message("panel.heading")), filter, el("div", { class: "scroll" }, el("table", {}, rows)));
+    const values = el("div", { class: "scroll" }, el("table", {}, rows));
+    lock.add("values", side, () => values);
+    const panel = el("details", { class: "panel", open: true }, el("summary", {}, message("panel.heading")), filter, values);
     const none = el("p", { class: "muted", hidden: true }, message("panel.none"));
     filter.addEventListener("input", () => {
       const q = filter.value.trim().toLowerCase();
