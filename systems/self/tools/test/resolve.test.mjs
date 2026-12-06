@@ -1,5 +1,5 @@
 // Tests of the resolver, against the system as it is. Run from the repository's root:
-//   node --test systems/self/tools/test/
+//   node --test systems/self/tools/test/*.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";

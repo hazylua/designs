@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "A design system's manifest",
+  "description": "The one file an agent reads first: everything the system has, by name, with where it is defined. Written from the definitions by tools/manifest.mjs and never by hand; the check fails when manifest.json is not what that writes. It repeats names, descriptions and choices; every full definition stays in its own file.",
+  "type": "object",
+  "required": ["name", "title", "version", "read", "contexts", "tokens", "components", "patterns", "rules", "schemas", "examples", "resolution", "tools"],
+  "additionalProperties": false,
+  "$defs": {
+    "path": { "type": "string", "description": "A file in the system's folder." },
+    "names": { "type": "array", "items": { "type": "string" } },
+    "token": {
+      "type": "object",
+      "required": ["type", "description", "in"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "description": "The token's $type." },
+        "description": { "type": "string" },
+        "in": { "type": "array", "items": { "$ref": "#/$defs/path" }, "description": "The files that give it a value: tokens.json, or one per context of a modifier." }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "The system's folder name." },
+    "title": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "read": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/path" },
+      "description": "The documents to read before writing with the system."
+    },
+    "contexts": {
+      "type": "object",
+      "description": "The resolver's modifiers: what an interface's context can set.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["description", "default", "values"],
+        "additionalProperties": false,
+        "properties": { "description": { "type": "string" }, "default": { "type": "string" }, "values": { "$ref": "#/$defs/names" } }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["resolver", "palette"],
+      "description": "Every token by kind (the first word of its name), and the palette tones the color roles point to. Components and interfaces name roles, never palette tones.",
+      "properties": {
+        "resolver": { "$ref": "#/$defs/path" },
+        "palette": {
+          "type": "object",
+          "required": ["names"],
+          "additionalProperties": false,
+          "properties": { "source": { "$ref": "#/$defs/path", "description": "Where the tones are generated from, when they are." }, "names": { "$ref": "#/$defs/names" } }
+        }
+      },
+      "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/token" } }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "file", "description", "axes", "states", "grounds", "slots"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "file": { "$ref": "#/$defs/path" },
+          "description": { "type": "string" },
+          "axes": {
+            "type": "object",
+            "description": "Each axis a caller can pick, with its default and values. An axis with per takes its value from each repetition of that part, never from the caller.",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["default", "values"],
+              "additionalProperties": false,
+              "properties": { "default": { "type": "string" }, "values": { "$ref": "#/$defs/names" }, "per": { "type": "string" } }
+            }
+          },
+          "states": { "$ref": "#/$defs/names" },
+          "grounds": { "$ref": "#/$defs/names", "description": "The tokens it may lie on." },
+          "slots": { "$ref": "#/$defs/names", "description": "Its parts a caller fills." }
+        }
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "file", "kind", "description", "grounds", "regions", "states"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "file": { "$ref": "#/$defs/path" },
+          "kind": { "enum": ["frame", "composition", "behavior"] },
+          "description": { "type": "string" },
+          "grounds": { "$ref": "#/$defs/names" },
+          "regions": { "$ref": "#/$defs/names", "description": "Its slots." },
+          "states": { "$ref": "#/$defs/names" }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "level", "scope"],
+        "additionalProperties": false,
+        "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "level": { "enum": ["must", "should", "may"] }, "scope": { "enum": ["universal", "self"] } }
+      }
+    },
+    "schemas": { "type": "object", "additionalProperties": { "$ref": "#/$defs/path" } },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "description", "interface"],
+        "additionalProperties": false,
+        "properties": { "name": { "type": "string" }, "description": { "type": "string" }, "interface": { "$ref": "#/$defs/path" }, "resolved": { "$ref": "#/$defs/path" } }
+      }
+    },
+    "resolution": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Where resolution is stated." },
+    "tools": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Commands, run from the repository's root." }
+  }
+}

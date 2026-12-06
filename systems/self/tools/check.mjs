@@ -27,16 +27,19 @@
 //              (surfaces and spacing only), states, relations and rules name what exists; on each ground a pattern lists,
 //              its colors meet their minimums and the components it holds lie on a ground they list; everything placed in a slot,
 //              in a component's or pattern's example or in an interface, is accepted there, with every required slot
-//              of an interface filled
+//              of an interface filled; an interface departs only from SHOULD rules, each with a reason, and says why for
+//              each requirement it leaves unsupported
 //   resolution each examples/*.interface.json resolved by tools/resolve.mjs in every mode and density: every item on a
 //              ground it lists, every token resolving, every color it draws meeting its minimum on what lies under it;
 //              and examples/<name>.resolved.json, against resolved.schema.json, equal to what the resolver writes now
+//   manifest   manifest.json against manifest.schema.json, and equal to what tools/manifest.mjs writes now
 //   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
 //              warns when the release tag, v<version>, does not exist yet
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { manifestText } from "./manifest.mjs";
 import { format, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,9 +66,11 @@ const CHECKS = {
   "patterns.schema": "each pattern file has the shape patterns.schema.json gives, and its looks only lay out parts on surfaces",
   "interfaces.structure": "each interface is written against the current version, and its tree places only accepted items, with every required slot filled",
   "patterns.contrast": "on each ground a pattern lists, its text, slots, icons and lines meet their minimums, and each component it holds lies on a ground it lists",
+  "interfaces.contract": "an interface departs only from SHOULD rules that exist, each with a reason, and gives a reason for each requirement it leaves unsupported",
   "resolution.grounds": "every item of a resolved interface lies on a ground it lists",
   "resolution.contrast": "every text, icon and line a resolved interface draws, and each slot of plain text, meets its minimum on what lies under it, in every mode and density",
   "resolution.current": "each interface's committed resolved specification has the shape resolved.schema.json gives and is what the resolver writes now",
+  "manifest.current": "manifest.json has the shape manifest.schema.json gives and is what tools/manifest.mjs writes now",
   "version.agree": "VERSION, tokens.json and the top CHANGELOG entry agree, and every Breaking item says what to do",
 };
 // Imported (by tools/resolve.mjs), it only loads and checks; run, it reports and exits.
@@ -368,7 +373,9 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
     const fits = s.anyOf.find((sub) => !validate(sub, v, path, [], false, schema).length);
     if (fits) validate(fits, v, path, errs, tokens, schema);
     else {
-      const tries = s.anyOf.map((sub) => validate(sub, v, path, [], tokens, schema));
+      // Only forms of the value's own type compete, so an object is never told it is not a string.
+      const sameType = s.anyOf.filter((sub) => !sub.type || sub.type === t);
+      const tries = (sameType.length ? sameType : s.anyOf).map((sub) => validate(sub, v, path, [], tokens, schema));
       // An object is told what is wrong in the form it is closest to; a plain value is told what it may be.
       if (t !== "object" && s.title) errs.push(`${path}: ${JSON.stringify(v)} is not ${s.title}`);
       else errs.push(...tries.reduce((a, b) => (b.length < a.length ? b : a)));
@@ -1061,6 +1068,15 @@ for (const name of interfaceFiles) {
   }
   if (!(x.root.pattern && patterns.get(x.root.pattern)?.p.kind === "frame")) warn(`${where}: its root is not a frame pattern`);
   placedProblems(x.root, null, `${where}: root`, true).forEach(fail);
+  // The generation contract: a SHOULD may be departed from with a recorded reason, a MUST never, and a requirement the
+  // system cannot meet is named with its reason rather than improvised.
+  const levels = new Map(rules.map((r) => [r.id, r.level]));
+  for (const [i, d] of (x.deviations ?? []).entries()) {
+    if (!levels.has(d.rule)) fail(`${where}: deviations[${i}] names ${d.rule}, which is not a rule in rules.json`);
+    else if (levels.get(d.rule) !== "should") fail(`${where}: deviations[${i}] departs from ${d.rule}, a ${levels.get(d.rule).toUpperCase()} rule: ${levels.get(d.rule) === "must" ? "a MUST cannot be departed from" : "a MAY needs no record"}`);
+    if (!d.reason.trim()) fail(`${where}: deviations[${i}] gives no reason`);
+  }
+  for (const [i, u] of (x.unsupported ?? []).entries()) if (!u.requirement.trim() || !u.reason.trim()) fail(`${where}: unsupported[${i}] needs both the requirement and the reason`);
   interfacesOut.push({ file: where, data: x });
 }
 current.ok = patterns.size + interfaceFiles.length;
@@ -1104,6 +1120,18 @@ for (const f of existsSync(exampleDir) ? readdirSync(exampleDir).filter((x) => x
   if (!interfaceFiles.includes(f.replace(/\.resolved\.json$/, ".interface.json"))) fail(`examples/${f} has no interface beside it`);
 }
 current.ok = resolvedOut.length;
+
+/* ---------------------------------------------------------------- manifest */
+// The manifest repeats names from every definition, so it is written by tools/manifest.mjs and must be what that writes.
+section("manifest");
+if (!existsSync(join(root, "manifest.json"))) fail("manifest.json does not exist: run node systems/self/tools/manifest.mjs --write");
+else {
+  const manifest = JSON.parse(read("manifest.json"));
+  if (!schemas["manifest.schema.json"]) fail("schemas/manifest.schema.json is missing");
+  else for (const e of validate(schemas["manifest.schema.json"], manifest, "manifest.json", [], false, schemas["manifest.schema.json"])) fail(e);
+  if (read("manifest.json") !== manifestText(root)) fail("manifest.json is not what tools/manifest.mjs writes now: run node systems/self/tools/manifest.mjs --write");
+  current.ok = 1;
+}
 
 /* ---------------------------------------------------------------- version */
 section("version");

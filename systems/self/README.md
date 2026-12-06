@@ -6,13 +6,14 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 
 | File | Holds |
 |---|---|
+| [manifest.json](manifest.json) | Everything the system has, by name, with where each is defined: what an agent reads first. Written by `tools/manifest.mjs`, never by hand |
 | [STYLES.md](STYLES.md) | What each thing is for and why: axioms, principles, foundations, the composition model, components and patterns. With the tokens, the component and pattern files and `rules.json` it is the specification |
 | [rules.json](rules.json) | Every axiom and principle, and every SHOULD and MAY, as data: its level, its scope (universal or Self's own) and how it is verified, by a named check or by a person |
 | [palettes.json](palettes.json) | Where every color comes from: the palette generator's config, with Self's palettes and, for each color token, a palette and a tone per mode |
 | [tokens.json](tokens.json) | Every token that does not change with mode or density, including the palette tones (`color-palette-<palette>-<tone>`) the colors point to, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/) |
 | [tokens/](tokens) | `light.json` and `dark.json` (every color), `compact.json` and `roomy.json` (the density tokens) |
 | [tokens.resolver.json](tokens.resolver.json) | How those files combine, in the [Design Tokens resolver format](https://www.designtokens.org/tr/2025.10/resolver/) |
-| [schemas/](schemas) | The shape of every data file, in JSON Schema 2020-12: `components.schema.json` (and the order a look resolves in), `patterns.schema.json`, `interface.schema.json`, `resolved.schema.json`, `rules.schema.json`, and `palettes.schema.json`, which the palette generator writes with the tokens |
+| [schemas/](schemas) | The shape of every data file, in JSON Schema 2020-12: `components.schema.json` (and the order a look resolves in), `patterns.schema.json`, `interface.schema.json`, `resolved.schema.json`, `manifest.schema.json`, `rules.schema.json`, and `palettes.schema.json`, which the palette generator writes with the tokens |
 | [components/](components) | One file per component the specification names, from `button.json` to `wordmark.json`, each named for its component |
 | [patterns/](patterns) | One file per pattern, from `workbench-frame.json` to `confirmation.json`: regions, layout, states and relations |
 | [examples/](examples) | Interfaces written with the system, `<name>.interface.json`: one screen each, as a tree of patterns and components; and beside each, `<name>.resolved.json`, what it resolves to |
@@ -21,8 +22,10 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [../../AGENTS.md](../../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
 | [tools/examples.mjs](tools/examples.mjs) | The examples the preview page draws for tokens, by name pattern (`size-radius-*`, `color-series-*`). Sketches for the page only. Tooling, not part of the definition |
 | [tools/resolve.mjs](tools/resolve.mjs) | The resolver: an interface to its resolved specification, `node systems/self/tools/resolve.mjs <interface>`, or `--write` for every example. Tooling, not part of the definition |
+| [tools/manifest.mjs](tools/manifest.mjs) | Writes `manifest.json` from the definitions, `node systems/self/tools/manifest.mjs --write`. Tooling, not part of the definition |
+| [tools/query.mjs](tools/query.mjs) | The questions an agent asks before and while writing an interface, `node systems/self/tools/query.mjs <operation> [<json>]`; see "For agents" below. Tooling, not part of the definition |
 | [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
-| [tools/test/](tools/test) | Tests of the resolver, `node --test systems/self/tools/test/*.test.mjs` |
+| [tools/test/](tools/test) | Tests of the resolver, the manifest and the queries, `node --test systems/self/tools/test/*.test.mjs` |
 
 ## Tokens
 
@@ -56,6 +59,8 @@ A file in `patterns/` is one pattern: its `kind` (`frame`, `composition` or `beh
 
 A file in `examples/` named `<name>.interface.json` is one screen: the `system` and `version` it was written against, the resolver `context` it is drawn in, and a `root`, usually a frame pattern, whose slots are filled with placed items as far down as the screen goes. It holds nothing but names, choices, states, inputs and words. The check validates the tree: every item is accepted by the slot it is in, every choice exists, every slot that is not optional is filled, and the version is the current one.
 
+Two lists record what the tree could not do, so a writer, person or agent, never fills a gap by improvising. `deviations` names each SHOULD rule the interface departs from, by its id in `rules.json`, with the reason; the check refuses a MUST, a MAY or an unknown id there. `unsupported` names each requirement left out, with what the system lacks.
+
 ## Resolution
 
 `tools/resolve.mjs` turns an interface into its resolved specification, in the stages `STYLES.md` §5 lists, and `examples/<name>.resolved.json` is what it writes for each example in the example's own context. `schemas/resolved.schema.json` gives its shape.
@@ -69,6 +74,12 @@ A file in `examples/` named `<name>.interface.json` is one screen: the `system` 
 
 `node systems/self/tools/resolve.mjs <interface> --mode dark --density roomy` resolves in another context, and the check resolves every example in every mode and density. After changing a definition, run `node systems/self/tools/resolve.mjs --write` and review how the resolved files change: that diff is what the change does to real screens.
 
+## For agents
+
+`manifest.json` is the entry point: the contexts, every token by kind with its meaning, every component with its axes, values, states, grounds and slots, every pattern with its kind, purpose and regions, the rules by id and level, the schemas and the examples. It repeats what the files hold, so `tools/manifest.mjs --write` writes it and the check fails when it is stale.
+
+`tools/query.mjs` answers the rest, from the files as they are when it runs: `get_manifest`, `get_component`, `get_pattern`, `find_patterns` (patterns sharing words with a requirement), `list_tokens` (meaning and value in a context), `get_rules` (with each rule's sentence from `STYLES.md`), `validate_interface` (the whole check, on a copy of the system with the interface added as an example), `resolve_interface` (with `at`, a JSON Pointer, to explain one value) and `read_file`. `--list` gives each one's input as JSON Schema; the design-review tool at the repository's root offers them over MCP. The workflow and the contract are in the repository's README, "Generating interfaces with AI".
+
 ## Implementations
 
 An implementation lives in the app or library that uses the system, translates `STYLES.md` and these tokens, and may not change them. The reference implementation in CSS, React and plain HTML that this repository held up to version 8.0.0 is still in its history, from before the files were in `systems/self/`: `git show v8.0.0:styles/components.css`, or `git switch --detach v8.0.0`.
@@ -79,4 +90,4 @@ An implementation lives in the app or library that uses the system, translates `
 
 ## Checking
 
-`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, every component (its shape, the tokens and components it names, every look resolved, what an axis keeps, spacing on the scale, that a part sharing a row grows rather than fills, that layers are placed where they can be, and the contrast of every text, icon and line), that the values `STYLES.md` states equal the tokens, that `palettes.json` has the shape `schemas/palettes.schema.json` gives and every color role points at the palette tone it names, that `rules.json` gives every axiom, principle, SHOULD and MAY in `STYLES.md` a level, a scope and a way to verify it, naming only checks it runs, that every pattern and interface has its schema's shape and places in each slot only what the slot accepts, that each pattern's colors pass on each of its grounds and the components it holds lie on grounds they list, that every interface resolves in every mode and density with every item on a ground it lists and every color passing, that each committed resolved file is what the resolver writes now, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.
+`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, every component (its shape, the tokens and components it names, every look resolved, what an axis keeps, spacing on the scale, that a part sharing a row grows rather than fills, that layers are placed where they can be, and the contrast of every text, icon and line), that the values `STYLES.md` states equal the tokens, that `palettes.json` has the shape `schemas/palettes.schema.json` gives and every color role points at the palette tone it names, that `rules.json` gives every axiom, principle, SHOULD and MAY in `STYLES.md` a level, a scope and a way to verify it, naming only checks it runs, that every pattern and interface has its schema's shape and places in each slot only what the slot accepts, that each pattern's colors pass on each of its grounds and the components it holds lie on grounds they list, that every interface resolves in every mode and density with every item on a ground it lists and every color passing, that each committed resolved file is what the resolver writes now, that each interface's deviations name SHOULD rules and its unsupported requirements give reasons, that `manifest.json` is what `tools/manifest.mjs` writes now, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.

@@ -578,6 +578,151 @@ function componentCatalogue(text) {
 }
 
 /* ---------------------------------------------------------------- one system's page */
+/* ---------------------------------------------------------------- a resolved look in CSS */
+// Shared by the component drawings below and by tools/design-review, which draws whole resolved interfaces.
+// A value in CSS: a reference becomes its variable, so a cell follows an adjusted token like everything else.
+const cssVar = (v) => `var(--${v.slice(1, -1)})`;
+const pct = (n) => `${Math.round(n * 10000) / 100}%`;
+// A resolved value (tools/design-review draws resolved interfaces with these) is written as itself: a dimension
+// { value, unit } as its CSS length, a color #rrggbb or #rrggbbaa as it is.
+const cssLen = (v) => (typeof v === "number" ? `${v}px` : v === "auto" ? "auto" : v && typeof v === "object" && v.unit ? `${v.value}${v.unit}` : cssVar(v));
+const cssColor = (v) => {
+  if (v === undefined || v === "transparent") return "transparent";
+  if (v === "current") return "currentColor";
+  if (typeof v === "string") return v.startsWith("{") ? cssVar(v) : /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v) ? v : "transparent";
+  if (v.mix) return `color-mix(in srgb,${cssColor(v.mix[0])},${cssColor(v.mix[1])} ${pct(v.mix[2])})`;
+  if (v.alpha) return `color-mix(in srgb,${cssColor(v.alpha[0])} ${pct(v.alpha[1])},transparent)`;
+  return "transparent";
+};
+const FLEX = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", baseline: "baseline", "space-between": "space-between" };
+const SIDES = ["block-start", "block-end", "inline-start", "inline-end"];
+const CORNERS = { "start-start": "border-start-start-radius", "start-end": "border-start-end-radius", "end-start": "border-end-start-radius", "end-end": "border-end-end-radius" };
+const radiusCss = (r) => (r === "full" ? "9999px" : cssLen(r));
+/** An extent in CSS. One that depends on an input reads the drawing's inputs; one in lines asks how tall a line is. */
+const cssExtent = (v, inputs = {}, lines) => {
+  if (v === "hug") return "auto";
+  if (v === "fill") return "100%";
+  if (v && typeof v === "object") {
+    if (v.fraction !== undefined) return pct(v.fraction);
+    if (v.input !== undefined) return pct(Math.max(0, Math.min(1, Number(inputs[v.input] ?? 0.6))));
+    if (v.lines !== undefined) return lines ? lines(v.lines) : "auto";
+    if (v.characters !== undefined) return `${v.characters}ch`;
+  }
+  return cssLen(v);
+};
+function boxCss(s, ground, inputs, lines) {
+  const overlay = s.position === "overlay";
+  // A drawing has no layers of its own: an anchored part is drawn after its anchor, at its offset, and a page part
+  // as a stretch of page tall enough to show what it places.
+  const anchored = s.position === "anchored";
+  const page = s.position === "page";
+  const d = ["display:inline-flex", "box-sizing:border-box", "flex:none", `position:${overlay ? "absolute" : s.position === "sticky" ? "sticky" : "relative"}`];
+  if (s.visible === false) d.push(anchored ? "display:none" : "visibility:hidden");
+  if (anchored && s.offset !== undefined) d.push(`margin-block-start:${cssLen(s.offset)}`);
+  if (page) d.push("min-block-size:240px", "z-index:0");
+  if (s.direction) d.push(`flex-direction:${s.direction}`);
+  if (s.align) d.push(`align-items:${FLEX[s.align]}`);
+  if (s.justify) d.push(`justify-content:${FLEX[s.justify]}`);
+  if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
+  if (s.wrap) d.push("flex-wrap:wrap");
+  if (s.grow) d.push("flex:1 1 0", "min-inline-size:0");
+  if (s.clip) d.push("overflow:hidden");
+  if (s["text-size"]) d.push(`font-size:${cssVar(s["text-size"])}`);
+  for (const prop of ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"]) if (s[prop] !== undefined) d.push(`${prop}:${cssLen(s[prop])}`);
+  for (const [prop, css] of [["min-width", "min-inline-size"], ["min-height", "min-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssLen(s[prop])}`);
+  for (const [prop, css] of [["max-width", "max-inline-size"], ["max-height", "max-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssExtent(s[prop], inputs, lines)}`);
+  // An overlay held between two insets takes its size from them.
+  const heldInline = overlay && s["inset-inline-start"] !== undefined && s["inset-inline-end"] !== undefined;
+  const heldBlock = overlay && s["inset-block-start"] !== undefined && s["inset-block-end"] !== undefined;
+  if (s.width !== undefined && !(heldInline && s.width === "fill")) d.push(`inline-size:${cssExtent(s.width, inputs, lines)}`);
+  if (s.height !== undefined && !(heldBlock && s.height === "fill") && !(page && s.height === "fill")) d.push(`block-size:${cssExtent(s.height, inputs, lines)}`);
+  for (const side of SIDES) {
+    const v = s[`inset-${side}`];
+    if (v === undefined) continue;
+    if (v && typeof v === "object" && v.at !== undefined) d.push(`inset-${side}:${pct(v.at)}`);
+    else if (v && typeof v === "object" && v.along !== undefined) {
+      const share = Math.max(0, Math.min(1, Number(inputs?.[v.along] ?? 0.6)));
+      const own = side.startsWith("inline") ? cssExtent(s.width, inputs) : cssExtent(s.height, inputs);
+      d.push(`inset-${side}:calc((100% - ${own}) * ${share})`);
+    } else d.push(`inset-${side}:${cssLen(v)}`);
+  }
+  if (s.radius !== undefined) {
+    if (s.radius && typeof s.radius === "object") for (const [corner, css] of Object.entries(CORNERS)) d.push(`${css}:${s.radius[corner] === undefined ? "0" : radiusCss(s.radius[corner])}`);
+    else d.push(`border-radius:${radiusCss(s.radius)}`);
+  }
+  if (s.fill) d.push(`background-color:${cssColor(s.fill)}`);
+  if (s.pattern) {
+    const color = cssColor(s.pattern.color);
+    const gap = s.pattern.gap === undefined ? "8px" : cssLen(s.pattern.gap);
+    if (s.pattern.kind === "hatch") d.push(`background-image:repeating-linear-gradient(45deg,${color} 0 1px,transparent 1px ${gap})`);
+    else d.push(`background-image:radial-gradient(circle,${color} 0.75px,transparent 1px)`, "background-size:4px 100%", "background-repeat:repeat-x", "background-position:0 50%");
+  }
+  if (s.foreground) d.push(`color:${cssColor(s.foreground)}`);
+  if (s["border-width"] !== undefined) d.push(`border:${cssLen(s["border-width"])} ${s["border-style"] ?? "solid"} ${cssColor(s["border-color"] ?? "transparent")}`);
+  for (const side of SIDES) {
+    if (s[`border-${side}-width`] !== undefined) d.push(`border-${side}-width:${cssLen(s[`border-${side}-width`])}`);
+    if (s[`border-${side}-color`] !== undefined) d.push(`border-${side}-color:${cssColor(s[`border-${side}-color`])}`);
+  }
+  if (s["ring-width"]) d.push(`outline:${cssLen(s["ring-width"])} solid ${cssColor(s["ring-color"] ?? "current")}`, `outline-offset:${cssLen(s["ring-offset"] ?? 0)}`);
+  if (s.opacity !== undefined) d.push(`opacity:${typeof s.opacity === "number" ? s.opacity : cssVar(s.opacity)}`);
+  const shadows = [];
+  if (s.shadow && s.shadow !== "none") shadows.push(cssVar(s.shadow));
+  if (s["inset-ring-width"]) shadows.push(`inset 0 0 0 ${cssLen(s["inset-ring-width"])} ${cssColor(s["inset-ring-color"] ?? "current")}`);
+  if (shadows.length) d.push(`box-shadow:${shadows.join(",")}`);
+  if (s.cursor) d.push(`cursor:${s.cursor}`);
+  if (s.scroll === "inline") d.push("overflow-x:auto");
+  if (s.scroll === "block") d.push("overflow-y:auto");
+  if (s.transition !== undefined) {
+    const time = typeof s.transition === "number" ? `${s.transition}ms` : cssVar(s.transition);
+    d.push(`transition:background-color ${time},border-color ${time},color ${time}`);
+  }
+  if (s.effect === "wave") d.push(`--fx-fill:${s.fill && s.fill !== "transparent" ? cssColor(s.fill) : cssColor(ground)}`);
+  if (s.effect === "pulse" || s.effect === "glow") {
+    d.push(`--fx-color:${cssColor(s["effect-color"] ?? s.fill)}`);
+    if (s["effect-duration"] !== undefined) d.push(`--fx-duration:${typeof s["effect-duration"] === "number" ? `${s["effect-duration"]}ms` : cssVar(s["effect-duration"])}`);
+    if (s["effect-spread"] !== undefined) d.push(`--fx-spread:${cssLen(s["effect-spread"])}`);
+  }
+  return d.join(";");
+}
+function textCss(s) {
+  const d = [];
+  if (s.font && s.font !== "inherit") d.push(`font-family:${cssVar(s.font)}`);
+  if (s.size && s.size !== "inherit") d.push(`font-size:${cssVar(s.size)}`);
+  if (s.weight && s.weight !== "inherit") d.push(`font-weight:${s.weight}`);
+  if (s.color) d.push(`color:${s.color === "current" ? "inherit" : cssColor(s.color)}`);
+  // A line has no line height (the axiom); a paragraph takes its type step's.
+  d.push(s.flow === "paragraph" && s.size && s.size !== "inherit" ? `line-height:var(--line-height-${s.size.slice(6, -1)})` : s.flow === "paragraph" ? "line-height:inherit" : "line-height:1");
+  if (s.wrap === false) d.push("white-space:nowrap");
+  if (s.overflow === "truncate") d.push("overflow:hidden", "text-overflow:ellipsis", "min-inline-size:0");
+  if (s.overflow === "scroll") d.push("overflow:auto", "min-inline-size:0");
+  if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
+  if (s.tracking !== undefined) d.push(`letter-spacing:${s.tracking}em`);
+  if (s.numeric === "tabular") d.push("font-variant-numeric:tabular-nums");
+  if (s.align) d.push(`text-align:${s.align}`);
+  if (s.direction === "ltr") d.push("direction:ltr", "unicode-bidi:isolate");
+  if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
+  return d.join(";");
+}
+// The page's own drawings of the icon catalog's glyphs, in the icon foundation's 2px round stroke at any size.
+const GLYPHS = {
+  close: { d: "M4 4l8 8M12 4l-8 8" },
+  "triangle-up": { d: "M8 3.5l5 8h-10z", fill: true },
+  "triangle-down": { d: "M8 12.5l5-8h-10z", fill: true },
+  "chevron-down": { d: "M4 6l4 4 4-4" },
+  check: { d: "M3 8.5l3 3 7-7" },
+  "arrow-up": { d: "M8 13V3M4 7l4-4 4 4" },
+  "arrow-end": { d: "M3 8h10M9 4l4 4-4 4" },
+  plus: { d: "M8 3v10M3 8h10" },
+  info: { d: "M8 7v5M8 4.5v.5" },
+  menu: { d: "M3 4h10M3 8h10M3 12h10" },
+  sum: { d: "M12 3.5H4l4.5 4.5L4 12.5h8" },
+};
+const glyph = (s) => {
+  const g = GLYPHS[s.glyph ?? "close"] ?? GLYPHS.close;
+  const style = [s.color && s.color !== "current" ? `color:${cssColor(s.color)}` : "", s.visible === false ? "visibility:hidden" : ""].filter(Boolean).join(";");
+  return `<svg class="cmp-icon" width="${s.size}" height="${s.size}" viewBox="0 0 16 16" aria-hidden="true" style="${style}"><path d="${g.d}" fill="${g.fill ? "currentColor" : "none"}" stroke="${g.fill ? "none" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+};
+
 /** What the system's check resolved: tokens, contrast pairs and results. */
 function resolveSystem(dir) {
   const check = join(dir, "tools", "check.mjs");
@@ -747,146 +892,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const systemFile = (path) => specOptions.linkBase + (specOptions.link ? specOptions.link(path) : path);
 
   /* -------- components, drawn from their data */
-  // A value in CSS: a reference becomes its variable, so a cell follows an adjusted token like everything else.
-  const cssVar = (v) => `var(--${v.slice(1, -1)})`;
-  const pct = (n) => `${Math.round(n * 10000) / 100}%`;
-  const cssLen = (v) => (typeof v === "number" ? `${v}px` : v === "auto" ? "auto" : cssVar(v));
-  const cssColor = (v) => {
-    if (v === undefined || v === "transparent") return "transparent";
-    if (v === "current") return "currentColor";
-    if (typeof v === "string") return v.startsWith("{") ? cssVar(v) : "transparent";
-    if (v.mix) return `color-mix(in srgb,${cssColor(v.mix[0])},${cssColor(v.mix[1])} ${pct(v.mix[2])})`;
-    if (v.alpha) return `color-mix(in srgb,${cssColor(v.alpha[0])} ${pct(v.alpha[1])},transparent)`;
-    return "transparent";
-  };
-  const FLEX = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch", baseline: "baseline", "space-between": "space-between" };
-  const SIDES = ["block-start", "block-end", "inline-start", "inline-end"];
-  const CORNERS = { "start-start": "border-start-start-radius", "start-end": "border-start-end-radius", "end-start": "border-end-start-radius", "end-end": "border-end-end-radius" };
-  const radiusCss = (r) => (r === "full" ? "9999px" : cssLen(r));
-  /** An extent in CSS. One that depends on an input reads the drawing's inputs; one in lines asks how tall a line is. */
-  const cssExtent = (v, inputs = {}, lines) => {
-    if (v === "hug") return "auto";
-    if (v === "fill") return "100%";
-    if (v && typeof v === "object") {
-      if (v.fraction !== undefined) return pct(v.fraction);
-      if (v.input !== undefined) return pct(Math.max(0, Math.min(1, Number(inputs[v.input] ?? 0.6))));
-      if (v.lines !== undefined) return lines ? lines(v.lines) : "auto";
-      if (v.characters !== undefined) return `${v.characters}ch`;
-    }
-    return cssLen(v);
-  };
-  function boxCss(s, ground, inputs, lines) {
-    const overlay = s.position === "overlay";
-    // A drawing has no layers of its own: an anchored part is drawn after its anchor, at its offset, and a page part
-    // as a stretch of page tall enough to show what it places.
-    const anchored = s.position === "anchored";
-    const page = s.position === "page";
-    const d = ["display:inline-flex", "box-sizing:border-box", "flex:none", `position:${overlay ? "absolute" : s.position === "sticky" ? "sticky" : "relative"}`];
-    if (s.visible === false) d.push(anchored ? "display:none" : "visibility:hidden");
-    if (anchored && s.offset !== undefined) d.push(`margin-block-start:${cssLen(s.offset)}`);
-    if (page) d.push("min-block-size:240px", "z-index:0");
-    if (s.direction) d.push(`flex-direction:${s.direction}`);
-    if (s.align) d.push(`align-items:${FLEX[s.align]}`);
-    if (s.justify) d.push(`justify-content:${FLEX[s.justify]}`);
-    if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
-    if (s.wrap) d.push("flex-wrap:wrap");
-    if (s.grow) d.push("flex:1 1 0", "min-inline-size:0");
-    if (s.clip) d.push("overflow:hidden");
-    if (s["text-size"]) d.push(`font-size:${cssVar(s["text-size"])}`);
-    for (const prop of ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"]) if (s[prop] !== undefined) d.push(`${prop}:${cssLen(s[prop])}`);
-    for (const [prop, css] of [["min-width", "min-inline-size"], ["min-height", "min-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssLen(s[prop])}`);
-    for (const [prop, css] of [["max-width", "max-inline-size"], ["max-height", "max-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssExtent(s[prop], inputs, lines)}`);
-    // An overlay held between two insets takes its size from them.
-    const heldInline = overlay && s["inset-inline-start"] !== undefined && s["inset-inline-end"] !== undefined;
-    const heldBlock = overlay && s["inset-block-start"] !== undefined && s["inset-block-end"] !== undefined;
-    if (s.width !== undefined && !(heldInline && s.width === "fill")) d.push(`inline-size:${cssExtent(s.width, inputs, lines)}`);
-    if (s.height !== undefined && !(heldBlock && s.height === "fill") && !(page && s.height === "fill")) d.push(`block-size:${cssExtent(s.height, inputs, lines)}`);
-    for (const side of SIDES) {
-      const v = s[`inset-${side}`];
-      if (v === undefined) continue;
-      if (v && typeof v === "object" && v.at !== undefined) d.push(`inset-${side}:${pct(v.at)}`);
-      else if (v && typeof v === "object" && v.along !== undefined) {
-        const share = Math.max(0, Math.min(1, Number(inputs?.[v.along] ?? 0.6)));
-        const own = side.startsWith("inline") ? cssExtent(s.width, inputs) : cssExtent(s.height, inputs);
-        d.push(`inset-${side}:calc((100% - ${own}) * ${share})`);
-      } else d.push(`inset-${side}:${cssLen(v)}`);
-    }
-    if (s.radius !== undefined) {
-      if (s.radius && typeof s.radius === "object") for (const [corner, css] of Object.entries(CORNERS)) d.push(`${css}:${s.radius[corner] === undefined ? "0" : radiusCss(s.radius[corner])}`);
-      else d.push(`border-radius:${radiusCss(s.radius)}`);
-    }
-    if (s.fill) d.push(`background-color:${cssColor(s.fill)}`);
-    if (s.pattern) {
-      const color = cssColor(s.pattern.color);
-      const gap = s.pattern.gap === undefined ? "8px" : cssLen(s.pattern.gap);
-      if (s.pattern.kind === "hatch") d.push(`background-image:repeating-linear-gradient(45deg,${color} 0 1px,transparent 1px ${gap})`);
-      else d.push(`background-image:radial-gradient(circle,${color} 0.75px,transparent 1px)`, "background-size:4px 100%", "background-repeat:repeat-x", "background-position:0 50%");
-    }
-    if (s.foreground) d.push(`color:${cssColor(s.foreground)}`);
-    if (s["border-width"] !== undefined) d.push(`border:${cssLen(s["border-width"])} ${s["border-style"] ?? "solid"} ${cssColor(s["border-color"] ?? "transparent")}`);
-    for (const side of SIDES) {
-      if (s[`border-${side}-width`] !== undefined) d.push(`border-${side}-width:${cssLen(s[`border-${side}-width`])}`);
-      if (s[`border-${side}-color`] !== undefined) d.push(`border-${side}-color:${cssColor(s[`border-${side}-color`])}`);
-    }
-    if (s["ring-width"]) d.push(`outline:${cssLen(s["ring-width"])} solid ${cssColor(s["ring-color"] ?? "current")}`, `outline-offset:${cssLen(s["ring-offset"] ?? 0)}`);
-    if (s.opacity !== undefined) d.push(`opacity:${typeof s.opacity === "number" ? s.opacity : cssVar(s.opacity)}`);
-    const shadows = [];
-    if (s.shadow && s.shadow !== "none") shadows.push(cssVar(s.shadow));
-    if (s["inset-ring-width"]) shadows.push(`inset 0 0 0 ${cssLen(s["inset-ring-width"])} ${cssColor(s["inset-ring-color"] ?? "current")}`);
-    if (shadows.length) d.push(`box-shadow:${shadows.join(",")}`);
-    if (s.cursor) d.push(`cursor:${s.cursor}`);
-    if (s.scroll === "inline") d.push("overflow-x:auto");
-    if (s.scroll === "block") d.push("overflow-y:auto");
-    if (s.transition !== undefined) {
-      const time = typeof s.transition === "number" ? `${s.transition}ms` : cssVar(s.transition);
-      d.push(`transition:background-color ${time},border-color ${time},color ${time}`);
-    }
-    if (s.effect === "wave") d.push(`--fx-fill:${s.fill && s.fill !== "transparent" ? cssColor(s.fill) : cssColor(ground)}`);
-    if (s.effect === "pulse" || s.effect === "glow") {
-      d.push(`--fx-color:${cssColor(s["effect-color"] ?? s.fill)}`);
-      if (s["effect-duration"] !== undefined) d.push(`--fx-duration:${typeof s["effect-duration"] === "number" ? `${s["effect-duration"]}ms` : cssVar(s["effect-duration"])}`);
-      if (s["effect-spread"] !== undefined) d.push(`--fx-spread:${cssLen(s["effect-spread"])}`);
-    }
-    return d.join(";");
-  }
-  function textCss(s) {
-    const d = [];
-    if (s.font && s.font !== "inherit") d.push(`font-family:${cssVar(s.font)}`);
-    if (s.size && s.size !== "inherit") d.push(`font-size:${cssVar(s.size)}`);
-    if (s.weight && s.weight !== "inherit") d.push(`font-weight:${s.weight}`);
-    if (s.color) d.push(`color:${s.color === "current" ? "inherit" : cssColor(s.color)}`);
-    // A line has no line height (the axiom); a paragraph takes its type step's.
-    d.push(s.flow === "paragraph" && s.size && s.size !== "inherit" ? `line-height:var(--line-height-${s.size.slice(6, -1)})` : s.flow === "paragraph" ? "line-height:inherit" : "line-height:1");
-    if (s.wrap === false) d.push("white-space:nowrap");
-    if (s.overflow === "truncate") d.push("overflow:hidden", "text-overflow:ellipsis", "min-inline-size:0");
-    if (s.overflow === "scroll") d.push("overflow:auto", "min-inline-size:0");
-    if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
-    if (s.tracking !== undefined) d.push(`letter-spacing:${s.tracking}em`);
-    if (s.numeric === "tabular") d.push("font-variant-numeric:tabular-nums");
-    if (s.align) d.push(`text-align:${s.align}`);
-    if (s.direction === "ltr") d.push("direction:ltr", "unicode-bidi:isolate");
-    if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
-    return d.join(";");
-  }
-  // The page's own drawings of the icon catalog's glyphs, in the icon foundation's 2px round stroke at any size.
-  const GLYPHS = {
-    close: { d: "M4 4l8 8M12 4l-8 8" },
-    "triangle-up": { d: "M8 3.5l5 8h-10z", fill: true },
-    "triangle-down": { d: "M8 12.5l5-8h-10z", fill: true },
-    "chevron-down": { d: "M4 6l4 4 4-4" },
-    check: { d: "M3 8.5l3 3 7-7" },
-    "arrow-up": { d: "M8 13V3M4 7l4-4 4 4" },
-    "arrow-end": { d: "M3 8h10M9 4l4 4-4 4" },
-    plus: { d: "M8 3v10M3 8h10" },
-    info: { d: "M8 7v5M8 4.5v.5" },
-    menu: { d: "M3 4h10M3 8h10M3 12h10" },
-    sum: { d: "M12 3.5H4l4.5 4.5L4 12.5h8" },
-  };
-  const glyph = (s) => {
-    const g = GLYPHS[s.glyph ?? "close"] ?? GLYPHS.close;
-    const style = [s.color && s.color !== "current" ? `color:${cssColor(s.color)}` : "", s.visible === false ? "visibility:hidden" : ""].filter(Boolean).join(";");
-    return `<svg class="cmp-icon" width="${s.size}" height="${s.size}" viewBox="0 0 16 16" aria-hidden="true" style="${style}"><path d="${g.d}" fill="${g.fill ? "currentColor" : "none"}" stroke="${g.fill ? "none" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
-  };
   /** A line part: the drawing's values, or a gentle rise, scaled to their own range; a missing value breaks it. */
   function lineSvg(s, inputs) {
     const values = Array.isArray(inputs.values) ? inputs.values : [4, 5, 4, 6, 5, 7, 8];
@@ -1624,7 +1629,7 @@ function serve(dirs, port) {
 
 /* ---------------------------------------------------------------- run */
 // Imported (by tools/design-review), it only lends what it defines; run, it builds, serves or writes a site.
-export { S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, commitStatus, commitChanges };
+export { S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, commitStatus, commitChanges, boxCss, textCss, glyph, cssColor };
 const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (main) {
   const args = process.argv.slice(2);

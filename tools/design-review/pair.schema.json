@@ -34,7 +34,7 @@
         "files": {
           "type": "object",
           "description": "Whole files of the system, by their path in its folder. A file replaces the one there.",
-          "propertyNames": { "pattern": "^(components/[a-z0-9-]+\\.json|palettes\\.json)$" },
+          "propertyNames": { "pattern": "^(components/[a-z0-9-]+\\.json|palettes\\.json|examples/[a-z0-9-]+\\.interface\\.json)$" },
           "additionalProperties": { "type": "object" }
         },
         "tokens": {
