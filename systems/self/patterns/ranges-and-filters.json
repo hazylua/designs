@@ -3,6 +3,10 @@
   "name": "ranges-and-filters",
   "description": "Choosing what a screen shows: one row above everything it scopes, each choice a link with its own address.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
   "anatomy": [
     {
       "part": "row",

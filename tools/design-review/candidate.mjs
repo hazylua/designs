@@ -178,7 +178,8 @@ export function panelValues(candidate, base) {
 /* ---------------------------------------------------------------- trying changes */
 
 /**
- * A scratch copy of a system with changes applied, checked by the system's own check. Returns { dir, data, problems,
+ * A scratch copy of a system with changes applied, its resolved interfaces written again where it has a resolver, and
+ * checked by the system's own check. Returns { dir, data, problems,
  * release }: `data` is what `check.mjs --json` printed, `problems` every failure, including the palette generator's,
  * except those of the parity section. Parity failures are in `release`: a changed value that STYLES.md still states
  * the old way is the release work of keeping it, not a fault of the candidate, and a candidate cannot change prose.
@@ -206,6 +207,9 @@ export function tryChanges(system, changes, { into = null } = {}) {
         problems.push(e.message);
       }
   }
+  // Resolved interfaces follow the definitions, as the color tokens follow palettes.json: write them again, and the
+  // check then reports only what the change breaks (an item off its ground, a color under its minimum).
+  if (existsSync(join(dir, "tools", "resolve.mjs"))) spawnSync(process.execPath, [join(dir, "tools", "resolve.mjs"), "--write"], { encoding: "utf8" });
   const data = resolveSystem(dir);
   const fails = (keep) => data.results.filter((r) => keep(r.name)).flatMap((r) => r.fails.map((f) => `${r.name}: ${f}`));
   problems.push(...fails((name) => name !== PARITY));

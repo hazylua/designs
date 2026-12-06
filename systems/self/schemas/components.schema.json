@@ -372,6 +372,10 @@
         "default": {
           "type": "string"
         },
+        "per": {
+          "$ref": "#/$defs/partName",
+          "description": "A repeated part this axis is chosen for once per repetition, such as a table's row, instead of once for the whole component. Its looks style only that part and the parts inside it. A caller does not pick it; it comes with each repetition's data."
+        },
         "keeps": {
           "type": "object",
           "description": "Part name to properties that must resolve the same for every value of this axis, at rest. How \"neighbors share a height\" is held.",

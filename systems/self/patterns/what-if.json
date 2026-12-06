@@ -3,6 +3,9 @@
   "name": "what-if",
   "description": "Trying a plan before acting on it: stats for today, with the plan, the saving and the change, over a table with a Switch per row, updated with each toggle.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}"
+  ],
   "anatomy": [
     {
       "part": "container",

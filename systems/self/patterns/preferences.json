@@ -3,6 +3,10 @@
   "name": "preferences",
   "description": "Theme, mode and language as ordinary form choices, stored where the first render can read them, so they apply with no flash.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
   "anatomy": [
     {
       "part": "form",

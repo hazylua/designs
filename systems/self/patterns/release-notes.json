@@ -3,6 +3,9 @@
   "name": "release-notes",
   "description": "What changed in a tool people return to: a version chip beside the wordmark opens a Drawer, where each release shows its version, its date and one line starting \"Focus:\".",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}"
+  ],
   "anatomy": [
     {
       "part": "holder",

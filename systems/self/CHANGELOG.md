@@ -10,6 +10,25 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [20.0.0] - 2026-12-06
+
+Interfaces resolve to values. A resolver turns an interface into its resolved specification, every property traced to the look and token that gave it, and the check resolves every example in every mode and density: every item must lie on a ground it lists, and every color must pass on what lies under it. Patterns gain grounds and are contrast-checked, and the verdict tint becomes data.
+
+### Breaking
+
+- **An item must lie on a ground it lists.** The ground under a component or pattern in an interface is the nearest opaque fill above it, the page being `color-bg`; placing one on any other ground is now an unsupported combination, which 19.0.0 accepted. Do: run the check on each interface an app writes and move any item it names to a place on one of its grounds (a Stat into a `color-bg` well, not straight onto a Panel's body).
+- **The Reading frame lies on `color-bg`,** not `color-surface`, so the Conversation, Message and Composer it holds are on their ground. Do: draw a reading frame's background in `color-bg`.
+- **A pattern with parts lists its `grounds`** (`schemas/patterns.schema.json`). Do: a tool that reads pattern files reads `grounds` as it reads a component's.
+
+### Added
+
+- **The resolver,** `tools/resolve.mjs`: an interface to its resolved specification, in its own context or another (`--mode`, `--density`), or `--write` for every example. It is a function a tool can import, and it adds nothing the definitions do not hold or derive.
+- **Resolved specifications,** `examples/<name>.resolved.json`, and their shape, `schemas/resolved.schema.json`: the interface's tree with every node's choices, ground and parts resolved at rest, each property with its value, token, aliases and the look that set it, and the properties each state, condition and per-row value changes.
+- **`STYLES.md` §5, Resolution:** the stages from requirements to the resolved specification, and that only composition takes judgment.
+- **An axis chosen per repetition** (`per` in `schemas/components.schema.json`), and **Table's per-row `tone`:** neutral, accent, success, warning or danger, each tone's row its 12% tint over `color-surface`. The Verdict table's tint is now this axis, so the check measures the text on each tinted row from the file.
+- **The check's `resolution` section** (`resolution.grounds`, `resolution.contrast`, `resolution.current`) and **pattern contrast** (`patterns.contrast`): each pattern's text, slots, icons and lines on each of its grounds, in each state and condition, and the components it holds on grounds they list.
+- **Tests of the resolver,** `node --test systems/self/tools/test/*.test.mjs`.
+
 ## [19.0.0] - 2026-12-06
 
 Self can describe whole interfaces, not only style their parts. A component's open parts become slots that say what they accept, its parts declare how they act on each other, the patterns become data, and an interface is a tree of patterns and components the check validates.

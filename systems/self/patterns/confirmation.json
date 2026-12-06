@@ -3,6 +3,9 @@
   "name": "confirmation",
   "description": "Asking before something that cannot be undone: a Dialog naming what will happen, the safe way out first, and the action in the danger variant when it destroys something.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}"
+  ],
   "anatomy": [
     {
       "part": "dialog",

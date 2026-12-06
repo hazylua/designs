@@ -215,11 +215,26 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 An interface is a tree, and every node in it is a component or a pattern with its choices, state, inputs and words. Nothing else goes in: no value, no style, no part a component does not have. The tree and the system's version are the whole specification of a screen, so it can be rebuilt from them on any platform.
 
 - **A component's parts are fixed.** The caller fills only its slots. A slot says what it accepts, by component and pattern name or as plain text, and how many; anything it does not list is an unsupported combination, and the check names it. A slot the component does not mark optional is filled in every use.
-- **A pattern is the same one level up.** Its regions are slots in a layout. It lays its parts out on the surfaces, `color-bg`, `color-surface` and `color-surface-2`, with spacing from the scale; every other color, and every type step, comes from the components it holds. A **frame** holds a whole screen, a **composition** arranges components for one task and is placed in a slot, and a **behavior** says how any region acts over time or across sizes.
+- **A pattern is the same one level up.** Its regions are slots in a layout. It lays its parts out on the surfaces, `color-bg`, `color-surface` and `color-surface-2`, with spacing from the scale; every other color, and every type step, comes from the components it holds. Like a component, it lists the grounds it may lie on. A **frame** holds a whole screen, a **composition** arranges components for one task and is placed in a slot, and a **behavior** says how any region acts over time or across sizes.
 - **Relations are declared.** How one part acts on another is one of seven verbs: it opens, closes, controls, labels, describes or updates it, or returns focus to it. Each says what sets it off: a press, Escape, a press outside, a change, a submit, back, or the other part closing.
 - **Adaptation is by condition,** the same conditions a component has: a window under the window cut, a container under the container cut, a coarse pointer, reduced motion, forced colors.
 
-The shapes are in [schemas/](schemas): a component in `components.schema.json`, a pattern in `patterns.schema.json`, an interface in `interface.schema.json`. [examples/](examples) holds interfaces written with them.
+- **Everything lies on a ground it lists.** The ground under an item is the nearest opaque fill above it, whether a pattern's, a component's or the page's, which is `color-bg`. A component or pattern on a ground its file does not list is an unsupported combination.
+
+The shapes are in [schemas/](schemas): a component in `components.schema.json`, a pattern in `patterns.schema.json`, an interface in `interface.schema.json`, a resolved interface in `resolved.schema.json`. [examples/](examples) holds interfaces written with them, each beside its resolved specification.
+
+### Resolution
+
+An interface becomes values in stages, and only the first takes judgment:
+
+1. **Requirements and composition.** A person or an agent writes the interface: which patterns and components, their choices, state, inputs and words. It is the one place where AI can help, and it can only name what the system has.
+2. **Structure.** Each item takes its axes' defaults, the caller's choices and what its derive rules set, shows the optional parts it asks for, and finds the ground it lies on.
+3. **Theme.** Every token resolves in the interface's context, its mode and density, through the token resolver.
+4. **Looks.** Each component and pattern resolves its look in the order its schema states.
+5. **Validation.** Every item is accepted where it is placed and lies on a ground it lists, every reference resolves, and every text, icon and line meets its contrast minimum on what lies under it, in every mode and density.
+6. **Output.** The resolved specification: the same tree, with every property's value and where it came from, the look, the token and the aliases it went through. It is the source of truth for a screen; a platform draws it and adds nothing.
+
+The same interface, version and context always give the same specification, and a reference that does not resolve is an error, never a guess.
 
 ## 6. Components
 
@@ -275,7 +290,7 @@ Medium is the default size; small is for a row action. An icon sits at the inlin
 
 - **Stat.** One figure in a tile: label, value, optional mono unit, optional Delta, optional content below. Two columns when small, four when large. **Empty:** it keeps its place, with the word "None" in the sans face at 400, muted, never a dash, plus the next step as a link where there is one. On a panel, tiles sit in a `color-bg` well with 12 padding.
 - **Meter.** A load against a whole, in a tone: warning and danger past set loads, and under them accent, or success where low means healthy. Optional caption row, ticks and glow. In a table cell: a bare bar with the number beside it. Assistive technology reads the number.
-- **Table.** Rows of values under their headers. Text at the start. Numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated so columns stay under their headers in right-to-left. It keeps its main column readable; truncate only secondary text. Inside a Panel, the panel frames it.
+- **Table.** Rows of values under their headers. Each row can take a tone of its own, as a verdict does, shown as its tint. Text at the start. Numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated so columns stay under their headers in right-to-left. It keeps its main column readable; truncate only secondary text. Inside a Panel, the panel frames it.
   - **Sort:** the header is a link, the state is exposed, an arrow shows it, and the caption says the order in words. Text sorts by locale.
   - **Live:** a table whose values change while it is on screen fixes its column widths, so a value never moves a column. A feed that rolls keeps a set number of rows from the start, and values change in place.
   - **Groups:** a row with the name, a count chip and a rollup chip at the end, so the table can be read closed. Rendered open; collapses at the baseline; sorted within each group.
@@ -330,7 +345,7 @@ Every pattern is defined in [patterns/](patterns), in a file named for it (Workb
 - **Confirmation.** A Dialog before what cannot be undone, naming the thing and the outcome. The safe way out comes first; the action is in the danger variant when it destroys something.
 - **Preferences.** Theme, mode and language are ordinary form choices, stored where the first render can read them, so they apply with no flash. Enhanced, they apply at once. The theme choice appears only with two or more palettes. A pseudo-locale is never offered to users.
 - **Inner navigation.** A detail layer covers the content while the main view stays live beneath it. It wipes from the inline-start edge and reverses to leave. Back, history and Esc close it, and focus returns to what opened it.
-- **Verdict table.** Each row carries one verdict, computed once. A 12% tint in its tone, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone. Everything else on the row stays neutral, including any trend. A row with no verdict to act on has no tint. On a narrow table the word moves beside the name.
+- **Verdict table.** Each row carries one verdict, computed once. The row's tone, its tint, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone. Everything else on the row stays neutral, including any trend. A row with no verdict to act on has no tint. On a narrow table the word moves beside the name.
 - **Threshold.** A Slider in a Field. Beside it: the exact value; a "Recommended" chip, or a button naming and returning to the recommended value; the outcome as a chip. Results update as it moves when enhanced, and on an explicit apply otherwise.
 - **Ranges and filters.** One row above everything they scope, using Segmented with links. Durations come from the locale's formatter, in mono.
 - **What-if.** Stats for today, with this plan, saving and change, updated with each toggle, over a table with a Switch per row and a Chip on suggested rows.

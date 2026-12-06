@@ -3,6 +3,9 @@
   "name": "workbench-frame",
   "description": "The frame of a tool people work in: a header with the wordmark, the screen's title and its views, content that scrolls alone, and a footer for status.",
   "kind": "frame",
+  "grounds": [
+    "{color-bg}"
+  ],
   "anatomy": [
     {
       "part": "frame",
