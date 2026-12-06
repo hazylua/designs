@@ -556,6 +556,72 @@
           }
         }
       }
+    },
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "per": "row",
+      "values": {
+        "neutral": {
+          "description": "No verdict to act on: no tint."
+        },
+        "accent": {
+          "description": "A row in the accent tone: the 12% tint of color-accent over color-surface across the row.",
+          "look": {
+            "row": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-accent}",
+                  0.12
+                ]
+              }
+            }
+          }
+        },
+        "success": {
+          "description": "A row in the success tone: the 12% tint of color-success over color-surface across the row.",
+          "look": {
+            "row": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-success}",
+                  0.12
+                ]
+              }
+            }
+          }
+        },
+        "warning": {
+          "description": "A row in the warning tone: the 12% tint of color-warning over color-surface across the row.",
+          "look": {
+            "row": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-warning}",
+                  0.12
+                ]
+              }
+            }
+          }
+        },
+        "danger": {
+          "description": "A row in the danger tone: the 12% tint of color-danger over color-surface across the row.",
+          "look": {
+            "row": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-danger}",
+                  0.12
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "states": [],

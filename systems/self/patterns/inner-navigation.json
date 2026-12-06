@@ -3,6 +3,10 @@
   "name": "inner-navigation",
   "description": "A detail layer over the content, with the main view still live beneath it: it wipes in from the inline-start edge and reverses to leave.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
   "anatomy": [
     {
       "part": "area",

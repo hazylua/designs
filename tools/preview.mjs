@@ -1403,6 +1403,8 @@ function saveChanges(dir, body) {
     old.$value = c.$value;
   }
   for (const [file, tokens] of files) writeFileSync(join(dir, file), JSON.stringify(tokens, null, 2) + "\n");
+  // A system with a resolver keeps resolved interfaces beside its examples; they follow the values, so write them again.
+  if (existsSync(join(dir, "tools", "resolve.mjs"))) spawnSync(process.execPath, [join(dir, "tools", "resolve.mjs"), "--write"], { encoding: "utf8" });
   return body.changes.length;
 }
 

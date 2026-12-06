@@ -3,6 +3,10 @@
   "name": "threshold",
   "description": "Choosing a limit: a Slider in a Field, the exact value beside it, a way back to the recommended value, and the outcome as a chip.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
   "anatomy": [
     {
       "part": "container",

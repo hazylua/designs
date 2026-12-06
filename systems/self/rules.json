@@ -64,7 +64,8 @@
       "verified": {
         "checks": [
           "components.schema",
-          "components.resolve"
+          "components.resolve",
+          "resolution.grounds"
         ],
         "review": true
       }
@@ -83,7 +84,8 @@
           "components.schema",
           "components.resolve",
           "components.keeps",
-          "rules.data"
+          "rules.data",
+          "resolution.current"
         ],
         "review": true
       }
@@ -147,7 +149,9 @@
       "verified": {
         "checks": [
           "contrast.pairs",
-          "components.contrast"
+          "components.contrast",
+          "patterns.contrast",
+          "resolution.contrast"
         ],
         "review": true
       }
@@ -230,7 +234,9 @@
       "verified": {
         "checks": [
           "contrast.pairs",
-          "components.contrast"
+          "components.contrast",
+          "patterns.contrast",
+          "resolution.contrast"
         ]
       }
     },

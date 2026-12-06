@@ -3,11 +3,14 @@
   "name": "reading-frame",
   "description": "The frame of a tool people read in, such as a conversation: one column at a comfortable measure, a centered title, and on a large screen an aside repeating the facts the stream tells.",
   "kind": "frame",
+  "grounds": [
+    "{color-bg}"
+  ],
   "anatomy": [
     {
       "part": "frame",
       "type": "box",
-      "description": "The whole screen, on color-surface."
+      "description": "The whole screen, on color-bg."
     },
     {
       "part": "header",
@@ -118,7 +121,7 @@
       "width": "fill",
       "height": "fill",
       "radius": 0,
-      "fill": "{color-surface}",
+      "fill": "{color-bg}",
       "foreground": "{color-text}",
       "border-width": 0,
       "border-style": "none",

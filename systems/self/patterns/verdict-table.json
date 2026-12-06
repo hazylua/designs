@@ -3,6 +3,10 @@
   "name": "verdict-table",
   "description": "A table whose every row carries one verdict, computed once: a tint in its tone, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone, and everything else on the row stays neutral.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
   "anatomy": [
     {
       "part": "container",

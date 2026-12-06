@@ -36,6 +36,14 @@
       "$ref": "components.schema.json#/$defs/accepts",
       "description": "For a behavior: the components and patterns it governs. Absent, any region."
     },
+    "grounds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "components.schema.json#/$defs/colorRef"
+      },
+      "description": "The surfaces it may lie on, first the one it is drawn on by default. Required of a pattern with parts. Its looks are resolved on each, its text, slots, icons and lines measured there, and each component it holds must list the ground it then lies on."
+    },
     "anatomy": {
       "type": "array",
       "items": {

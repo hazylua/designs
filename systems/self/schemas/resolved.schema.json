@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resolved.schema.json",
+  "title": "A resolved specification of an interface",
+  "description": "What tools/resolve.mjs writes for an interface: the same tree, every node with its choices and ground, every part of it with every property resolved to a value, and each value traced to the look and token that gave it. Runtime states, conditions and per-repetition axes are given as the properties they change. A platform draws this and adds nothing.",
+  "type": "object",
+  "required": [
+    "name",
+    "description",
+    "system",
+    "version",
+    "written",
+    "context",
+    "root"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "system": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "The version of the system it was resolved with."
+    },
+    "written": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "The version the interface was written against."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Every modifier of the token resolver, with the value it was resolved in."
+    },
+    "root": {
+      "$ref": "#/$defs/node"
+    }
+  },
+  "$defs": {
+    "property": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "One resolved property.",
+      "properties": {
+        "value": {
+          "description": "The value a platform draws: a color as #rrggbb, or #rrggbbaa when translucent; a dimension as { value, unit }; a duration as { value, unit }; any other value as the token or look writes it."
+        },
+        "token": {
+          "type": "string",
+          "description": "The token it was written as."
+        },
+        "via": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The tokens the token is an alias of, in order, the last holding the value."
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The tokens a composite value (a shadow, an effect) names."
+        },
+        "mix": {
+          "type": "array",
+          "description": "The mix it was derived by: the first color moved toward the second by the share."
+        },
+        "alpha": {
+          "type": "array",
+          "description": "The translucent color it was derived from: a color and its opacity."
+        },
+        "current": {
+          "description": "Written `current`: the token of the foreground it inherits."
+        },
+        "var": {
+          "type": "string",
+          "description": "The var it was written through, set by the chosen axis values."
+        },
+        "message": {
+          "type": "string",
+          "description": "The id of the message its words come from."
+        },
+        "from": {
+          "type": "string",
+          "description": "The look that set it, in the node's file: `base`, `<axis> <value>`, `<axis> <value> on <ground>`, `condition <name>`, `state <name>`, `<axis> <value> when <state>`."
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "description": "A part's properties at rest, by name. `text` is the words the caller gave it.",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/property"
+      }
+    },
+    "parts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "node": {
+      "title": "a placed item",
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Plain text placed in a slot, read in the slot's look."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "file",
+            "ground",
+            "parts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string",
+              "description": "The definition it was resolved from."
+            },
+            "picks": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Every axis's value: the default, the caller's pick or a derived one. Per-repetition axes are under `per`."
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The axes a derive rule set."
+            },
+            "state": {
+              "type": "string",
+              "description": "The declared state it is in."
+            },
+            "ground": {
+              "$ref": "#/$defs/property",
+              "description": "The surface it lies on: the nearest opaque fill above it."
+            },
+            "parts": {
+              "$ref": "#/$defs/parts"
+            },
+            "holds": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/node"
+              },
+              "description": "The components its parts hold, resolved."
+            },
+            "fill": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "description": "What each slot holds, resolved."
+            },
+            "states": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/parts"
+              },
+              "description": "For each state it can enter, the properties that change."
+            },
+            "conditions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "when",
+                  "changes"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "when": {
+                    "type": "object"
+                  },
+                  "changes": {
+                    "$ref": "#/$defs/parts"
+                  }
+                }
+              },
+              "description": "For each condition, when it holds and the properties that change."
+            },
+            "per": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "per",
+                  "default",
+                  "values"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "per": {
+                    "type": "string"
+                  },
+                  "default": {
+                    "type": "string"
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/parts"
+                    }
+                  }
+                }
+              },
+              "description": "For each axis chosen per repetition, the properties each value other than the default changes on that repetition."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

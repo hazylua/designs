@@ -3,6 +3,10 @@
   "name": "form",
   "description": "Asking for several values at once: fields in reading order, grouped under legends where they belong together, and the actions after them. Errors sit beside their controls, and nothing entered is lost on a failure.",
   "kind": "composition",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
   "anatomy": [
     {
       "part": "container",
