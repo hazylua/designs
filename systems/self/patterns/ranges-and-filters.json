@@ -1,0 +1,73 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "ranges-and-filters",
+  "description": "Choosing what a screen shows: one row above everything it scopes, each choice a link with its own address.",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "row",
+      "type": "box",
+      "description": "The row of choices, above what they scope."
+    },
+    {
+      "part": "range",
+      "type": "component",
+      "in": "row",
+      "component": "segmented",
+      "picks": {
+        "kind": "links"
+      },
+      "description": "The time range; durations from the locale's formatter, in mono."
+    },
+    {
+      "part": "filters",
+      "type": "slot",
+      "in": "row",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "segmented"
+        ]
+      },
+      "description": "Further choices, each a Segmented of links."
+    }
+  ],
+  "base": {
+    "row": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "wrap": true
+    },
+    "filters": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "relations": [
+    {
+      "from": "range",
+      "verb": "controls",
+      "to": "opener",
+      "on": "press"
+    }
+  ],
+  "rules": [
+    "the-baseline-needs-nothing",
+    "data-is-set-as-data"
+  ]
+}

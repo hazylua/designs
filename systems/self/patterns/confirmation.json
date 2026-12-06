@@ -1,0 +1,54 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "confirmation",
+  "description": "Asking before something that cannot be undone: a Dialog naming what will happen, the safe way out first, and the action in the danger variant when it destroys something.",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "dialog",
+      "type": "component",
+      "component": "dialog",
+      "description": "The decision, as a question that names the thing and the outcome."
+    }
+  ],
+  "states": [
+    {
+      "state": "asking",
+      "description": "The dialog is open; nothing has happened yet."
+    },
+    {
+      "state": "acting",
+      "description": "The action is under way; the primary button is busy and the dialog stays until it ends."
+    },
+    {
+      "state": "failed",
+      "description": "The action failed: a failure Notice in the dialog's body says why, and the dialog stays.",
+      "uses": [
+        {
+          "component": "notice",
+          "picks": {
+            "kind": "failure",
+            "tone": "danger"
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "dialog",
+      "verb": "returns-focus-to",
+      "to": "opener",
+      "on": "close"
+    }
+  ],
+  "rules": [
+    "help-the-decision",
+    "say-what-is-true-now"
+  ],
+  "examples": [
+    {
+      "example": "Deleting a saved view"
+    }
+  ]
+}

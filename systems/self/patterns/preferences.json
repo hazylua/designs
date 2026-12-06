@@ -1,0 +1,78 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "preferences",
+  "description": "Theme, mode and language as ordinary form choices, stored where the first render can read them, so they apply with no flash.",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "form",
+      "type": "box",
+      "description": "The choices, one above the other."
+    },
+    {
+      "part": "mode",
+      "type": "component",
+      "in": "form",
+      "component": "segmented",
+      "picks": {
+        "kind": "choices"
+      },
+      "description": "Light, dark or the platform's."
+    },
+    {
+      "part": "language",
+      "type": "component",
+      "in": "form",
+      "component": "segmented",
+      "picks": {
+        "kind": "choices"
+      },
+      "description": "The language, each name written in its own language. A pseudo-locale is never offered."
+    },
+    {
+      "part": "theme",
+      "type": "component",
+      "in": "form",
+      "component": "segmented",
+      "picks": {
+        "kind": "choices"
+      },
+      "optional": true,
+      "description": "The palette, only where there are two or more."
+    }
+  ],
+  "base": {
+    "form": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16
+    }
+  },
+  "relations": [
+    {
+      "from": "mode",
+      "verb": "controls",
+      "to": "opener",
+      "on": "change"
+    },
+    {
+      "from": "language",
+      "verb": "controls",
+      "to": "opener",
+      "on": "change"
+    }
+  ],
+  "rules": [
+    "the-baseline-needs-nothing",
+    "no-language-is-the-default"
+  ]
+}

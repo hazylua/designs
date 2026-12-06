@@ -934,7 +934,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     // How tall n lines of a box's paragraph text are, with the block padding and border around them.
     const lines = (boxName) => (n) => {
       const inside = (name) => anatomy.filter((p) => p.in === name).flatMap((p) => [p, ...inside(p.part)]);
-      const para = inside(boxName).find((p) => p.type === "text" && cell.parts[p.part].flow === "paragraph" && cell.parts[p.part].size?.startsWith?.("{"));
+      const para = inside(boxName).find((p) => (p.type === "text" || p.type === "slot") && cell.parts[p.part].flow === "paragraph" && cell.parts[p.part].size?.startsWith?.("{"));
       if (!para) return "auto";
       const holder = cell.parts[para.in];
       const step = cell.parts[para.part].size.slice(6, -1);
@@ -949,7 +949,8 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
         return `<span class="cmp-box${fx}" style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part)))}">${inside}</span>`;
       }
-      if (p.type === "text") {
+      // A slot draws the words an example gives it, as text; what else it may hold is drawn where it is placed.
+      if (p.type === "text" || p.type === "slot") {
         // A waving value keeps its underline in the color it would have had.
         const line = s.effect === "wave" ? `;--fx-line:${s.color === "current" ? cssColor(cell.parts[p.in].foreground) : cssColor(s.color)}` : "";
         const cls = s.visible === false ? "cmp-hidden" : `cmp-text${s.effect === "wave" ? " fx-wave-text" : ""}`;

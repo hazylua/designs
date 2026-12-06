@@ -1,0 +1,78 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "verdict-table",
+  "description": "A table whose every row carries one verdict, computed once: a tint in its tone, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone, and everything else on the row stays neutral.",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The table, in a Panel or alone."
+    },
+    {
+      "part": "table",
+      "type": "component",
+      "in": "container",
+      "component": "table",
+      "description": "The rows, each with its verdict in its marks cell."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "table": {
+      "show": [
+        "marks"
+      ]
+    }
+  },
+  "states": [
+    {
+      "state": "verdict",
+      "description": "A row with a verdict: a 12% tint in its tone across the row, and in its marks a Dot, a Chip on its tinted row and a Delta, all in that tone. Any trend stays neutral.",
+      "uses": [
+        {
+          "component": "dot",
+          "picks": {
+            "word": "hidden"
+          }
+        },
+        {
+          "component": "chip",
+          "picks": {
+            "row": "tinted"
+          }
+        },
+        {
+          "component": "delta"
+        }
+      ]
+    },
+    {
+      "state": "none",
+      "description": "A row with nothing to act on: no tint, no verdict marks."
+    }
+  ],
+  "rules": [
+    "one-meaning-one-form",
+    "tone-meanings",
+    "help-the-decision"
+  ],
+  "examples": [
+    {
+      "example": "Three services against a latency threshold",
+      "state": "verdict"
+    }
+  ]
+}

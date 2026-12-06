@@ -141,6 +141,30 @@
       "description": "Its number."
     },
     {
+      "part": "marks",
+      "type": "box",
+      "in": "row",
+      "optional": true,
+      "description": "The row's last cell, for the marks it carries beside its values."
+    },
+    {
+      "part": "mark",
+      "type": "slot",
+      "in": "marks",
+      "accepts": {
+        "components": [
+          "dot",
+          "chip",
+          "delta",
+          "meter",
+          "spark",
+          "switch",
+          "button"
+        ]
+      },
+      "description": "What a row carries besides values: its verdict's Dot and Chip, a Delta, a Meter or Spark in a cell, a Switch, a row action."
+    },
+    {
       "part": "total",
       "type": "box",
       "in": "container",
@@ -378,6 +402,31 @@
       "direction": "ltr",
       "align": "end"
     },
+    "marks": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "gap": 8,
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "mark": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
     "total": {
       "direction": "row",
       "align": "stretch",
@@ -470,6 +519,10 @@
               "padding-inline": 8
             },
             "number": {
+              "padding-block": 6,
+              "padding-inline": 8
+            },
+            "marks": {
               "padding-block": 6,
               "padding-inline": 8
             },

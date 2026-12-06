@@ -1,0 +1,136 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "threshold",
+  "description": "Choosing a limit: a Slider in a Field, the exact value beside it, a way back to the recommended value, and the outcome as a chip.",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The slider and what it decides."
+    },
+    {
+      "part": "slider",
+      "type": "component",
+      "in": "container",
+      "component": "slider",
+      "description": "The limit, in a Field."
+    },
+    {
+      "part": "beside",
+      "type": "box",
+      "in": "container",
+      "description": "What sits beside the slider."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "beside",
+      "description": "The exact value, in mono."
+    },
+    {
+      "part": "recommended",
+      "type": "component",
+      "in": "beside",
+      "component": "chip",
+      "description": "\"Recommended\", when the value is the recommended one."
+    },
+    {
+      "part": "reset",
+      "type": "component",
+      "in": "beside",
+      "component": "button",
+      "picks": {
+        "variant": "link"
+      },
+      "optional": true,
+      "description": "Names the recommended value and returns to it, when the value is another."
+    },
+    {
+      "part": "outcome",
+      "type": "component",
+      "in": "beside",
+      "component": "chip",
+      "description": "What the value leads to, in its tone."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12
+    },
+    "beside": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "wrap": true
+    },
+    "value": {
+      "font": "{font-mono}",
+      "size": "{size-type-title}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "direction": "ltr",
+      "numeric": "tabular"
+    }
+  },
+  "states": [
+    {
+      "state": "recommended",
+      "description": "At the recommended value."
+    },
+    {
+      "state": "moved",
+      "description": "At another value: the reset button replaces the chip.",
+      "show": [
+        "reset"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "slider",
+      "verb": "updates",
+      "to": "value",
+      "on": "change"
+    },
+    {
+      "from": "slider",
+      "verb": "updates",
+      "to": "outcome",
+      "on": "change"
+    },
+    {
+      "from": "reset",
+      "verb": "controls",
+      "to": "slider",
+      "on": "press"
+    }
+  ],
+  "rules": [
+    "help-the-decision",
+    "the-baseline-needs-nothing"
+  ]
+}

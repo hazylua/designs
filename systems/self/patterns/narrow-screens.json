@@ -1,0 +1,19 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "narrow-screens",
+  "description": "How a table gives up width: secondary columns hide first, under the container cut of the table's own width; shorter labels are separate catalog messages, never cut words; a name drops a prefix its group row already shows.",
+  "kind": "behavior",
+  "applies-to": {
+    "components": [
+      "table"
+    ],
+    "patterns": [
+      "verdict-table"
+    ]
+  },
+  "rules": [
+    "container-cut",
+    "no-language-is-the-default",
+    "compact-and-exact"
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "reading-frame",
+  "description": "The frame of a tool people read in, such as a conversation: one column at a comfortable measure, a centered title, and on a large screen an aside repeating the facts the stream tells.",
+  "kind": "frame",
+  "anatomy": [
+    {
+      "part": "frame",
+      "type": "box",
+      "description": "The whole screen, on color-surface."
+    },
+    {
+      "part": "header",
+      "type": "box",
+      "in": "frame",
+      "description": "The header: menu, centered titles, context and a new item."
+    },
+    {
+      "part": "menu",
+      "type": "component",
+      "in": "header",
+      "component": "button",
+      "picks": {
+        "variant": "icon"
+      },
+      "description": "Opens the menu, where preferences stay reachable on a phone."
+    },
+    {
+      "part": "titles",
+      "type": "box",
+      "in": "header",
+      "description": "The wordmark above the screen's title, centered."
+    },
+    {
+      "part": "wordmark",
+      "type": "component",
+      "in": "titles",
+      "component": "wordmark",
+      "picks": {
+        "size": "meta"
+      },
+      "description": "The tool's name and its link home."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "titles",
+      "description": "What is being read."
+    },
+    {
+      "part": "context",
+      "type": "component",
+      "in": "header",
+      "component": "chip",
+      "picks": {
+        "content": "technical"
+      },
+      "optional": true,
+      "description": "The locale or the context, in mono."
+    },
+    {
+      "part": "new",
+      "type": "component",
+      "in": "header",
+      "component": "button",
+      "picks": {
+        "variant": "icon"
+      },
+      "description": "Starts a new item."
+    },
+    {
+      "part": "body",
+      "type": "box",
+      "in": "frame",
+      "description": "The stream and, from the window cut, the aside, centered up to 1040."
+    },
+    {
+      "part": "stream",
+      "type": "slot",
+      "in": "body",
+      "accepts": {
+        "components": [
+          "conversation",
+          "composer",
+          "panel",
+          "notice",
+          "message"
+        ],
+        "text": "paragraph"
+      },
+      "description": "What is read, at its measure."
+    },
+    {
+      "part": "aside",
+      "type": "slot",
+      "in": "body",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "ledger-card",
+          "ledger",
+          "stat",
+          "notice"
+        ]
+      },
+      "description": "The facts the stream tells, repeated where there is room."
+    }
+  ],
+  "messages": {
+    "reading.menu": "Menu",
+    "reading.new": "New"
+  },
+  "base": {
+    "frame": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "header": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "width": "fill",
+      "height": 56,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "padding-inline": 16
+    },
+    "titles": {
+      "direction": "column",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 2
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-title}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate",
+      "align": "center"
+    },
+    "body": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "center",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 24,
+      "padding-inline": 16,
+      "max-width": 1040,
+      "align-self": "center",
+      "scroll": "block",
+      "grow": true
+    },
+    "stream": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "aside": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "menu": {
+      "content": "message:reading.menu",
+      "glyph": "menu"
+    },
+    "new": {
+      "content": "message:reading.new",
+      "glyph": "plus"
+    }
+  },
+  "conditions": [
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "aside": {
+          "visible": false
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "title",
+      "verb": "labels",
+      "to": "body"
+    }
+  ],
+  "rules": [
+    "wordmark-as-title",
+    "help-the-decision",
+    "quiet-surfaces"
+  ],
+  "examples": [
+    {
+      "example": "A conversation",
+      "fill": {
+        "stream": [
+          {
+            "component": "conversation"
+          },
+          {
+            "component": "composer"
+          }
+        ]
+      }
+    }
+  ]
+}
