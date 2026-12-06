@@ -35,7 +35,7 @@
       "height": 20,
       "padding-block": 0,
       "padding-inline": 8,
-      "radius": "full",
+      "radius": 4,
       "fill": {
         "mix": [
           "ground",

@@ -576,7 +576,7 @@ async function drawCandidate(id, body) {
     let html = null;
     if (!tried.problems.length) {
       const focus = focusOf(differences(base.data, tried.data), tried.data, r.show);
-      if (focus.tokens.length || focus.components.length || focus.contrast) html = (await render(tried.dir, { focus, data: tried.data })).html;
+      if (focus.tokens.length || focus.components.length || focus.contrast) html = (await render(tried.dir, { focus, data: tried.data, examplesFrom: systemDir(h.system) })).html;
     }
     const values = panelValues(r.candidates[side], base.file).map((v) => ({ path: v.path, original: v.value, value: getAt(candidate, v.path) }));
     return { check: r.checks[side], html, values };
