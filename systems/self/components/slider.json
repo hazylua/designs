@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "slider",
   "description": "A value along a range: an outlined track, a square thumb and the exact value beside it in mono. Its ring shows whatever lies beneath, the track cut away behind it.",
   "semantics": {

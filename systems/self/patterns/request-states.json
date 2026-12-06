@@ -1,0 +1,68 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "request-states",
+  "description": "How a region that asks for data moves from asking to showing: each state looks different, feedback sits beside what caused it, and only the waiting region is blocked.",
+  "kind": "behavior",
+  "states": [
+    {
+      "state": "initial",
+      "description": "Nothing asked yet: the region says what will appear and how to start."
+    },
+    {
+      "state": "loading",
+      "description": "Waiting for the first answer. A region that will change size holds that size, or the change happens under a Veil. In a conversation, history loads as color-surface-2 blocks shaped like messages, without a shimmer.",
+      "uses": [
+        {
+          "component": "veil",
+          "picks": {
+            "carrier": "word"
+          }
+        }
+      ]
+    },
+    {
+      "state": "success",
+      "description": "The data, simply there."
+    },
+    {
+      "state": "empty",
+      "description": "Says what is missing and what to do, and looks different from a failure. An empty conversation has one guiding sentence and at most three suggestions.",
+      "uses": [
+        {
+          "component": "stat",
+          "picks": {
+            "content": "empty"
+          }
+        }
+      ]
+    },
+    {
+      "state": "failed",
+      "description": "A failure Notice on a Veil over the region, keeping whatever the reader entered.",
+      "uses": [
+        {
+          "component": "veil",
+          "picks": {
+            "carrier": "notice"
+          }
+        },
+        {
+          "component": "notice",
+          "picks": {
+            "kind": "failure",
+            "tone": "danger"
+          }
+        }
+      ]
+    },
+    {
+      "state": "updating",
+      "description": "A background update: discreet, and the content stays usable. In a conversation, \"Replying…\" stands in place of the next message, with Stop when it can be cancelled."
+    }
+  ],
+  "rules": [
+    "say-what-is-true-now",
+    "nothing-shifts",
+    "the-baseline-needs-nothing"
+  ]
+}

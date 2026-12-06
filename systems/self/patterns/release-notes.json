@@ -1,0 +1,64 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "release-notes",
+  "description": "What changed in a tool people return to: a version chip beside the wordmark opens a Drawer, where each release shows its version, its date and one line starting \"Focus:\".",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "holder",
+      "type": "box",
+      "description": "Where the chip sits, beside the wordmark."
+    },
+    {
+      "part": "version",
+      "type": "component",
+      "in": "holder",
+      "component": "chip",
+      "picks": {
+        "content": "technical"
+      },
+      "description": "The version."
+    },
+    {
+      "part": "drawer",
+      "type": "component",
+      "in": "holder",
+      "component": "drawer",
+      "optional": true,
+      "description": "The notes, newest first; each release a mono version and date, then its focus line. Notes are data, marked with the language they were written in."
+    }
+  ],
+  "base": {
+    "holder": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    }
+  },
+  "relations": [
+    {
+      "from": "version",
+      "verb": "opens",
+      "to": "drawer",
+      "on": "press"
+    },
+    {
+      "from": "drawer",
+      "verb": "returns-focus-to",
+      "to": "version",
+      "on": "close"
+    }
+  ],
+  "rules": [
+    "say-what-is-true-now",
+    "data-is-set-as-data"
+  ]
+}

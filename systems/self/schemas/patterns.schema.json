@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "patterns.schema.json",
+  "title": "A pattern of Self",
+  "description": "A recurring solution as data: the regions it lays out, what each region accepts, how it changes with the window or container, the states it moves through and how its parts act on each other. A pattern has no look of its own beyond layout: its boxes set direction, spacing, size, scrolling and the surface they lie on; every color of text, icon or line comes from the components it holds. Parts, looks, conditions, relations and placed items have the shapes components.schema.json gives, and resolve the same way: `base`, then each active condition in order, then the active state's look.",
+  "type": "object",
+  "required": [
+    "name",
+    "description",
+    "kind",
+    "rules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The pattern's name, as STYLES.md names it, in lowercase with words joined by hyphens."
+    },
+    "description": {
+      "type": "string",
+      "description": "The problem it solves, in one or two sentences."
+    },
+    "kind": {
+      "enum": [
+        "frame",
+        "composition",
+        "behavior"
+      ],
+      "description": "`frame`: the outermost layout of a screen, holding everything else. `composition`: components arranged for one task, placed in a region or slot. `behavior`: how any region acts over time or across sizes; it has states and relations, and few or no parts of its own."
+    },
+    "applies-to": {
+      "$ref": "components.schema.json#/$defs/accepts",
+      "description": "For a behavior: the components and patterns it governs. Absent, any region."
+    },
+    "anatomy": {
+      "type": "array",
+      "items": {
+        "$ref": "components.schema.json#/$defs/part"
+      },
+      "description": "Its parts in reading order, exactly one with no `in`: boxes for layout, slots for its regions, and the components it always holds."
+    },
+    "base": {
+      "$ref": "components.schema.json#/$defs/look",
+      "description": "The layout of its parts before any condition or state."
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "components.schema.json#/$defs/condition"
+      },
+      "description": "How it adapts: a narrow window or container, a coarse pointer, reduced motion."
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/state"
+      },
+      "description": "The states it moves through, in the order they apply."
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "components.schema.json#/$defs/relation"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*$"
+      },
+      "description": "The ids in rules.json of the rules it applies, so a reader can find why it is built this way."
+    },
+    "messages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Its own words in the source language, by catalog id."
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/example"
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "type": "object",
+      "required": [
+        "state",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "description": {
+          "type": "string",
+          "description": "What the reader sees and can do in it."
+        },
+        "look": {
+          "$ref": "components.schema.json#/$defs/look"
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "description": "Optional parts it shows."
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "components.schema.json#/$defs/placed"
+          },
+          "description": "The components it brings in, with their choices: a Veil with a word, a Notice as a failure."
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": [
+        "example"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "example": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "components.schema.json#/$defs/placed"
+            }
+          },
+          "description": "What it places in each region."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "live-data",
+  "description": "A view of data that streams in: it says whether it is connected, keeps the last values when the connection drops, and never blanks the screen.",
+  "kind": "behavior",
+  "applies-to": {
+    "components": [
+      "table",
+      "chart",
+      "stat",
+      "meter",
+      "spark",
+      "ledger"
+    ]
+  },
+  "anatomy": [
+    {
+      "part": "status",
+      "type": "box",
+      "description": "The connection's dot and word, centered on one line."
+    },
+    {
+      "part": "dot",
+      "type": "component",
+      "in": "status",
+      "component": "dot",
+      "picks": {
+        "word": "shown"
+      },
+      "description": "The connection, as a dot and a word."
+    }
+  ],
+  "base": {
+    "status": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 6
+    }
+  },
+  "states": [
+    {
+      "state": "connecting",
+      "description": "The word waves.",
+      "look": {
+        "dot": {
+          "picks": {
+            "pulse": "connecting",
+            "tone": "neutral"
+          }
+        }
+      }
+    },
+    {
+      "state": "live",
+      "description": "Values change in place.",
+      "look": {
+        "dot": {
+          "picks": {
+            "pulse": "live",
+            "tone": "success"
+          }
+        }
+      }
+    },
+    {
+      "state": "lost",
+      "description": "The last values stay, faded; the word changes; a failure Notice on a Veil gives the endpoint in mono, with retry and close. Pausing a view does not pause the feed.",
+      "look": {
+        "dot": {
+          "picks": {
+            "pulse": "reconnecting",
+            "tone": "danger"
+          }
+        }
+      },
+      "uses": [
+        {
+          "component": "veil",
+          "picks": {
+            "carrier": "notice"
+          }
+        },
+        {
+          "component": "notice",
+          "picks": {
+            "kind": "failure",
+            "tone": "danger"
+          },
+          "show": [
+            "detail",
+            "close",
+            "retry"
+          ]
+        }
+      ]
+    },
+    {
+      "state": "mismatched",
+      "description": "The data's version differs from the one the view expects. Not a failure: it goes in a StatusArea.",
+      "uses": [
+        {
+          "component": "statusarea",
+          "picks": {
+            "content": "message",
+            "tone": "warning"
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "dot",
+      "verb": "describes",
+      "to": "self"
+    }
+  ],
+  "rules": [
+    "say-what-is-true-now",
+    "nothing-shifts"
+  ]
+}

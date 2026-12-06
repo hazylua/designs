@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "tabs",
   "description": "The views of a tool, in the header's second row: a row of Tabs, one current, that scrolls inside itself rather than wrapping. Its padding keeps a focused tab's ring inside the scroll.",
   "semantics": { "destination": { "role": "navigation" } },

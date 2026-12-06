@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "switch",
   "description": "On or off, told by the knob's place and the fill. It always has a name.",
   "semantics": { "action": { "role": "switch", "keys": { "Space": "toggle", "Enter": "toggle" } } },

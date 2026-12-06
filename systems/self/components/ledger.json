@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "ledger",
   "description": "Labels and values joined by a dotted leader, centered on the label's text box: the label muted in the sans face at the start, the value mono at the end, a total row at 600.",
   "semantics": { "display": { "role": "list" } },

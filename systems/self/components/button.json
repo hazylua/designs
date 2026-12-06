@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "button",
   "description": "Acts on something, or goes to a destination with the same look. Sized to its label.",
   "semantics": {

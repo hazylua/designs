@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "notice",
   "description": "A message in a tone, announced politely. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
   "semantics": {
@@ -273,6 +273,14 @@
     }
   ],
   "states": [],
+  "relations": [
+    {
+      "from": "close",
+      "verb": "closes",
+      "to": "self",
+      "on": "press"
+    }
+  ],
   "examples": [
     {
       "example": "A warning",

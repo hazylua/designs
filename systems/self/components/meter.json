@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "meter",
   "description": "A share of a whole: an inset track and a fill in its tone, hatched with a shade of that tone, with a cap on its leading edge. Assistive technology reads the number.",
   "semantics": { "display": { "role": "meter" } },

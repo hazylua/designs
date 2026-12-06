@@ -1,0 +1,120 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "polled-data",
+  "description": "A view refreshed on a schedule: a status line names the source and the data's age, and a failed refresh leaves the last data in place, marked stale.",
+  "kind": "behavior",
+  "applies-to": {
+    "components": [
+      "table",
+      "chart",
+      "stat",
+      "meter",
+      "spark",
+      "ledger"
+    ]
+  },
+  "anatomy": [
+    {
+      "part": "line",
+      "type": "box",
+      "description": "The status line."
+    },
+    {
+      "part": "source",
+      "type": "text",
+      "in": "line",
+      "description": "The source, in mono."
+    },
+    {
+      "part": "age",
+      "type": "text",
+      "in": "line",
+      "description": "How old the data is; it keeps counting."
+    }
+  ],
+  "base": {
+    "line": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "source": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate",
+      "direction": "ltr"
+    },
+    "age": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    }
+  },
+  "states": [
+    {
+      "state": "fresh",
+      "description": "The last refresh worked."
+    },
+    {
+      "state": "refreshing",
+      "description": "A retry the reader asked for: the Veil with a word until it ends.",
+      "uses": [
+        {
+          "component": "veil",
+          "picks": {
+            "carrier": "word"
+          }
+        }
+      ]
+    },
+    {
+      "state": "stale",
+      "description": "A refresh failed: the line says so in the warning tone, the content fades, and a failure Notice on a Veil offers a retry. Closing the Notice does not clear this state; only a good refresh does.",
+      "look": {
+        "line": {
+          "foreground": "{color-warning}"
+        }
+      },
+      "uses": [
+        {
+          "component": "veil",
+          "picks": {
+            "carrier": "notice"
+          }
+        },
+        {
+          "component": "notice",
+          "picks": {
+            "kind": "failure",
+            "tone": "danger"
+          },
+          "show": [
+            "retry",
+            "close"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    "say-what-is-true-now",
+    "data-is-set-as-data"
+  ]
+}

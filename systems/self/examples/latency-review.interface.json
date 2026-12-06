@@ -1,0 +1,33 @@
+{
+  "$schema": "../schemas/interface.schema.json",
+  "name": "latency-review",
+  "description": "A workbench tool for reviewing service latency against a threshold: the verdict per service, and the threshold that decides it.",
+  "system": "self",
+  "version": "19.0.0",
+  "context": { "mode": "light", "density": "compact" },
+  "root": {
+    "pattern": "workbench-frame",
+    "show": ["version", "actions", "tabs"],
+    "fill": {
+      "actions": [
+        { "component": "button", "picks": { "variant": "secondary" }, "text": { "label": "Export" } }
+      ],
+      "content": [
+        {
+          "component": "panel",
+          "picks": { "body": "flush" },
+          "text": { "title": "Latency by service" },
+          "fill": { "content": [{ "pattern": "verdict-table" }] }
+        },
+        {
+          "component": "panel",
+          "text": { "title": "Threshold" },
+          "fill": { "content": [{ "pattern": "threshold" }] }
+        }
+      ],
+      "status": [
+        { "component": "dot", "picks": { "tone": "success", "pulse": "live", "word": "shown" }, "text": { "label": "Live" } }
+      ]
+    }
+  }
+}

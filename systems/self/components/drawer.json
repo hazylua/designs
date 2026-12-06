@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "drawer",
   "description": "A floating layer read beside the page, at its inline-end edge, over color-scrim: 400 wide, or the full width where the page is narrower. It holds a Panel at the edge frame, whose title band stays in view while it scrolls. Escape and a press outside close it, and focus returns.",
   "semantics": {
@@ -80,6 +80,26 @@
   },
   "axes": [],
   "states": [],
+  "relations": [
+    {
+      "from": "self",
+      "verb": "closes",
+      "to": "self",
+      "on": "escape"
+    },
+    {
+      "from": "page",
+      "verb": "closes",
+      "to": "self",
+      "on": "press-outside"
+    },
+    {
+      "from": "self",
+      "verb": "returns-focus-to",
+      "to": "opener",
+      "on": "close"
+    }
+  ],
   "examples": [
     {
       "example": "Beside the page",

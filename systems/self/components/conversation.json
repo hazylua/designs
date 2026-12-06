@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "conversation",
   "description": "The column of a conversation: Messages 16 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
   "semantics": { "display": { "role": "log", "live": "polite" } },

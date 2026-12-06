@@ -210,12 +210,24 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 - **State is declared on the element,** so the first render can show it and no running program is needed.
 - **Going somewhere is a link; acting is a button.** All navigation passes through one seam.
 
+### Composition
+
+An interface is a tree, and every node in it is a component or a pattern with its choices, state, inputs and words. Nothing else goes in: no value, no style, no part a component does not have. The tree and the system's version are the whole specification of a screen, so it can be rebuilt from them on any platform.
+
+- **A component's parts are fixed.** The caller fills only its slots. A slot says what it accepts, by component and pattern name or as plain text, and how many; anything it does not list is an unsupported combination, and the check names it. A slot the component does not mark optional is filled in every use.
+- **A pattern is the same one level up.** Its regions are slots in a layout. It lays its parts out on the surfaces, `color-bg`, `color-surface` and `color-surface-2`, with spacing from the scale; every other color, and every type step, comes from the components it holds. A **frame** holds a whole screen, a **composition** arranges components for one task and is placed in a slot, and a **behavior** says how any region acts over time or across sizes.
+- **Relations are declared.** How one part acts on another is one of seven verbs: it opens, closes, controls, labels, describes or updates it, or returns focus to it. Each says what sets it off: a press, Escape, a press outside, a change, a submit, back, or the other part closing.
+- **Adaptation is by condition,** the same conditions a component has: a window under the window cut, a container under the container cut, a coarse pointer, reduced motion, forced colors.
+
+The shapes are in [schemas/](schemas): a component in `components.schema.json`, a pattern in `patterns.schema.json`, an interface in `interface.schema.json`. [examples/](examples) holds interfaces written with them.
+
 ## 6. Components
 
-Every component is defined in [components/](components), in a file named for it in lowercase with words joined by hyphens (Ledger card is `components/ledger-card.json`), in the shape [components.schema.json](components.schema.json) gives: its parts, every measurement and color in each choice, state and ground, its role and its keys. Its entry here says what it is for, when to use it, and what it does that is not yet data; it states no value its file holds. The check resolves every look in the files and measures their colors.
+Every component is defined in [components/](components), in a file named for it in lowercase with words joined by hyphens (Ledger card is `components/ledger-card.json`), in the shape [schemas/components.schema.json](schemas/components.schema.json) gives: its parts, every measurement and color in each choice, state and ground, its role and its keys. Its entry here says what it is for, when to use it, and what it does that is not yet data; it states no value its file holds. The check resolves every look in the files and measures their colors.
 
 ### Marks
 
+- **Wordmark.** The tool's identity and its link home, as Identity describes: at the title size at the start of a workbench header, at the meta size above the centered title of a reading frame.
 - **Dot.** A state at a glance, in a tone, always with a word or an accessible name. It pulses only while a live state is real, faster while connecting and faster still while reconnecting. A neutral dot is drawn in the color of a strong edge, because neutral has no color of its own.
 - **Spark.** A trend with no axis, always beside the number it trends. Scaled to its own range, so never compared by height. Missing values break the line. Newest at the inline-end; it mirrors. Beside a Delta it is a trend, with one tone for both, set by which way is good: up, down or neither. It sits on the ground or a sheet, never on a fill within a sheet, where its wash would not show.
 
@@ -305,17 +317,29 @@ Dialog, Popover and Drawer are floating layers: each lies over the page in its o
 
 ## 7. Patterns
 
-- **Workbench frame.** Content on `color-bg`, 12 padding when small, 24 when large, scrolling alone. Header and footer padding 16 by 8. Header: wordmark, an optional version chip, a divider (1 by 16, `color-border-strong`), the screen title; actions at the end; tabs below. Footer: `size-type-meta`, muted, status. Optional 240 sidebar at the start, a drawer below 1024.
-- **Reading frame.** Content on `color-surface`, one 16 side gutter throughout. Header 56 tall: menu, centered title (`size-type-title`, 600) under the `size-type-meta` wordmark, a mono locale or context chip, a new-item button. From 1024: a centered frame up to 1040, with a 280 aside repeating the facts the stream tells on a phone. The reading column keeps its measure. Preferences stay reachable on a phone through the menu.
-- **Request states.** Model initial, loading, success, empty and failed. Feedback sits beside the action or region. Background updates are discreet and keep content usable. Only the waiting region is blocked. A region that will change size when its data arrives holds that size while loading, or changes under a Veil. Empty says what is missing and what to do, and looks different from a failure. A failure keeps what the user entered. In conversation: "Replying…" in place of the next message, with Stop when cancellable; history loads as `color-surface-2` blocks shaped like messages, without a shimmer; an empty conversation has one guiding sentence and at most three suggestions.
-- **Live data.** A dot and a word for the connection, centered on one line; the word waves while connecting. On loss: last values stay faded, the word changes, and a failure Notice on a Veil gives the endpoint in mono with retry and close. Never blank the screen. A mismatched data version goes in a StatusArea, and is not a failure. Pausing a view does not pause the feed.
-- **Polled data.** A status line names the source in mono and its age, which keeps counting. On a failed refresh, the line says so in `color-warning`, content fades, and a failure Notice on a Veil offers a retry. A retry shows the Veil with a word until it ends. Closing the Notice does not clear the stale state; only a good refresh does.
+Every pattern is defined in [patterns/](patterns), in a file named for it (Workbench frame is `patterns/workbench-frame.json`), in the shape [schemas/patterns.schema.json](schemas/patterns.schema.json) gives: its parts and regions, what each region accepts, its layout and how it adapts, its states, its relations and the rules it applies. Its entry here says what it is for and what it does that is not yet data; it states no value its file holds.
+
+### Frames
+
+- **Workbench frame.** A tool people work in: the wordmark, an optional version chip, a divider and the screen's title in the header, actions at its end and the views below; content that scrolls alone; a footer for status, muted. An optional sidebar at the start becomes a Drawer under the window cut.
+- **Reading frame.** A tool people read in: one gutter throughout, a header with the menu, a centered title under the wordmark, a context chip and a new-item button. On a large screen the frame is centered and an aside repeats the facts the stream tells on a phone. The reading column keeps its measure. Preferences stay reachable on a phone through the menu.
+
+### Compositions
+
+- **Form.** Several values asked for at once: fields in reading order, grouped under legends where they belong together, then the actions. A failure of the whole sits above the actions, and nothing entered is lost.
+- **Confirmation.** A Dialog before what cannot be undone, naming the thing and the outcome. The safe way out comes first; the action is in the danger variant when it destroys something.
 - **Preferences.** Theme, mode and language are ordinary form choices, stored where the first render can read them, so they apply with no flash. Enhanced, they apply at once. The theme choice appears only with two or more palettes. A pseudo-locale is never offered to users.
-- **Inner navigation.** A detail layer covers the content while the main view stays live beneath it. It wipes from the inline-start edge within 200ms and reverses to leave. Back, history and Esc close it, and focus returns to what opened it.
-- **Narrow screens.** Secondary columns hide first, under 512 of the table's own width. Shorter labels are separate catalog messages, never cut words. A name drops a prefix its group row already shows.
+- **Inner navigation.** A detail layer covers the content while the main view stays live beneath it. It wipes from the inline-start edge and reverses to leave. Back, history and Esc close it, and focus returns to what opened it.
 - **Verdict table.** Each row carries one verdict, computed once. A 12% tint in its tone, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone. Everything else on the row stays neutral, including any trend. A row with no verdict to act on has no tint. On a narrow table the word moves beside the name.
-- **Threshold.** A Slider in a Field. Beside it: the exact value (mono, `size-type-title`, 600); a "Recommended" chip, or a button naming and returning to the recommended value; the outcome as a chip. Results update as it moves when enhanced, and on an explicit apply otherwise.
-- **Trust figures.** An estimate carries a tilde, is read aloud as "about", and has words around it saying it is directional; it never shows more digits than it has, and it is never rounded to look measured or presented as a total. Data health is a Stat of its own: what share of inputs meets the bar, or how much rests on one input, with one line in counts and the reason in a Popover. Past its limit it takes a tone.
+- **Threshold.** A Slider in a Field. Beside it: the exact value; a "Recommended" chip, or a button naming and returning to the recommended value; the outcome as a chip. Results update as it moves when enhanced, and on an explicit apply otherwise.
 - **Ranges and filters.** One row above everything they scope, using Segmented with links. Durations come from the locale's formatter, in mono.
 - **What-if.** Stats for today, with this plan, saving and change, updated with each toggle, over a table with a Switch per row and a Chip on suggested rows.
 - **Release notes.** A version chip beside the wordmark, only in tools people return to, opens a Drawer. Each release shows a mono version and date, then one line starting "Focus:". Notes are data, marked with the language they were written in.
+
+### Behaviors
+
+- **Request states.** Model initial, loading, success, empty and failed. Feedback sits beside the action or region. Background updates are discreet and keep content usable. Only the waiting region is blocked. A region that will change size when its data arrives holds that size while loading, or changes under a Veil. Empty says what is missing and what to do, and looks different from a failure. A failure keeps what the user entered. In conversation: "Replying…" in place of the next message, with Stop when cancellable; history loads as `color-surface-2` blocks shaped like messages, without a shimmer; an empty conversation has one guiding sentence and at most three suggestions.
+- **Live data.** A dot and a word for the connection, centered on one line; the word waves while connecting. On loss: last values stay faded, the word changes, and a failure Notice on a Veil gives the endpoint in mono with retry and close. Never blank the screen. A mismatched data version goes in a StatusArea, and is not a failure. Pausing a view does not pause the feed.
+- **Polled data.** A status line names the source in mono and its age, which keeps counting. On a failed refresh, the line says so in `color-warning`, content fades, and a failure Notice on a Veil offers a retry. A retry shows the Veil with a word until it ends. Closing the Notice does not clear the stale state; only a good refresh does.
+- **Narrow screens.** Secondary columns hide first, under the container cut of the table's own width. Shorter labels are separate catalog messages, never cut words. A name drops a prefix its group row already shows.
+- **Trust figures.** An estimate carries a tilde, is read aloud as "about", and has words around it saying it is directional; it never shows more digits than it has, and it is never rounded to look measured or presented as a total. Data health is a Stat of its own: what share of inputs meets the bar, or how much rests on one input, with one line in counts and the reason in a Popover. Past its limit it takes a tone.

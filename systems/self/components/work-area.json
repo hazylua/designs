@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "work-area",
   "description": "Where a function needs an enhancement: a hatched frame and, centered, a localized message saying so. It is information, not an error: no close button, never a toast. When the function runs, hatch and padding go and its result fills the area.",
   "semantics": { "display": { "role": "region" } },
@@ -9,7 +9,7 @@
     { "part": "container", "type": "box", "description": "The area." },
     { "part": "notice", "type": "box", "in": "container", "optional": true, "description": "The message's box, centered." },
     { "part": "message", "type": "text", "in": "notice", "description": "What the function needs, localized." },
-    { "part": "result", "type": "text", "in": "container", "optional": true, "description": "Stands for what the function makes, once it runs." }
+    { "part": "result", "type": "slot", "in": "container", "optional": true, "max": 1, "accepts": { "components": ["chart", "table", "output", "ledger", "stat"], "text": "paragraph" }, "description": "What the function makes, once it runs." }
   ],
   "base": {
     "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "min-height": 192, "radius": "{size-radius-card}", "fill": "{color-bg}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}" },

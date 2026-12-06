@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "field",
   "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button.",
   "semantics": { "display": { "role": "group" } },
@@ -38,6 +38,11 @@
   },
   "states": [
     { "state": "disabled", "trigger": "declared", "contrast": "exempt", "look": { "head": { "opacity": "{opacity-disabled}" }, "control": { "state": "disabled" } } }
+  ],
+  "relations": [
+    { "from": "label", "verb": "labels", "to": "control" },
+    { "from": "description", "verb": "describes", "to": "control" },
+    { "from": "error", "verb": "describes", "to": "control" }
   ],
   "examples": [
     { "example": "With a description", "show": ["description"], "text": { "label": "Token file", "description": "Relative to the system's folder." } },

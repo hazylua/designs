@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "delta",
   "description": "A change: a 10px triangle, a sign and a mono value, on one center. Its direction is carried by the triangle, the sign and a hidden word; its tone says good or bad.",
   "semantics": { "display": { "role": "none" } },

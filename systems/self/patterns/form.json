@@ -1,0 +1,144 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "form",
+  "description": "Asking for several values at once: fields in reading order, grouped under legends where they belong together, and the actions after them. Errors sit beside their controls, and nothing entered is lost on a failure.",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The form."
+    },
+    {
+      "part": "fields",
+      "type": "slot",
+      "in": "container",
+      "accepts": {
+        "components": [
+          "field",
+          "fieldset",
+          "segmented",
+          "switch",
+          "slider",
+          "upload"
+        ]
+      },
+      "description": "The values asked for, in reading order; each with its label."
+    },
+    {
+      "part": "failure",
+      "type": "component",
+      "in": "container",
+      "component": "notice",
+      "picks": {
+        "kind": "failure",
+        "tone": "danger"
+      },
+      "optional": true,
+      "description": "What went wrong with a submission as a whole, above the actions."
+    },
+    {
+      "part": "actions",
+      "type": "box",
+      "in": "container",
+      "description": "The actions, at the inline-end; the secondary before the primary."
+    },
+    {
+      "part": "secondary",
+      "type": "component",
+      "in": "actions",
+      "component": "button",
+      "picks": {
+        "variant": "secondary"
+      },
+      "optional": true,
+      "description": "The way out."
+    },
+    {
+      "part": "primary",
+      "type": "component",
+      "in": "actions",
+      "component": "button",
+      "picks": {
+        "variant": "primary"
+      },
+      "description": "Submits it; it shows busy while sending, and is never disabled in the first render."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16
+    },
+    "fields": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "actions": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "wrap": true
+    }
+  },
+  "states": [
+    {
+      "state": "editing",
+      "description": "Values entered; errors appear beside their controls, and clear when corrected."
+    },
+    {
+      "state": "submitting",
+      "description": "The primary action is busy; nothing can be sent twice.",
+      "look": {
+        "primary": {
+          "state": "busy"
+        }
+      }
+    },
+    {
+      "state": "failed",
+      "description": "The failure Notice above the actions; every value stays as entered.",
+      "show": [
+        "failure"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "primary",
+      "verb": "updates",
+      "to": "failure",
+      "on": "submit"
+    }
+  ],
+  "rules": [
+    "the-baseline-needs-nothing",
+    "say-what-is-true-now",
+    "nothing-shifts",
+    "everyone-reaches-everything"
+  ]
+}

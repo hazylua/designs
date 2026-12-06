@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "fieldset",
   "description": "A group of fields under a legend: the legend 8 from what follows and 2 from its description; the fields 16 apart.",
   "semantics": { "display": { "role": "group" } },
@@ -26,6 +26,10 @@
   "axes": [],
   "states": [
     { "state": "disabled", "trigger": "declared", "contrast": "exempt", "look": { "head": { "opacity": "{opacity-disabled}" } } }
+  ],
+  "relations": [
+    { "from": "legend", "verb": "labels", "to": "self" },
+    { "from": "description", "verb": "describes", "to": "self" }
   ],
   "examples": [{ "example": "Two fields", "show": ["description"], "text": { "legend": "Where to save", "description": "Both paths are relative to the repository." } }]
 }

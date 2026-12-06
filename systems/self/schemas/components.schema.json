@@ -127,6 +127,13 @@
       "additionalProperties": {
         "type": "string"
       }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      },
+      "description": "How its parts act on each other and on what opened it."
     }
   },
   "$defs": {
@@ -269,9 +276,10 @@
             "text",
             "icon",
             "line",
-            "component"
+            "component",
+            "slot"
           ],
-          "description": "A box holds other parts; text is a message from the catalog or a value; an icon is a drawn glyph named from the icon catalog; a line is a series of values drawn as a path; a component is another component of the system, at the choices `picks` names."
+          "description": "A box holds other parts; text is a message from the catalog or a value; an icon is a drawn glyph named from the icon catalog; a line is a series of values drawn as a path; a component is another component of the system, at the choices `picks` names. A slot is where the caller places content of its own: what it accepts and how many."
         },
         "in": {
           "$ref": "#/$defs/partName",
@@ -303,6 +311,15 @@
         "content": {
           "type": "string",
           "description": "What a text part says, when it is not a message the caller supplies: an input's name in braces, `{count}`, or a fixed mark such as a sign."
+        },
+        "accepts": {
+          "$ref": "#/$defs/accepts",
+          "description": "For a slot: what the caller may place in it. Anything it does not list is an unsupported combination."
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "For a slot: the most items it holds. Absent, any number."
         }
       }
     },
@@ -317,13 +334,16 @@
       }
     },
     "style": {
-      "title": "the properties of a box, a text, an icon, a line or a component part",
+      "title": "the properties of a box, a text, a slot, an icon, a line or a component part",
       "anyOf": [
         {
           "$ref": "#/$defs/boxStyle"
         },
         {
           "$ref": "#/$defs/textStyle"
+        },
+        {
+          "$ref": "#/$defs/slotStyle"
         },
         {
           "$ref": "#/$defs/iconStyle"
@@ -1099,10 +1119,11 @@
         "weight": {
           "enum": [
             400,
+            500,
             600,
             "inherit"
           ],
-          "description": "500 belongs to the wordmark alone; `inherit` takes the surrounding text's."
+          "description": "500 belongs to the wordmark alone, so only with `{font-brand}`; `inherit` takes the surrounding text's."
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1407,6 +1428,19 @@
             "type": "string"
           },
           "description": "Sample words for text parts, and for a held component the words its name comes from, in the source language."
+        },
+        "fill": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/partName"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/placed"
+            }
+          },
+          "description": "What the example places in its slots."
         }
       }
     },
@@ -1672,6 +1706,200 @@
           "description": "Optional parts of the held component that it shows."
         }
       }
+    },
+    "accepts": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "What a slot or region accepts: components and patterns by name, and plain text. Each item placed in it is one of these.",
+      "properties": {
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/partName"
+          },
+          "description": "Components of the system, by name."
+        },
+        "patterns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/partName"
+          },
+          "description": "Patterns of the system, by name."
+        },
+        "text": {
+          "enum": [
+            "paragraph",
+            "line"
+          ],
+          "description": "Plain text the caller writes: paragraphs, or one line. Drawn with the slot's look."
+        }
+      }
+    },
+    "slotStyle": {
+      "$ref": "#/$defs/textStyle",
+      "description": "A slot's look is how plain text in it reads; what it holds otherwise draws with its own look, spaced by the box the slot sits in.",
+      "x-required-resolved": [
+        "font",
+        "size",
+        "weight",
+        "color",
+        "flow",
+        "wrap",
+        "overflow"
+      ]
+    },
+    "relation": {
+      "type": "object",
+      "required": [
+        "from",
+        "verb",
+        "to"
+      ],
+      "additionalProperties": false,
+      "description": "How one part acts on or names another. `from` and `to` are parts of this component (or regions of this pattern), `self` for the whole, or `opener` for whatever opened it.",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/relationEnd"
+        },
+        "verb": {
+          "enum": [
+            "opens",
+            "closes",
+            "controls",
+            "labels",
+            "describes",
+            "updates",
+            "returns-focus-to"
+          ],
+          "description": "`opens` and `closes` show and hide `to`; `controls` changes what `to` shows; `labels` gives `to` its accessible name and `describes` its description; `updates` changes `to`'s content without moving focus; `returns-focus-to` moves focus to `to` when `from` closes."
+        },
+        "to": {
+          "$ref": "#/$defs/relationEnd"
+        },
+        "on": {
+          "enum": [
+            "press",
+            "escape",
+            "press-outside",
+            "change",
+            "submit",
+            "back",
+            "close"
+          ],
+          "description": "What sets it off. Absent for a standing relation such as `labels`."
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "relationEnd": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/partName"
+        },
+        {
+          "enum": [
+            "self",
+            "opener"
+          ]
+        }
+      ]
+    },
+    "placed": {
+      "description": "One item placed in a slot or region: a component or pattern with its choices, or plain text.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Plain text, in the source language."
+        },
+        {
+          "type": "object",
+          "required": [
+            "component"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "$ref": "#/$defs/partName"
+            },
+            "picks": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "state": {
+              "$ref": "#/$defs/partName"
+            },
+            "inputs": {
+              "type": "object"
+            },
+            "show": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/partName"
+              }
+            },
+            "text": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/partName"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "fill": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/partName"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/placed"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "pattern"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pattern": {
+              "$ref": "#/$defs/partName"
+            },
+            "show": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/partName"
+              }
+            },
+            "fill": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/partName"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/placed"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

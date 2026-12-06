@@ -1,0 +1,362 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "workbench-frame",
+  "description": "The frame of a tool people work in: a header with the wordmark, the screen's title and its views, content that scrolls alone, and a footer for status.",
+  "kind": "frame",
+  "anatomy": [
+    {
+      "part": "frame",
+      "type": "box",
+      "description": "The whole screen, on color-bg."
+    },
+    {
+      "part": "header",
+      "type": "box",
+      "in": "frame",
+      "description": "The header: its row, then the tabs."
+    },
+    {
+      "part": "header-row",
+      "type": "box",
+      "in": "header",
+      "description": "Wordmark, version, divider and title at the start; actions at the end."
+    },
+    {
+      "part": "wordmark",
+      "type": "component",
+      "in": "header-row",
+      "component": "wordmark",
+      "picks": {
+        "size": "title"
+      },
+      "description": "The tool's name and its link home."
+    },
+    {
+      "part": "version",
+      "type": "component",
+      "in": "header-row",
+      "component": "chip",
+      "picks": {
+        "content": "technical"
+      },
+      "optional": true,
+      "description": "The version, in tools people return to; it opens the release notes."
+    },
+    {
+      "part": "divider",
+      "type": "box",
+      "in": "header-row",
+      "description": "A short vertical hairline between the wordmark and the title."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "header-row",
+      "description": "The screen's title."
+    },
+    {
+      "part": "actions",
+      "type": "slot",
+      "in": "header-row",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "button",
+          "segmented",
+          "dot"
+        ]
+      },
+      "description": "The screen's actions, at the inline-end."
+    },
+    {
+      "part": "tabs",
+      "type": "component",
+      "in": "header",
+      "component": "tabs",
+      "optional": true,
+      "description": "The screen's views, in the header's second row."
+    },
+    {
+      "part": "body",
+      "type": "box",
+      "in": "frame",
+      "description": "The sidebar and the content, side by side."
+    },
+    {
+      "part": "sidebar",
+      "type": "slot",
+      "in": "body",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "side-item"
+        ]
+      },
+      "description": "A list at the inline-start; a Drawer below the window cut."
+    },
+    {
+      "part": "main",
+      "type": "box",
+      "in": "body",
+      "description": "The content area. It scrolls alone; header and footer stay."
+    },
+    {
+      "part": "content",
+      "type": "slot",
+      "in": "main",
+      "accepts": {
+        "components": [
+          "panel",
+          "notice",
+          "statusarea",
+          "stat",
+          "table",
+          "chart",
+          "work-area"
+        ],
+        "patterns": [
+          "verdict-table",
+          "threshold",
+          "ranges-and-filters",
+          "what-if",
+          "form",
+          "trust-figures"
+        ]
+      },
+      "description": "The screen's content: panels, notices, stats."
+    },
+    {
+      "part": "footer",
+      "type": "box",
+      "in": "frame",
+      "description": "The footer, for status."
+    },
+    {
+      "part": "status",
+      "type": "slot",
+      "in": "footer",
+      "accepts": {
+        "components": [
+          "dot",
+          "statusarea"
+        ],
+        "text": "line"
+      },
+      "description": "Status, muted, at the meta size."
+    }
+  ],
+  "base": {
+    "frame": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-bg}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "header": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-block": 8,
+      "padding-inline": 16,
+      "border-block-end-width": 1
+    },
+    "header-row": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12
+    },
+    "divider": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": 1,
+      "height": 16,
+      "radius": 0,
+      "fill": "{color-border-strong}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-title}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "actions": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "body": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "sidebar": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow",
+      "visible": true
+    },
+    "main": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 24,
+      "padding-block": 24,
+      "padding-inline": 24,
+      "scroll": "block",
+      "grow": true
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "footer": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-block": 8,
+      "padding-inline": 16,
+      "border-block-start-width": 1
+    },
+    "status": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "conditions": [
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "main": {
+          "gap": 12,
+          "padding-block": 12,
+          "padding-inline": 12
+        },
+        "sidebar": {
+          "visible": false
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "title",
+      "verb": "labels",
+      "to": "main"
+    },
+    {
+      "from": "tabs",
+      "verb": "controls",
+      "to": "main",
+      "on": "press"
+    }
+  ],
+  "rules": [
+    "wordmark-as-title",
+    "nothing-shifts",
+    "quiet-surfaces",
+    "compact-and-exact"
+  ],
+  "examples": [
+    {
+      "example": "A tool with one panel",
+      "fill": {
+        "content": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Requests"
+            },
+            "fill": {
+              "content": [
+                "The last hour, per service."
+              ]
+            }
+          }
+        ],
+        "status": [
+          "Synced 2 minutes ago"
+        ]
+      }
+    }
+  ]
+}

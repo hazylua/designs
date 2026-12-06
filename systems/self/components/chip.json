@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "chip",
   "description": "A short word in a tone: a pill that never wraps, its label centered on both axes.",
   "semantics": {

@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "spark",
   "description": "A small trend line, always beside the number it trends. It is scaled to its own range, so never compared by height.",
   "semantics": {

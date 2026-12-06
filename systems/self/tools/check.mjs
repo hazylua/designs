@@ -21,11 +21,16 @@
 //              generator's to check: tools/palette-generator's tests regenerate them)
 //   rules      rules.json against rules.schema.json; every check it names exists; every quote is in STYLES.md; every axiom and
 //              principle has a rule, and every SHOULD and MAY in STYLES.md lies in the quote of a rule of that level
+//   composition each file in patterns/ against patterns.schema.json and each examples/*.interface.json against
+//              interface.schema.json; every slot accepts only components and patterns that exist; a pattern's parts, looks
+//              (surfaces and spacing only), states, relations and rules name what exists; and everything placed in a slot,
+//              in a component's or pattern's example or in an interface, is accepted there, with every required slot
+//              of an interface filled
 //   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
 //              warns when the release tag, v<version>, does not exist yet
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,6 +52,10 @@ const CHECKS = {
   "parity.type-names": "Components and Patterns name a type token, never a bare size",
   "palettes.data": "palettes.json has the shape palettes.schema.json gives, and every color role points at the palette tone it names",
   "rules.data": "rules.json has the shape rules.schema.json gives and matches STYLES.md",
+  "composition.slots": "every slot accepts only components and patterns that exist, and everything placed in one is accepted there",
+  "composition.relations": "every relation joins parts that exist, and none labels itself or returns focus to itself",
+  "patterns.schema": "each pattern file has the shape patterns.schema.json gives, and its looks only lay out parts on surfaces",
+  "interfaces.structure": "each interface is written against the current version, and its tree places only accepted items, with every required slot filled",
   "version.agree": "VERSION, tokens.json and the top CHANGELOG entry agree, and every Breaking item says what to do",
 };
 const read = (file) => readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n");
@@ -294,12 +303,18 @@ const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? 
 const atRest = Object.values(resolved).find((r) => Object.entries(defaultContexts).every(([k, v]) => r.combo[k] === v)) ?? Object.values(resolved)[0];
 const componentsOut = [];
 let componentSchema = null;
-if (componentFiles.length) {
+// Every schema in schemas/, by file name, so one can refer to another's definitions.
+const schemas = {};
+for (const f of existsSync(join(root, "schemas")) ? readdirSync(join(root, "schemas")).filter((x) => x.endsWith(".schema.json")) : []) {
   try {
-    componentSchema = JSON.parse(read("components.schema.json"));
+    schemas[f] = JSON.parse(read(`schemas/${f}`));
   } catch (e) {
-    fail(`components.schema.json: ${e.message}`);
+    fail(`schemas/${f}: ${e.message}`);
   }
+}
+if (componentFiles.length) {
+  componentSchema = schemas["components.schema.json"] ?? null;
+  if (!componentSchema) fail("schemas/components.schema.json is missing");
 }
 
 // The part of JSON Schema 2020-12 the component schema uses, and one keyword of its own: x-token-type, the $type a
@@ -308,7 +323,12 @@ const jsonType = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : type
 function validate(s, v, path, errs = [], tokens = true, schema = componentSchema) {
   if (s === undefined || s === true) return errs;
   if (s === false) return errs.push(`${path}: not allowed here`), errs;
-  if (s.$ref) validate(schema.$defs[s.$ref.replace("#/$defs/", "")], v, path, errs, tokens, schema);
+  if (s.$ref) {
+    // A reference into another schema of the system, "components.schema.json#/$defs/part", is read from that schema.
+    const [file, pointer] = s.$ref.split("#");
+    const target = file ? schemas[file] : schema;
+    validate(target.$defs[pointer.replace("/$defs/", "")], v, path, errs, tokens, target);
+  }
   const t = jsonType(v);
   if (s.type && s.type !== t && !(s.type === "number" && t === "integer")) return errs.push(`${path}: ${JSON.stringify(v)} is not ${s.type === "object" || s.type === "array" || s.type === "integer" ? "an " : "a "}${s.type}`), errs;
   if (s.enum && !s.enum.includes(v)) errs.push(`${path}: ${JSON.stringify(v)} is not one of ${s.enum.map((e) => JSON.stringify(e)).join(", ")}`);
@@ -361,7 +381,23 @@ const spaceUnit = toPx(atRest?.tokens["size-space"]);
 const SPACE = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 8].map((m) => m * spaceUnit);
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 // STYLES.md, Contrast: 4.5:1 for text; 3:1 for icons, and for a line, a mark as series marks are.
-const MINIMUM = { text: 4.5, icon: 3, line: 3 };
+const MINIMUM = { text: 4.5, slot: 4.5, icon: 3, line: 3 };
+
+// A relation joins two parts, or a part and the whole (`self`) or what opened it (`opener`); returns-focus-to has a
+// place to send focus, so it never points at `self`, and a part does not label or describe itself.
+function relationProblems(relations, parts) {
+  const out = [];
+  const end = (x) => x === "self" || x === "opener" || parts[x];
+  for (const [i, r] of (relations ?? []).entries()) {
+    const n = `relation ${i + 1} (${r.from} ${r.verb} ${r.to})`;
+    if (!end(r.from)) out.push(`${n}: "${r.from}" is not a part`);
+    if (!end(r.to)) out.push(`${n}: "${r.to}" is not a part`);
+    if (r.from === "opener") out.push(`${n}: starts from the opener, which lies outside it`);
+    if (r.verb === "returns-focus-to" && r.to === "self") out.push(`${n}: returns focus to itself`);
+    if (["labels", "describes"].includes(r.verb) && (r.from === r.to || r.from === "self")) out.push(`${n}: names itself`);
+  }
+  return out;
+}
 
 // First every file is read and checked against the schema, so a part can name another component.
 const loaded = [];
@@ -417,6 +453,9 @@ for (const { name, where, c } of loaded) {
         else if (!ax.values[value]) problem(`part ${p.part} chooses ${axis} ${value}, which ${p.component} does not have`);
       }
     } else if (p.component || p.picks) problem(`part ${p.part} names a component, but is a ${p.type}`);
+    if (p.type === "slot" && !p.accepts) problem(`slot ${p.part} does not say what it accepts`);
+    if (p.type !== "slot" && (p.accepts || p.max !== undefined)) problem(`part ${p.part} says what it accepts, but only a slot does`);
+    for (const n of p.accepts?.components ?? []) if (!componentFiles.includes(`${n}.json`)) problem(`slot ${p.part} accepts "${n}", which is not a component`);
     if (p.repeat && inputs[p.repeat]?.type !== "list") problem(`part ${p.part} repeats per "${p.repeat}", which is not a list input`);
     for (const m of (p.content ?? "").matchAll(/\{([a-z][a-z0-9-]*)\}/g)) if (!inputs[m[1]]) problem(`part ${p.part} shows {${m[1]}}, which is not an input`);
     if (p.type === "component" && byName.get(p.component)) held[p.part] = byName.get(p.component);
@@ -424,6 +463,7 @@ for (const { name, where, c } of loaded) {
   }
   const roots = c.anatomy.filter((p) => !p.in);
   if (roots.length !== 1) problem(`${roots.length} parts have no "in"; exactly one, the root, has none`);
+  for (const e of relationProblems(c.relations, parts)) problem(e);
   const roles = [c.semantics, ...c.axes.flatMap((ax) => Object.values(ax.values).map((v) => v.semantics ?? {}))].flatMap((sem) => Object.values(sem).map((u) => u.role));
   if (c["name-from"] === undefined) {
     if (roles.some((r) => r !== "none")) problem("has no name-from, but a role that needs a name");
@@ -494,7 +534,10 @@ for (const { name, where, c } of loaded) {
     for (const [axis, v] of Object.entries(ex.picks ?? {})) if (!c.axes.find((x) => x.axis === axis)?.values[v]) problem(`example "${ex.example}" chooses ${axis} ${v}, which does not exist`);
     for (const k of Object.keys(ex.inputs ?? {})) if (!inputs[k]) problem(`example "${ex.example}" gives ${k}, which is not an input`);
     for (const p of ex.show ?? []) if (!parts[p]?.optional) problem(`example "${ex.example}" shows ${p}, which is not an optional part`);
-    for (const p of Object.keys(ex.text ?? {})) if (!["text", "component"].includes(parts[p]?.type)) problem(`example "${ex.example}" gives words to ${p}, which is neither a text part nor a held component`);
+    for (const p of Object.keys(ex.text ?? {})) {
+      if (!["text", "slot", "component"].includes(parts[p]?.type)) problem(`example "${ex.example}" gives words to ${p}, which is neither a text part, a slot nor a held component`);
+      else if (parts[p].type === "slot" && !parts[p].accepts?.text) problem(`example "${ex.example}" gives words to slot ${p}, which does not accept text`);
+    }
     if (ex.state && !stateNames.includes(ex.state)) problem(`example "${ex.example}" is in ${ex.state}, which is not a state`);
   }
 
@@ -526,6 +569,7 @@ for (const { name, where, c } of loaded) {
       for (const side of ["inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]) if (style[side]?.along && inputs[style[side].along]?.type !== "number") problem(`${label}, ${part}: ${side} follows ${style[side].along}, which is not a number input`);
       if (style.picks && held[part]) for (const [axis, v] of Object.entries(style.picks)) if (!held[part].axes.find((x) => x.axis === axis)?.values[v]) problem(`${label}, ${part} chooses ${axis} ${v}, which ${parts[part].component} does not have`);
       if (style.show && held[part]) for (const x of style.show) if (!held[part].anatomy.find((p) => p.part === x)?.optional) problem(`${label}, ${part} shows ${x}, which is not an optional part of ${parts[part].component}`);
+      if (style.weight === 500 && style.font !== undefined && style.font !== "{font-brand}") problem(`${label}, ${part}: weight 500 belongs to the wordmark's face, {font-brand}`);
     }
   }
   // A page layer is the root; an anchored part lies against the part before it, so there must be one.
@@ -657,7 +701,7 @@ for (const { name, where, c } of loaded) {
   const pairs = [];
   for (const cell of cells) {
     if (cell.state && c.states.find((s) => s.state === cell.state).contrast === "exempt") continue;
-    for (const p of c.anatomy.filter((x) => ["text", "icon", "line"].includes(x.type))) {
+    for (const p of c.anatomy.filter((x) => ["text", "slot", "icon", "line"].includes(x.type))) {
       if (cell.parts[p.part].visible === false) continue;
       const { base, layers, on } = under(cell, p.part);
       const bg = over(base, layers);
@@ -760,7 +804,7 @@ else for (const m of spec.slice(components).matchAll(/\((?:mono, )?(?:12|13|14|1
 section("palettes");
 if (existsSync(join(root, "palettes.json"))) {
   try {
-    const palettesSchema = JSON.parse(read("palettes.schema.json"));
+    const palettesSchema = JSON.parse(read("schemas/palettes.schema.json"));
     const config = JSON.parse(read("palettes.json"));
     const shape = validate(palettesSchema, config, "palettes.json", [], false, palettesSchema);
     for (const e of shape) fail(e);
@@ -788,7 +832,7 @@ if (existsSync(join(root, "palettes.json"))) {
 section("rules");
 let rules = [];
 try {
-  const rulesSchema = JSON.parse(read("rules.schema.json"));
+  const rulesSchema = JSON.parse(read("schemas/rules.schema.json"));
   const data = JSON.parse(read("rules.json"));
   const shape = validate(rulesSchema, data, "rules.json", [], false, rulesSchema);
   for (const e of shape) fail(e);
@@ -823,6 +867,186 @@ for (const m of spec.matchAll(/\b(SHOULD|MAY)\b/g)) {
   if (!covered) fail(`STYLES.md:${spec.slice(0, m.index).split("\n").length} says ${m[1]}, and no ${m[1]} rule in rules.json quotes it`);
 }
 current.ok = rules.length;
+
+/* ---------------------------------------------------------------- composition */
+// Patterns in patterns/ and interfaces in examples/, against their schemas; and every slot, region and placed item
+// across components, patterns and interfaces: what a slot accepts exists, and what is placed in one is accepted there.
+section("composition");
+const patternDir = join(root, "patterns");
+const patternFiles = existsSync(patternDir) ? readdirSync(patternDir).filter((f) => f.endsWith(".json")).sort() : [];
+const patternSchema = schemas["patterns.schema.json"];
+if (patternFiles.length && !patternSchema) fail("schemas/patterns.schema.json is missing");
+const patterns = new Map();
+for (const name of patternFiles) {
+  const where = `patterns/${name}`;
+  let p;
+  try {
+    p = JSON.parse(read(where));
+  } catch (e) {
+    fail(`${where}: not valid JSON (${e.message})`);
+    continue;
+  }
+  if (!patternSchema) continue;
+  const shape = validate(patternSchema, p, where, [], true, patternSchema);
+  if (shape.length) {
+    for (const e of shape) fail(e);
+    continue;
+  }
+  if (p.name !== name.replace(/\.json$/, "")) fail(`${where}: its name is "${p.name}", its file ${name}`);
+  patterns.set(p.name, { where, p });
+}
+const partsOf = (anatomy) => Object.fromEntries((anatomy ?? []).map((x) => [x.part, x]));
+// What a slot, region or behavior accepts names only components and patterns that exist.
+const acceptsProblems = (accepts, label) => [
+  ...(accepts?.components ?? []).filter((n) => !byName.has(n)).map((n) => `${label} accepts "${n}", which is not a component`),
+  ...(accepts?.patterns ?? []).filter((n) => !patterns.has(n)).map((n) => `${label} accepts the pattern "${n}", which does not exist`),
+];
+for (const { where, c } of loaded) for (const x of c.anatomy.filter((x) => x.type === "slot")) for (const e of acceptsProblems({ patterns: x.accepts.patterns }, `slot ${x.part}`)) fail(`${where}: ${e}`);
+
+// One item placed in a slot or region. `complete` asks every slot that is not optional to be filled, as an interface must.
+function placedProblems(item, accepts, path, complete) {
+  const out = [];
+  if (typeof item === "string") {
+    if (accepts && !accepts.text) out.push(`${path}: plain text, which this slot does not accept`);
+    return out;
+  }
+  const kind = item.component !== undefined ? "component" : "pattern";
+  const name = item[kind];
+  if (accepts && !(accepts[`${kind}s`] ?? []).includes(name)) {
+    out.push(`${path}: the ${kind} ${name}, which this slot does not accept (it accepts ${[...(accepts.components ?? []), ...(accepts.patterns ?? []).map((n) => `pattern ${n}`), ...(accepts.text ? ["text"] : [])].join(", ")})`);
+  }
+  const def = kind === "component" ? byName.get(name) : patterns.get(name)?.p;
+  if (!def) return out.push(`${path}: ${name} is not a ${kind}`), out;
+  const parts = partsOf(def.anatomy);
+  if (kind === "component") {
+    for (const [axis, v] of Object.entries(item.picks ?? {})) if (!def.axes.find((x) => x.axis === axis)?.values[v]) out.push(`${path}: chooses ${axis} ${v}, which ${name} does not have`);
+    if (item.state && !def.states.some((s) => s.state === item.state)) out.push(`${path}: is in ${item.state}, which ${name} does not have`);
+    for (const k of Object.keys(item.inputs ?? {})) if (!def.inputs?.[k]) out.push(`${path}: gives ${k}, which is not an input of ${name}`);
+    for (const k of Object.keys(item.text ?? {})) if (!["text", "component"].includes(parts[k]?.type) && !(parts[k]?.type === "slot" && parts[k].accepts.text)) out.push(`${path}: gives words to ${k}, which ${name} has no text part for`);
+  }
+  for (const x of item.show ?? []) if (!parts[x]?.optional) out.push(`${path}: shows ${x}, which is not an optional part of ${name}`);
+  for (const [slot, items] of Object.entries(item.fill ?? {})) {
+    const s = parts[slot];
+    if (s?.type !== "slot") {
+      out.push(`${path}: fills ${slot}, which is not a slot of ${name}`);
+      continue;
+    }
+    if (s.optional && !(item.show ?? []).includes(slot) && kind === "component") out.push(`${path}: fills ${slot}, an optional slot it does not show`);
+    if (s.max !== undefined && items.length > s.max) out.push(`${path}: puts ${items.length} items in ${slot}, which holds at most ${s.max}`);
+    items.forEach((x, i) => out.push(...placedProblems(x, s.accepts, `${path} > ${slot}[${i}]`, complete)));
+  }
+  if (complete) for (const s of Object.values(parts)) if (s.type === "slot" && !s.optional && !(item.fill?.[s.part]?.length || (kind === "component" && item.text?.[s.part]))) out.push(`${path}: leaves ${s.part} of ${name} empty`);
+  return out;
+}
+for (const { where, c } of loaded) for (const ex of c.examples ?? []) for (const [slot, items] of Object.entries(ex.fill ?? {})) {
+  const s = c.anatomy.find((x) => x.part === slot);
+  if (s?.type !== "slot") fail(`${where}: example "${ex.example}" fills ${slot}, which is not a slot`);
+  else items.forEach((x, i) => placedProblems(x, s.accepts, `${where}: example "${ex.example}" > ${slot}[${i}]`, false).forEach(fail));
+}
+
+// A pattern's own looks lay out its parts on the surfaces; every other color comes from the components it holds.
+const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
+const PATTERN_INKS = new Set(["current", "{color-text}", "{color-text-muted}", "{color-success}", "{color-warning}", "{color-danger}", "{color-border}", "{color-border-strong}"]);
+for (const { where, p } of patterns.values()) {
+  const problem = (m) => fail(`${where}: ${m}`);
+  const parts = {};
+  for (const x of p.anatomy ?? []) {
+    if (parts[x.part]) problem(`two parts are named ${x.part}`);
+    if (x.in && parts[x.in]?.type !== "box") problem(`part ${x.part} is in "${x.in}", which is not an earlier box part`);
+    if (x.type === "component") {
+      const other = byName.get(x.component);
+      if (!other) problem(`part ${x.part} holds "${x.component}", which is not a component`);
+      else for (const [axis, v] of Object.entries(x.picks ?? {})) if (!other.axes.find((a) => a.axis === axis)?.values[v]) problem(`part ${x.part} chooses ${axis} ${v}, which ${x.component} does not have`);
+    }
+    if (x.type === "slot" && !x.accepts) problem(`slot ${x.part} does not say what it accepts`);
+    if (x.type === "slot") for (const e of acceptsProblems(x.accepts, `slot ${x.part}`)) problem(e);
+    parts[x.part] = x;
+  }
+  if (p.anatomy?.length && p.anatomy.filter((x) => !x.in).length !== 1) problem(`${p.anatomy.filter((x) => !x.in).length} parts have no "in"; exactly one, the root, has none`);
+  if (p.kind !== "behavior" && !p.anatomy?.length) problem(`a ${p.kind} has parts`);
+  if (p.kind === "frame" && !Object.values(parts).some((x) => x.type === "slot")) problem("a frame has at least one slot for what it holds");
+  for (const e of acceptsProblems(p["applies-to"], "it")) problem(e.replace("it accepts", "it applies to"));
+  const stateNames = (p.states ?? []).map((s) => s.state);
+  if (new Set(stateNames).size !== stateNames.length) problem("two states share a name");
+  const looks = [["base", p.base], ...(p.conditions ?? []).map((x) => [`condition ${x.condition}`, x.look]), ...(p.states ?? []).map((s) => [`state ${s.state}`, s.look])];
+  for (const [label, look] of looks) for (const [name, style] of Object.entries(look ?? {})) {
+    const x = parts[name];
+    if (!x) {
+      problem(`${label} styles "${name}", which is not a part`);
+      continue;
+    }
+    for (const e of validate({ $ref: `components.schema.json#/$defs/${x.type}Style` }, style, `${label}, ${name}`)) problem(e);
+    for (const prop of SPACE_PROPS) if (typeof style[prop] === "number" && !SPACE.includes(style[prop])) problem(`${label}, ${name}: ${prop} ${style[prop]} is not on the space scale (${SPACE.join(", ")})`);
+    for (const prop of ["fill"]) if (style[prop] !== undefined && !PATTERN_FILLS.has(style[prop])) problem(`${label}, ${name}: fill ${JSON.stringify(style[prop])} is not a surface; a pattern lays out on surfaces and leaves other colors to its components`);
+    for (const prop of ["foreground", "color", "border-color", "border-block-start-color", "border-block-end-color"]) if (style[prop] !== undefined && style[prop] !== "transparent" && !PATTERN_INKS.has(style[prop])) problem(`${label}, ${name}: ${prop} ${JSON.stringify(style[prop])} is not a text, status or border color`);
+    const said = String(style.content ?? "").match(/^message:(.+)$/)?.[1];
+    if (said && !(p.messages ?? {})[said]) problem(`${label}, ${name} says message ${said}, which messages does not hold`);
+    const held = x.type === "component" ? byName.get(x.component) : null;
+    if (held) {
+      for (const [axis, v] of Object.entries(style.picks ?? {})) if (!held.axes.find((a) => a.axis === axis)?.values[v]) problem(`${label}, ${name} chooses ${axis} ${v}, which ${x.component} does not have`);
+      for (const o of style.show ?? []) if (!held.anatomy.find((a) => a.part === o)?.optional) problem(`${label}, ${name} shows ${o}, which is not an optional part of ${x.component}`);
+      if (style.state && !held.states.some((s) => s.state === style.state)) problem(`${label}, ${name} is in ${style.state}, which ${x.component} does not have`);
+    }
+  }
+  for (const s of p.states ?? []) {
+    for (const o of s.show ?? []) if (!parts[o]?.optional) problem(`state ${s.state} shows ${o}, which is not an optional part`);
+    (s.uses ?? []).forEach((u, i) => placedProblems(u, null, `state ${s.state} uses[${i}]`, false).forEach(problem));
+  }
+  for (const e of relationProblems(p.relations, parts)) problem(e);
+  for (const id of p.rules) if (!ruleIds.has(id)) problem(`applies the rule ${id}, which rules.json does not hold`);
+  for (const ex of p.examples ?? []) {
+    if (ex.state && !stateNames.includes(ex.state)) problem(`example "${ex.example}" is in ${ex.state}, which is not a state`);
+    placedProblems({ pattern: p.name, show: ex.show, fill: ex.fill }, null, `example "${ex.example}"`, false).forEach(problem);
+  }
+}
+// A pattern may place another, never itself, however far down.
+const patternHolds = (p) => [...(p.anatomy ?? []).filter((x) => x.type === "slot").flatMap((x) => x.accepts.patterns ?? [])];
+for (const { where, p } of patterns.values()) {
+  const seen = [];
+  const walk = (n) => {
+    if (seen.includes(n)) return n === p.name;
+    seen.push(n);
+    return patternHolds(patterns.get(n)?.p ?? {}).some(walk);
+  };
+  if (patternHolds(p).some(walk)) fail(`${where}: can hold itself through its slots`);
+}
+
+// Interfaces: one screen each, written against this version, every node placed where it is accepted.
+const exampleDir = join(root, "examples");
+const interfaceFiles = existsSync(exampleDir) ? readdirSync(exampleDir).filter((f) => f.endsWith(".interface.json")).sort() : [];
+const interfaceSchema = schemas["interface.schema.json"];
+const interfacesOut = [];
+for (const name of interfaceFiles) {
+  const where = `examples/${name}`;
+  let x;
+  try {
+    x = JSON.parse(read(where));
+  } catch (e) {
+    fail(`${where}: not valid JSON (${e.message})`);
+    continue;
+  }
+  if (!interfaceSchema) {
+    fail("schemas/interface.schema.json is missing");
+    break;
+  }
+  const shape = validate(interfaceSchema, x, where, [], false, interfaceSchema);
+  if (shape.length) {
+    for (const e of shape) fail(e);
+    continue;
+  }
+  if (x.name !== name.replace(/\.interface\.json$/, "")) fail(`${where}: its name is "${x.name}", its file ${name}`);
+  if (x.system !== basename(root)) fail(`${where}: is written for ${x.system}, not ${basename(root)}`);
+  if (x.version !== readFileSync(join(root, "VERSION"), "utf8").trim()) fail(`${where}: is written against ${x.version}; check it against the current version and update it`);
+  for (const [k, v] of Object.entries(x.context ?? {})) {
+    const m = resolver.modifiers?.[k];
+    if (!m) fail(`${where}: context ${k} is not a modifier of the resolver`);
+    else if (!(v in (m.contexts ?? {}))) fail(`${where}: context ${k} has no value ${v}`);
+  }
+  if (!(x.root.pattern && patterns.get(x.root.pattern)?.p.kind === "frame")) warn(`${where}: its root is not a frame pattern`);
+  placedProblems(x.root, null, `${where}: root`, true).forEach(fail);
+  interfacesOut.push({ file: where, data: x });
+}
+current.ok = patterns.size + interfaceFiles.length;
 
 /* ---------------------------------------------------------------- version */
 section("version");
@@ -876,6 +1100,8 @@ if (asJson) {
     combinations: Object.values(resolved).map((r) => ({ combo: r.combo, tokens: tokensOut(r) })),
     contrast,
     components: componentsOut,
+    patterns: [...patterns.values()].map(({ where, p }) => ({ file: where, data: p })),
+    interfaces: interfacesOut,
     rules,
     checks: CHECKS,
     results,

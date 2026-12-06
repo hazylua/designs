@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "stat",
   "description": "One figure in a bordered tile: a label, the value, an optional mono unit, an optional Delta, and optional content below. Empty, it keeps its place and says None.",
   "semantics": { "display": { "role": "group" } },

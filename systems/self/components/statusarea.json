@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "statusarea",
   "description": "A small notice board with its own address, usually empty, holding at most one message. A later message erases an earlier one: no queue, no history, no timer.",
   "semantics": {
@@ -289,6 +289,20 @@
     }
   ],
   "states": [],
+  "relations": [
+    {
+      "from": "close",
+      "verb": "closes",
+      "to": "message",
+      "on": "press"
+    },
+    {
+      "from": "message",
+      "verb": "returns-focus-to",
+      "to": "area",
+      "on": "close"
+    }
+  ],
   "examples": [
     {
       "example": "Empty"

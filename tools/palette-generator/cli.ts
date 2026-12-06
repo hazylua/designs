@@ -4,7 +4,7 @@
 //   node cli.ts --examples      rewrites examples/<name>.json from examples/<name>.config.json
 //   node cli.ts --tokens <dir>  writes the colors of the design system in <dir> (systems/self) from its palettes.json
 //                               into its tokens.json and tokens/light.json and tokens/dark.json, and the shape
-//                               palettes.json must have into its palettes.schema.json
+//                               palettes.json must have into its schemas/palettes.schema.json
 // Exit status: 0 when every error-level check passes, 1 when one fails, 2 when the config can't be used.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -66,7 +66,7 @@ if (args[0] === "--examples") {
     process.exit(2);
   }
   for (const key of ["base", "light", "dark"] as const) writeFileSync(paths[key], `${JSON.stringify(files.value[key], null, 2)}\n`);
-  writeFileSync(join(dir, "palettes.schema.json"), `${JSON.stringify(systemPaletteSchema(), null, 2)}\n`);
+  writeFileSync(join(dir, "schemas", "palettes.schema.json"), `${JSON.stringify(systemPaletteSchema(), null, 2)}\n`);
   const { error, warning } = result.validation.counts;
   console.log(`wrote ${Object.values(paths).join(", ")}: ${error} errors, ${warning} warnings`);
   process.exit(result.validation.passed ? 0 : 1);

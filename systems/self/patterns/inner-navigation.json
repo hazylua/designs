@@ -1,0 +1,137 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "inner-navigation",
+  "description": "A detail layer over the content, with the main view still live beneath it: it wipes in from the inline-start edge and reverses to leave.",
+  "kind": "composition",
+  "anatomy": [
+    {
+      "part": "area",
+      "type": "box",
+      "description": "The region the layer covers."
+    },
+    {
+      "part": "main",
+      "type": "slot",
+      "in": "area",
+      "accepts": {
+        "components": [
+          "table",
+          "panel",
+          "conversation"
+        ],
+        "patterns": [
+          "verdict-table"
+        ]
+      },
+      "description": "The main view, still live."
+    },
+    {
+      "part": "detail",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "The detail layer, exactly the region's size."
+    },
+    {
+      "part": "content",
+      "type": "slot",
+      "in": "detail",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "panel"
+        ]
+      },
+      "description": "What the detail shows."
+    }
+  ],
+  "base": {
+    "area": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "main": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "detail": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "{color-bg}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 0,
+      "inset-inline-end": 0,
+      "scroll": "block"
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "states": [
+    {
+      "state": "closed",
+      "description": "Only the main view."
+    },
+    {
+      "state": "open",
+      "description": "The detail covers the main view, entering within 200ms.",
+      "show": [
+        "detail"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "detail",
+      "verb": "closes",
+      "to": "detail",
+      "on": "escape"
+    },
+    {
+      "from": "detail",
+      "verb": "closes",
+      "to": "detail",
+      "on": "back"
+    },
+    {
+      "from": "detail",
+      "verb": "returns-focus-to",
+      "to": "opener",
+      "on": "close"
+    }
+  ],
+  "rules": [
+    "nothing-shifts",
+    "everyone-reaches-everything"
+  ]
+}

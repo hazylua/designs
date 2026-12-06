@@ -6,6 +6,9 @@ Desktop.ini
 .vscode/
 *.swp
 
+# Dependencies and their caches (vitest writes one beside node_modules)
+node_modules/
+
 # Built by tools/preview.mjs
 preview/
 

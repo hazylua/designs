@@ -8,7 +8,7 @@
       "note": "Same palette, one step further from the ground in each mode.",
       "files": {
         "palettes.json": {
-          "$schema": "palettes.schema.json",
+          "$schema": "schemas/palettes.schema.json",
           "$description": "Where Self's colors come from: the palette generator's config (tools/palette-generator). Each palette is made from a source color or derived from another; each role is a palette and a tone per mode, and names the color token it fills. tokens.json holds the generated tones as color-palette-<palette>-<tone>, and the mode files point each role at one. Nothing here depends on the generator's defaults: every palette, role and setting is stated.",
           "palettes": {
             "primary": {
@@ -361,7 +361,7 @@
       "note": "Same tones, from a brighter red source.",
       "files": {
         "palettes.json": {
-          "$schema": "palettes.schema.json",
+          "$schema": "schemas/palettes.schema.json",
           "$description": "Where Self's colors come from: the palette generator's config (tools/palette-generator). Each palette is made from a source color or derived from another; each role is a palette and a tone per mode, and names the color token it fills. tokens.json holds the generated tones as color-palette-<palette>-<tone>, and the mode files point each role at one. Nothing here depends on the generator's defaults: every palette, role and setting is stated.",
           "palettes": {
             "primary": {
