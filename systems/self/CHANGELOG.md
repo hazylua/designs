@@ -10,6 +10,27 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [19.0.0] - 2026-12-06
+
+Self can describe whole interfaces, not only style their parts. A component's open parts become slots that say what they accept, its parts declare how they act on each other, the patterns become data, and an interface is a tree of patterns and components the check validates.
+
+### Breaking
+
+- **The schemas move to `schemas/`.** `components.schema.json`, `rules.schema.json` and `palettes.schema.json` are now `schemas/components.schema.json`, `schemas/rules.schema.json` and `schemas/palettes.schema.json`. Do: update any path an app or tool reads them from, and a component file's `$schema` to `../schemas/components.schema.json`.
+- **Panel, Dialog and Veil hold a slot named `content`, and Work area one named `result`, in place of a text part.** Each lists what it accepts: Panel takes data, controls, a work area, the composition patterns and paragraphs; Dialog takes fields, notices, ledgers, output, the Form pattern and paragraphs; Veil one region's content; Work area the result of its function. Their look is unchanged. Do: where an app read these parts as text, read them as a slot (`"type": "slot"`), and place in them only what `accepts` lists.
+- **A part may be of type `slot`,** and a text look may have weight 500 with `{font-brand}`. Do: a tool that switches on a part's type handles `slot` as it handles `text` for the words an example gives it.
+- **STYLES.md §7 states no values.** The measurements of the frames (the header's padding and height, the sidebar's and aside's widths, the frame's maximum width, the content's padding) are in `patterns/`. Do: read them from the pattern files.
+
+### Added
+
+- **The composition model,** `STYLES.md` §5: an interface is a tree of components and patterns, a component's caller fills only its slots, a pattern's regions are slots in a layout, relations are declared, and adaptation is by condition.
+- **Slots** (`"type": "slot"` with `accepts` and `max`) and **relations** (`relations`, with the verbs `opens`, `closes`, `controls`, `labels`, `describes`, `updates` and `returns-focus-to`) in `schemas/components.schema.json`. Dialog, Drawer, Popover, Panel, Field, Fieldset, Notice and StatusArea state theirs.
+- **Wordmark,** a component: `hazy`, `lua`, `://` and the tool's name as four runs, at the title or the meta size.
+- **Table's `marks` cell,** optional, at the end of a row: a slot for a Dot, Chip, Delta, Meter, Spark, Switch or row action.
+- **`patterns/`,** 16 patterns in the shape `schemas/patterns.schema.json` gives: the frames Workbench and Reading; the compositions Form, Confirmation, Preferences, Inner navigation, Verdict table, Threshold, Ranges and filters, What-if and Release notes; the behaviors Request states, Live data, Polled data, Narrow screens and Trust figures. Form and Confirmation are new; the rest were prose in §7.
+- **Interfaces:** `schemas/interface.schema.json` and two examples in `examples/`, a workbench tool reviewing latency and a conversation in a reading frame.
+- **The check's `composition` section** (`composition.slots`, `composition.relations`, `patterns.schema`, `interfaces.structure`): every pattern and interface against its schema, a pattern's looks limited to surfaces and the space scale, every slot's `accepts` naming what exists, and everything placed in a slot accepted there, with an interface's required slots filled.
+
 ## [18.0.0] - 2026-12-05
 
 Every color comes from the palette generator. `palettes.json` states Self's palettes and gives each color token a palette and a tone per mode; the tones become tokens of their own, and every color role is an alias to one. Self takes the generator's defaults: the primary is the brand haze, the neutrals carry a trace of it, and the status colors are harmonized toward it within their hue bands.

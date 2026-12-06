@@ -1,0 +1,21 @@
+{
+  "$schema": "../schemas/interface.schema.json",
+  "name": "conversation",
+  "description": "A reading-frame tool for a conversation with a model: the conversation and its composer, and on a large screen the session's cost beside it.",
+  "system": "self",
+  "version": "19.0.0",
+  "context": { "mode": "dark", "density": "roomy" },
+  "root": {
+    "pattern": "reading-frame",
+    "show": ["context", "aside"],
+    "fill": {
+      "stream": [
+        { "component": "conversation" },
+        { "component": "composer", "picks": { "content": "empty" } }
+      ],
+      "aside": [
+        { "component": "ledger-card", "picks": { "tone": "accent" }, "text": { "heading": "This session" } }
+      ]
+    }
+  }
+}
