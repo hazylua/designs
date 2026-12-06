@@ -1,0 +1,37 @@
+# Checks the design-review app on every pull request and push that touches it or a system it works with: types,
+# lint, bucket boundaries, formatting and unit tests (pnpm verify), then the screen in a browser against the
+# production build. The app is local only; nothing here deploys it.
+name: Design review
+
+on:
+  pull_request:
+    paths: ["tools/design-review/**", "tools/preview.mjs", "tools/adapters/**", "systems/**", ".github/workflows/design-review.yml"]
+  push:
+    branches: [master]
+    paths: ["tools/design-review/**", "tools/preview.mjs", "tools/adapters/**", "systems/**", ".github/workflows/design-review.yml"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/design-review
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: tools/design-review/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            tools/design-review/pnpm-lock.yaml
+            tools/palette-generator/pnpm-lock.yaml
+      # The palette pair writes token files again through the palette generator.
+      - run: pnpm install --frozen-lockfile
+        working-directory: tools/palette-generator
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

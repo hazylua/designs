@@ -1,16 +1,34 @@
 # Design review
 
-A local screen for judging design candidates two at a time. A pair of candidates for one prompt is drawn side by side, each with a panel of the values it sets; you pick one, reject both with a reason, scrap the round or ask for another pair. Every round is written to a history file. When a session ends you keep what you picked, which writes it into the system's files for a normal release, or drop it.
+A local app for judging design candidates two at a time. A pair of candidates for one prompt is drawn side by side, each with a panel of the values it sets; you pick one, reject both with a reason, scrap the round or ask for another pair. Every round is written to a history file. When a session ends you keep what you picked, which writes it into the system's files for a normal release, or drop it.
 
 Pairs come from files written by hand, or from an agent through the tool's MCP server. A candidate can be a whole screen: an interface file, drawn from its resolved specification.
 
+It runs only on your machine and is never published: it reads and writes this repository's systems and commits to it. It listens on `127.0.0.1:5311` and refuses a request that names another host or changes something from a page served elsewhere.
+
 ```bash
-node tools/design-review/review.mjs                      # the screen at http://127.0.0.1:5311/ and MCP at /mcp (--port to change)
-node tools/design-review/review.mjs --check <pair.json>  # a pair file's shape, and each candidate against the check
-node --test tools/design-review/test/*.test.mjs          # the tests
+cd tools/design-review
+pnpm install
+pnpm build && pnpm start          # the screen at http://127.0.0.1:5311/ and MCP at /mcp (PORT=<n> to change)
+pnpm dev                          # the same, with reloading, while working on the tool
+pnpm check-pair <name>.json       # a pair file's shape, and each candidate against the check
+pnpm verify                       # types, lint, bucket boundaries, formatting and unit tests
+pnpm test:e2e                     # the screen in a browser, against the production build
 ```
 
-Plain Node 22.18 or later, no dependencies of its own. A candidate that changes `palettes.json` also needs the palette generator's dependencies (`pnpm install` in `tools/palette-generator`), because the token files are written again from it.
+Node 22.18 or later and pnpm. A candidate that changes `palettes.json` also needs the palette generator's dependencies (`pnpm install` in `tools/palette-generator`), because the token files are written again from it. `pnpm test:e2e` uses Playwright's Chromium (`pnpm exec playwright install chromium`), or the one `CHROMIUM_PATH` names.
+
+## How it is built
+
+The web stack the repository's other app, the palette generator, uses: Astro with the Node adapter, React for the screen, TanStack Query for its server data, i18next for its text, Zod at every input, Vitest beside the code and Playwright in `e2e/`. The code is in domain folders under `src/`:
+
+- `candidates/`: what a candidate and a pair are (Zod schemas that follow [pair.schema.json](pair.schema.json)), merging changes, the values a panel shows, and the pair files.
+- `sessions/`: rounds, tweaks, verdicts and what a session keeps (pure rules), the history files, the flows the screen and agents run, and the screen itself as React components with its text in `messages/en.json`.
+- `systems/`: the design systems' own tools, run from here: each system's check, resolver, manifest and query module, `tools/preview.mjs` and `tools/adapters/html.mjs`. They stay plain Node modules in the repository and are loaded from their files when the app starts, not bundled into it.
+- `mcp/`: the MCP server.
+- `app/`, `pages/`, `actions/`, `middleware.ts`: the wiring, the routes, the screen's actions and the local-only guard.
+
+The screen has no look of its own: its components carry class names and data attributes, and `src/app/self.css` with Self's tokens is the styling adapter. A browser test checks that, without it, the page falls back to the browser's defaults.
 
 ## Rules it follows
 
@@ -51,7 +69,7 @@ What a session keeps is every picked candidate with its tweaks, in round order; 
 
 ## MCP
 
-`review.mjs` also serves an MCP server at `http://127.0.0.1:5311/mcp` ([mcp.mjs](mcp.mjs)): Streamable HTTP, stateless, one JSON answer per request, for local clients only (a request naming another host or coming from another origin is refused). In Claude Code: `claude mcp add --transport http design-review http://127.0.0.1:5311/mcp`.
+The app also serves an MCP server at `http://127.0.0.1:5311/mcp` ([src/mcp/server.ts](src/mcp/server.ts), on the MCP SDK): Streamable HTTP, stateless, one JSON answer per request, for local clients only. In Claude Code: `claude mcp add --transport http design-review http://127.0.0.1:5311/mcp`.
 
 - **The system's questions:** every operation of the system's `tools/query.mjs` (`get_manifest`, `get_component`, `get_pattern`, `find_patterns`, `list_tokens`, `get_rules`, `validate_interface`, `resolve_interface`, `read_file`), each run in a fresh process so it answers from the files as they are. Each takes an optional `system`.
 - **`propose_pair`:** a prompt and two candidates in the shape of a pair file, `by` naming the model. Both are tried on top of what the session keeps; when either fails the check, nothing is shown and the problems come back to the agent. Otherwise the pair becomes the session's next round (a new session without `session`), and the answer gives the screen's address for it. The screen shows a waiting session's new round within two seconds.

@@ -1,0 +1,27 @@
+---
+// Every page: the Self design system as the screen's styling adapter (its tokens as custom properties, and self.css),
+// a band with the tool's name, and the page's content.
+import { resolveSystem, systemDir, systemNames, themeCss, tokenCss } from "../systems/index.ts";
+import { createI18n, DEFAULT_LOCALE } from "./i18n.ts";
+import "./self.css";
+
+const locale = DEFAULT_LOCALE;
+const { t, dir } = createI18n(locale);
+// The screen wears the first system's colors; candidates are drawn in their own system's.
+const first = systemNames()[0];
+const theme = first ? themeCss(resolveSystem(systemDir(first)), tokenCss) : "";
+---
+
+<!doctype html>
+<html lang={locale} dir={dir(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t("app.title")}</title>
+    <style is:inline data-adapter set:html={theme} />
+  </head>
+  <body>
+    <header class="band"><h1>{t("app.title")}</h1></header>
+    <main><slot /></main>
+  </body>
+</html>

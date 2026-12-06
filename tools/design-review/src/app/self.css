@@ -1,0 +1,237 @@
+/* The Self design system as this screen's styling adapter: the components carry class names and data attributes
+   (data-tone, data-primary, data-check, data-tweaked), and only this file gives them a look, from Self's tokens. */
+:root {
+  color-scheme: light dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--color-bg, Canvas);
+  color: var(--color-text, CanvasText);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--size-type-body, 0.875rem);
+  line-height: var(--line-height-type-body, 1.45);
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+figure {
+  margin: 0;
+}
+h1 {
+  font-size: var(--size-type-body, 0.875rem);
+  font-weight: 600;
+}
+h2 {
+  font-size: var(--size-type-title, 1.125rem);
+  font-weight: 600;
+}
+h3 {
+  font-size: var(--size-type-prose, 1rem);
+  font-weight: 600;
+}
+h4 {
+  font-size: var(--size-type-body, 0.875rem);
+  font-weight: 600;
+}
+a {
+  color: var(--color-accent, LinkText);
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent, Highlight);
+  outline-offset: 2px;
+}
+.code,
+code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--size-type-small, 0.8125rem);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.note {
+  color: var(--color-text-muted, GrayText);
+}
+[data-tone="bad"] {
+  color: var(--color-danger, CanvasText);
+  font-weight: 600;
+}
+[data-tone="good"] {
+  color: var(--color-success, CanvasText);
+  font-weight: 600;
+}
+[data-tone="warn"] {
+  border-inline-start: var(--size-rail, 3px) solid var(--color-warning, CanvasText);
+  padding-inline-start: 8px;
+}
+.band {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--color-surface, Canvas);
+  border-block-end: 1px solid var(--color-border, GrayText);
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-block-size: 45px;
+}
+main {
+  max-inline-size: 1600px;
+  margin-inline: auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 16px;
+}
+.card {
+  background: var(--color-surface, Canvas);
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: var(--size-radius-card, 4px);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-inline-size: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.session-head {
+  display: grid;
+  gap: 4px;
+}
+.round {
+  display: grid;
+  gap: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 70rem) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.frame {
+  inline-size: 100%;
+  block-size: 480px;
+  max-block-size: 75vh;
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: var(--size-radius-ctl, 4px);
+  background: var(--color-bg, Canvas);
+}
+.problems {
+  font-size: var(--size-type-small, 0.8125rem);
+}
+.values {
+  display: grid;
+  gap: 8px;
+}
+.values summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.values input[type="search"] {
+  inline-size: 100%;
+  margin-block: 8px;
+}
+.scroll {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: 420px;
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: var(--size-radius-ctl, 4px);
+}
+table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-size: var(--size-type-small, 0.8125rem);
+}
+th,
+td {
+  padding: 4px 8px;
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--color-border, GrayText);
+}
+thead th {
+  font-size: var(--size-type-meta, 0.75rem);
+  color: var(--color-text-muted, GrayText);
+  background: var(--color-surface-2, ButtonFace);
+}
+th[scope="row"] {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+tr[data-tweaked] th {
+  font-weight: 600;
+}
+tr[data-tweaked] input {
+  border-color: var(--color-accent, Highlight);
+}
+.tweaks {
+  padding-inline-start: 16px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: var(--size-type-small, 0.8125rem);
+  border: 1px solid var(--color-border-strong, GrayText);
+  border-radius: var(--size-radius-ctl, 4px);
+  background: var(--color-surface, Field);
+  color: var(--color-text, FieldText);
+  min-inline-size: 0;
+}
+button,
+input:not([type="checkbox"]),
+select {
+  block-size: var(--size-control-h, 28px);
+  padding-inline: 8px;
+}
+input[type="number"] {
+  inline-size: 96px;
+}
+textarea {
+  inline-size: 100%;
+  padding: 8px;
+  resize: vertical;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button[data-primary] {
+  background: var(--color-accent, ButtonText);
+  color: var(--color-accent-contrast, ButtonFace);
+  border-color: transparent;
+}
+button[data-small] {
+  block-size: auto;
+  padding: 2px 6px;
+  font-weight: 400;
+}
+button:disabled {
+  opacity: var(--opacity-disabled, 0.55);
+  cursor: default;
+}
+.sessions {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 20px;
+}
+.sessions li {
+  display: grid;
+  gap: 2px;
+}

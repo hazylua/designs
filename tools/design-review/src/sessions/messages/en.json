@@ -1,0 +1,123 @@
+{
+  "sessions": {
+    "home": {
+      "start": "Start a session",
+      "startNote": "A session starts from a pair file in tools/design-review/pairs/. Each round shows one pair.",
+      "pair": "Pair",
+      "pairOption": "{{name}}: {{prompt}}",
+      "begin": "Start",
+      "noPairs": "No pair files in tools/design-review/pairs/.",
+      "badPair": "{{pair}} cannot be used: {{problems}}",
+      "sessions": "Sessions",
+      "noSessions": "No sessions yet.",
+      "sessionMeta_one": "{{system}} {{version}}, {{date}}, {{count}} round, {{outcome}}",
+      "sessionMeta_other": "{{system}} {{version}}, {{date}}, {{count}} rounds, {{outcome}}"
+    },
+    "outcome": {
+      "open": "open",
+      "kept": "kept",
+      "dropped": "dropped"
+    },
+    "session": {
+      "back": "All sessions",
+      "meta": "{{system}} {{version}}, started {{date}}"
+    },
+    "round": {
+      "heading": "Round {{count}}: {{prompt}}",
+      "pair": "From {{pair}}",
+      "proposed": "Proposed by an agent",
+      "lock": "Lock scrolling",
+      "lockNote": "Scrolling one candidate's drawing or values scrolls the other's to the same place."
+    },
+    "candidate": {
+      "label": "Candidate {{side}}",
+      "by": "Made by {{by}}",
+      "checking": "Checking",
+      "passed": "Passes the check",
+      "failed_one": "Not drawn: the check reports {{count}} problem",
+      "failed_other": "Not drawn: the check reports {{count}} problems",
+      "release": "To keep it, STYLES.md must change where it states these values:",
+      "nothing": "Passes the check, and changes nothing that can be drawn.",
+      "frame": "Candidate {{side}}, drawn"
+    },
+    "panel": {
+      "heading": "Values it sets",
+      "filter": "Filter values",
+      "none": "It sets no value that differs from the kept state.",
+      "was": "was {{value}}",
+      "reset": "Put back",
+      "resetLabel": "Put back {{path}}"
+    },
+    "verdict": {
+      "heading": "Verdict",
+      "reason": "Reason (required to reject both)",
+      "a": "Pick A",
+      "b": "Pick B",
+      "reject": "Reject both",
+      "scrap": "Scrap the round",
+      "retry": "Try again",
+      "retryNote": "Try again closes this round and asks for a new pair for the same prompt.",
+      "name": {
+        "a": "picked A",
+        "b": "picked B",
+        "reject": "rejected both",
+        "scrap": "scrapped",
+        "retry": "tried again"
+      }
+    },
+    "summary": {
+      "heading": "Rounds so far",
+      "none": "No round yet.",
+      "round": "Round",
+      "prompt": "Prompt",
+      "verdict": "Verdict",
+      "reason": "Reason",
+      "tweaks": "Tweaks",
+      "tweak": "{{candidate}} {{path}}: {{from}} to {{to}}"
+    },
+    "next": {
+      "heading": "Next",
+      "note": "Go again with another pair, built on what is kept so far, or end the session.",
+      "waiting": "An agent can propose the next pair; it shows here when it does.",
+      "round": "Next round",
+      "keep": "Keep",
+      "keepNote": "Keep writes every picked candidate, with its tweaks, into the system's files. A kept change is a release: then change STYLES.md where it states a value, VERSION, the version in tokens.json and CHANGELOG.md, and commit them together.",
+      "drop": "Drop the session",
+      "nothingKept": "Nothing is picked yet, so there is nothing to keep."
+    },
+    "kept": {
+      "heading": "Kept",
+      "written": "Written into the system's files. Now change STYLES.md where it states a value, VERSION, the version in tokens.json and CHANGELOG.md; then commit.",
+      "files": "Files that differ from the last commit",
+      "release": "VERSION is unchanged. A changed value is a release: change the specification, the version and the changelog, then commit them together.",
+      "blocked_one": "The check reports {{count}} problem. Fix it before committing.",
+      "blocked_other": "The check reports {{count}} problems. Fix them before committing.",
+      "refresh": "Check again",
+      "message": "Commit message",
+      "commit": "Commit",
+      "committed": "Committed {{commit}} to {{branch}}. Nothing was pushed; tag the release yourself."
+    },
+    "dropped": {
+      "heading": "Dropped",
+      "note": "Nothing was written into the system."
+    },
+    "error": {
+      "not-a-session": "{{id}} is not a session",
+      "ended": "the session has ended",
+      "undecided-round": "the last round has no verdict yet: decide it first",
+      "no-open-round": "no round is waiting for a verdict",
+      "unknown-verdict": "a verdict is one of a, b, reject, scrap or retry",
+      "reason-required": "say why both are rejected",
+      "check-failed": "candidate {{side}} does not pass the check",
+      "not-a-value": "{{path}} is not a value of candidate {{side}}",
+      "wrong-kind": "{{path}} takes a {{kind}}",
+      "nothing-picked": "nothing is picked",
+      "version-moved": "the session started from {{from}} and the system is now at {{now}}: start a new session",
+      "uncommitted": "the system has uncommitted changes ({{files}}): commit or discard them first",
+      "bad-pair": "{{problems}}",
+      "other-system": "the session is for {{system}}",
+      "nothing-to-commit": "nothing kept to commit",
+      "commit-refused": "{{reason}}"
+    }
+  }
+}
