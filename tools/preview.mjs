@@ -590,10 +590,15 @@ function resolveSystem(dir) {
   }
 }
 
-/** The page, as HTML. With `served`, it has Save and Commit actions that post to `save` and `commit` beside it. */
-async function render(dir, { served = false, site = null } = {}) {
+/**
+ * The page, as HTML. With `served`, it has Save and Commit actions that post to `save` and `commit` beside it.
+ * With `focus` ({ tokens: [names], components: [names], contrast: boolean }), it is a still drawing of only those
+ * tokens' cards, those components and, with `contrast`, the contrast pairs: no controls, navigation or script, for a
+ * tool that shows one candidate change (tools/design-review). `data` is what the check resolved, when the caller has it.
+ */
+async function render(dir, { served = false, site = null, focus = null, data: resolved = null } = {}) {
   const system = basename(dir);
-  const data = resolveSystem(dir);
+  const data = resolved ?? resolveSystem(dir);
 
   // The system's examples by name pattern, if it keeps any. The query makes a server read the file again after it changes.
   const examplesFile = join(dir, "tools", "examples.mjs");
@@ -651,7 +656,7 @@ async function render(dir, { served = false, site = null } = {}) {
   /* -------- the controls that adjust one token in one place. A token that follows another has none: adjust that one. */
   function controls(name, k, modifier, context, legend) {
     const tk = byKey[k][name];
-    if (tk.alias) return "";
+    if (tk.alias || focus) return "";
     const v = tk.value;
     const num = (part, value, { step, min, max, label, unit, visible } = {}) =>
       `<label class="num">${visible ? `<span>${visible}</span>` : ""}<input type="number" data-part="${part}" value="${value}" step="${step ?? "any"}"${min === undefined ? "" : ` min="${min}"`}${max === undefined ? "" : ` max="${max}"`} aria-label="${label}">${unit ? `<span class="unit mono">${esc(unit)}</span>` : ""}</label>`;
@@ -704,13 +709,13 @@ async function render(dir, { served = false, site = null } = {}) {
     ["opacity", (n) => base[n].type === "number" && !isLineHeight(n)],
     ["timing", (n) => base[n].type === "duration" || base[n].type === "cubicBezier"],
   ]
-    .map(([id, test]) => ({ id, names: tokenNames.filter(test) }))
+    .map(([id, test]) => ({ id, names: tokenNames.filter((n) => test(n) && (!focus || focus.tokens?.includes(n))) }))
     .filter((g) => g.names.length);
   const sections = groups.map((g) => `<section id="${g.id}" aria-labelledby="h-${g.id}"><h2 id="h-${g.id}">${t(`section.${g.id}`)}</h2>${g.id === "timing" ? `<p class="note">${t("motion.intro")}</p>` : ""}<div class="grid">${g.names.map(card).join("")}</div></section>`);
 
   const contrast = Object.entries(data.contrast ?? {});
   const contrastModifier = names.find((m) => contrast.every(([c]) => modifiers[m].contexts.includes(c)));
-  if (contrast.length) {
+  if (contrast.length && (!focus || focus.contrast)) {
     const panels = contrast
       .map(([context, pairs]) => {
         const k = key(contrastModifier ? withContext(contrastModifier, context) : defaults);
@@ -1027,6 +1032,7 @@ async function render(dir, { served = false, site = null } = {}) {
   const bySlug = new Map(components.map((c) => [c.name, c]));
   const unnamed = components.filter((c) => !catalogue.some((g) => g.entries.some((e) => e.slug === c.name)));
   if (unnamed.length) catalogue.push({ title: t("section.components"), entries: unnamed.map((c) => ({ name: c.name, slug: c.name, md: c.description })) });
+  if (focus) catalogue.splice(0, Infinity, ...catalogue.map((g) => ({ ...g, entries: g.entries.filter((e) => focus.components?.includes(e.slug) && bySlug.has(e.slug)) })).filter((g) => g.entries.length));
   const entry = (e) => {
     const c = bySlug.get(e.slug);
     const status = c
@@ -1036,7 +1042,7 @@ async function render(dir, { served = false, site = null } = {}) {
   };
   if (catalogue.length) {
     const body = catalogue.map((g) => `<div class="cmp-group"><h3>${esc(g.title)}</h3><div class="cmp-list">${g.entries.map(entry).join("")}</div></div>`).join("");
-    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2><p class="note">${t("components.intro", { count: components.length })}</p><div class="cmp-groups">${body}</div></section>`);
+    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2>${focus ? "" : `<p class="note">${t("components.intro", { count: components.length })}</p>`}<div class="cmp-groups">${body}</div></section>`);
     groups.push({ id: "components" });
   }
 
@@ -1075,7 +1081,7 @@ async function render(dir, { served = false, site = null } = {}) {
 
   /* -------- files: the definition, as git tracks it */
   let own = [];
-  try {
+  if (!focus) try {
     const prefix = `${repoPath(dir)}/`;
     own = git(["ls-files", "-z", "--", repoPath(dir)]).split("\0").filter(Boolean).map((f) => f.slice(prefix.length));
   } catch {}
@@ -1277,6 +1283,25 @@ ${examples.css ?? ""}
 `;
 
   /* -------- the document */
+  if (focus) {
+    const drawn = sections.filter((_, i) => !["overview", "assets", "files"].includes(groups[i].id));
+    const html = `<!doctype html>
+<html lang="${LOCALE}" dir="${DIRECTION}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${t("page.title", { name: data.name, version: data.version })}</title>
+<style>${style}</style>
+</head>
+<body>
+<main>
+${drawn.join("\n")}
+</main>
+</body>
+</html>
+`;
+    return { html, out, name: data.name, version: data.version, tokens: tokenNames.length, examples: tokenNames.filter(ruleFor).length, problems: problems.length };
+  }
   const nav = groups.map((g) => ({ id: g.id, html: t(`section.${g.id}`) }));
   const pageData = { name: data.name, version: data.version, locale: LOCALE, pending: served ? changedFiles(dir).length : 0, messages, combos, byKey, meta, contrast: Object.fromEntries(contrast.map(([c, pairs]) => [c, pairs.map((p) => ({ of: p.of, min: p.min }))])) };
   const html = `<!doctype html>
@@ -1593,32 +1618,37 @@ function serve(dirs, port) {
 }
 
 /* ---------------------------------------------------------------- run */
-const args = process.argv.slice(2);
-const serving = args.includes("--serve");
-const portAt = args.indexOf("--port");
-const port = portAt >= 0 ? Number(args[portAt + 1]) : 5310;
-const siteAt = args.indexOf("--site");
-const siteDir = siteAt >= 0 ? resolve(args[siteAt + 1] ?? "") : null;
-if (siteAt >= 0 && !args[siteAt + 1]) throw new Error("--site needs a folder");
-const asked = args.filter((a, i) => !a.startsWith("--") && !["--port", "--site"].includes(args[i - 1]));
-const systemsDir = join(repo, "systems");
-const dirs = asked.length ? asked.map((a) => resolve(a)) : readdirSync(systemsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(systemsDir, d.name, "tokens.resolver.json"))).map((d) => join(systemsDir, d.name));
-if (serving) serve(dirs, port);
-else if (siteDir) {
-  const pages = await buildSite(dirs, siteDir);
-  for (const p of pages) console.log(`${p.system}/index.html  ${p.tokens} tokens, ${p.examples} with an example${p.problems ? `, ${p.problems} check problem(s) shown on the page` : ""}`);
-  console.log(`site written to ${siteDir}`);
-  process.exit(pages.some((p) => p.problems) ? 1 : 0);
-} else {
-  let failed = 0;
-  for (const dir of dirs) {
-    try {
-      const built = await build(dir);
-      console.log(`${relative(repo, built.file).split("\\").join("/")}  ${built.tokens} tokens, ${built.examples} with an example${built.problems ? `, ${built.problems} check problem(s) shown on the page` : ""}`);
-    } catch (e) {
-      console.error(`FAIL ${dir}: ${e.message}`);
-      failed++;
+// Imported (by tools/design-review), it only lends what it defines; run, it builds, serves or writes a site.
+export { S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, commitStatus, commitChanges };
+const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (main) {
+  const args = process.argv.slice(2);
+  const serving = args.includes("--serve");
+  const portAt = args.indexOf("--port");
+  const port = portAt >= 0 ? Number(args[portAt + 1]) : 5310;
+  const siteAt = args.indexOf("--site");
+  const siteDir = siteAt >= 0 ? resolve(args[siteAt + 1] ?? "") : null;
+  if (siteAt >= 0 && !args[siteAt + 1]) throw new Error("--site needs a folder");
+  const asked = args.filter((a, i) => !a.startsWith("--") && !["--port", "--site"].includes(args[i - 1]));
+  const systemsDir = join(repo, "systems");
+  const dirs = asked.length ? asked.map((a) => resolve(a)) : readdirSync(systemsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(systemsDir, d.name, "tokens.resolver.json"))).map((d) => join(systemsDir, d.name));
+  if (serving) serve(dirs, port);
+  else if (siteDir) {
+    const pages = await buildSite(dirs, siteDir);
+    for (const p of pages) console.log(`${p.system}/index.html  ${p.tokens} tokens, ${p.examples} with an example${p.problems ? `, ${p.problems} check problem(s) shown on the page` : ""}`);
+    console.log(`site written to ${siteDir}`);
+    process.exit(pages.some((p) => p.problems) ? 1 : 0);
+  } else {
+    let failed = 0;
+    for (const dir of dirs) {
+      try {
+        const built = await build(dir);
+        console.log(`${relative(repo, built.file).split("\\").join("/")}  ${built.tokens} tokens, ${built.examples} with an example${built.problems ? `, ${built.problems} check problem(s) shown on the page` : ""}`);
+      } catch (e) {
+        console.error(`FAIL ${dir}: ${e.message}`);
+        failed++;
+      }
     }
+    process.exit(failed ? 1 : 0);
   }
-  process.exit(failed ? 1 : 0);
 }
