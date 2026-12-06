@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { homeQuery, start } from "./queries.ts";
 import { useDate } from "./format.ts";
+import { PromptForm } from "./PromptForm.tsx";
 import { Status } from "./Status.tsx";
 
 /** The home screen: a pair file to start a session from, and every session. */
@@ -20,8 +21,9 @@ export function Home() {
   const pair = chosen || usable[0]?.name || "";
   return (
     <>
+      <PromptForm systems={home.data.systems} agents={home.data.agents} agentsProblem={home.data.agentsProblem} />
       <section className="card" aria-labelledby="start-h">
-        <h2 id="start-h">{t("sessions.home.start")}</h2>
+        <h2 id="start-h">{t("sessions.home.fromPair")}</h2>
         <p className="note">{t("sessions.home.startNote")}</p>
         {usable.length ? (
           <div className="row">

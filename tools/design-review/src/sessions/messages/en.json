@@ -11,7 +11,17 @@
       "sessions": "Sessions",
       "noSessions": "No sessions yet.",
       "sessionMeta_one": "{{system}} {{version}}, {{date}}, {{count}} round, {{outcome}}",
-      "sessionMeta_other": "{{system}} {{version}}, {{date}}, {{count}} rounds, {{outcome}}"
+      "sessionMeta_other": "{{system}} {{version}}, {{date}}, {{count}} rounds, {{outcome}}",
+      "ask": "Ask for a pair",
+      "askNote": "Say what you want two candidates for. An agent makes a pair that passes the system's check, and you judge it here.",
+      "system": "System",
+      "prompt": "What to make",
+      "agent": "Answered by",
+      "anyAgent": "Any agent connected over MCP",
+      "agentOption": "{{label}} (runs {{command}})",
+      "agentsProblem": "The agents file cannot be read: {{problem}}",
+      "send": "Ask",
+      "fromPair": "Or start from a pair file"
     },
     "outcome": {
       "open": "open",
@@ -117,7 +127,25 @@
       "bad-pair": "{{problems}}",
       "other-system": "the session is for {{system}}",
       "nothing-to-commit": "nothing kept to commit",
-      "commit-refused": "{{reason}}"
+      "commit-refused": "{{reason}}",
+      "not-a-system": "{{system}} is not a design system here",
+      "empty-prompt": "say what to make",
+      "no-conversation": "this session started from a pair file and has no conversation"
+    },
+    "chat": {
+      "heading": "Conversation",
+      "you": "You",
+      "agent": "{{by}}",
+      "working": "{{agent}} is working on it.",
+      "waitingFor": "{{agent}} is not working on it. Run it again, or write what to change.",
+      "waitingAny": "Waiting for an agent connected over MCP to take it.",
+      "seen": "Connected recently: {{agents}}.",
+      "noneSeen": "No agent has connected in the last minute. Connect one to http://127.0.0.1:5311/mcp and ask it to answer requests with await_request.",
+      "taken": "{{agent}} took it.",
+      "runAgain": "Run {{agent}} again",
+      "ask": "Ask for another pair",
+      "askLabel": "What to change, or what to try next",
+      "send": "Send"
     }
   }
 }

@@ -27,7 +27,7 @@ An agent writes an interface as data, an `<name>.interface.json` file of pattern
 
 ### Connecting an agent
 
-- **Through MCP:** start the design-review app (`pnpm build && pnpm start` in `tools/design-review/`) and add `http://127.0.0.1:5311/mcp` to the client as a Streamable HTTP server (in Claude Code, `claude mcp add --transport http design-review http://127.0.0.1:5311/mcp`). Its tools are the system's questions (below) and the review tools, `propose_pair`, `await_verdict` and `get_session`, which put two candidates in front of a person and return the verdict.
+- **Through MCP:** start the design-review app (`pnpm build && pnpm start` in `tools/design-review/`) and add `http://127.0.0.1:5311/mcp` to the client as a Streamable HTTP server (in Claude Code, `claude mcp add --transport http design-review http://127.0.0.1:5311/mcp`). Its tools are the system's questions (below) and the review tools: `propose_pair`, `await_verdict` and `get_session` put two candidates in front of a person and return the verdict, and `await_request` and `say` answer what a person asks for on the review screen. The app can also start an agent itself for each request; Claude Code is configured by default and any other command-line agent can be added (see [tools/design-review/README.md](tools/design-review/README.md)).
 - **Without MCP:** the same questions as a command, `node systems/self/tools/query.mjs <operation> [<json>]`; `--list` prints each operation with its input.
 - **Without the repository:** the manifest and every file are published under [hazylua.dev/designs/systems/self/](https://hazylua.dev/designs/systems/self/), starting at `manifest.json`. Validation needs the repository.
 

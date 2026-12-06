@@ -10,5 +10,12 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   use: { baseURL: "http://127.0.0.1:5311", ...(chromium ? { launchOptions: { executablePath: chromium } } : {}) },
-  webServer: { command: "pnpm build && node dist/server/entry.mjs", url: "http://127.0.0.1:5311/", reuseExistingServer: false, timeout: 120_000 },
+  webServer: {
+    command: "pnpm build && node dist/server/entry.mjs",
+    url: "http://127.0.0.1:5311/",
+    reuseExistingServer: false,
+    timeout: 120_000,
+    // Stand-in agents instead of the reader's own agents.json: the tests run no real agent.
+    env: { DESIGN_REVIEW_AGENTS: "e2e/agents.json" },
+  },
 });

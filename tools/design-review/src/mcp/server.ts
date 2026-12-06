@@ -9,7 +9,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, McpError, type CallToolResult, type Tool } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { candidateSchema, pairSchema } from "../candidates/index.ts";
-import { awaitVerdict, listSessions, proposePair, sessionDetails, SESSION_ID, type SessionError } from "../sessions/index.ts";
+import { agentSay, awaitRequest, awaitVerdict, listSessions, proposePair, sessionDetails, SESSION_ID, type SessionError } from "../sessions/index.ts";
 import { issuesOf } from "../shared/issues.ts";
 import type { Result } from "../shared/result.ts";
 import { query, queryOperations, querySystems, type QueryOperation } from "../systems/index.ts";
@@ -22,6 +22,7 @@ const INSTRUCTIONS = [
   "Before writing an interface: get_manifest, then find_patterns for the requirement, then get_pattern and get_component for what you choose. Name only what the manifest lists; never invent a token, component, variant or value.",
   "Write the interface (schemas/interface.schema.json): names, picks, states, inputs and words only. Record a departure from a SHOULD rule under deviations with its reason; a MUST cannot be departed from. A requirement the system cannot meet goes under unsupported with its reason, never into an improvised value.",
   "validate_interface until ok is true; resolve_interface explains any value.",
+  "A person can also ask for pairs on the review screen: await_request waits for such a request and gives you its session; answer it with propose_pair on that session, or with say (give_up true) when the system cannot meet it.",
   "To have a person choose: propose_pair with two candidates (component files, token changes, palette changes), then await_verdict, and read the reason before proposing again. Each candidate must pass the system's check first; a failing pair is not shown, and its problems come back to you.",
 ].join(" ");
 
@@ -43,6 +44,19 @@ const proposeInput = z.strictObject({
   session: session.optional().describe("Add the pair to this session as its next round; its last round must be decided."),
 });
 const awaitInput = z.strictObject({ session, wait: z.number().min(0).max(LONGEST_WAIT).default(LONGEST_WAIT) });
+const requestInput = z.strictObject({
+  agent: z.string().trim().min(1).max(80).describe("Who is asking, such as your product's or model's name: the screen shows it as connected and working."),
+  wait: z.number().min(0).max(LONGEST_WAIT).default(LONGEST_WAIT),
+});
+const sayInput = z.strictObject({
+  session,
+  agent: z.string().trim().min(1).max(80).describe("Who is speaking, as in await_request."),
+  text: z.string().trim().min(1).max(10_000).describe("What to tell the person, in their language."),
+  give_up: z
+    .boolean()
+    .default(false)
+    .describe("True when you cannot meet the open request with the system: it is given back, and the person decides what next."),
+});
 const sessionInput = z.strictObject({ session: session.optional() });
 
 const inputSchemaOf = (schema: z.ZodType): Tool["inputSchema"] => {
@@ -80,7 +94,7 @@ function reviewTools(deps: McpDeps): ToolEntry[] {
       },
       proposeInput,
       async ({ session: id, ...pair }) => {
-        const out = await proposePair(pair, id);
+        const out = await proposePair(pair, id, pair.candidates.a.by);
         if (!out.ok || !out.value.shown)
           return out.ok ? { ok: true, value: { ...out.value, note: "Not shown: fix each failing candidate and propose the pair again." } } : out;
         return { ok: true, value: { ...out.value, screen: deps.screenOf(out.value.session) } };
@@ -95,6 +109,30 @@ function reviewTools(deps: McpDeps): ToolEntry[] {
       },
       awaitInput,
       ({ session: id, wait }) => awaitVerdict(id, wait),
+    ),
+    reviewTool(
+      deps,
+      {
+        name: "await_request",
+        description: `Waits up to \`wait\` seconds (at most ${LONGEST_WAIT}) for a person to ask for a pair on the review screen, in a session any connected agent may answer, and takes the request for you. Returns { request: null } when none came (call again), or the session, its system, the request, the conversation so far and the number of rounds. Then read get_session for the earlier rounds' verdicts and reasons, and answer with propose_pair on that session, or say with give_up.`,
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      },
+      requestInput,
+      async ({ agent, wait }) => {
+        const taken = await awaitRequest(agent, wait);
+        return { ok: true, value: taken ? { ...taken, screen: deps.screenOf(taken.session) } : { request: null } };
+      },
+    ),
+    reviewTool(
+      deps,
+      {
+        name: "say",
+        description:
+          "Adds your words to a session's conversation on the review screen. With give_up true, also gives back the open request you cannot meet, with the words as the reason; the person then writes again or ends the session.",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      },
+      sayInput,
+      ({ session: id, agent, text, give_up }) => agentSay(id, agent, text, give_up),
     ),
     reviewTool(
       deps,

@@ -60,6 +60,8 @@ describe("the MCP server", () => {
       "resolve_interface",
       "propose_pair",
       "await_verdict",
+      "await_request",
+      "say",
       "get_session",
     ])
       expect(names).toContain(n);

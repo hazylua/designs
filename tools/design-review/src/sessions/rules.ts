@@ -1,7 +1,7 @@
 import { merge, SIDES, type Candidate, type Changes, type Pair, type Side } from "../candidates/index.ts";
 import { getAt, isPrimitive, withValueAt, type Primitive } from "../shared/json.ts";
 import { err, ok, type Result } from "../shared/result.ts";
-import { VERDICTS, type Check, type History, type Round, type SessionError, type Verdict } from "./types.ts";
+import { VERDICTS, type Check, type History, type Message, type PairRequest, type Round, type SessionError, type Verdict } from "./types.ts";
 
 /** A new session's history, from its first pair. */
 export const newHistory = (pair: Pair, version: string, now: Date): History => ({
@@ -101,5 +101,73 @@ export function sessionId(prompt: string, now: Date, exists: (id: string) => boo
   for (let n = 2; exists(id); n++) id = `${base}-${n}`;
   return id;
 }
+
+/* ---------------------------------------------------------------- a session's conversation */
+
+/** A new session started from a prompt: no round yet, the prompt as the person's first message and an open request. */
+export const newPromptHistory = (system: string, version: string, text: string, agent: string | null, now: Date): History => ({
+  $schema: "../history.schema.json",
+  prompt: text,
+  system,
+  version,
+  startedAt: now.toISOString(),
+  rounds: [],
+  outcome: null,
+  messages: [{ from: "person", text, at: now.toISOString() }],
+  request: { text, at: now.toISOString(), takenBy: null, takenAt: null },
+  agent,
+});
+
+export const hasConversation = (h: History): boolean => h.messages !== undefined;
+
+/**
+ * The person asks for a pair: their words go into the conversation and into the open request, which a pair answers.
+ * Words sent while a request is open are added to it. Refused once the session has ended or while a round is open.
+ */
+export function askForPair(h: History, text: string, now: Date): Result<History, SessionError> {
+  const words = text.trim();
+  if (!words) return err({ code: "empty-prompt" });
+  if (!hasConversation(h)) return err({ code: "no-conversation" });
+  const can = canAddRound(h);
+  if (!can.ok) return can;
+  const at = now.toISOString();
+  const request: PairRequest = h.request ? { ...h.request, text: `${h.request.text}\n${words}` } : { text: words, at, takenBy: null, takenAt: null };
+  return ok({ ...h, messages: [...(h.messages ?? []), { from: "person", text: words, at }], request });
+}
+
+/** What a verdict asks of the agent: Try again and Reject both ask for another pair, with the reason; a pick or a
+ *  scrapped round asks for nothing until the person writes. Only a session with a conversation asks. */
+export function requestAfterVerdict(h: History, verdict: Verdict, reason: string | null, now: Date): History {
+  if (!hasConversation(h) || (verdict !== "retry" && verdict !== "reject")) return h;
+  const text = verdict === "retry" ? (reason ? `Try again: ${reason}` : "Try again.") : `Both rejected: ${reason ?? ""}`;
+  const asked = askForPair(h, text, now);
+  return asked.ok ? asked.value : h;
+}
+
+/** Whether an agent can take the open request: nobody has it, or whoever took it has had it longer than `staleMs`. */
+export function isClaimable(h: History, now: Date, staleMs: number): boolean {
+  const r = h.request;
+  if (!r || h.outcome || openRoundOf(h)) return false;
+  return r.takenBy === null || r.takenAt === null || now.getTime() - Date.parse(r.takenAt) > staleMs;
+}
+
+export const claimRequest = (h: History, by: string, now: Date): History =>
+  h.request ? { ...h, request: { ...h.request, takenBy: by, takenAt: now.toISOString() } } : h;
+
+const agentMessage = (by: string, text: string, now: Date): Message => ({ from: "agent", by, text, at: now.toISOString() });
+
+/** A pair answered the open request: it closes, and the conversation says which round answered it. */
+export const answerRequest = (h: History, by: string, note: string, now: Date): History =>
+  hasConversation(h) ? { ...h, request: null, messages: [...(h.messages ?? []), agentMessage(by, note, now)] } : h;
+
+/** An agent gave up on the open request (it stopped, or cannot meet it): it is free again, with why in the conversation. */
+export const releaseRequest = (h: History, by: string, why: string, now: Date): History =>
+  h.request ? { ...h, request: { ...h.request, takenBy: null, takenAt: null }, messages: [...(h.messages ?? []), agentMessage(by, why, now)] } : h;
+
+/** An agent's words in the conversation, such as why a request cannot be met with the system. */
+export const agentSays = (h: History, by: string, text: string, now: Date): History => ({
+  ...h,
+  messages: [...(h.messages ?? []), agentMessage(by, text, now)],
+});
 
 export { SIDES };

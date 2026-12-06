@@ -13,7 +13,7 @@ export const sessionQuery = (id: string) =>
     queryFn: () => actions.session.orThrow({ id }),
     refetchInterval: (query) => {
       const h = query.state.data?.history;
-      const waiting = h && !h.outcome && h.rounds.at(-1)?.verdict !== null;
+      const waiting = h && !h.outcome && h.rounds.at(-1)?.verdict !== null; // a round closed, or none yet
       return waiting ? 2000 : false;
     },
   });
@@ -25,4 +25,4 @@ export const drawingQuery = (id: string, side: Side, openedAt: string) =>
 
 export const statusQuery = (id: string) => queryOptions({ queryKey: ["session", id, "status"], queryFn: () => actions.status.orThrow({ id }) });
 
-export const { start, addRound, draw, decide, keep, drop, commit } = actions;
+export const { start, startFromPrompt, ask, runAgain, addRound, draw, decide, keep, drop, commit } = actions;

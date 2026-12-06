@@ -18,6 +18,14 @@ export { VERDICTS } from "./types.ts";
 export { SESSION_ID } from "./store.ts";
 export {
   addRound,
+  agentSay,
+  agentsSeen,
+  askInSession,
+  awaitRequest,
+  giveBackRequest,
+  startFromPrompt,
+  takeRequest,
+  waitingForAgents,
   awaitVerdict,
   commitSession,
   decideRound,

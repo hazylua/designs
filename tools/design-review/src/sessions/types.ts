@@ -27,6 +27,12 @@ export type Round = {
 
 export type Outcome = { result: "kept"; at: string; problems: string[]; commit: string | null; branch: string | null } | { result: "dropped"; at: string };
 
+/** A line of a session's conversation: the person asking, or an agent answering or saying why it cannot. */
+export type Message = { from: "person" | "agent"; text: string; at: string; by?: string };
+
+/** What the person asked for and no pair has answered yet. `takenBy` is the agent working on it, if any. */
+export type PairRequest = { text: string; at: string; takenBy: string | null; takenAt: string | null };
+
 export type History = {
   $schema?: string;
   prompt: string;
@@ -35,6 +41,11 @@ export type History = {
   startedAt: string;
   rounds: Round[];
   outcome: Outcome | null;
+  /** A session started from a prompt has a conversation; one started from a pair file has none. */
+  messages?: Message[];
+  request?: PairRequest | null;
+  /** The configured agent that answers this session's requests; null for any agent connected over MCP. */
+  agent?: string | null;
 };
 
 export type SessionSummary = { id: string; prompt: string; system: string; version: string; startedAt: string; rounds: number; outcome: Outcome | null };
@@ -59,9 +70,15 @@ export type SessionError =
   | { code: "bad-pair"; problems: string }
   | { code: "other-system"; system: string }
   | { code: "nothing-to-commit" }
-  | { code: "commit-refused"; reason: string };
+  | { code: "commit-refused"; reason: string }
+  | { code: "not-a-system"; system: string }
+  | { code: "empty-prompt" }
+  | { code: "no-conversation" };
 
 export type SessionView = { history: History; hasKept: boolean; pairs: PairListing[] };
+
+/** A request waiting for an agent connected over MCP, as await_request gives it. */
+export type OpenRequest = { session: string; system: string; request: PairRequest; messages: Message[]; rounds: number };
 
 /** A value in a candidate's panel: as the candidate gives it (`original`) and with the round's tweaks (`value`). */
 export type PanelEntry = { path: string; original: unknown; value: unknown };

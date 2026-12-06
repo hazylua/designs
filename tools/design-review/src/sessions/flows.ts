@@ -24,22 +24,43 @@ import {
   type Resolution,
 } from "../systems/index.ts";
 import {
+  agentSays,
+  answerRequest,
+  askForPair,
   canAddRound,
+  claimRequest,
   decide,
+  isClaimable,
   keptState,
   lastRound,
   newHistory,
+  newPromptHistory,
   openRound,
   openRoundOf,
   pickedOf,
+  releaseRequest,
+  requestAfterVerdict,
   sessionId,
   tweaked,
   upsertTweak,
   withCheck,
   withLastRound,
 } from "./rules.ts";
-import { listSessions, readHistory, sessionExists, writeHistory } from "./store.ts";
-import type { Check, Drawing, History, PairListing, Proposal, Round, SessionError, SessionSummary, SessionView, Verdict, VerdictState } from "./types.ts";
+import { listSessionIds, listSessions, readHistory, sessionExists, writeHistory } from "./store.ts";
+import type {
+  Check,
+  Drawing,
+  History,
+  OpenRequest,
+  PairListing,
+  Proposal,
+  Round,
+  SessionError,
+  SessionSummary,
+  SessionView,
+  Verdict,
+  VerdictState,
+} from "./types.ts";
 
 let queue: Promise<unknown> = Promise.resolve();
 /** Runs `work` after every write before it. */
@@ -62,7 +83,11 @@ const loadPair = (name: string): Result<Pair, SessionError> => {
   return ok(pair.value);
 };
 
-export const homeState = (): { pairs: PairListing[]; sessions: SessionSummary[] } => ({ pairs: listPairs(), sessions: listSessions() });
+export const homeState = (): { pairs: PairListing[]; sessions: SessionSummary[]; systems: string[] } => ({
+  pairs: listPairs(),
+  sessions: listSessions(),
+  systems: systemNames(),
+});
 
 export function sessionView(id: string): Result<SessionView, SessionError> {
   const h = readHistory(id);
@@ -81,6 +106,29 @@ export const startSession = (pairName: string): Promise<Result<{ id: string }, S
     const id = sessionId(pair.value.prompt, now, sessionExists);
     writeHistory(id, h);
     return ok({ id });
+  });
+
+/** Starts a session from the person's prompt: no round yet, and a request for a pair that `agent` (a configured
+ *  agent's name) answers, or any agent connected over MCP when it is null. */
+export const startFromPrompt = (system: string, text: string, agent: string | null): Promise<Result<{ id: string }, SessionError>> =>
+  serial(() => {
+    if (!systemNames().includes(system)) return err({ code: "not-a-system", system });
+    if (!text.trim()) return err({ code: "empty-prompt" });
+    const now = new Date();
+    const id = sessionId(text, now, sessionExists);
+    writeHistory(id, newPromptHistory(system, resolveSystem(systemDir(system)).version, text.trim(), agent, now));
+    return ok({ id });
+  });
+
+/** The person asks for another pair in a session's conversation. */
+export const askInSession = (id: string, text: string): Promise<Result<true, SessionError>> =>
+  serial(() => {
+    const h = readHistory(id);
+    if (!h.ok) return h;
+    const asked = askForPair(h.value, text, new Date());
+    if (!asked.ok) return asked;
+    writeHistory(id, asked.value);
+    return ok(true);
   });
 
 /** Adds a round from a pair file to a session whose last round is decided. */
@@ -166,9 +214,10 @@ export const decideRound = (id: string, verdict: string, reason: string | undefi
   serial(() => {
     const h = readHistory(id);
     if (!h.ok) return h;
-    const round = decide(openRoundOf(h.value), verdict, reason, new Date());
+    const now = new Date();
+    const round = decide(openRoundOf(h.value), verdict, reason, now);
     if (!round.ok) return round;
-    writeHistory(id, withLastRound(h.value, round.value));
+    writeHistory(id, requestAfterVerdict(withLastRound(h.value, round.value), round.value.verdict as Verdict, round.value.reason, now));
     return ok({ verdict: round.value.verdict as Verdict });
   });
 
@@ -227,7 +276,7 @@ export const commitSession = (id: string, files: string[], message: string): Pro
  * Shows a pair an agent made as a session's next round, or as the first round of a new session. Each candidate is
  * tried on top of what the session keeps first; when either fails, nothing is shown and the checks say why.
  */
-export const proposePair = (pair: Pair, session?: string): Promise<Result<Proposal, SessionError>> =>
+export const proposePair = (pair: Pair, session?: string, by = "an agent"): Promise<Result<Proposal, SessionError>> =>
   serial(() => {
     if (!systemNames().includes(pair.system)) return err({ code: "bad-pair", problems: `systems/${pair.system} has no tools/check.mjs` });
     let h: History | null = null;
@@ -251,7 +300,8 @@ export const proposePair = (pair: Pair, session?: string): Promise<Result<Propos
     const history = h ?? newHistory(pair, resolveSystem(systemDir(pair.system)).version, now);
     const id = session ?? sessionId(pair.prompt, now, sessionExists);
     const round = { ...openRound(null, pair, now), checks };
-    const next = { ...history, rounds: [...history.rounds, round] };
+    const withRound = { ...history, rounds: [...history.rounds, round] };
+    const next = history.request ? answerRequest(withRound, by, `Round ${withRound.rounds.length} is ready.`, now) : withRound;
     writeHistory(id, next);
     return ok({ shown: true, session: id, round: next.rounds.length, checks });
   });
@@ -288,3 +338,73 @@ export function sessionDetails(id: string): Result<{ history: History; kept: Cha
 }
 
 export { listSessions };
+
+/* ---------------------------------------------------------------- requests, for agents */
+
+// A request an agent took and neither answered nor gave back is offered again after this long: the agent stopped.
+const STALE_MS = 10 * 60 * 1000;
+const seen = new Map<string, number>();
+
+/** The agents that asked for work recently, by name: what the screen shows as connected. */
+export const agentsSeen = (withinMs = 60_000, now = Date.now()): string[] => [...seen].filter(([, at]) => now - at < withinMs).map(([by]) => by);
+
+/**
+ * The oldest request no agent is working on, among sessions any connected agent may answer, taken for `by`; waits up
+ * to `seconds` for one. Null when none came.
+ */
+export async function awaitRequest(by: string, seconds: number, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<OpenRequest | null> {
+  const until = Date.now() + seconds * 1000;
+  for (;;) {
+    seen.set(by, Date.now());
+    const taken = await serial((): OpenRequest | null => {
+      const now = new Date();
+      const open = listSessionIds()
+        .flatMap((id) => {
+          const h = readHistory(id);
+          return h.ok && h.value.agent == null && isClaimable(h.value, now, STALE_MS) ? [{ id, h: h.value }] : [];
+        })
+        .toSorted((x, y) => (x.h.request?.at ?? "").localeCompare(y.h.request?.at ?? ""));
+      const first = open[0];
+      if (!first?.h.request) return null;
+      writeHistory(first.id, claimRequest(first.h, by, now));
+      return { session: first.id, system: first.h.system, request: first.h.request, messages: first.h.messages ?? [], rounds: first.h.rounds.length };
+    });
+    if (taken || Date.now() >= until) return taken;
+    await sleep(1000);
+  }
+}
+
+/** A configured agent takes a session's open request before it starts; false when there is none to take. */
+export const takeRequest = (id: string, by: string): Promise<boolean> =>
+  serial(() => {
+    const h = readHistory(id);
+    if (!h.ok || !isClaimable(h.value, new Date(), STALE_MS)) return false;
+    writeHistory(id, claimRequest(h.value, by, new Date()));
+    return true;
+  });
+
+/** Gives a request back when the agent that took it stopped without answering it, saying why. */
+export const giveBackRequest = (id: string, by: string, why: string): Promise<void> =>
+  serial(() => {
+    const h = readHistory(id);
+    if (h.ok && h.value.request?.takenBy === by) writeHistory(id, releaseRequest(h.value, by, why, new Date()));
+  });
+
+/** An agent's words in a session's conversation; with `giveUp`, it also gives back the request it cannot meet. */
+export const agentSay = (id: string, by: string, text: string, giveUp: boolean): Promise<Result<true, SessionError>> =>
+  serial(() => {
+    const h = readHistory(id);
+    if (!h.ok) return h;
+    if (!h.value.messages) return err({ code: "no-conversation" });
+    writeHistory(id, giveUp && h.value.request ? releaseRequest(h.value, by, text, new Date()) : agentSays(h.value, by, text, new Date()));
+    return ok(true);
+  });
+
+/** Each session whose request waits for its configured agent and nobody has taken: what the app starts agents for. */
+export function waitingForAgents(): Array<{ session: string; agent: string }> {
+  const now = new Date();
+  return listSessionIds().flatMap((id) => {
+    const h = readHistory(id);
+    return h.ok && h.value.agent && isClaimable(h.value, now, STALE_MS) ? [{ session: id, agent: h.value.agent }] : [];
+  });
+}

@@ -1,8 +1,8 @@
 # Design review
 
-A local app for judging design candidates two at a time. A pair of candidates for one prompt is drawn side by side, each with a panel of the values it sets; you pick one, reject both with a reason, scrap the round or ask for another pair. Every round is written to a history file. When a session ends you keep what you picked, which writes it into the system's files for a normal release, or drop it.
+A local app for judging design candidates two at a time. You ask for something in your own words, an agent makes two candidates, and the pair is drawn side by side, each with a panel of the values it sets; you pick one, reject both with a reason, scrap the round or ask for another pair. Every round is written to a history file. When a session ends you keep what you picked, which writes it into the system's files for a normal release, or drop it.
 
-Pairs come from files written by hand, or from an agent through the tool's MCP server. A candidate can be a whole screen: an interface file, drawn from its resolved specification.
+Pairs come from an agent through the tool's MCP server, any agent that speaks MCP, or from pair files written by hand. A candidate can be a whole screen: an interface file, drawn from its resolved specification.
 
 It runs only on your machine and is never published: it reads and writes this repository's systems and commits to it. It listens on `127.0.0.1:5311` and refuses a request that names another host or changes something from a page served elsewhere.
 
@@ -25,6 +25,7 @@ The web stack the repository's other app, the palette generator, uses: Astro wit
 - `candidates/`: what a candidate and a pair are (Zod schemas that follow [pair.schema.json](pair.schema.json)), merging changes, the values a panel shows, and the pair files.
 - `sessions/`: rounds, tweaks, verdicts and what a session keeps (pure rules), the history files, the flows the screen and agents run, and the screen itself as React components with its text in `messages/en.json`.
 - `systems/`: the design systems' own tools, run from here: each system's check, resolver, manifest and query module, `tools/preview.mjs` and `tools/adapters/html.mjs`. They stay plain Node modules in the repository and are loaded from their files when the app starts, not bundled into it.
+- `agents/`: the agents the app can start, as commands from a local config, and their runs.
 - `mcp/`: the MCP server.
 - `app/`, `pages/`, `actions/`, `middleware.ts`: the wiring, the routes, the screen's actions and the local-only guard.
 
@@ -58,12 +59,31 @@ A pair file in `pairs/` ([pair.schema.json](pair.schema.json)):
 
 `by` says who made the candidate: `hand`, or later the model's name. `show` is optional. A token change has the shape the preview saves, `{ file, token, $value }`, and only reaches a token with a value of its own. The four pairs here are examples: a token change (`control-corners`), a component file (`chip-shape`), a palette change (`danger-tone`) and two screens (`alert-screen`).
 
+## Asking for pairs
+
+On the home screen, say what to make, pick the system and who answers:
+
+- **A configured agent** (Claude Code by default): the app starts it for each request with instructions to read the session, propose a pair through MCP and stop. It runs on your machine with your own sign-in, so Claude Code counts against your Claude plan like any other Claude Code work. A run that fails says why in the conversation, with a button to run it again.
+- **Any agent connected over MCP:** an agent you run yourself (in a terminal, an editor, any MCP client) calls `await_request`, which hands it the oldest waiting request, then answers with `propose_pair` or `say`. The conversation shows which agents connected in the last minute.
+
+Each session started this way has a conversation. Write in it after a round to ask for another pair, or for what to change; **Try again** and **Reject both** ask on their own, with the reason. The agent reads the whole conversation and every earlier verdict and reason before it answers.
+
+### Adding an agent
+
+Agents are commands, so the app knows nothing of one agent's API. Copy [agents.example.json](agents.example.json) to `agents.json` (not committed) and add one:
+
+```json
+{ "agents": { "my-agent": { "label": "My agent", "command": "my-agent", "args": ["--mcp", "{mcpUrl}", "--prompt", "{instructions}"] } } }
+```
+
+In `args`, `{instructions}` is what the agent is asked to do, `{mcpUrl}` the MCP endpoint, `{mcpConfig}` a JSON file naming it as the server `design-review` in the `mcpServers` format many agents read, and `{session}` the session. With `"stdin": true` the instructions go to the program's input instead, which is safer on Windows, where an argument cannot hold line breaks. The command runs from the repository's root and must exit when it is done; a run is stopped after 15 minutes. A name in the file replaces the preset of the same name; `DESIGN_REVIEW_AGENTS` names another file.
+
 ## A session
 
-1. Start a session from a pair. Its first round shows that pair.
+1. Start a session from a prompt (above) or from a pair file. Its first round shows the first pair.
 2. Each candidate shows whether it passes the check, its drawing, and its values. **Lock scrolling** (on until you turn it off, and remembered) keeps the two drawings, and the two value lists, scrolled to the same place: every value it sets that differs from what the session keeps so far (a new file shows all of them; descriptions are left out). Edit a value and the candidate is tried and drawn again; the edit is a tweak, and "Put back" undoes it.
 3. Give a verdict: **Pick A** or **Pick B** (only a candidate that passes), **Reject both** (a reason is required), **Scrap the round**, or **Try again** (another pair for the same prompt). A reason can go with any verdict.
-4. Then load the next pair, built on what is kept so far, or end the session: **Keep** or **Drop**.
+4. Then ask for the next pair, or load one from a pair file, built on what is kept so far, or end the session: **Keep** or **Drop**.
 
 What a session keeps is every picked candidate with its tweaks, in round order; a later pick of the same file or token replaces an earlier one.
 
@@ -74,7 +94,9 @@ The app also serves an MCP server at `http://127.0.0.1:5311/mcp` ([src/mcp/serve
 - **The system's questions:** every operation of the system's `tools/query.mjs` (`get_manifest`, `get_component`, `get_pattern`, `find_patterns`, `list_tokens`, `get_rules`, `validate_interface`, `resolve_interface`, `read_file`), each run in a fresh process so it answers from the files as they are. Each takes an optional `system`.
 - **`propose_pair`:** a prompt and two candidates in the shape of a pair file, `by` naming the model. Both are tried on top of what the session keeps; when either fails the check, nothing is shown and the problems come back to the agent. Otherwise the pair becomes the session's next round (a new session without `session`), and the answer gives the screen's address for it. The screen shows a waiting session's new round within two seconds.
 - **`await_verdict`:** waits up to 50 seconds for the last round's verdict, then answers `pending` (ask again), `decided` (the verdict, the reason, the tweaks, and the picked candidate with them) or `ended`.
-- **`get_session`:** a session's rounds and what it keeps, or every session.
+- **`get_session`:** a session's conversation, rounds and what it keeps, or every session.
+- **`await_request`:** waits up to 50 seconds for a request from the screen in a session any connected agent may answer, and takes it for the agent named in `agent`. A request taken and not answered within 10 minutes is offered again.
+- **`say`:** words in a session's conversation; with `give_up`, the request goes back with them as the reason.
 
 Keeping, dropping and committing stay on the screen, with the person. A round an agent proposed has no pair file; its history records `pair` as null.
 

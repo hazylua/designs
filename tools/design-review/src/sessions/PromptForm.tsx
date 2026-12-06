@@ -1,0 +1,60 @@
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { AgentListing } from "../agents/ui.ts";
+import { startFromPrompt } from "./queries.ts";
+import { Status } from "./Status.tsx";
+
+const ANY = "";
+
+/** Starts a session from what the person asks for, answered by a configured agent or any agent connected over MCP. */
+export function PromptForm({ systems, agents, agentsProblem }: { systems: string[]; agents: AgentListing[]; agentsProblem: string | null }) {
+  const { t } = useTranslation();
+  const [system, setSystem] = useState(systems[0] ?? "");
+  const [prompt, setPrompt] = useState("");
+  const [agent, setAgent] = useState(agents[0]?.name ?? ANY);
+  const begin = useMutation({
+    mutationFn: () => startFromPrompt.orThrow({ system, prompt, agent: agent === ANY ? null : agent }),
+    onSuccess: ({ id }) => window.location.assign(`/sessions/${id}`),
+  });
+  return (
+    <section className="card" aria-labelledby="ask-h">
+      <h2 id="ask-h">{t("sessions.home.ask")}</h2>
+      <p className="note">{t("sessions.home.askNote")}</p>
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          begin.mutate();
+        }}
+      >
+        <label htmlFor="prompt">{t("sessions.home.prompt")}</label>
+        <textarea id="prompt" rows={3} value={prompt} required onChange={(e) => setPrompt(e.target.value)} />
+        <div className="row">
+          <label htmlFor="system">{t("sessions.home.system")}</label>
+          <select id="system" value={system} onChange={(e) => setSystem(e.target.value)}>
+            {systems.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="agent">{t("sessions.home.agent")}</label>
+          <select id="agent" value={agent} onChange={(e) => setAgent(e.target.value)}>
+            {agents.map((a) => (
+              <option key={a.name} value={a.name}>
+                {t("sessions.home.agentOption", { label: a.label, command: a.command })}
+              </option>
+            ))}
+            <option value={ANY}>{t("sessions.home.anyAgent")}</option>
+          </select>
+          <button type="submit" data-primary="" disabled={begin.isPending || !prompt.trim()}>
+            {t("sessions.home.send")}
+          </button>
+        </div>
+      </form>
+      {agentsProblem ? <p data-tone="bad">{t("sessions.home.agentsProblem", { problem: agentsProblem })}</p> : null}
+      <Status mutation={begin} />
+    </section>
+  );
+}

@@ -21,6 +21,14 @@ export function writeHistory(id: string, history: History): void {
   writeFileSync(fileOf(id), JSON.stringify(history, null, 2) + "\n");
 }
 
+/** Every session's id. */
+export const listSessionIds = (): string[] =>
+  existsSync(historyDir)
+    ? readdirSync(historyDir)
+        .filter((f) => /^[\w-]+\.json$/.test(f))
+        .map((f) => f.slice(0, -5))
+    : [];
+
 /** Every session, newest first. A file that is not a history is left out. */
 export function listSessions(): SessionSummary[] {
   if (!existsSync(historyDir)) return [];

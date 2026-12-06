@@ -235,3 +235,35 @@ button:disabled {
   display: grid;
   gap: 2px;
 }
+.stack {
+  display: grid;
+  gap: 8px;
+}
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.messages li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--size-radius-ctl, 4px);
+  background: var(--color-surface-2, ButtonFace);
+  max-inline-size: 72ch;
+}
+.messages li[data-from="person"] {
+  justify-self: end;
+  background: var(--color-bg, Canvas);
+  border: 1px solid var(--color-border, GrayText);
+}
+.messages p {
+  white-space: pre-wrap;
+}
+[data-waiting] {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}

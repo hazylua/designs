@@ -8,11 +8,44 @@
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
-    "prompt": { "type": "string", "description": "The first round's prompt." },
+    "prompt": { "type": "string", "description": "What the session was started with: the first round's prompt, or the person's first request." },
     "system": { "type": "string", "pattern": "^[a-z0-9-]+$" },
     "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "The system's version when the session started. Keeping refuses once the system has moved on." },
     "startedAt": { "type": "string", "format": "date-time" },
     "rounds": { "type": "array", "items": { "$ref": "#/$defs/round" } },
+    "messages": {
+      "type": "array",
+      "description": "The conversation of a session started from a prompt: the person asking for pairs, and agents answering or saying why they cannot. A session started from a pair file has none.",
+      "items": {
+        "type": "object",
+        "required": ["from", "text", "at"],
+        "additionalProperties": false,
+        "properties": {
+          "from": { "enum": ["person", "agent"] },
+          "text": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" },
+          "by": { "type": "string", "description": "The agent that spoke." }
+        }
+      }
+    },
+    "request": {
+      "description": "What the person asked for that no pair has answered yet; null when nothing is asked.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["text", "at", "takenBy", "takenAt"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "type": "string" },
+            "at": { "type": "string", "format": "date-time" },
+            "takenBy": { "type": ["string", "null"], "description": "The agent working on it, if any." },
+            "takenAt": { "type": ["string", "null"], "format": "date-time" }
+          }
+        }
+      ]
+    },
+    "agent": { "type": ["string", "null"], "description": "The configured agent (agents.json or a preset) the app starts for this session's requests; null for any agent connected over MCP." },
     "outcome": {
       "oneOf": [
         { "type": "null", "description": "Still open." },
