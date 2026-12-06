@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "dot",
   "description": "A small round mark in a tone, always with a word or an accessible name. It may pulse while a live state is real.",
   "semantics": { "display": { "role": "img" } },

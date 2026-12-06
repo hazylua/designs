@@ -3,7 +3,7 @@
   "type": "object",
   "properties": {
     "$schema": {
-      "description": "Path to this schema, palettes.schema.json.",
+      "description": "Path to this schema, schemas/palettes.schema.json.",
       "type": "string"
     },
     "$description": {

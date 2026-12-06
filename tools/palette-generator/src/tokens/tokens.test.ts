@@ -90,7 +90,7 @@ describe("systems", () => {
   });
 
   test.each(withPalettes)("%s palettes.schema.json is the generator's current schema", (name) => {
-    expect(readJson(new URL(`${name}/palettes.schema.json`, systems)), `run node cli.ts --tokens ../../systems/${name}`).toEqual(systemPaletteSchema());
+    expect(readJson(new URL(`${name}/schemas/palettes.schema.json`, systems)), `run node cli.ts --tokens ../../systems/${name}`).toEqual(systemPaletteSchema());
   });
 
   test("a misspelled key is refused", () => {

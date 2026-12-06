@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "running-total",
   "description": "A centered tag keeping a total for the conversation, such as what it has used. It updates in place, without animating and without being announced.",
   "semantics": { "display": { "role": "status", "live": "off" } },

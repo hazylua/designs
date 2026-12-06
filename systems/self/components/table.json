@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "table",
   "description": "Rows of values under their headers, in a hairline frame. Text at the start; numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. It keeps its main column readable and truncates only secondary text.",
   "semantics": {

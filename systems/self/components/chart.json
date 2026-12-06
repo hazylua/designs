@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "chart",
   "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
   "semantics": {

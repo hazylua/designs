@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "tab",
   "description": "One view of a tool, as a link with its own address. It never wraps; a row of tabs scrolls inside itself before it squeezes one.",
   "semantics": { "destination": { "role": "link", "keys": { "Enter": "activate" } } },

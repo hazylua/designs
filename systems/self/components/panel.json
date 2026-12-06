@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "panel",
   "description": "A titled region of a tool: a frame on color-surface with a title band above its body. The title truncates to one line; title and actions share the band, which wraps before anything overlaps. Optional: a rail and a chip for state, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
   "semantics": {

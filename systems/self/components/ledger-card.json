@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "ledger-card",
   "description": "Recurring information shown once as a card: a dotted frame with no fill, a rail of one tone across the top, a heading, a muted sentence, a dashed separator, the ledger and an optional secondary button. After it, only a running total.",
   "semantics": { "display": { "role": "group" } },

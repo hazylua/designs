@@ -1,5 +1,5 @@
 {
-  "$schema": "rules.schema.json",
+  "$schema": "schemas/rules.schema.json",
   "description": "Every rule of Self: its level, its scope and how it is verified. Its words are in STYLES.md, where `quote` finds it.",
   "rules": [
     {

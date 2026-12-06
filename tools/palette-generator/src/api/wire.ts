@@ -70,11 +70,11 @@ export const configOverrides = z
   .describe("Changes to the default config (see getDefaults). An empty object generates the defaults.");
 
 // A design system's palettes.json (systems/<name>/palettes.json): a complete config, with nothing left to the
-// defaults, and a description and schema link of its own. Its JSON Schema is committed beside it, so the system's
+// defaults, and a description and schema link of its own. Its JSON Schema is committed in the system's schemas/ folder, so the system's
 // check can validate it with no dependencies; the tokens tests fail when the two differ.
 export const systemPaletteConfig = z
   .strictObject({
-    $schema: z.string().exactOptional().describe("Path to this schema, palettes.schema.json."),
+    $schema: z.string().exactOptional().describe("Path to this schema, schemas/palettes.schema.json."),
     $description: z.string().exactOptional().describe("What the file is for."),
     palettes: z.record(z.string(), paletteSpec).describe("Every palette, by name."),
     harmonize: harmonizeSettings,
@@ -84,7 +84,7 @@ export const systemPaletteConfig = z
   })
   .describe("A design system's palette config: every palette, setting, role and check stated.");
 
-/** The JSON Schema of a system's palettes.json, as committed beside it (palettes.schema.json). */
+/** The JSON Schema of a system's palettes.json, as committed in the system's schemas/palettes.schema.json. */
 export const systemPaletteSchema = (): Record<string, unknown> => ({
   ...z.toJSONSchema(systemPaletteConfig, { target: "draft-2020-12" }),
   title: "palettes.json",

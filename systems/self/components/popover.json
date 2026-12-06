@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "popover",
   "description": "A floating layer holding a short explanation, opened by a small round button beside what it explains. It opens 4 from its button, or centered where there is no room, and works on touch, where hover does not. Escape and a press outside close it, and focus returns.",
   "semantics": {

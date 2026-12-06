@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "segmented",
   "description": "An exclusive choice among a few: a well with its options, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
   "semantics": { "action": { "role": "radiogroup", "keys": { "ArrowRight": "next", "ArrowLeft": "previous", "ArrowDown": "next", "ArrowUp": "previous", "Space": "select" } } },

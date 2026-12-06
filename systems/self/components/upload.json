@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "upload",
   "description": "The platform's file chooser filling a dotted box. Solid color-accent under the pointer and in focus; solid color-success with a 12% tint once loaded, with the file's name and size in mono. Dropping a file works at the baseline.",
   "semantics": { "action": { "role": "button", "keys": { "Enter": "activate", "Space": "activate" } } },

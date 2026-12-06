@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "fieldset",
   "description": "A group of fields under a legend: the legend 8 from what follows and 2 from its description; the fields 16 apart.",
   "semantics": { "display": { "role": "group" } },

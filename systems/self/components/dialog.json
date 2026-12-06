@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "dialog",
   "description": "A floating layer that blocks for a decision, over color-scrim. Its title and actions stay while a long body scrolls. Actions sit at the inline-end, the secondary before the primary. Opens at the baseline where the platform allows; otherwise it is its own page.",
   "semantics": { "display": { "role": "dialog", "keys": { "Escape": "close" }, "blocks": true, "returns-focus": true } },

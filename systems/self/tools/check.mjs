@@ -296,7 +296,7 @@ const componentsOut = [];
 let componentSchema = null;
 if (componentFiles.length) {
   try {
-    componentSchema = JSON.parse(read("components.schema.json"));
+    componentSchema = JSON.parse(read("schemas/components.schema.json"));
   } catch (e) {
     fail(`components.schema.json: ${e.message}`);
   }
@@ -760,7 +760,7 @@ else for (const m of spec.slice(components).matchAll(/\((?:mono, )?(?:12|13|14|1
 section("palettes");
 if (existsSync(join(root, "palettes.json"))) {
   try {
-    const palettesSchema = JSON.parse(read("palettes.schema.json"));
+    const palettesSchema = JSON.parse(read("schemas/palettes.schema.json"));
     const config = JSON.parse(read("palettes.json"));
     const shape = validate(palettesSchema, config, "palettes.json", [], false, palettesSchema);
     for (const e of shape) fail(e);
@@ -788,7 +788,7 @@ if (existsSync(join(root, "palettes.json"))) {
 section("rules");
 let rules = [];
 try {
-  const rulesSchema = JSON.parse(read("rules.schema.json"));
+  const rulesSchema = JSON.parse(read("schemas/rules.schema.json"));
   const data = JSON.parse(read("rules.json"));
   const shape = validate(rulesSchema, data, "rules.json", [], false, rulesSchema);
   for (const e of shape) fail(e);

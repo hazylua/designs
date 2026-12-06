@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "message-meta",
   "description": "A line about the conversation rather than in it, centered between two hairlines, such as a change of model; technical values in it are mono.",
   "semantics": { "display": { "role": "group" } },

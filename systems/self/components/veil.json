@@ -1,5 +1,5 @@
 {
-  "$schema": "../components.schema.json",
+  "$schema": "../schemas/components.schema.json",
   "name": "veil",
   "description": "Covers a region whose content is about to change or cannot be trusted, so the change happens out of sight and nothing around it moves. A layer exactly the region's size, with no blur, appearing at once; what is under it stays faintly visible and cannot be reached. It carries a word for what is happening, waving, or a Notice, at the block-start of the region and in view while it scrolls. Only the affected region is covered. It goes when the change is done, and the new content is simply there.",
   "semantics": {
