@@ -1082,7 +1082,7 @@ if (!app) {
   try {
     const tag = `v${version}`;
     const tags = execFileSync("git", ["tag", "--list", tag], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    if (!tags.split(/\r?\n/).includes(tag)) warn(`git tag ${tag} does not exist yet: tag the release commit`);
+    if (!tags.split(/\r?\n/).includes(tag)) warn(`git tag ${tag} does not exist yet: the Tag release workflow makes it once the release reaches master`);
   } catch {
     warn("could not list git tags");
   }

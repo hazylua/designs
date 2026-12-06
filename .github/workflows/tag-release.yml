@@ -1,0 +1,43 @@
+# Tags each release of Self on master as v<version>, on the master commit that brought that version in, so nobody has
+# to push release tags by hand. Runs on every push to master; does nothing when the tag already exists. The tag is
+# lightweight, like every earlier one.
+name: Tag release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The whole history and its tags, to find the commit that changed VERSION and see which tags exist.
+          fetch-depth: 0
+      - name: Tag the commit that brought in the current version
+        run: |
+          version=$(tr -d '[:space:]' < systems/self/VERSION)
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            echo "$tag already exists"
+            exit 0
+          fi
+          # Along master's own line (merge commits, not the branch commits inside them), the newest commit that
+          # changed VERSION is the one that released it.
+          commit=$(git log --first-parent --format=%H -1 HEAD -- systems/self/VERSION)
+          if [ "$(git show "$commit:systems/self/VERSION" | tr -d '[:space:]')" != "$version" ]; then
+            echo "::error::the last commit to change VERSION, $commit, does not hold $version"
+            exit 1
+          fi
+          git tag "$tag" "$commit"
+          git push origin "refs/tags/$tag"
+          echo "Tagged $commit as $tag"
