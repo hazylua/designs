@@ -80,6 +80,26 @@
   },
   "axes": [],
   "states": [],
+  "relations": [
+    {
+      "from": "self",
+      "verb": "closes",
+      "to": "self",
+      "on": "escape"
+    },
+    {
+      "from": "page",
+      "verb": "closes",
+      "to": "self",
+      "on": "press-outside"
+    },
+    {
+      "from": "self",
+      "verb": "returns-focus-to",
+      "to": "opener",
+      "on": "close"
+    }
+  ],
   "examples": [
     {
       "example": "Beside the page",

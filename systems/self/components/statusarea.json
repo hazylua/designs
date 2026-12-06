@@ -289,6 +289,20 @@
     }
   ],
   "states": [],
+  "relations": [
+    {
+      "from": "close",
+      "verb": "closes",
+      "to": "message",
+      "on": "press"
+    },
+    {
+      "from": "message",
+      "verb": "returns-focus-to",
+      "to": "area",
+      "on": "close"
+    }
+  ],
   "examples": [
     {
       "example": "Empty"

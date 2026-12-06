@@ -273,6 +273,14 @@
     }
   ],
   "states": [],
+  "relations": [
+    {
+      "from": "close",
+      "verb": "closes",
+      "to": "self",
+      "on": "press"
+    }
+  ],
   "examples": [
     {
       "example": "A warning",

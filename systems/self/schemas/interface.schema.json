@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "interface.schema.json",
+  "title": "An interface specified with Self",
+  "description": "One screen as a tree: a frame pattern, and in each of its regions and slots the components and patterns placed there, with their choices, state, inputs and words. Nothing else: no value, no style, no part a component does not have. The tree and the system's version are the whole specification of the screen; resolving it to values is the resolver's work.",
+  "type": "object",
+  "required": [
+    "name",
+    "description",
+    "system",
+    "version",
+    "root"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "description": {
+      "type": "string",
+      "description": "What the screen is for."
+    },
+    "system": {
+      "type": "string",
+      "description": "The design system's folder name."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "The version of the system it was written against."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "The resolver's modifiers it is drawn in, such as mode and density; absent ones take their defaults."
+    },
+    "root": {
+      "$ref": "components.schema.json#/$defs/placed",
+      "description": "The outermost item, usually a frame pattern."
+    }
+  }
+}

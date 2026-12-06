@@ -22,9 +22,31 @@
     },
     {
       "part": "content",
-      "type": "text",
+      "type": "slot",
       "in": "container",
-      "description": "Stands for the region's own content."
+      "max": 1,
+      "accepts": {
+        "components": [
+          "table",
+          "chart",
+          "ledger",
+          "stat",
+          "meter",
+          "spark",
+          "notice",
+          "statusarea",
+          "output",
+          "ledger-card",
+          "conversation",
+          "work-area"
+        ],
+        "patterns": [
+          "verdict-table",
+          "what-if"
+        ],
+        "text": "paragraph"
+      },
+      "description": "The region it covers, as it was: faintly visible and out of reach."
     },
     {
       "part": "layer",

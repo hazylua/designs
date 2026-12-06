@@ -75,9 +75,42 @@
     },
     {
       "part": "content",
-      "type": "text",
+      "type": "slot",
       "in": "body",
-      "description": "Stands for whatever it holds."
+      "accepts": {
+        "components": [
+          "table",
+          "chart",
+          "ledger",
+          "stat",
+          "meter",
+          "spark",
+          "notice",
+          "statusarea",
+          "output",
+          "field",
+          "fieldset",
+          "segmented",
+          "switch",
+          "slider",
+          "upload",
+          "button",
+          "work-area",
+          "veil",
+          "ledger-card",
+          "conversation"
+        ],
+        "patterns": [
+          "verdict-table",
+          "threshold",
+          "ranges-and-filters",
+          "what-if",
+          "form",
+          "trust-figures"
+        ],
+        "text": "paragraph"
+      },
+      "description": "What the panel holds: data, controls, a work area, or paragraphs. A table in it takes the flush body."
     }
   ],
   "base": {
@@ -328,6 +361,19 @@
         }
       },
       "exposes": "aria-busy"
+    }
+  ],
+  "relations": [
+    {
+      "from": "title",
+      "verb": "labels",
+      "to": "self"
+    },
+    {
+      "from": "close",
+      "verb": "closes",
+      "to": "self",
+      "on": "press"
     }
   ],
   "examples": [

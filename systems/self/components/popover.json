@@ -160,6 +160,32 @@
       "exposes": "aria-expanded"
     }
   ],
+  "relations": [
+    {
+      "from": "button",
+      "verb": "opens",
+      "to": "layer",
+      "on": "press"
+    },
+    {
+      "from": "layer",
+      "verb": "closes",
+      "to": "layer",
+      "on": "escape"
+    },
+    {
+      "from": "layer",
+      "verb": "closes",
+      "to": "layer",
+      "on": "press-outside"
+    },
+    {
+      "from": "layer",
+      "verb": "returns-focus-to",
+      "to": "button",
+      "on": "close"
+    }
+  ],
   "examples": [
     {
       "example": "Open",

@@ -39,6 +39,11 @@
   "states": [
     { "state": "disabled", "trigger": "declared", "contrast": "exempt", "look": { "head": { "opacity": "{opacity-disabled}" }, "control": { "state": "disabled" } } }
   ],
+  "relations": [
+    { "from": "label", "verb": "labels", "to": "control" },
+    { "from": "description", "verb": "describes", "to": "control" },
+    { "from": "error", "verb": "describes", "to": "control" }
+  ],
   "examples": [
     { "example": "With a description", "show": ["description"], "text": { "label": "Token file", "description": "Relative to the system's folder." } },
     { "example": "Failed", "picks": { "failing": "failed" }, "text": { "label": "Token file" } }

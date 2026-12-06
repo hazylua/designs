@@ -1,0 +1,37 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "wordmark",
+  "description": "The tool's identity and its link home: `hazy`, `lua`, `://` and the tool's name as four runs of text, never an image, never translated, mirrored or split across lines.",
+  "semantics": { "destination": { "role": "link" }, "display": { "role": "none" } },
+  "name-from": "name",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The four runs on one line." },
+    { "part": "hazy", "type": "text", "in": "container", "content": "hazy", "description": "The first run, in the brand haze." },
+    { "part": "lua", "type": "text", "in": "container", "content": "lua", "description": "The second run, in the theme's accent." },
+    { "part": "scheme", "type": "text", "in": "container", "content": "://", "description": "The scheme's separator, in the brand haze." },
+    { "part": "name", "type": "text", "in": "container", "description": "The tool's proper name, as data." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "hazy": { "font": "{font-brand}", "weight": 500, "tracking": -0.03, "color": "{color-brand-haze}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" },
+    "lua": { "font": "{font-brand}", "weight": 500, "tracking": -0.03, "color": "{color-accent}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" },
+    "scheme": { "font": "{font-brand}", "weight": 500, "tracking": -0.02, "color": "{color-brand-haze}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" },
+    "name": { "font": "{font-brand}", "weight": 500, "tracking": -0.03, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" }
+  },
+  "axes": [
+    {
+      "axis": "size",
+      "default": "title",
+      "values": {
+        "title": { "description": "At the inline-start of a workbench header.", "look": { "hazy": { "size": "{size-type-title}" }, "lua": { "size": "{size-type-title}" }, "scheme": { "size": "{size-type-title}" }, "name": { "size": "{size-type-title}" } } },
+        "meta": { "description": "Above the centered title of a reading frame.", "look": { "hazy": { "size": "{size-type-meta}" }, "lua": { "size": "{size-type-meta}" }, "scheme": { "size": "{size-type-meta}" }, "name": { "size": "{size-type-meta}" } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "In a workbench header", "text": { "name": "ledger" } },
+    { "example": "In a reading frame", "picks": { "size": "meta" }, "text": { "name": "chat" } }
+  ]
+}

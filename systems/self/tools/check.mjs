@@ -294,12 +294,18 @@ const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? 
 const atRest = Object.values(resolved).find((r) => Object.entries(defaultContexts).every(([k, v]) => r.combo[k] === v)) ?? Object.values(resolved)[0];
 const componentsOut = [];
 let componentSchema = null;
-if (componentFiles.length) {
+// Every schema in schemas/, by file name, so one can refer to another's definitions.
+const schemas = {};
+for (const f of existsSync(join(root, "schemas")) ? readdirSync(join(root, "schemas")).filter((x) => x.endsWith(".schema.json")) : []) {
   try {
-    componentSchema = JSON.parse(read("schemas/components.schema.json"));
+    schemas[f] = JSON.parse(read(`schemas/${f}`));
   } catch (e) {
-    fail(`components.schema.json: ${e.message}`);
+    fail(`schemas/${f}: ${e.message}`);
   }
+}
+if (componentFiles.length) {
+  componentSchema = schemas["components.schema.json"] ?? null;
+  if (!componentSchema) fail("schemas/components.schema.json is missing");
 }
 
 // The part of JSON Schema 2020-12 the component schema uses, and one keyword of its own: x-token-type, the $type a
@@ -308,7 +314,12 @@ const jsonType = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : type
 function validate(s, v, path, errs = [], tokens = true, schema = componentSchema) {
   if (s === undefined || s === true) return errs;
   if (s === false) return errs.push(`${path}: not allowed here`), errs;
-  if (s.$ref) validate(schema.$defs[s.$ref.replace("#/$defs/", "")], v, path, errs, tokens, schema);
+  if (s.$ref) {
+    // A reference into another schema of the system, "components.schema.json#/$defs/part", is read from that schema.
+    const [file, pointer] = s.$ref.split("#");
+    const target = file ? schemas[file] : schema;
+    validate(target.$defs[pointer.replace("/$defs/", "")], v, path, errs, tokens, target);
+  }
   const t = jsonType(v);
   if (s.type && s.type !== t && !(s.type === "number" && t === "integer")) return errs.push(`${path}: ${JSON.stringify(v)} is not ${s.type === "object" || s.type === "array" || s.type === "integer" ? "an " : "a "}${s.type}`), errs;
   if (s.enum && !s.enum.includes(v)) errs.push(`${path}: ${JSON.stringify(v)} is not one of ${s.enum.map((e) => JSON.stringify(e)).join(", ")}`);
@@ -361,7 +372,23 @@ const spaceUnit = toPx(atRest?.tokens["size-space"]);
 const SPACE = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 8].map((m) => m * spaceUnit);
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 // STYLES.md, Contrast: 4.5:1 for text; 3:1 for icons, and for a line, a mark as series marks are.
-const MINIMUM = { text: 4.5, icon: 3, line: 3 };
+const MINIMUM = { text: 4.5, slot: 4.5, icon: 3, line: 3 };
+
+// A relation joins two parts, or a part and the whole (`self`) or what opened it (`opener`); returns-focus-to has a
+// place to send focus, so it never points at `self`, and a part does not label or describe itself.
+function relationProblems(relations, parts) {
+  const out = [];
+  const end = (x) => x === "self" || x === "opener" || parts[x];
+  for (const [i, r] of (relations ?? []).entries()) {
+    const n = `relation ${i + 1} (${r.from} ${r.verb} ${r.to})`;
+    if (!end(r.from)) out.push(`${n}: "${r.from}" is not a part`);
+    if (!end(r.to)) out.push(`${n}: "${r.to}" is not a part`);
+    if (r.from === "opener") out.push(`${n}: starts from the opener, which lies outside it`);
+    if (r.verb === "returns-focus-to" && r.to === "self") out.push(`${n}: returns focus to itself`);
+    if (["labels", "describes"].includes(r.verb) && (r.from === r.to || r.from === "self")) out.push(`${n}: names itself`);
+  }
+  return out;
+}
 
 // First every file is read and checked against the schema, so a part can name another component.
 const loaded = [];
@@ -417,6 +444,9 @@ for (const { name, where, c } of loaded) {
         else if (!ax.values[value]) problem(`part ${p.part} chooses ${axis} ${value}, which ${p.component} does not have`);
       }
     } else if (p.component || p.picks) problem(`part ${p.part} names a component, but is a ${p.type}`);
+    if (p.type === "slot" && !p.accepts) problem(`slot ${p.part} does not say what it accepts`);
+    if (p.type !== "slot" && (p.accepts || p.max !== undefined)) problem(`part ${p.part} says what it accepts, but only a slot does`);
+    for (const n of p.accepts?.components ?? []) if (!componentFiles.includes(`${n}.json`)) problem(`slot ${p.part} accepts "${n}", which is not a component`);
     if (p.repeat && inputs[p.repeat]?.type !== "list") problem(`part ${p.part} repeats per "${p.repeat}", which is not a list input`);
     for (const m of (p.content ?? "").matchAll(/\{([a-z][a-z0-9-]*)\}/g)) if (!inputs[m[1]]) problem(`part ${p.part} shows {${m[1]}}, which is not an input`);
     if (p.type === "component" && byName.get(p.component)) held[p.part] = byName.get(p.component);
@@ -424,6 +454,7 @@ for (const { name, where, c } of loaded) {
   }
   const roots = c.anatomy.filter((p) => !p.in);
   if (roots.length !== 1) problem(`${roots.length} parts have no "in"; exactly one, the root, has none`);
+  for (const e of relationProblems(c.relations, parts)) problem(e);
   const roles = [c.semantics, ...c.axes.flatMap((ax) => Object.values(ax.values).map((v) => v.semantics ?? {}))].flatMap((sem) => Object.values(sem).map((u) => u.role));
   if (c["name-from"] === undefined) {
     if (roles.some((r) => r !== "none")) problem("has no name-from, but a role that needs a name");
@@ -494,7 +525,10 @@ for (const { name, where, c } of loaded) {
     for (const [axis, v] of Object.entries(ex.picks ?? {})) if (!c.axes.find((x) => x.axis === axis)?.values[v]) problem(`example "${ex.example}" chooses ${axis} ${v}, which does not exist`);
     for (const k of Object.keys(ex.inputs ?? {})) if (!inputs[k]) problem(`example "${ex.example}" gives ${k}, which is not an input`);
     for (const p of ex.show ?? []) if (!parts[p]?.optional) problem(`example "${ex.example}" shows ${p}, which is not an optional part`);
-    for (const p of Object.keys(ex.text ?? {})) if (!["text", "component"].includes(parts[p]?.type)) problem(`example "${ex.example}" gives words to ${p}, which is neither a text part nor a held component`);
+    for (const p of Object.keys(ex.text ?? {})) {
+      if (!["text", "slot", "component"].includes(parts[p]?.type)) problem(`example "${ex.example}" gives words to ${p}, which is neither a text part, a slot nor a held component`);
+      else if (parts[p].type === "slot" && !parts[p].accepts?.text) problem(`example "${ex.example}" gives words to slot ${p}, which does not accept text`);
+    }
     if (ex.state && !stateNames.includes(ex.state)) problem(`example "${ex.example}" is in ${ex.state}, which is not a state`);
   }
 
@@ -526,6 +560,7 @@ for (const { name, where, c } of loaded) {
       for (const side of ["inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]) if (style[side]?.along && inputs[style[side].along]?.type !== "number") problem(`${label}, ${part}: ${side} follows ${style[side].along}, which is not a number input`);
       if (style.picks && held[part]) for (const [axis, v] of Object.entries(style.picks)) if (!held[part].axes.find((x) => x.axis === axis)?.values[v]) problem(`${label}, ${part} chooses ${axis} ${v}, which ${parts[part].component} does not have`);
       if (style.show && held[part]) for (const x of style.show) if (!held[part].anatomy.find((p) => p.part === x)?.optional) problem(`${label}, ${part} shows ${x}, which is not an optional part of ${parts[part].component}`);
+      if (style.weight === 500 && style.font !== undefined && style.font !== "{font-brand}") problem(`${label}, ${part}: weight 500 belongs to the wordmark's face, {font-brand}`);
     }
   }
   // A page layer is the root; an anchored part lies against the part before it, so there must be one.
@@ -657,7 +692,7 @@ for (const { name, where, c } of loaded) {
   const pairs = [];
   for (const cell of cells) {
     if (cell.state && c.states.find((s) => s.state === cell.state).contrast === "exempt") continue;
-    for (const p of c.anatomy.filter((x) => ["text", "icon", "line"].includes(x.type))) {
+    for (const p of c.anatomy.filter((x) => ["text", "slot", "icon", "line"].includes(x.type))) {
       if (cell.parts[p.part].visible === false) continue;
       const { base, layers, on } = under(cell, p.part);
       const bg = over(base, layers);
