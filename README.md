@@ -27,3 +27,5 @@ Anyone may use, change and share this for free for noncommercial purposes. Selli
 - **[tools/palette-generator/vendor/material-color-utilities/](tools/palette-generator/vendor/material-color-utilities)** is third-party code under its own [Apache-2.0 license](tools/palette-generator/vendor/material-color-utilities/LICENSE).
 
 These terms cover every version of the repository, including commits made before the license files were added.
+
+For commercial use, ask for a separate license at [hazylua@proton.me](mailto:hazylua@proton.me).
