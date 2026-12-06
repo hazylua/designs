@@ -9,7 +9,7 @@
 //           own. Colors are not changed here when the system has a palettes.json: they change there.
 // A pair is { prompt, system, show?, candidates: { a, b } }; see pair.schema.json.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -188,15 +188,8 @@ export function panelValues(candidate, base) {
 export function tryChanges(system, changes, { into = null } = {}) {
   const source = systemDir(system);
   const dir = into ?? join(mkdtempSync(join(tmpdir(), "design-review-")), system);
-  if (!into) {
-    cpSync(source, dir, { recursive: true });
-    // The page imports the system's examples; a link to the same file lets Node reuse the module it already loaded.
-    const examples = join(dir, "tools", "examples.mjs");
-    if (existsSync(examples)) {
-      unlinkSync(examples);
-      symlinkSync(join(source, "tools", "examples.mjs"), examples);
-    }
-  }
+  // A plain copy, no links: Windows refuses symlinks without admin rights or Developer Mode.
+  if (!into) cpSync(source, dir, { recursive: true });
   const problems = [];
   const hasPalettes = existsSync(join(dir, "palettes.json"));
   for (const [path, content] of Object.entries(changes.files ?? {})) writeJson(join(dir, path), content);

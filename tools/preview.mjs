@@ -592,16 +592,18 @@ function resolveSystem(dir) {
 
 /**
  * The page, as HTML. With `served`, it has Save and Commit actions that post to `save` and `commit` beside it.
+ * `examplesFrom` is the system folder whose tools/examples.mjs to use, when `dir` is a copy of it: the
+ * examples are tooling, not definition, and importing them from one place lets Node reuse the module it loaded.
  * With `focus` ({ tokens: [names], components: [names], contrast: boolean }), it is a still drawing of only those
  * tokens' cards, those components and, with `contrast`, the contrast pairs: no controls, navigation or script, for a
  * tool that shows one candidate change (tools/design-review). `data` is what the check resolved, when the caller has it.
  */
-async function render(dir, { served = false, site = null, focus = null, data: resolved = null } = {}) {
+async function render(dir, { served = false, site = null, focus = null, data: resolved = null, examplesFrom = dir } = {}) {
   const system = basename(dir);
   const data = resolved ?? resolveSystem(dir);
 
   // The system's examples by name pattern, if it keeps any. The query makes a server read the file again after it changes.
-  const examplesFile = join(dir, "tools", "examples.mjs");
+  const examplesFile = join(examplesFrom, "tools", "examples.mjs");
   const examples = existsSync(examplesFile) ? await import(`${pathToFileURL(examplesFile).href}?v=${statSync(examplesFile).mtimeMs}`) : {};
   const globs = (match) => [match].flat().map((g) => new RegExp("^" + g.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$"));
   const ruleFor = (name) => (examples.rules ?? []).find((r) => globs(r.match).some((re) => re.test(name)));
