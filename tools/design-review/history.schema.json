@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "history.schema.json",
+  "title": "A review session in tools/design-review",
+  "description": "Every round of one session: what was shown, what the check said, the verdict and its reason, and each value tweaked. What the session keeps is every picked candidate with its tweaks, in round order.",
+  "type": "object",
+  "required": ["prompt", "system", "version", "startedAt", "rounds", "outcome"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "prompt": { "type": "string", "description": "The first round's prompt." },
+    "system": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "The system's version when the session started. Keeping refuses once the system has moved on." },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "rounds": { "type": "array", "items": { "$ref": "#/$defs/round" } },
+    "outcome": {
+      "oneOf": [
+        { "type": "null", "description": "Still open." },
+        {
+          "type": "object",
+          "required": ["result", "at", "problems", "commit", "branch"],
+          "additionalProperties": false,
+          "properties": {
+            "result": { "const": "kept" },
+            "at": { "type": "string", "format": "date-time" },
+            "problems": { "type": "array", "items": { "type": "string" }, "description": "What the check reported right after writing, before the release work." },
+            "commit": { "type": ["string", "null"], "description": "The commit made from the review screen, once made." },
+            "branch": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["result", "at"],
+          "additionalProperties": false,
+          "properties": { "result": { "const": "dropped" }, "at": { "type": "string", "format": "date-time" } }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "round": {
+      "type": "object",
+      "required": ["pair", "prompt", "show", "candidates", "checks", "verdict", "reason", "tweaks", "openedAt", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "pair": { "type": "string", "description": "The pair file the round came from, in pairs/." },
+        "prompt": { "type": "string" },
+        "show": { "type": "array", "items": { "type": "string" } },
+        "candidates": {
+          "type": "object",
+          "required": ["a", "b"],
+          "additionalProperties": false,
+          "properties": { "a": { "$ref": "pair.schema.json#/$defs/candidate" }, "b": { "$ref": "pair.schema.json#/$defs/candidate" } },
+          "description": "The candidates as the pair gave them; the tweaks apply on top."
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "a": { "$ref": "#/$defs/check" }, "b": { "$ref": "#/$defs/check" } },
+          "description": "The check's result for each candidate as last drawn, with its tweaks."
+        },
+        "verdict": { "enum": [null, "a", "b", "reject", "scrap", "retry"], "description": "null while the round is open." },
+        "reason": { "type": ["string", "null"], "description": "Required for reject." },
+        "tweaks": { "type": "array", "items": { "$ref": "#/$defs/tweak" } },
+        "openedAt": { "type": "string", "format": "date-time" },
+        "at": { "type": ["string", "null"], "format": "date-time", "description": "When the verdict was given." }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["passed", "problems", "release"],
+      "additionalProperties": false,
+      "properties": {
+        "passed": { "type": "boolean" },
+        "problems": { "type": "array", "items": { "type": "string" } },
+        "release": { "type": "array", "items": { "type": "string" }, "description": "Parity failures: where STYLES.md would have to change to keep the candidate. They do not block drawing." }
+      }
+    },
+    "tweak": {
+      "type": "object",
+      "required": ["candidate", "path", "from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "candidate": { "enum": ["a", "b"] },
+        "path": { "type": "string", "description": "A JSON Pointer (RFC 6901) into the candidate." },
+        "from": { "type": ["string", "number", "boolean", "null"], "description": "The candidate's own value." },
+        "to": { "type": ["string", "number", "boolean", "null"], "description": "The value after the last edit." }
+      }
+    }
+  }
+}
