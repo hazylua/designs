@@ -15,7 +15,7 @@ export const PRESETS: Record<string, AgentCommand> = {
 export const instructionsFor = (session: string): string =>
   [
     `You answer one request on a local design-review screen, through its MCP server, "design-review". The session is ${session}.`,
-    `1. Call get_session with session ${session}. Its prompt is the theme the person asked for. When it follows an earlier session, the request lists that session's retried rounds with the person's reasons, and get_session gives that session too: read the candidates that were turned down.`,
+    `1. Call get_session with session ${session}. Its prompt is the theme the person asked for. When it follows an earlier session, get_session gives that session too, and the request says why: it lists that session's retried rounds with the person's reasons (read the candidates that were turned down), or it reopens the theme and lists what that session already committed (build on it, don't repeat it).`,
     "2. Follow the server's instructions to read the design system: get_manifest, find_patterns, get_pattern, get_component, get_rules. Name only what the manifest lists.",
     "3. Plan the session: a short title and one round per thing to decide for the theme, usually 3 to 8, each changing its own values. For a follow-up, one round per retried round, with changes different from the ones turned down, that answer the reason.",
     `4. For each round make two candidates that answer it in different ways, and call propose_session with session ${session}, the title and every round; set each candidate's \`by\` to your model's name. When it is not shown, fix what the checks report and propose again, at most three times.`,

@@ -51,6 +51,7 @@ test("the components bring no styles of their own: without the Self adapter the 
 test("a session's rounds come up front; keep and retry move on, and retried rounds go into a follow-up", async ({ page }) => {
   await startPlan(page, "controls.json");
   await expect(page.getByRole("heading", { name: "Round 1 of 3: Controls with softer or sharper corners" })).toBeVisible();
+  await expect(page.getByText("In review: 3 rounds and 3 not decided.")).toBeVisible();
   await bothPass(page);
   await expect(page.getByTitle("Candidate A, drawn")).toBeVisible();
   await page.getByRole("button", { name: "Keep current" }).click();
@@ -66,6 +67,16 @@ test("a session's rounds come up front; keep and retry move on, and retried roun
   await expect(page.getByText("1 retried round goes into a follow-up session")).toBeVisible();
   await page.getByRole("button", { name: "Finish", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Finished" })).toBeVisible();
+  // Ended: a summary to read, with no verdict, tweak or finish left on the page.
+  await expect(page.getByText("This session has ended and can't be changed.")).toBeVisible();
+  await expect(page.getByText("It changed nothing in the system.")).toBeVisible();
+  await expect(page.getByText("Finished: 3 rounds, 2 kept as is, and 1 retried.")).toBeVisible();
+  await expect(page.getByText("A, by hand: `size-radius-ctl` to 2px")).toBeHidden();
+  await page.getByText("Full view").click();
+  await expect(page.getByText("A, by hand: `size-radius-ctl` to 2px")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Both still read as buttons" })).toBeVisible();
+  for (const name of ["Keep current", "Retry", "Pick A", "Finish"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("textbox")).toHaveCount(0);
   await page.getByRole("link", { name: "The retried rounds went into a follow-up session" }).click();
   await expect(page.getByRole("heading", { name: "Control shapes and tones: retried rounds" })).toBeVisible();
   await expect(page.getByText("2. A chip that reads less like a button: Both still read as buttons")).toBeVisible();
@@ -86,6 +97,7 @@ test("a pick is committed at once, and finishing makes the release in one more c
     await expect(page.getByLabel("CHANGELOG entry")).toHaveValue(/### Breaking/);
     await page.getByRole("button", { name: "Release and finish" }).click();
     await expect(page.getByText(`Released ${version} in`)).toBeVisible();
+    await expect(page.getByText(/^Round 1, Controls with softer or sharper corners: picked B, `size-radius-ctl` to 6px/)).toBeVisible();
     expect(git("log", "--format=%s", "-1")).toMatch(new RegExp(`^Release Self ${version.replace(/\./g, "\\.")}: Control shapes and tones$`));
     expect(git("status", "--porcelain", "--", "systems")).toBe("");
   } finally {
@@ -158,4 +170,23 @@ test("any agent connected over MCP can take a request, and give it back with a r
   await expect(page.getByText("Waiting for an agent connected over MCP to take it.")).toBeVisible();
   await page.getByRole("button", { name: "Drop it" }).click();
   await expect(page.getByRole("region", { name: "History" }).getByRole("link", { name: "A color picker" })).toBeVisible();
+});
+
+test("an ended session takes no more changes, and starts a new session instead", async ({ page, request }) => {
+  await ask(page, "A color picker", "");
+  const taken = (await (await mcp(request, "await_request", { agent: "terminal agent", wait: 5 })).json()).result.structuredContent;
+  await page.getByRole("button", { name: "Drop it" }).click();
+  await expect(page.getByRole("region", { name: "History" }).getByRole("link", { name: "A color picker" })).toBeVisible();
+  // Over MCP too: an ended session takes neither words nor rounds.
+  const said = (await (await mcp(request, "say", { session: taken.session, agent: "terminal agent", text: "Late." })).json()).result;
+  expect(said.isError).toBe(true);
+  const { title, prompt, rounds } = JSON.parse(readFileSync(join(import.meta.dirname, "..", "plans", "controls.json"), "utf8"));
+  const proposed = (await (await mcp(request, "propose_session", { session: taken.session, title, prompt, rounds })).json()).result;
+  expect(proposed.isError).toBe(true);
+  await page.getByRole("region", { name: "History" }).getByRole("link", { name: "A color picker" }).click();
+  await expect(page.getByText("This session has ended and can't be changed.")).toBeVisible();
+  await page.getByRole("button", { name: "Start a new session from this one" }).click();
+  await expect(page.getByRole("heading", { name: "A color picker, again" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Carries on from an earlier session" })).toHaveAttribute("href", `/sessions/${taken.session}`);
+  await expect(page.getByText(/which committed nothing\./)).toBeVisible();
 });

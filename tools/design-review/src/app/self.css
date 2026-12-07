@@ -283,3 +283,9 @@ tr[aria-current="step"] td {
   gap: 8px;
   justify-items: start;
 }
+
+/* A session's summary as it opens. */
+.lead {
+  font-size: var(--size-type-body, 0.875rem);
+  color: var(--color-text, CanvasText);
+}

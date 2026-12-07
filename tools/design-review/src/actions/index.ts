@@ -13,6 +13,7 @@ import {
   dropSession,
   finishSession,
   homeState,
+  reopenSession,
   SESSION_ID,
   sessionView,
   startFromPlan,
@@ -27,7 +28,7 @@ const sessionId = z.string().regex(SESSION_ID);
 const roundIndex = z.number().int().min(0);
 
 const NOT_FOUND = new Set<SessionError["code"]>(["not-a-session"]);
-const CONFLICT = new Set<SessionError["code"]>(["ended", "not-ready", "has-rounds", "not-the-round", "uncommitted", "has-commits"]);
+const CONFLICT = new Set<SessionError["code"]>(["ended", "not-ended", "not-ready", "has-rounds", "not-the-round", "uncommitted", "has-commits"]);
 
 /** A flow's value, or its refusal as an ActionError. */
 function valueOf<T>(result: Result<T, SessionError>): T {
@@ -88,6 +89,14 @@ export const server = {
       const done = valueOf(await finishSession(id, release));
       if (done.followUp) await startAgentFor(done.followUp, mcpUrlOf(context.url));
       return done;
+    },
+  }),
+  reopen: defineAction({
+    input: z.object({ id: sessionId }),
+    handler: async ({ id }, context) => {
+      const started = valueOf(await reopenSession(id));
+      await startAgentFor(started.id, mcpUrlOf(context.url));
+      return started;
     },
   }),
   drop: defineAction({ input: z.object({ id: sessionId }), handler: async ({ id }) => valueOf(await dropSession(id)) }),

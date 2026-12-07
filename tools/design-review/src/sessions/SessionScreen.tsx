@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ChatLines } from "./ChatLines.tsx";
+import { EndedView } from "./EndedView.tsx";
 import { useDate } from "./format.ts";
 import { FinishView } from "./FinishView.tsx";
 import { sessionQuery } from "./queries.ts";
+import { QuickSummary } from "./QuickSummary.tsx";
 import { RoundsTable } from "./RoundsTable.tsx";
 import { RoundView } from "./RoundView.tsx";
 import { Status } from "./Status.tsx";
 
 /** One session: while its rounds are made, the chat; then the round waiting for a verdict, every round, and
- *  finishing; once ended, how it ended. */
+ *  finishing; once ended, a read-only summary of what it changed, and its rounds. */
 export function SessionScreen({ id }: { id: string }) {
   const { t } = useTranslation();
   const date = useDate();
@@ -30,6 +32,7 @@ export function SessionScreen({ id }: { id: string }) {
             <a href={`/sessions/${h.follows}`}>{t("sessions.session.follows")}</a>
           </p>
         ) : null}
+        <QuickSummary view={view} />
       </header>
       {view.state === "generating" ? (
         <section className="card conversation" aria-labelledby="chat-h">
@@ -41,7 +44,8 @@ export function SessionScreen({ id }: { id: string }) {
         // Keyed by round, so the next round starts with fresh fields and drawings.
         <RoundView key={current} id={id} round={round} index={current} total={h.rounds.length} overlaps={view.overlaps} />
       ) : null}
-      {h.rounds.length ? <RoundsTable history={h} current={current} /> : null}
+      {outcome ? <EndedView id={id} view={view} /> : null}
+      {h.rounds.length ? <RoundsTable history={h} current={current} candidateChanges={view.candidateChanges} /> : null}
       {!outcome && view.state === "decided" ? (
         <section className="card" aria-labelledby="finish-h">
           <h3 id="finish-h">{t("sessions.finish.heading")}</h3>
@@ -53,27 +57,6 @@ export function SessionScreen({ id }: { id: string }) {
           <summary>{t("sessions.finish.early")}</summary>
           <FinishView key={`${view.release?.version}${view.release?.entry}`} id={id} view={view} />
         </details>
-      ) : null}
-      {outcome?.result === "finished" ? (
-        <section className="card" aria-labelledby="ended-h">
-          <h3 id="ended-h">{t("sessions.ended.finished")}</h3>
-          <p>
-            {outcome.release
-              ? t("sessions.ended.released", { version: outcome.release.version, commit: outcome.release.commit })
-              : t("sessions.ended.noRelease")}
-          </p>
-          {outcome.followUp ? (
-            <p>
-              <a href={`/sessions/${outcome.followUp}`}>{t("sessions.ended.followUp")}</a>
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-      {outcome?.result === "dropped" ? (
-        <section className="card" aria-labelledby="ended-h">
-          <h3 id="ended-h">{t("sessions.ended.dropped")}</h3>
-          <p className="note">{t("sessions.ended.droppedNote")}</p>
-        </section>
       ) : null}
     </>
   );

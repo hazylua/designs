@@ -242,6 +242,32 @@ export function followUpRequest(h: History, id: string): string | null {
   ].join("\n");
 }
 
+/** A reopened session's name until its agent gives it one. */
+export const reopenedTitle = (h: History): string => `${h.title ?? h.prompt.split("\n")[0]}, again`;
+
+/** The request of a session started from an ended one: its theme, and what the ended one already committed. */
+export function reopenRequest(h: History, id: string): string {
+  const picked = h.rounds.flatMap((r) => {
+    const c = pickedOf(r);
+    return c ? [`- ${r.prompt.replace(/\.$/, "")}: ${changesInWords(c).join(", ")}${r.commit ? ` (${r.commit})` : ""}`] : [];
+  });
+  return [
+    h.prompt,
+    "",
+    picked.length
+      ? `This carries on from the session ${id}, ${quoted(h)}, which committed these picks. Build on them; don't propose them again:`
+      : `This carries on from the session ${id}, ${quoted(h)}, which committed nothing.`,
+    ...(picked.length ? ["", ...picked] : []),
+  ].join("\n");
+}
+
+/** What an ended session changed in the system, round by round: each pick with its commit and changes. */
+export const changesOf = (h: History): Array<{ round: number; prompt: string; side: Side; commit: string | null; changes: string[] }> =>
+  h.rounds.flatMap((r, i) => {
+    const c = pickedOf(r);
+    return c && isPick(r.verdict) ? [{ round: i + 1, prompt: r.prompt, side: r.verdict, commit: r.commit, changes: changesInWords(c) }] : [];
+  });
+
 /* ---------------------------------------------------------------- the request, for agents */
 
 /** Whether an agent can take the open request: nobody has it, or whoever took it has had it longer than `staleMs`. */

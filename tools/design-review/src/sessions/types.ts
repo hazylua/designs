@@ -56,7 +56,7 @@ export type History = {
   agent: string | null;
   /** The plan file the rounds came from; null when an agent proposed them. */
   plan: string | null;
-  /** The session whose retried rounds this one makes again. */
+  /** The ended session this one carries on from: it makes that one's retried rounds again, or was reopened from it. */
   follows: string | null;
 };
 
@@ -104,6 +104,7 @@ export type SessionError =
   | { code: "release-required" }
   | { code: "bad-version"; version: string; current: string }
   | { code: "has-commits" }
+  | { code: "not-ended" }
   | { code: "not-a-system"; system: string }
   | { code: "empty-prompt" };
 
@@ -119,6 +120,12 @@ export type SessionView = {
   /** What finishing takes: the next version and a draft of its CHANGELOG entry, when picks were committed. */
   release: { from: string; version: string; entry: string; canRelease: boolean } | null;
   retried: number;
+  /** What the session changed, pick by pick: what an ended session's page sums up. */
+  changes: Array<{ round: number; prompt: string; side: Side; commit: string | null; changes: string[] }>;
+  /** The sessions that carry on from this one. */
+  followedBy: string[];
+  /** What each round's candidates change, in words, for the full view. */
+  candidateChanges: Array<Record<Side, string[]>>;
 };
 
 /** A request waiting for an agent connected over MCP, as await_request gives it. */

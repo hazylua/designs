@@ -24,4 +24,4 @@ export const sessionQuery = (id: string) =>
 export const drawingQuery = (id: string, round: number, side: Side) =>
   queryOptions({ queryKey: ["session", id, "drawing", round, side], queryFn: () => actions.draw.orThrow({ id, round, side }) });
 
-export const { startFromPrompt, startFromPlan, runAgain, draw, decide, finish, drop } = actions;
+export const { startFromPrompt, startFromPlan, runAgain, draw, decide, finish, drop, reopen } = actions;

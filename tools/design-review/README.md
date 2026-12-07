@@ -96,10 +96,11 @@ In `args`, `{instructions}` is what the agent is asked to do, `{mcpUrl}` the MCP
 
 ## A session
 
-1. Open a session from the list. The round waiting for a verdict is the first undecided one; the table below lists every round with its verdict and commit.
+1. Open a session from the list. It opens with a line that sums it up (where it is, its rounds by verdict, its release); **Full view** unfolds every round with what each candidate changes, the verdict, reason, commit and tweaks. The round waiting for a verdict is the first undecided one.
 2. Each candidate shows whether it passes the check, its drawing, and its values. **Lock scrolling** (on until you turn it off, and remembered) keeps the two drawings, and the two value lists, scrolled to the same place: every value it sets that differs from the system as it is (a new file shows all of them; descriptions are left out). Edit a value and the candidate is tried and drawn again; the edit is a tweak, and "Put back" undoes it.
 3. Give a verdict: **Pick A** or **Pick B** (only a candidate that passes; committed at once), **Keep current** (the system stays as it is), or **Retry** (both are wrong; a reason is required). The next round opens. When a round changes a value an earlier round picked, the screen says so: picking replaces it.
 4. When every round is decided, **Finish**: with picks, it makes the release (above); with retried rounds, it asks for a follow-up session, from the same agent, whose request lists each retried round with its reason. "End the session now" finishes before every round is decided. A session that committed nothing can be dropped.
+5. An ended session, finished or dropped, is read only: its page sums up what it changed, pick by pick with each commit, and its release. Nothing on the screen or over MCP changes it again. **Start a new session from this one** asks for a new session on the same theme, from the same agent, told what the ended one already committed.
 
 ## MCP
 

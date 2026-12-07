@@ -29,6 +29,7 @@ export {
   homeState,
   listSessions,
   proposeSession,
+  reopenSession,
   sessionDetails,
   sessionView,
   startFromPlan,

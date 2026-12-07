@@ -15,6 +15,8 @@ import {
   nextMajor,
   overlapsOf,
   pickMessage,
+  reopenRequest,
+  changesOf,
   releaseEntry,
   releaseMessage,
   releaseRequest,
@@ -184,6 +186,21 @@ describe("commits and the release", () => {
     );
     expect(followUpRequest(withThree(), "x")).toBeNull();
   });
+});
+
+test("a reopened session keeps the theme and is told what the ended one committed", () => {
+  const h = decided();
+  expect(changesOf(h)).toEqual([{ round: 1, prompt: "Rounder controls", side: "b", commit: "abc1234", changes: ["`size-radius-ctl` to 5px"] }]);
+  expect(reopenRequest(h, "2026-12-06-softer")).toBe(
+    [
+      "Softer controls",
+      "",
+      'This carries on from the session 2026-12-06-softer, "Softer controls", which committed these picks. Build on them; don\'t propose them again:',
+      "",
+      "- Rounder controls: `size-radius-ctl` to 5px (abc1234)",
+    ].join("\n"),
+  );
+  expect(reopenRequest(withThree(), "x")).toContain("which committed nothing.");
 });
 
 test("a session's file name is its date and prompt, made unique", () => {

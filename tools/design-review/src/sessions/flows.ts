@@ -30,6 +30,8 @@ import {
 } from "../systems/index.ts";
 import {
   agentSays,
+  changesInWords,
+  changesOf,
   claimRequest,
   currentIndex,
   decide,
@@ -46,6 +48,8 @@ import {
   releaseEntry,
   releaseMessage,
   releaseRequest,
+  reopenedTitle,
+  reopenRequest,
   retriedTitle,
   roundOf,
   sessionId,
@@ -120,6 +124,9 @@ export function sessionView(id: string): Result<SessionView, SessionError> {
     overlaps: current === null ? [] : overlapsOf(h, current),
     release: hasCommits(h) && !h.outcome ? { from, version: nextMajor(from), entry: releaseEntry(h, id), canRelease: canRelease(h.system) } : null,
     retried: h.rounds.filter((r) => r.verdict === "retry").length,
+    changes: changesOf(h),
+    candidateChanges: h.rounds.map((r) => ({ a: changesInWords(r.candidates.a), b: changesInWords(r.candidates.b) })),
+    followedBy: h.outcome ? listSessions().flatMap((s) => (s.follows === id ? [s.id] : [])) : [],
   });
 }
 
@@ -389,6 +396,27 @@ export const finishSession = (
     return ok({ release: made, followUp });
   });
 
+/**
+ * Starts a new session from an ended one, which stays as it ended: the same theme, asked of the same agent, with
+ * what the ended one already committed, so the new rounds build on it rather than repeat it.
+ */
+export const reopenSession = (id: string): Promise<Result<{ id: string }, SessionError>> =>
+  serial(() => {
+    const read = readHistory(id);
+    if (!read.ok) return read;
+    const h = read.value;
+    if (!h.outcome) return err({ code: "not-ended" });
+    const now = new Date();
+    const next = sessionId(`${h.title ?? h.prompt} again`, now, sessionExists);
+    const asked = newHistory(
+      { system: h.system, version: versionOf(h.system), prompt: reopenRequest(h, id), agent: h.agent, plan: null, follows: id },
+      true,
+      now,
+    );
+    writeHistory(next, { ...asked, title: reopenedTitle(h) });
+    return ok({ id: next });
+  });
+
 /** Drops a session that has committed nothing: its picks, if any, are commits to finish, not to forget. */
 export const dropSession = (id: string): Promise<Result<true, SessionError>> =>
   serial(() => {
@@ -459,7 +487,7 @@ export const takeRequest = (id: string, by: string): Promise<boolean> =>
 export const giveBackRequest = (id: string, by: string, why: string): Promise<void> =>
   serial(() => {
     const h = readHistory(id);
-    if (h.ok && h.value.request?.takenBy === by) writeHistory(id, releaseRequest(h.value, by, why, new Date()));
+    if (h.ok && !h.value.outcome && h.value.request?.takenBy === by) writeHistory(id, releaseRequest(h.value, by, why, new Date()));
   });
 
 /** An agent's words in a session's chat; with `giveUp`, it also gives back the request it cannot meet. */
@@ -467,6 +495,7 @@ export const agentSay = (id: string, by: string, text: string, giveUp: boolean):
   serial(() => {
     const h = readHistory(id);
     if (!h.ok) return h;
+    if (h.value.outcome) return err({ code: "ended" });
     writeHistory(id, giveUp && h.value.request ? releaseRequest(h.value, by, text, new Date()) : agentSays(h.value, by, text, new Date()));
     return ok(true);
   });

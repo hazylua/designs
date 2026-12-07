@@ -51,11 +51,10 @@
     "session": {
       "back": "All sessions",
       "meta": "{{system}} {{version}}, started {{date}}",
-      "follows": "Makes the retried rounds of an earlier session again",
+      "follows": "Carries on from an earlier session",
       "generating": "The agent is still making this session's rounds."
     },
     "rounds": {
-      "heading": "Rounds",
       "round": "Round",
       "prompt": "Prompt",
       "verdict": "Verdict",
@@ -64,7 +63,9 @@
       "tweaks": "Tweaks",
       "tweak": "{{candidate}} {{path}}: {{from}} to {{to}}",
       "waiting": "waiting",
-      "current": "now"
+      "current": "now",
+      "undecided": "not decided",
+      "candidates": "Candidates"
     },
     "round": {
       "heading": "Round {{count}} of {{total}}: {{prompt}}",
@@ -125,12 +126,20 @@
       "dropNote": "Only a session that committed nothing can be dropped."
     },
     "ended": {
+      "summary": "What this session changed",
+      "readOnly": "This session has ended and can't be changed. To carry on, start a new session from it.",
+      "noChanges": "It changed nothing in the system.",
+      "change": "Round {{round}}, {{prompt}}: picked {{side}}, {{changes}}",
+      "commit": "commit {{commit}}",
       "finished": "Finished",
       "released": "Released {{version}} in {{commit}}. Nothing was pushed.",
       "noRelease": "No release was made.",
       "followUp": "The retried rounds went into a follow-up session",
+      "followedBy": "Sessions that carry on from this one",
       "dropped": "Dropped",
-      "droppedNote": "Nothing was written into the system."
+      "droppedNote": "Nothing was written into the system.",
+      "reopen": "Start a new session from this one",
+      "reopenNote": "The new session has the same theme and agent, and is told what this one already committed."
     },
     "error": {
       "not-a-session": "{{id}} is not a session",
@@ -152,7 +161,32 @@
       "bad-version": "{{version}} is not a version newer than {{current}}",
       "has-commits": "the session committed picks: finish it instead",
       "not-a-system": "{{system}} is not a design system here",
-      "empty-prompt": "say what the session is about"
+      "empty-prompt": "say what the session is about",
+      "not-ended": "the session is still going: carry on with it"
+    },
+    "quick": {
+      "rounds_one": "{{count}} round",
+      "rounds_other": "{{count}} rounds",
+      "picked_one": "{{count}} picked",
+      "picked_other": "{{count}} picked",
+      "keep_one": "{{count}} kept as is",
+      "keep_other": "{{count}} kept as is",
+      "retry_one": "{{count}} retried",
+      "retry_other": "{{count}} retried",
+      "open_one": "{{count}} not decided",
+      "open_other": "{{count}} not decided",
+      "line": "{{state}}: {{counts}}.",
+      "release": "Released {{version}}.",
+      "generating": "Waiting for its rounds.",
+      "full": "Full view",
+      "candidate": "{{side}}, by {{by}}: {{changes}}",
+      "state": {
+        "generating": "Waiting for its rounds",
+        "reviewing": "In review",
+        "decided": "Every round decided",
+        "finished": "Finished",
+        "dropped": "Dropped"
+      }
     }
   }
 }
