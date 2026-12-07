@@ -15,7 +15,7 @@ export const agentsFile = (): string => resolve(toolDir, process.env["DESIGN_REV
  *  file applies without restarting the app. */
 export function readAgents(): Result<Record<string, AgentCommand>, string> {
   const file = agentsFile();
-  if (!existsSync(file)) return ok({ ...PRESETS });
+  if (!existsSync(file)) return process.env["DESIGN_REVIEW_AGENTS"] ? err(`${file}, named by DESIGN_REVIEW_AGENTS, does not exist`) : ok({ ...PRESETS });
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(file, "utf8"));

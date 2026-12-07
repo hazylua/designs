@@ -7,6 +7,11 @@ import { readAgents } from "./store.ts";
 
 const context = { session: "2026-12-06-x", mcpUrl: "http://127.0.0.1:5311/mcp", mcpConfig: "/tmp/mcp.json", instructions: "Do it" };
 
+test("without a config file the presets are the agents", () => {
+  const read = readAgents();
+  expect(read.ok && Object.keys(read.value)).toContain("claude");
+});
+
 afterEach(() => {
   delete process.env["DESIGN_REVIEW_AGENTS"];
 });
@@ -31,12 +36,11 @@ test("an argument cmd.exe would split or expand is quoted", () => {
   expect(quoteForCmd("")).toBe('""');
 });
 
-test("a config file adds agents to the presets, and a broken one is reported, not ignored", () => {
+test("a config file adds agents to the presets, and a missing or broken one is reported, not ignored", () => {
   const dir = mkdtempSync(join(tmpdir(), "agents-"));
   const file = join(dir, "agents.json");
   process.env["DESIGN_REVIEW_AGENTS"] = file;
-  const presetsOnly = readAgents();
-  expect(presetsOnly.ok && Object.keys(presetsOnly.value)).toEqual(["claude"]);
+  expect(readAgents()).toMatchObject({ ok: false, error: expect.stringContaining("does not exist") });
   writeFileSync(file, JSON.stringify({ agents: { mine: { label: "Mine", command: "mine" } } }));
   const read = readAgents();
   expect(read.ok && Object.keys(read.value)).toEqual(["claude", "mine"]);
