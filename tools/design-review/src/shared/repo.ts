@@ -11,5 +11,5 @@ function findRepo(from: string): string {
 }
 
 export const repoDir = findRepo(process.cwd());
-/** This tool's folder: its pairs/ and history/ are here. */
+/** This tool's folder: its plans/ and history/ are here. */
 export const toolDir = join(repoDir, "tools", "design-review");

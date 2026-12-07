@@ -15,11 +15,12 @@ export const PRESETS: Record<string, AgentCommand> = {
 export const instructionsFor = (session: string): string =>
   [
     `You answer one request on a local design-review screen, through its MCP server, "design-review". The session is ${session}.`,
-    `1. Call get_session with session ${session}. Read the conversation (messages), the open request, every earlier round with its verdict and reason, and what the session keeps so far.`,
+    `1. Call get_session with session ${session}. Its prompt is the theme the person asked for. When it follows an earlier session, the request lists that session's retried rounds with the person's reasons, and get_session gives that session too: read the candidates that were turned down.`,
     "2. Follow the server's instructions to read the design system: get_manifest, find_patterns, get_pattern, get_component, get_rules. Name only what the manifest lists.",
-    `3. Make two candidates that answer the request in different ways, and call propose_pair with session ${session}; set each candidate's \`by\` to your model's name. When the pair is not shown, fix what its checks report and propose again, at most three times.`,
-    `4. When the system cannot meet the request, call say with session ${session}, give_up true and the reason, instead of proposing.`,
-    "Stop once a pair is shown or you have said why. Do not wait for the verdict: a new request starts you again.",
+    "3. Plan the session: a short title and one round per thing to decide for the theme, usually 3 to 8, each changing its own values. For a follow-up, one round per retried round, with changes different from the ones turned down, that answer the reason.",
+    `4. For each round make two candidates that answer it in different ways, and call propose_session with session ${session}, the title and every round; set each candidate's \`by\` to your model's name. When it is not shown, fix what the checks report and propose again, at most three times.`,
+    `5. When the system cannot meet the request, call say with session ${session}, give_up true and the reason, instead of proposing.`,
+    "Stop once the session is shown or you have said why. Do not wait for the person's verdicts.",
   ].join("\n");
 
 const PLACEHOLDER = /\{(instructions|mcpUrl|mcpConfig|session)\}/g;

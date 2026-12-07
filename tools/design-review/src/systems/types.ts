@@ -19,8 +19,5 @@ export type Focus = { tokens: string[]; components: string[]; contrast: boolean 
  *  states the old value), which keeping a change resolves as release work. */
 export type Trial = { dir: string; data: Resolution; problems: string[]; release: string[] };
 
-/** The system's files that differ from the last commit, and whether the check passes on them. */
-export type CommitStatus = { files: string[]; tokens: string[]; problems: string[]; releaseUnchanged: boolean; branch: string };
-
 /** An operation a system's tools/query.mjs answers. */
 export type QueryOperation = { name: string; description: string; input: { type: "object"; properties?: Record<string, unknown>; [k: string]: unknown } };

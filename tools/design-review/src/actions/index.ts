@@ -2,35 +2,32 @@
 // the refusal's words.
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "zod";
-import { SIDES } from "../candidates/index.ts";
+import { PLAN_FILE, SIDES } from "../candidates/index.ts";
 import { describeError } from "../app/errors.ts";
 import { startAgentFor } from "../app/agents.ts";
 import { AGENT_NAME, isRunning, labelOf, listAgents } from "../agents/index.ts";
 import {
-  addRound,
   agentsSeen,
-  askInSession,
-  startFromPrompt,
-  commitSession,
   decideRound,
   drawCandidate,
   dropSession,
+  finishSession,
   homeState,
-  keepSession,
   SESSION_ID,
-  sessionStatus,
   sessionView,
-  startSession,
+  startFromPlan,
+  startFromPrompt,
   VERDICTS,
+  type History,
   type SessionError,
 } from "../sessions/index.ts";
 import type { Result } from "../shared/result.ts";
 
 const sessionId = z.string().regex(SESSION_ID);
-const pairName = z.string().regex(/^[\w-]+\.json$/);
+const roundIndex = z.number().int().min(0);
 
 const NOT_FOUND = new Set<SessionError["code"]>(["not-a-session"]);
-const CONFLICT = new Set<SessionError["code"]>(["ended", "undecided-round", "no-open-round", "version-moved", "uncommitted", "nothing-to-commit"]);
+const CONFLICT = new Set<SessionError["code"]>(["ended", "not-ready", "has-rounds", "not-the-round", "uncommitted", "has-commits"]);
 
 /** A flow's value, or its refusal as an ActionError. */
 function valueOf<T>(result: Result<T, SessionError>): T {
@@ -41,19 +38,25 @@ function valueOf<T>(result: Result<T, SessionError>): T {
 
 const mcpUrlOf = (url: URL): string => new URL("/mcp", url).href;
 
+/** Who answers a session, as the screen shows it: its configured agent, if any, and whether it is running. */
+const agentStateOf = (id: string, h: Pick<History, "agent">) => ({ name: h.agent, label: h.agent ? labelOf(h.agent) : null, isRunning: isRunning(id) });
+
 export const server = {
   home: defineAction({
     handler: () => {
       const agents = listAgents();
-      return { ...homeState(), agents: agents.ok ? agents.value : [], agentsProblem: agents.ok ? null : agents.error };
+      const state = homeState();
+      const agentStates = Object.fromEntries(
+        state.chat.filter((c) => c.session.state === "generating").map((c) => [c.session.id, agentStateOf(c.session.id, { agent: c.agent })]),
+      );
+      return { ...state, agentStates, seen: agentsSeen(), agents: agents.ok ? agents.value : [], agentsProblem: agents.ok ? null : agents.error };
     },
   }),
   session: defineAction({
     input: z.object({ id: sessionId }),
     handler: ({ id }) => {
       const view = valueOf(sessionView(id));
-      const agent = view.history.agent ?? null;
-      return { ...view, agent: { name: agent, label: agent ? labelOf(agent) : null, isRunning: isRunning(id), seen: agentsSeen() } };
+      return { ...view, agent: agentStateOf(id, view.history), seen: agentsSeen() };
     },
   }),
   startFromPrompt: defineAction({
@@ -64,38 +67,28 @@ export const server = {
       return started;
     },
   }),
-  ask: defineAction({
-    input: z.object({ id: sessionId, text: z.string().max(10_000) }),
-    handler: async ({ id, text }, context) => {
-      valueOf(await askInSession(id, text));
-      await startAgentFor(id, mcpUrlOf(context.url));
-      return true;
-    },
-  }),
+  startFromPlan: defineAction({ input: z.object({ plan: z.string().regex(PLAN_FILE) }), handler: async ({ plan }) => valueOf(await startFromPlan(plan)) }),
   runAgain: defineAction({ input: z.object({ id: sessionId }), handler: async ({ id }, context) => (await startAgentFor(id, mcpUrlOf(context.url)), true) }),
-  start: defineAction({ input: z.object({ pair: pairName }), handler: async ({ pair }) => valueOf(await startSession(pair)) }),
-  addRound: defineAction({ input: z.object({ id: sessionId, pair: pairName }), handler: async ({ id, pair }) => valueOf(await addRound(id, pair)) }),
   draw: defineAction({
     input: z.object({
       id: sessionId,
+      round: roundIndex,
       side: z.enum(SIDES),
       tweak: z.object({ path: z.string(), to: z.union([z.string(), z.number(), z.boolean(), z.null()]) }).optional(),
     }),
-    handler: async ({ id, side, tweak }) => valueOf(await drawCandidate(id, side, tweak)),
+    handler: async ({ id, round, side, tweak }) => valueOf(await drawCandidate(id, round, side, tweak)),
   }),
   decide: defineAction({
-    input: z.object({ id: sessionId, verdict: z.enum(VERDICTS), reason: z.string().max(10_000).optional() }),
-    handler: async ({ id, verdict, reason }, context) => {
-      const decided = valueOf(await decideRound(id, verdict, reason));
-      await startAgentFor(id, mcpUrlOf(context.url));
-      return decided;
+    input: z.object({ id: sessionId, round: roundIndex, verdict: z.enum(VERDICTS), reason: z.string().max(10_000).optional() }),
+    handler: async ({ id, round, verdict, reason }) => valueOf(await decideRound(id, round, verdict, reason)),
+  }),
+  finish: defineAction({
+    input: z.object({ id: sessionId, release: z.object({ version: z.string().max(40), entry: z.string().max(50_000) }).optional() }),
+    handler: async ({ id, release }, context) => {
+      const done = valueOf(await finishSession(id, release));
+      if (done.followUp) await startAgentFor(done.followUp, mcpUrlOf(context.url));
+      return done;
     },
   }),
-  keep: defineAction({ input: z.object({ id: sessionId }), handler: async ({ id }) => valueOf(await keepSession(id)) }),
   drop: defineAction({ input: z.object({ id: sessionId }), handler: async ({ id }) => valueOf(await dropSession(id)) }),
-  status: defineAction({ input: z.object({ id: sessionId }), handler: ({ id }) => valueOf(sessionStatus(id)) }),
-  commit: defineAction({
-    input: z.object({ id: sessionId, files: z.array(z.string()), message: z.string().max(10_000) }),
-    handler: async ({ id, files, message }) => valueOf(await commitSession(id, files, message)),
-  }),
 };

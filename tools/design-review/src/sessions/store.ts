@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { toolDir } from "../shared/repo.ts";
 import { err, ok, type Result } from "../shared/result.ts";
+import { summaryOf } from "./rules.ts";
 import type { History, SessionError, SessionSummary } from "./types.ts";
 
 export const historyDir = join(toolDir, "history");
@@ -11,9 +12,13 @@ export const SESSION_ID = /^[\w-]+$/;
 const fileOf = (id: string): string => join(historyDir, `${id}.json`);
 export const sessionExists = (id: string): boolean => SESSION_ID.test(id) && existsSync(fileOf(id));
 
+// A history written before sessions had their rounds up front lacks `follows` and `messages`: it is not read.
+const isCurrent = (h: unknown): h is History => typeof h === "object" && h !== null && "follows" in h && Array.isArray((h as History).messages);
+
 export function readHistory(id: string): Result<History, SessionError> {
   if (!sessionExists(id)) return err({ code: "not-a-session", id });
-  return ok(JSON.parse(readFileSync(fileOf(id), "utf8")) as History);
+  const h: unknown = JSON.parse(readFileSync(fileOf(id), "utf8"));
+  return isCurrent(h) ? ok(h) : err({ code: "not-a-session", id });
 }
 
 export function writeHistory(id: string, history: History): void {
@@ -29,7 +34,7 @@ export const listSessionIds = (): string[] =>
         .map((f) => f.slice(0, -5))
     : [];
 
-/** Every session, newest first. A file that is not a history is left out. */
+/** Every session, newest first. A file that is not a history of this form is left out. */
 export function listSessions(): SessionSummary[] {
   if (!existsSync(historyDir)) return [];
   return readdirSync(historyDir)
@@ -37,8 +42,8 @@ export function listSessions(): SessionSummary[] {
     .flatMap((f) => {
       const id = f.slice(0, -5);
       try {
-        const h = JSON.parse(readFileSync(fileOf(id), "utf8")) as History;
-        return [{ id, prompt: h.prompt, system: h.system, version: h.version, startedAt: h.startedAt, rounds: h.rounds.length, outcome: h.outcome }];
+        const h: unknown = JSON.parse(readFileSync(fileOf(id), "utf8"));
+        return isCurrent(h) ? [summaryOf(id, h)] : [];
       } catch {
         return [];
       }

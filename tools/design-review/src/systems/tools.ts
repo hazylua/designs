@@ -11,14 +11,12 @@ import type { Changes, TokenChange } from "../candidates/index.ts";
 import { relayout } from "../shared/json-layout.ts";
 import { repoDir } from "../shared/repo.ts";
 import { err, ok, type Result } from "../shared/result.ts";
-import type { CommitStatus, Focus, QueryOperation, Resolution, Trial } from "./types.ts";
+import type { Focus, QueryOperation, Resolution, Trial } from "./types.ts";
 
 type Preview = {
   resolveSystem(dir: string): Resolution;
   render(dir: string, options: { focus: Focus; data: Resolution; examplesFrom: string }): Promise<{ html: string }>;
   saveChanges(dir: string, body: { version: string; changes: TokenChange[] }): number;
-  commitStatus(dir: string): CommitStatus;
-  commitChanges(dir: string, body: { files: string[]; message: string }): { commit: string; branch: string };
   S: { css(type: string, value: unknown): string };
 };
 type Adapter = { resolvedToHtml(spec: unknown, systemDir: string): { html: string; skipped: string[] } };
@@ -40,15 +38,75 @@ export const systemNames = (): string[] =>
 
 export const resolveSystem = (dir: string): Resolution => preview.resolveSystem(dir);
 export const tokenCss = (type: string, value: unknown): string => preview.S.css(type, value);
-export const commitStatus = (system: string): CommitStatus => preview.commitStatus(systemDir(system));
 
-/** Commits the system's changed files when the check passes; never pushes. */
-export function commitChanges(system: string, files: string[], message: string): Result<{ commit: string; branch: string }, string> {
-  try {
-    return ok(preview.commitChanges(systemDir(system), { files, message }));
-  } catch (e) {
-    return err((e as Error).message);
+/* ---------------------------------------------------------------- the system's files in git */
+
+const git = (args: string[], input?: string): Result<string, string> => {
+  const run = spawnSync("git", args, { cwd: repoDir, encoding: "utf8", input, maxBuffer: 64 * 1024 * 1024 });
+  if (run.error) return err(run.error.message);
+  return run.status === 0 ? ok(run.stdout) : err((run.stderr || run.stdout).trim() || `git ${args[0]} failed`);
+};
+const systemPath = (system: string): string => `systems/${system}`;
+
+/** The system's files that differ from the last commit, new files included, as paths from the repository's root. */
+export function systemChanges(system: string): string[] {
+  const listed = git(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--", systemPath(system)]);
+  if (!listed.ok) return [];
+  const entries = listed.value.split("\0");
+  const files: string[] = [];
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (!entry) continue;
+    files.push(entry.slice(3));
+    if (/^[RC]/.test(entry)) i++; // a rename or copy also names its source
   }
+  return files.toSorted();
+}
+
+/** Puts the system's files back as the last commit has them, removing new files. Only for changes this tool wrote
+ *  on a system that had none of its own: every write refuses a system with uncommitted changes first. */
+export function restoreSystem(system: string): void {
+  git(["checkout", "HEAD", "--", systemPath(system)]);
+  git(["clean", "-fq", "--", systemPath(system)]);
+}
+
+/** What the system's check reports on its own folder now. */
+export const systemProblems = (system: string): string[] => resolveSystem(systemDir(system)).results.flatMap((r) => r.fails.map((f) => `${r.name}: ${f}`));
+
+/** Commits every change in the system's folder, new files included, while the check passes. Runs git's hooks and
+ *  never pushes. */
+export function commitSystem(system: string, message: string): Result<{ commit: string; branch: string }, string> {
+  if (!systemChanges(system).length) return err("nothing to commit");
+  const problems = systemProblems(system);
+  if (problems.length) return err(`the check reports ${problems.length} problem(s): ${problems.slice(0, 3).join("; ")}`);
+  const added = git(["add", "-A", "--", systemPath(system)]);
+  if (!added.ok) return added;
+  const committed = git(["commit", "--cleanup=strip", "-F", "-", "--", systemPath(system)], message.trim() + "\n");
+  if (!committed.ok) return committed;
+  const commit = git(["rev-parse", "--short", "HEAD"]);
+  const branch = git(["branch", "--show-current"]);
+  return commit.ok && branch.ok ? ok({ commit: commit.value.trim(), branch: branch.value.trim() }) : err("committed, but git could not name the commit");
+}
+
+/** The current commit, to tell a system's state apart from an earlier one with the same version. */
+export const headCommit = (): string => {
+  const head = git(["rev-parse", "HEAD"]);
+  return head.ok ? head.value.trim() : "";
+};
+
+/** Whether the system has a release tool, tools/release.mjs, which writes a version and its CHANGELOG entry. */
+export const canRelease = (system: string): boolean => existsSync(join(systemDir(system), "tools", "release.mjs"));
+
+/** Writes a release with the system's own tool: the new version everywhere and `entry` in its CHANGELOG. */
+export function writeRelease(system: string, version: string, entry: string): Result<true, string> {
+  const run = spawnSync(process.execPath, [join(systemDir(system), "tools", "release.mjs"), version], { encoding: "utf8", input: entry });
+  if (run.error) return err(run.error.message);
+  if (run.status === 0) return ok(true);
+  const said = (run.stderr || run.stdout)
+    .trim()
+    .split("\n")
+    .filter((l) => /FAIL|Error/.test(l));
+  return err(said.slice(0, 5).join("\n") || `release.mjs exited with ${run.status}`);
 }
 
 /** The preview's still drawing of a copy of a system, cut down to `focus`. */
@@ -114,6 +172,8 @@ function applyChanges(system: string, changes: Changes, dir: string, isCopy: boo
   // changed component file changes it too.
   runTool(dir, "resolve.mjs");
   runTool(dir, "manifest.mjs");
+  // A system that states values in its prose writes them from the tokens too, so a changed value takes its words along.
+  runTool(dir, "stated-values.mjs");
   const data = resolveSystem(dir);
   const fails = (keep: (name: string) => boolean): string[] => data.results.filter((r) => keep(r.name)).flatMap((r) => r.fails.map((f) => `${r.name}: ${f}`));
   problems.push(...fails((name) => name !== PARITY));

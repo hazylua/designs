@@ -4,55 +4,52 @@ import { useNumber } from "./format.ts";
 import { shown } from "./panel.ts";
 import type { History } from "./types.ts";
 
-/** Every closed round: its verdict, reason and tweaks. */
-export function Summary({ history }: { history: History }) {
+/** Every round of a session: its verdict, reason, the commit of its pick and its tweaks; the round waiting for a
+ *  verdict is marked. */
+export function RoundsTable({ history, current }: { history: History; current: number | null }) {
   const { t } = useTranslation();
   const number = useNumber();
-  const closed = history.rounds.filter((r) => r.verdict);
   return (
-    <section className="card" aria-labelledby="summary-h">
-      <h3 id="summary-h">{t("sessions.summary.heading")}</h3>
-      {closed.length ? (
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                {(["round", "prompt", "verdict", "reason", "tweaks"] as const).map((k) => (
-                  <th key={k} scope="col">
-                    {t(`sessions.summary.${k}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {closed.map((r, i) => (
-                <tr key={r.openedAt}>
-                  <td>{number(i + 1)}</td>
-                  <td>{r.prompt}</td>
-                  <td>{r.verdict ? t(`sessions.verdict.name.${r.verdict}`) : null}</td>
-                  <td>{r.reason ?? ""}</td>
-                  <td>
-                    <ul className="tweaks">
-                      {r.tweaks.map((tw) => (
-                        <li key={`${tw.candidate}${tw.path}`} className="code">
-                          {t("sessions.summary.tweak", {
-                            candidate: tw.candidate.toUpperCase(),
-                            path: labelOf(r.candidates[tw.candidate], tw.path),
-                            from: shown(tw.from),
-                            to: shown(tw.to),
-                          })}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
+    <section className="card" aria-labelledby="rounds-h">
+      <h3 id="rounds-h">{t("sessions.rounds.heading")}</h3>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              {(["round", "prompt", "verdict", "reason", "commit", "tweaks"] as const).map((k) => (
+                <th key={k} scope="col">
+                  {t(`sessions.rounds.${k}`)}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="note">{t("sessions.summary.none")}</p>
-      )}
+            </tr>
+          </thead>
+          <tbody>
+            {history.rounds.map((r, i) => (
+              <tr key={`${i}${r.prompt}`} aria-current={i === current ? "step" : undefined}>
+                <td>{number(i + 1)}</td>
+                <td>{r.prompt}</td>
+                <td>{r.verdict ? t(`sessions.verdict.name.${r.verdict}`) : i === current ? t("sessions.rounds.current") : t("sessions.rounds.waiting")}</td>
+                <td>{r.reason ?? ""}</td>
+                <td className="code">{r.commit ?? ""}</td>
+                <td>
+                  <ul className="tweaks">
+                    {r.tweaks.map((tw) => (
+                      <li key={`${tw.candidate}${tw.path}`} className="code">
+                        {t("sessions.rounds.tweak", {
+                          candidate: tw.candidate.toUpperCase(),
+                          path: labelOf(r.candidates[tw.candidate], tw.path),
+                          from: shown(tw.from),
+                          to: shown(tw.to),
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

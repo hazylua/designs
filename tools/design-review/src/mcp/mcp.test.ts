@@ -1,7 +1,7 @@
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { readPair } from "../candidates/index.ts";
+import { readPlan } from "../candidates/index.ts";
 import { toolDir } from "../shared/repo.ts";
 import { respondToMcp } from "./index.ts";
 
@@ -29,11 +29,12 @@ type ToolResult = { isError?: boolean; content: Array<{ type: string; text: stri
 const tool = async (name: string, args: unknown): Promise<ToolResult> => (await rpc("tools/call", { name, arguments: args })).result as unknown as ToolResult;
 const structured = <T>(r: ToolResult): T => r.structuredContent as unknown as T;
 
-const corners = () => {
-  const read = readPair("control-corners.json");
+const controls = () => {
+  const read = readPlan("controls.json");
   if (!read.ok) throw new Error(read.error);
-  return read.value.candidates;
+  return read.value;
 };
+const corners = () => (controls().rounds[0] as { candidates: Record<"a" | "b", unknown> }).candidates;
 const historyFile = (id: string) => join(toolDir, "history", `${id}.json`);
 
 const init = (protocolVersion: string) => rpc("initialize", { protocolVersion, capabilities: {}, clientInfo: { name: "test", version: "1" } }, null);
@@ -58,8 +59,7 @@ describe("the MCP server", () => {
       "find_patterns",
       "validate_interface",
       "resolve_interface",
-      "propose_pair",
-      "await_verdict",
+      "propose_session",
       "await_request",
       "say",
       "get_session",
@@ -84,32 +84,40 @@ describe("the MCP server", () => {
     expect(answer.error?.code).toBe(-32602);
   });
 
-  test("propose_pair refuses a pair without the shape", async () => {
-    expect((await tool("propose_pair", { prompt: "", candidates: {} })).isError).toBe(true);
+  test("propose_session refuses rounds without the shape", async () => {
+    expect((await tool("propose_session", { title: "Corners", rounds: [] })).isError).toBe(true);
+    expect((await tool("propose_session", { title: "Corners", rounds: [{ prompt: "", candidates: {} }] })).isError).toBe(true);
   });
 
-  test("propose_pair shows nothing when a candidate fails the check", async () => {
+  test("propose_session shows nothing when a candidate of any round fails the check", async () => {
     const broken = { by: "test-model", tokens: [{ file: "tokens.json", token: "size-radius-ctl", $value: "round" }] };
-    const out = structured<{ shown: boolean; checks: Record<string, { passed: boolean }> }>(
-      await tool("propose_pair", { prompt: "Corners", candidates: { a: corners().a, b: broken } }),
+    const out = structured<{ shown: boolean; checks: Array<Record<string, { passed: boolean }>> }>(
+      await tool("propose_session", {
+        title: "Corners",
+        rounds: [
+          { prompt: "Corners", candidates: corners() },
+          { prompt: "Broken", candidates: { a: corners().a, b: broken } },
+        ],
+      }),
     );
     expect(out.shown).toBe(false);
-    expect(out.checks["a"]?.passed).toBe(true);
-    expect(out.checks["b"]?.passed).toBe(false);
+    expect(out.checks[0]?.["b"]?.passed).toBe(true);
+    expect(out.checks[1]?.["b"]?.passed).toBe(false);
   });
 
-  test("a shown pair opens a round with no pair file, waits for its verdict, and holds back a second pair", async () => {
-    const shown = structured<{ shown: boolean; session: string; round: number; screen: string }>(
-      await tool("propose_pair", { prompt: "Corners from a test", candidates: corners() }),
-    );
+  test("a shown session has its rounds up front, and takes no second set", async () => {
+    const { title, prompt, rounds } = controls();
+    const shown = structured<{ shown: boolean; session: string; screen: string }>(await tool("propose_session", { title, prompt, rounds }));
     try {
       expect(shown.shown).toBe(true);
-      expect(shown.round).toBe(1);
       expect(shown.screen).toMatch(/\/sessions\//);
-      const details = structured<{ history: { rounds: Array<{ pair: string | null }> } }>(await tool("get_session", { session: shown.session }));
-      expect(details.history.rounds[0]?.pair).toBeNull();
-      expect((await tool("propose_pair", { prompt: "Again", candidates: corners(), session: shown.session })).isError).toBe(true);
-      expect(structured<{ status: string }>(await tool("await_verdict", { session: shown.session, wait: 0 })).status).toBe("pending");
+      const details = structured<{ history: { title: string; rounds: Array<{ verdict: string | null; commit: string | null }> } }>(
+        await tool("get_session", { session: shown.session }),
+      );
+      expect(details.history.title).toBe(title);
+      expect(details.history.rounds).toHaveLength(rounds.length);
+      expect(details.history.rounds.every((r) => r.verdict === null && r.commit === null)).toBe(true);
+      expect((await tool("propose_session", { session: shown.session, title, rounds })).isError).toBe(true);
     } finally {
       if (shown.session && existsSync(historyFile(shown.session))) rmSync(historyFile(shown.session));
     }

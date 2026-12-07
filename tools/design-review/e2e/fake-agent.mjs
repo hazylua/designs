@@ -1,7 +1,11 @@
-// A stand-in agent for the browser tests: answers one request by proposing a fixed pair over MCP, as any agent would,
-// to show the app starts agents from a command alone. Usage: node fake-agent.mjs <mcpUrl> <session>
+// A stand-in agent for the browser tests: answers one request by proposing a fixed session over MCP, as any agent
+// would, to show the app starts agents from a command alone. Usage: node fake-agent.mjs <mcpUrl> <session>
 const [url, session] = process.argv.slice(2);
-const corners = (px) => [{ file: "tokens.json", token: "size-radius-ctl", $value: { value: px, unit: "px" } }];
+const token = (name, px) => [{ file: "tokens.json", token: name, $value: { value: px, unit: "px" } }];
+const pair = (prompt, name, a, b) => ({
+  prompt,
+  candidates: { a: { by: "test-agent", tokens: token(name, a) }, b: { by: "test-agent", tokens: token(name, b) } },
+});
 const response = await fetch(url, {
   method: "POST",
   headers: { accept: "application/json, text/event-stream", "content-type": "application/json", "mcp-protocol-version": "2025-11-25" },
@@ -10,11 +14,11 @@ const response = await fetch(url, {
     id: 1,
     method: "tools/call",
     params: {
-      name: "propose_pair",
+      name: "propose_session",
       arguments: {
         session,
-        prompt: "Corners from the test agent",
-        candidates: { a: { by: "test-agent", tokens: corners(3) }, b: { by: "test-agent", tokens: corners(5) } },
+        title: "Corners from the test agent",
+        rounds: [pair("Control corners", "size-radius-ctl", 3, 5), pair("Speech bubble corners", "size-radius-bubble", 10, 14)],
       },
     },
   }),

@@ -53,3 +53,10 @@ export function labelOf(candidate: Candidate, path: string): string {
   }
   return keys.slice(1).join(" › ");
 }
+
+/** What a candidate changes, as keys two candidates share when they change the same thing: `file#token` for a token,
+ *  the path for a whole file. */
+export const changedKeys = (candidate: Partial<Pick<Candidate, "files" | "tokens">>): string[] => [
+  ...(candidate.tokens ?? []).map((t) => `${t.file}#${t.token}`),
+  ...Object.keys(candidate.files ?? {}),
+];

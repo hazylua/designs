@@ -1,15 +1,16 @@
-// The tool's MCP server: how an agent reads a design system, proposes pairs of candidates and reads the verdicts.
+// The tool's MCP server: how an agent reads a design system and proposes a review session's rounds.
 // Streamable HTTP, stateless: each request builds a fresh server and gets one JSON answer, with no session and no
 // event stream. Two kinds of tools:
 //   - a system's questions: each operation its tools/query.mjs lists, answered in a fresh process per call so the
 //     answer follows the files as they are now. Each takes an optional `system`, the folder in systems/.
-//   - the review: propose_pair, await_verdict, get_session. They read and write the same history files as the screen.
+//   - the review: await_request, propose_session, say, get_session. They read and write the same history files as
+//     the screen.
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, McpError, type CallToolResult, type Tool } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { candidateSchema, pairSchema } from "../candidates/index.ts";
-import { agentSay, awaitRequest, awaitVerdict, listSessions, proposePair, sessionDetails, SESSION_ID, type SessionError } from "../sessions/index.ts";
+import { planSchema } from "../candidates/index.ts";
+import { agentSay, awaitRequest, listSessions, proposeSession, sessionDetails, SESSION_ID, type SessionError } from "../sessions/index.ts";
 import { issuesOf } from "../shared/issues.ts";
 import type { Result } from "../shared/result.ts";
 import { query, queryOperations, querySystems, type QueryOperation } from "../systems/index.ts";
@@ -22,8 +23,8 @@ const INSTRUCTIONS = [
   "Before writing an interface: get_manifest, then find_patterns for the requirement, then get_pattern and get_component for what you choose. Name only what the manifest lists; never invent a token, component, variant or value.",
   "Write the interface (schemas/interface.schema.json): names, picks, states, inputs and words only. Record a departure from a SHOULD rule under deviations with its reason; a MUST cannot be departed from. A requirement the system cannot meet goes under unsupported with its reason, never into an improvised value.",
   "validate_interface until ok is true; resolve_interface explains any value.",
-  "A person can also ask for pairs on the review screen: await_request waits for such a request and gives you its session; answer it with propose_pair on that session, or with say (give_up true) when the system cannot meet it.",
-  "To have a person choose: propose_pair with two candidates (component files, token changes, palette changes), then await_verdict, and read the reason before proposing again. Each candidate must pass the system's check first; a failing pair is not shown, and its problems come back to you.",
+  "A person asks for review sessions on the review screen, each with a theme: await_request waits for such a request and gives you its session. Answer it with propose_session: a title and the session's rounds, each a pair of two candidates (component files, token changes, palette changes) for one prompt. The person picks A or B, keeps the system as it is, or retries a round with a reason; retried rounds come back later as a follow-up session whose request lists them with their reasons.",
+  "Every candidate must pass the system's check first; when one fails, nothing is shown and its problems come back to you. When the system cannot meet the request, say with give_up true instead.",
 ].join(" ");
 
 /** What only the app knows: the screen's address for a session, and a refusal's words. */
@@ -32,18 +33,19 @@ export type McpDeps = { screenOf: (session: string) => string; describe: (error:
 type Answer = Result<unknown, string>;
 type ToolEntry = { tool: Tool; call: (args: Record<string, unknown>) => Promise<Answer> };
 
-const session = z.string().regex(SESSION_ID, "a session id, as propose_pair returns it");
+const session = z.string().regex(SESSION_ID, "a session id, as await_request gives it");
 
 const proposeInput = z.strictObject({
-  prompt: pairSchema.shape.prompt.describe("What the pair is for, in the person's words."),
-  candidates: z
-    .strictObject({ a: candidateSchema, b: candidateSchema })
-    .describe("Two candidates as pair.schema.json gives them: { by, note?, files?, tokens? }; `by` names the model that made it."),
-  show: pairSchema.shape.show.describe("Components to draw besides those the candidates change."),
-  system: pairSchema.shape.system.default(DEFAULT_SYSTEM).describe(`The design system's folder in systems/. Default ${DEFAULT_SYSTEM}.`),
-  session: session.optional().describe("Add the pair to this session as its next round; its last round must be decided."),
+  session: session.optional().describe("The session whose request this answers, as await_request gives it. Without one, starts a new session."),
+  system: planSchema.shape.system
+    .default(DEFAULT_SYSTEM)
+    .describe(`The design system's folder in systems/. Default ${DEFAULT_SYSTEM}; with a session, the session's.`),
+  title: planSchema.shape.title.describe("The session's name, in a few words."),
+  prompt: planSchema.shape.prompt.optional().describe("The theme. With a session, the person's request is kept as it is and this is ignored."),
+  rounds: planSchema.shape.rounds.describe(
+    "The rounds, in the order the person sees them: each { prompt, show?, candidates: { a, b } }, a candidate being { by, note?, files?, tokens? } as plan.schema.json gives it, `by` naming the model that made it. One round per thing to decide; each candidate is tried alone on the system as it is now.",
+  ),
 });
-const awaitInput = z.strictObject({ session, wait: z.number().min(0).max(LONGEST_WAIT).default(LONGEST_WAIT) });
 const requestInput = z.strictObject({
   agent: z.string().trim().min(1).max(80).describe("Who is asking, such as your product's or model's name: the screen shows it as connected and working."),
   wait: z.number().min(0).max(LONGEST_WAIT).default(LONGEST_WAIT),
@@ -87,34 +89,26 @@ function reviewTools(deps: McpDeps): ToolEntry[] {
     reviewTool(
       deps,
       {
-        name: "propose_pair",
+        name: "propose_session",
         description:
-          "Shows a person two candidates for one prompt, side by side on the review screen. A candidate is data: whole files (components/<name>.json, palettes.json, or examples/<name>.interface.json for a whole screen) and token value changes ({file, token, $value}); `by` names the model that made it. Each is tried on a copy of the system, on top of what the session keeps, and must pass the system's check: when one fails, nothing is shown and the problems come back. Without a session, starts one. Then call await_verdict.",
+          "Shows a person a review session: its rounds, each two candidates for one prompt, side by side on the review screen. A candidate is data: whole files (components/<name>.json, palettes.json, or examples/<name>.interface.json for a whole screen) and token value changes ({file, token, $value}). Each candidate is tried alone on a copy of the system and must pass the system's check: when any fails, nothing is shown and every check comes back, by round. Picks are committed one by one as the person makes them, so two rounds that change the same value replace each other: give each round its own values.",
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       },
       proposeInput,
-      async ({ session: id, ...pair }) => {
-        const out = await proposePair(pair, id, pair.candidates.a.by);
-        if (!out.ok || !out.value.shown)
-          return out.ok ? { ok: true, value: { ...out.value, note: "Not shown: fix each failing candidate and propose the pair again." } } : out;
+      async ({ session: id, system, title, prompt, rounds }) => {
+        const by = rounds[0]?.candidates.a.by ?? "an agent";
+        const out = await proposeSession({ system, title, prompt: prompt ?? title, rounds }, id, by);
+        if (!out.ok) return out;
+        if (!out.value.shown || !out.value.session)
+          return { ok: true, value: { ...out.value, note: "Not shown: fix each failing candidate and propose the session again." } };
         return { ok: true, value: { ...out.value, screen: deps.screenOf(out.value.session) } };
       },
     ),
     reviewTool(
       deps,
       {
-        name: "await_verdict",
-        description: `Waits for the person's verdict on a session's last round, up to \`wait\` seconds (at most ${LONGEST_WAIT}). Returns status pending (call again), decided (verdict a, b, reject, scrap or retry, the reason, the tweaks made to each value and the picked candidate with them), or ended (the session was kept or dropped).`,
-        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-      },
-      awaitInput,
-      ({ session: id, wait }) => awaitVerdict(id, wait),
-    ),
-    reviewTool(
-      deps,
-      {
         name: "await_request",
-        description: `Waits up to \`wait\` seconds (at most ${LONGEST_WAIT}) for a person to ask for a pair on the review screen, in a session any connected agent may answer, and takes the request for you. Returns { request: null } when none came (call again), or the session, its system, the request, the conversation so far and the number of rounds. Then read get_session for the earlier rounds' verdicts and reasons, and answer with propose_pair on that session, or say with give_up.`,
+        description: `Waits up to \`wait\` seconds (at most ${LONGEST_WAIT}) for a person to ask for a review session on the review screen, one any connected agent may answer, and takes the request for you. Returns { request: null } when none came (call again), or the session, its system, the request and, for a follow-up, the session it follows. Read get_session for a follow-up's earlier rounds and their reasons, then answer with propose_session on that session, or say with give_up.`,
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       },
       requestInput,
@@ -128,7 +122,7 @@ function reviewTools(deps: McpDeps): ToolEntry[] {
       {
         name: "say",
         description:
-          "Adds your words to a session's conversation on the review screen. With give_up true, also gives back the open request you cannot meet, with the words as the reason; the person then writes again or ends the session.",
+          "Adds your words to a session's lines in the chat on the review screen. With give_up true, also gives back the open request you cannot meet, with the words as the reason; the person then asks again or drops the session.",
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       },
       sayInput,
@@ -139,7 +133,7 @@ function reviewTools(deps: McpDeps): ToolEntry[] {
       {
         name: "get_session",
         description:
-          "A session's whole history (each round's candidates, checks, verdict, reason and tweaks) and what it keeps so far. Without a session, every session with its prompt and outcome. Read past reasons before proposing again.",
+          "A session's whole history (each round's candidates, checks, verdict, reason, tweaks and commit), what its picks changed, and for a follow-up the session it follows, whose retried rounds it makes again. Without a session, every session with its theme and state.",
         annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
       },
       sessionInput,

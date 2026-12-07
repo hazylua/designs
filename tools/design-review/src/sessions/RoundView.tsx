@@ -6,24 +6,28 @@ import { CandidateView } from "./CandidateView.tsx";
 import { decide, drawingQuery } from "./queries.ts";
 import { useScrollLock } from "./scroll-lock.ts";
 import { Status } from "./Status.tsx";
-import { VERDICTS, type Round, type Verdict } from "./types.ts";
+import { VERDICTS, type Overlap, type Round, type Verdict } from "./types.ts";
 
-/** The open round: both candidates side by side, and the verdict. */
-export function RoundView({ id, round, count }: { id: string; round: Round; count: number }) {
+/** The round waiting for a verdict: both candidates side by side, and Pick A, Pick B, Keep current or Retry. */
+export function RoundView({ id, round, index, total, overlaps }: { id: string; round: Round; index: number; total: number; overlaps: Overlap[] }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const lock = useScrollLock();
   const [reason, setReason] = useState("");
-  const drawings = useQueries({ queries: SIDES.map((side) => drawingQuery(id, side, round.openedAt)) });
+  const drawings = useQueries({ queries: SIDES.map((side) => drawingQuery(id, index, side)) });
   const passed = (side: Side): boolean => drawings[SIDES.indexOf(side)]?.data?.check.passed === true;
   const verdict = useMutation({
-    mutationFn: (v: Verdict) => decide.orThrow({ id, verdict: v, reason }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["session", id] }),
+    mutationFn: (v: Verdict) => decide.orThrow({ id, round: index, verdict: v, reason: v === "retry" ? reason : undefined }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["session", id], exact: true }),
   });
   return (
     <section className="round" aria-labelledby="round-h">
-      <h3 id="round-h">{t("sessions.round.heading", { count, prompt: round.prompt })}</h3>
-      <p className="note code">{round.pair ? t("sessions.round.pair", { pair: round.pair }) : t("sessions.round.proposed")}</p>
+      <h3 id="round-h">{t("sessions.round.heading", { count: index + 1, total, prompt: round.prompt })}</h3>
+      {overlaps.map((o) => (
+        <p key={`${o.round}${o.key}`} data-tone="warn">
+          {t("sessions.round.overlap", { round: o.round, key: o.key })}
+        </p>
+      ))}
       <div className="row">
         <input type="checkbox" id="lock-scroll" checked={lock.isLocked} onChange={(e) => lock.setLocked(e.target.checked)} />
         <label htmlFor="lock-scroll">{t("sessions.round.lock")}</label>
@@ -31,15 +35,13 @@ export function RoundView({ id, round, count }: { id: string; round: Round; coun
       </div>
       <div className="pair">
         {SIDES.map((side) => (
-          <CandidateView key={side} id={id} round={round} side={side} lock={lock} />
+          <CandidateView key={side} id={id} round={round} index={index} side={side} lock={lock} />
         ))}
       </div>
       <section className="card verdict" aria-labelledby="verdict-h">
         <h3 id="verdict-h">{t("sessions.verdict.heading")}</h3>
-        <label htmlFor="reason">{t("sessions.verdict.reason")}</label>
-        <textarea id="reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
         <div className="row">
-          {VERDICTS.map((v) => (
+          {VERDICTS.filter((v) => v !== "retry").map((v) => (
             <button
               key={v}
               type="button"
@@ -51,7 +53,25 @@ export function RoundView({ id, round, count }: { id: string; round: Round; coun
             </button>
           ))}
         </div>
-        <p className="note">{t("sessions.verdict.retryNote")}</p>
+        <p className="note">
+          {t("sessions.verdict.pickNote")} {t("sessions.verdict.keepNote")}
+        </p>
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            verdict.mutate("retry");
+          }}
+        >
+          <label htmlFor="reason">{t("sessions.verdict.reason")}</label>
+          <textarea id="reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
+          <div className="row">
+            <button type="submit" disabled={verdict.isPending}>
+              {t("sessions.verdict.retry")}
+            </button>
+          </div>
+          <p className="note">{t("sessions.verdict.retryNote")}</p>
+        </form>
         <Status mutation={verdict} />
       </section>
     </section>

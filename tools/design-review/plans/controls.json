@@ -1,0 +1,719 @@
+{
+  "$schema": "../plan.schema.json",
+  "system": "self",
+  "title": "Control shapes and tones",
+  "prompt": "Controls with a different feel: their corners, the chip's shape and how loud danger is.",
+  "rounds": [
+    {
+      "prompt": "Controls with softer or sharper corners",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "Sharper: 2px corners on controls.",
+          "tokens": [
+            {
+              "file": "tokens.json",
+              "token": "size-radius-ctl",
+              "$value": {
+                "value": 2,
+                "unit": "px"
+              }
+            }
+          ]
+        },
+        "b": {
+          "by": "hand",
+          "note": "Softer: 6px corners on controls.",
+          "tokens": [
+            {
+              "file": "tokens.json",
+              "token": "size-radius-ctl",
+              "$value": {
+                "value": 6,
+                "unit": "px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "prompt": "A chip that reads less like a button",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "Wider pill: 12px inline padding.",
+          "files": {
+            "components/chip.json": {
+              "$schema": "../components.schema.json",
+              "name": "chip",
+              "description": "A short word in a tone: a pill that never wraps, its label centered on both axes.",
+              "semantics": {
+                "display": {
+                  "role": "none"
+                }
+              },
+              "name-from": "label",
+              "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The pill, in its tone's tint."
+                },
+                {
+                  "part": "label",
+                  "type": "text",
+                  "in": "container",
+                  "description": "A short word, or a technical label set in mono."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "center",
+                  "width": "hug",
+                  "height": 20,
+                  "padding-block": 0,
+                  "padding-inline": 12,
+                  "radius": "full",
+                  "fill": {
+                    "mix": ["ground", "var:tone", 0.12]
+                  },
+                  "foreground": "var:tone",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "label": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-meta}",
+                  "weight": 600,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "align": "center"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "content",
+                  "default": "word",
+                  "values": {
+                    "word": {
+                      "description": "A word."
+                    },
+                    "technical": {
+                      "description": "A technical label, as data is set.",
+                      "look": {
+                        "label": {
+                          "font": "{font-mono}",
+                          "direction": "ltr"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "row",
+                  "default": "plain",
+                  "values": {
+                    "plain": {
+                      "description": "On a plain ground: its tint over that ground. On color-surface-2, as on a tinted row, it sits on color-surface.",
+                      "on-ground": {
+                        "{color-surface-2}": {
+                          "look": {
+                            "container": {
+                              "fill": {
+                                "mix": ["{color-surface}", "var:tone", 0.12]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "tinted": {
+                      "description": "On a row already tinted: it sits on color-surface, its tint over that.",
+                      "look": {
+                        "container": {
+                          "fill": {
+                            "mix": ["{color-surface}", "var:tone", 0.12]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state: color-surface-2 behind color-text-muted; on color-surface-2, color-surface.",
+                      "vars": {
+                        "tone": "{color-text-muted}"
+                      },
+                      "look": {
+                        "container": {
+                          "fill": "{color-surface-2}"
+                        }
+                      },
+                      "on-ground": {
+                        "{color-surface-2}": {
+                          "look": {
+                            "container": {
+                              "fill": "{color-surface}"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}"
+                      }
+                    }
+                  }
+                }
+              ],
+              "states": []
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "Squared tag: 4px corners instead of full rounding.",
+          "files": {
+            "components/chip.json": {
+              "$schema": "../components.schema.json",
+              "name": "chip",
+              "description": "A short word in a tone: a pill that never wraps, its label centered on both axes.",
+              "semantics": {
+                "display": {
+                  "role": "none"
+                }
+              },
+              "name-from": "label",
+              "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The pill, in its tone's tint."
+                },
+                {
+                  "part": "label",
+                  "type": "text",
+                  "in": "container",
+                  "description": "A short word, or a technical label set in mono."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "center",
+                  "width": "hug",
+                  "height": 20,
+                  "padding-block": 0,
+                  "padding-inline": 8,
+                  "radius": 4,
+                  "fill": {
+                    "mix": ["ground", "var:tone", 0.12]
+                  },
+                  "foreground": "var:tone",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "label": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-meta}",
+                  "weight": 600,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "align": "center"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "content",
+                  "default": "word",
+                  "values": {
+                    "word": {
+                      "description": "A word."
+                    },
+                    "technical": {
+                      "description": "A technical label, as data is set.",
+                      "look": {
+                        "label": {
+                          "font": "{font-mono}",
+                          "direction": "ltr"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "row",
+                  "default": "plain",
+                  "values": {
+                    "plain": {
+                      "description": "On a plain ground: its tint over that ground. On color-surface-2, as on a tinted row, it sits on color-surface.",
+                      "on-ground": {
+                        "{color-surface-2}": {
+                          "look": {
+                            "container": {
+                              "fill": {
+                                "mix": ["{color-surface}", "var:tone", 0.12]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "tinted": {
+                      "description": "On a row already tinted: it sits on color-surface, its tint over that.",
+                      "look": {
+                        "container": {
+                          "fill": {
+                            "mix": ["{color-surface}", "var:tone", 0.12]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state: color-surface-2 behind color-text-muted; on color-surface-2, color-surface.",
+                      "vars": {
+                        "tone": "{color-text-muted}"
+                      },
+                      "look": {
+                        "container": {
+                          "fill": "{color-surface-2}"
+                        }
+                      },
+                      "on-ground": {
+                        "{color-surface-2}": {
+                          "look": {
+                            "container": {
+                              "fill": "{color-surface}"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}"
+                      }
+                    }
+                  }
+                }
+              ],
+              "states": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "prompt": "A danger color that stands out more",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "Same palette, one step further from the ground in each mode.",
+          "files": {
+            "palettes.json": {
+              "$schema": "schemas/palettes.schema.json",
+              "$description": "Where Self's colors come from: the palette generator's config (tools/palette-generator). Each palette is made from a source color or derived from another; each role is a palette and a tone per mode, and names the color token it fills. tokens.json holds the generated tones as color-palette-<palette>-<tone>, and the mode files point each role at one. Nothing here depends on the generator's defaults: every palette, role and setting is stated.",
+              "palettes": {
+                "primary": {
+                  "source": "#5b6270"
+                },
+                "neutral": {
+                  "from": "primary",
+                  "hueShift": 0,
+                  "chroma": 2,
+                  "chromaFactor": 1
+                },
+                "neutral-variant": {
+                  "from": "primary",
+                  "hueShift": 0,
+                  "chroma": 6,
+                  "chromaFactor": 1
+                },
+                "danger": {
+                  "source": "#b3261e",
+                  "harmonize": true,
+                  "hueBand": [10, 40]
+                },
+                "warning": {
+                  "source": "#835a00",
+                  "harmonize": true,
+                  "hueBand": [60, 95]
+                },
+                "success": {
+                  "source": "#25683f",
+                  "harmonize": true,
+                  "hueBand": [130, 170]
+                },
+                "series-1": {
+                  "source": "#2a78d6"
+                },
+                "series-2": {
+                  "source": "#c23a86"
+                },
+                "series-3": {
+                  "source": "#6f7d00"
+                },
+                "series-4": {
+                  "source": "#6250d6"
+                },
+                "series-5": {
+                  "source": "#c2570c"
+                },
+                "series-6": {
+                  "source": "#008f8f"
+                },
+                "lua": {
+                  "source": "#6d28d9"
+                }
+              },
+              "harmonize": {
+                "toward": "primary",
+                "amount": 0.5,
+                "maxRotation": 15,
+                "minChroma": 8
+              },
+              "tones": [0, 3, 5, 8, 16, 23, 24, 37, 39, 40, 41, 43, 47, 50, 51, 54, 56, 57, 59, 60, 62, 66, 67, 73, 75, 85, 91, 94, 95, 97, 100],
+              "roles": {
+                "color-bg": {
+                  "light": ["neutral", 95],
+                  "dark": ["neutral", 3]
+                },
+                "color-surface": {
+                  "light": ["neutral", 100],
+                  "dark": ["neutral", 8]
+                },
+                "color-surface-2": {
+                  "light": ["neutral", 91],
+                  "dark": ["neutral", 16]
+                },
+                "color-border": {
+                  "light": ["neutral", 85],
+                  "dark": ["neutral", 23]
+                },
+                "color-border-strong": {
+                  "light": ["neutral-variant", 56],
+                  "dark": ["neutral-variant", 51]
+                },
+                "color-text": {
+                  "light": ["neutral", 5],
+                  "dark": ["neutral", 94]
+                },
+                "color-text-muted": {
+                  "light": ["neutral-variant", 41],
+                  "dark": ["neutral-variant", 67]
+                },
+                "color-accent": {
+                  "light": ["primary", 5],
+                  "dark": ["primary", 97]
+                },
+                "color-accent-hover": {
+                  "light": ["primary", 24],
+                  "dark": ["primary", 100]
+                },
+                "color-accent-contrast": {
+                  "light": ["primary", 100],
+                  "dark": ["primary", 5]
+                },
+                "color-success": {
+                  "light": ["success", 39],
+                  "dark": ["success", 73]
+                },
+                "color-warning": {
+                  "light": ["warning", 41],
+                  "dark": ["warning", 75]
+                },
+                "color-danger": {
+                  "light": ["danger", 37],
+                  "dark": ["danger", 73]
+                },
+                "color-brand-haze": {
+                  "light": ["primary", 41],
+                  "dark": ["primary", 85]
+                },
+                "color-series-1": {
+                  "light": ["series-1", 50],
+                  "dark": ["series-1", 56]
+                },
+                "color-series-2": {
+                  "light": ["series-2", 47],
+                  "dark": ["series-2", 57]
+                },
+                "color-series-3": {
+                  "light": ["series-3", 50],
+                  "dark": ["series-3", 62]
+                },
+                "color-series-4": {
+                  "light": ["series-4", 43],
+                  "dark": ["series-4", 60]
+                },
+                "color-series-5": {
+                  "light": ["series-5", 50],
+                  "dark": ["series-5", 59]
+                },
+                "color-series-6": {
+                  "light": ["series-6", 54],
+                  "dark": ["series-6", 62]
+                },
+                "color-brand-lua-fallback": {
+                  "light": ["lua", 37],
+                  "dark": ["lua", 37]
+                }
+              },
+              "checks": {
+                "contrast": [],
+                "separation": [],
+                "distinct": {
+                  "roles": ["color-brand-haze", "color-danger", "color-warning", "color-success"],
+                  "min": 10,
+                  "level": "error",
+                  "cvd": ["protanopia", "deuteranopia", "tritanopia"],
+                  "minCvd": 5,
+                  "levelCvd": "warning"
+                },
+                "semantic": {
+                  "roles": ["color-danger", "color-warning", "color-success"],
+                  "hueTolerance": 5,
+                  "minChroma": 5
+                }
+              }
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "Same tones, from a brighter red source.",
+          "files": {
+            "palettes.json": {
+              "$schema": "schemas/palettes.schema.json",
+              "$description": "Where Self's colors come from: the palette generator's config (tools/palette-generator). Each palette is made from a source color or derived from another; each role is a palette and a tone per mode, and names the color token it fills. tokens.json holds the generated tones as color-palette-<palette>-<tone>, and the mode files point each role at one. Nothing here depends on the generator's defaults: every palette, role and setting is stated.",
+              "palettes": {
+                "primary": {
+                  "source": "#5b6270"
+                },
+                "neutral": {
+                  "from": "primary",
+                  "hueShift": 0,
+                  "chroma": 2,
+                  "chromaFactor": 1
+                },
+                "neutral-variant": {
+                  "from": "primary",
+                  "hueShift": 0,
+                  "chroma": 6,
+                  "chromaFactor": 1
+                },
+                "danger": {
+                  "source": "#c0392b",
+                  "harmonize": true,
+                  "hueBand": [10, 40]
+                },
+                "warning": {
+                  "source": "#835a00",
+                  "harmonize": true,
+                  "hueBand": [60, 95]
+                },
+                "success": {
+                  "source": "#25683f",
+                  "harmonize": true,
+                  "hueBand": [130, 170]
+                },
+                "series-1": {
+                  "source": "#2a78d6"
+                },
+                "series-2": {
+                  "source": "#c23a86"
+                },
+                "series-3": {
+                  "source": "#6f7d00"
+                },
+                "series-4": {
+                  "source": "#6250d6"
+                },
+                "series-5": {
+                  "source": "#c2570c"
+                },
+                "series-6": {
+                  "source": "#008f8f"
+                },
+                "lua": {
+                  "source": "#6d28d9"
+                }
+              },
+              "harmonize": {
+                "toward": "primary",
+                "amount": 0.5,
+                "maxRotation": 15,
+                "minChroma": 8
+              },
+              "tones": [0, 3, 5, 8, 16, 23, 24, 37, 39, 40, 41, 43, 47, 50, 51, 54, 56, 57, 59, 60, 62, 66, 67, 73, 75, 85, 91, 94, 95, 97, 100],
+              "roles": {
+                "color-bg": {
+                  "light": ["neutral", 95],
+                  "dark": ["neutral", 3]
+                },
+                "color-surface": {
+                  "light": ["neutral", 100],
+                  "dark": ["neutral", 8]
+                },
+                "color-surface-2": {
+                  "light": ["neutral", 91],
+                  "dark": ["neutral", 16]
+                },
+                "color-border": {
+                  "light": ["neutral", 85],
+                  "dark": ["neutral", 23]
+                },
+                "color-border-strong": {
+                  "light": ["neutral-variant", 56],
+                  "dark": ["neutral-variant", 51]
+                },
+                "color-text": {
+                  "light": ["neutral", 5],
+                  "dark": ["neutral", 94]
+                },
+                "color-text-muted": {
+                  "light": ["neutral-variant", 41],
+                  "dark": ["neutral-variant", 67]
+                },
+                "color-accent": {
+                  "light": ["primary", 5],
+                  "dark": ["primary", 97]
+                },
+                "color-accent-hover": {
+                  "light": ["primary", 24],
+                  "dark": ["primary", 100]
+                },
+                "color-accent-contrast": {
+                  "light": ["primary", 100],
+                  "dark": ["primary", 5]
+                },
+                "color-success": {
+                  "light": ["success", 39],
+                  "dark": ["success", 73]
+                },
+                "color-warning": {
+                  "light": ["warning", 41],
+                  "dark": ["warning", 75]
+                },
+                "color-danger": {
+                  "light": ["danger", 40],
+                  "dark": ["danger", 66]
+                },
+                "color-brand-haze": {
+                  "light": ["primary", 41],
+                  "dark": ["primary", 85]
+                },
+                "color-series-1": {
+                  "light": ["series-1", 50],
+                  "dark": ["series-1", 56]
+                },
+                "color-series-2": {
+                  "light": ["series-2", 47],
+                  "dark": ["series-2", 57]
+                },
+                "color-series-3": {
+                  "light": ["series-3", 50],
+                  "dark": ["series-3", 62]
+                },
+                "color-series-4": {
+                  "light": ["series-4", 43],
+                  "dark": ["series-4", 60]
+                },
+                "color-series-5": {
+                  "light": ["series-5", 50],
+                  "dark": ["series-5", 59]
+                },
+                "color-series-6": {
+                  "light": ["series-6", 54],
+                  "dark": ["series-6", 62]
+                },
+                "color-brand-lua-fallback": {
+                  "light": ["lua", 37],
+                  "dark": ["lua", 37]
+                }
+              },
+              "checks": {
+                "contrast": [],
+                "separation": [],
+                "distinct": {
+                  "roles": ["color-brand-haze", "color-danger", "color-warning", "color-success"],
+                  "min": 10,
+                  "level": "error",
+                  "cvd": ["protanopia", "deuteranopia", "tritanopia"],
+                  "minCvd": 5,
+                  "levelCvd": "warning"
+                },
+                "semantic": {
+                  "roles": ["color-danger", "color-warning", "color-success"],
+                  "hueTolerance": 5,
+                  "minChroma": 5
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

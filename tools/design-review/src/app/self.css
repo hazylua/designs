@@ -239,6 +239,18 @@ button:disabled {
   display: grid;
   gap: 8px;
 }
+/* The chat on the home screen: one entry per session asked for, each its own lines and where the session is. */
+.chat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.chat > li {
+  display: grid;
+  gap: 8px;
+}
 .messages {
   list-style: none;
   margin: 0;
@@ -261,6 +273,10 @@ button:disabled {
 }
 .messages p {
   white-space: pre-wrap;
+}
+/* The round waiting for a verdict, in the table of every round. */
+tr[aria-current="step"] td {
+  font-weight: 600;
 }
 [data-waiting] {
   display: grid;

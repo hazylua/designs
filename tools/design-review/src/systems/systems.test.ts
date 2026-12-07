@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { merge, pairNames, readPair } from "../candidates/index.ts";
+import { merge, planNames, readPlan } from "../candidates/index.ts";
 import { repoDir } from "../shared/repo.ts";
 import { discard, tryChanges } from "./index.ts";
 
@@ -14,13 +14,16 @@ const tried = (system: string, changes: Parameters<typeof tryChanges>[1]) => {
 };
 
 describe("trying changes", () => {
-  test("both candidates of every pair in pairs/ pass the check", () => {
-    for (const name of pairNames()) {
-      const read = readPair(name);
+  test("both candidates of every round of every plan in plans/ pass the check", () => {
+    for (const name of planNames()) {
+      const read = readPlan(name);
       if (!read.ok) throw new Error(read.error);
-      const { candidates, system } = read.value;
-      if (!hasGenerator && [candidates.a, candidates.b].some((c) => c.files?.["palettes.json"])) continue; // needs the palette generator installed
-      for (const c of [candidates.a, candidates.b]) expect({ name, problems: tried(system, merge(c)).problems }).toEqual({ name, problems: [] });
+      const { rounds, system } = read.value;
+      for (const [i, { candidates }] of rounds.entries()) {
+        if (!hasGenerator && [candidates.a, candidates.b].some((c) => c.files?.["palettes.json"])) continue; // needs the palette generator installed
+        for (const c of [candidates.a, candidates.b])
+          expect({ name, round: i + 1, problems: tried(system, merge(c)).problems }).toEqual({ name, round: i + 1, problems: [] });
+      }
     }
   });
 
@@ -32,10 +35,15 @@ describe("trying changes", () => {
     expect(trial.problems.some((p) => p.includes("palettes.json"))).toBe(true);
   });
 
-  test("a value STYLES.md states is release work, not a problem", () => {
-    const trial = tried("self", { files: {}, tokens: [{ file: "tokens.json", token: "size-radius-ctl", $value: { value: 2, unit: "px" } }] });
-    expect(trial.problems).toEqual([]);
-    expect(trial.release.some((p) => p.includes("size-radius-ctl"))).toBe(true);
+  test("a value STYLES.md states is written there with the token, so the change passes as it is", () => {
+    const trial = tryChanges("self", { files: {}, tokens: [{ file: "tokens.json", token: "size-radius-ctl", $value: { value: 2, unit: "px" } }] });
+    try {
+      expect(trial.problems).toEqual([]);
+      expect(trial.release).toEqual([]);
+      expect(readFileSync(join(trial.dir, "STYLES.md"), "utf8")).toContain("`size-radius-ctl` 2 for controls");
+    } finally {
+      discard(trial);
+    }
   });
 
   test("the scratch copy is removed by discard", () => {

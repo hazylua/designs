@@ -12,17 +12,17 @@ import { emptyPanel, panelReducer } from "./panel.ts";
 type Tweak = { path: string; to: string | number | boolean | null };
 
 /** One candidate: its check, its drawing and its values. Every edit asks the server to try it and draw it again. */
-export function CandidateView({ id, round, side, lock }: { id: string; round: Round; side: Side; lock: ScrollLock }) {
+export function CandidateView({ id, round, index, side, lock }: { id: string; round: Round; index: number; side: Side; lock: ScrollLock }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const candidate = round.candidates[side];
-  const query = drawingQuery(id, side, round.openedAt);
+  const query = drawingQuery(id, index, side);
   const { data: drawing, ...first } = useQuery(query);
   const [panel, dispatch] = useReducer(panelReducer, emptyPanel);
   const latest = useRef(0);
   const frame = useRef<HTMLIFrameElement>(null);
   const tried = useMutation({
-    mutationFn: async ({ tweak, seq }: { tweak: Tweak; seq: number }) => ({ seq, drawing: await draw.orThrow({ id, side, tweak }) }),
+    mutationFn: async ({ tweak, seq }: { tweak: Tweak; seq: number }) => ({ seq, drawing: await draw.orThrow({ id, round: index, side, tweak }) }),
     onSuccess: ({ seq, drawing: next }) => {
       if (seq === latest.current) client.setQueryData(query.queryKey, next); // else a later edit's drawing is on its way
     },

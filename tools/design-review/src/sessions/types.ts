@@ -1,9 +1,11 @@
-// A review session: the rounds a person judged, one pair each, and what they kept. Stored as history files; see
-// history.schema.json, which these types follow.
+// A review session: one theme, its rounds generated up front with a pair each, the verdict on each round, and the
+// commits its picks and its release made. Stored as history files; see history.schema.json, which these types follow.
 import type { Candidate, Side } from "../candidates/ui.ts";
 import type { Primitive } from "../shared/json.ts";
 
-export const VERDICTS = ["a", "b", "reject", "scrap", "retry"] as const;
+/** A round's verdict: pick A or B, keep the system as it is, or retry (both are bad, with a reason). A retried round
+ *  carries over, with its reason, into a follow-up session made when the session finishes. */
+export const VERDICTS = ["a", "b", "keep", "retry"] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
 /** A candidate's check, as last tried: `release` lists what STYLES.md must change to keep it. */
@@ -13,7 +15,6 @@ export type Check = { passed: boolean; problems: string[]; release: string[] };
 export type Tweak = { candidate: Side; path: string; from: Primitive; to: Primitive };
 
 export type Round = {
-  pair: string | null; // the pair file it came from; null when an agent proposed it
   prompt: string;
   show: string[];
   candidates: Record<Side, Candidate>;
@@ -21,64 +22,107 @@ export type Round = {
   verdict: Verdict | null;
   reason: string | null;
   tweaks: Tweak[];
-  openedAt: string;
   at: string | null;
+  /** The commit that applied the pick; null for any other verdict. */
+  commit: string | null;
 };
 
-export type Outcome = { result: "kept"; at: string; problems: string[]; commit: string | null; branch: string | null } | { result: "dropped"; at: string };
+export type Release = { version: string; commit: string };
 
-/** A line of a session's conversation: the person asking, or an agent answering or saying why it cannot. */
+export type Outcome = { result: "finished"; at: string; release: Release | null; followUp: string | null } | { result: "dropped"; at: string };
+
+/** A line of the chat about a session: the person asking for it, or an agent answering or saying why it cannot. */
 export type Message = { from: "person" | "agent"; text: string; at: string; by?: string };
 
-/** What the person asked for and no pair has answered yet. `takenBy` is the agent working on it, if any. */
-export type PairRequest = { text: string; at: string; takenBy: string | null; takenAt: string | null };
+/** What the person asked for and no agent has answered yet. `takenBy` is the agent working on it, if any. */
+export type SessionRequest = { text: string; at: string; takenBy: string | null; takenAt: string | null };
 
 export type History = {
   $schema?: string;
+  /** The session's name, as the agent or the plan file gives it; null until its rounds are proposed, except for a
+   *  follow-up, named after the session it follows until then. */
+  title: string | null;
+  /** What the person asked for: the theme. */
   prompt: string;
   system: string;
+  /** The system's version when the rounds were proposed (when the session started, before that). */
   version: string;
   startedAt: string;
   rounds: Round[];
   outcome: Outcome | null;
-  /** A session started from a prompt has a conversation; one started from a pair file has none. */
-  messages?: Message[];
-  request?: PairRequest | null;
-  /** The configured agent that answers this session's requests; null for any agent connected over MCP. */
-  agent?: string | null;
+  messages: Message[];
+  request: SessionRequest | null;
+  /** The configured agent the app starts for this session; null for any agent connected over MCP. */
+  agent: string | null;
+  /** The plan file the rounds came from; null when an agent proposed them. */
+  plan: string | null;
+  /** The session whose retried rounds this one makes again. */
+  follows: string | null;
 };
 
-export type SessionSummary = { id: string; prompt: string; system: string; version: string; startedAt: string; rounds: number; outcome: Outcome | null };
+/** Where a session is: waiting for its rounds, being reviewed, every round decided, or ended. */
+export type SessionState = "generating" | "reviewing" | "decided" | "finished" | "dropped";
 
-/** A pair file as the home screen lists it: its problems when it cannot be used. */
-export type PairListing = { name: string; prompt: string; system: string; problems: string[] };
+export type SessionSummary = {
+  id: string;
+  title: string | null;
+  prompt: string;
+  system: string;
+  version: string;
+  startedAt: string;
+  state: SessionState;
+  rounds: number;
+  decided: number;
+  picked: number;
+  outcome: Outcome | null;
+  follows: string | null;
+};
+
+/** A session's lines in the chat on the home screen, with where the session is. */
+export type ChatEntry = { session: SessionSummary; messages: Message[]; request: SessionRequest | null; agent: string | null };
+
+/** A plan file as the home screen lists it: its problems when it cannot be used. */
+export type PlanListing = { name: string; title: string; system: string; rounds: number; problems: string[] };
 
 /** Why a session action was refused. Each code has a message, sessions.error.<code>, in the tool's catalog. */
 export type SessionError =
   | { code: "not-a-session"; id: string }
   | { code: "ended" }
-  | { code: "undecided-round" }
-  | { code: "no-open-round" }
+  | { code: "not-ready" }
+  | { code: "has-rounds" }
+  | { code: "not-the-round"; round: number }
   | { code: "unknown-verdict" }
   | { code: "reason-required" }
   | { code: "check-failed"; side: Side }
   | { code: "not-a-value"; path: string; side: Side }
   | { code: "wrong-kind"; path: string; kind: string }
-  | { code: "nothing-picked" }
-  | { code: "version-moved"; from: string; now: string }
   | { code: "uncommitted"; files: string }
-  | { code: "bad-pair"; problems: string }
+  | { code: "bad-plan"; problems: string }
   | { code: "other-system"; system: string }
-  | { code: "nothing-to-commit" }
   | { code: "commit-refused"; reason: string }
+  | { code: "release-refused"; reason: string }
+  | { code: "release-required" }
+  | { code: "bad-version"; version: string; current: string }
+  | { code: "has-commits" }
   | { code: "not-a-system"; system: string }
-  | { code: "empty-prompt" }
-  | { code: "no-conversation" };
+  | { code: "empty-prompt" };
 
-export type SessionView = { history: History; hasKept: boolean; pairs: PairListing[] };
+/** One round's overlap with an earlier picked round: both change `key`, so this round's pick replaces that value. */
+export type Overlap = { round: number; key: string };
+
+export type SessionView = {
+  history: History;
+  state: SessionState;
+  /** The index of the round waiting for a verdict, if any: always the first undecided one. */
+  current: number | null;
+  overlaps: Overlap[];
+  /** What finishing takes: the next version and a draft of its CHANGELOG entry, when picks were committed. */
+  release: { from: string; version: string; entry: string; canRelease: boolean } | null;
+  retried: number;
+};
 
 /** A request waiting for an agent connected over MCP, as await_request gives it. */
-export type OpenRequest = { session: string; system: string; request: PairRequest; messages: Message[]; rounds: number };
+export type OpenRequest = { session: string; system: string; request: SessionRequest; follows: string | null };
 
 /** A value in a candidate's panel: as the candidate gives it (`original`) and with the round's tweaks (`value`). */
 export type PanelEntry = { path: string; original: unknown; value: unknown };
@@ -86,9 +130,5 @@ export type PanelEntry = { path: string; original: unknown; value: unknown };
 /** A candidate tried and, when it passes, drawn as a whole HTML page. */
 export type Drawing = { check: Check; html: string | null; values: PanelEntry[] };
 
-export type Proposal = { shown: false; checks: Record<Side, Check> } | { shown: true; session: string; round: number; checks: Record<Side, Check> };
-
-export type VerdictState =
-  | { status: "pending"; round: number }
-  | { status: "decided"; round: number; verdict: Verdict; reason: string | null; tweaks: Tweak[]; picked: Candidate | null; outcome: Outcome | null }
-  | { status: "ended"; outcome: Outcome };
+/** What proposing a session did: shown, or not, with the check of every candidate of every round. */
+export type Proposal = { shown: boolean; session: string | null; checks: Array<Record<Side, Check>> };

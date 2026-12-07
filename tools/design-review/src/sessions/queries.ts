@@ -3,26 +3,25 @@ import { queryOptions } from "@tanstack/react-query";
 import { actions } from "astro:actions";
 import type { Side } from "../candidates/ui.ts";
 
-export const homeQuery = queryOptions({ queryKey: ["home"], queryFn: () => actions.home.orThrow() });
+/** The home screen. While any session waits for its rounds, it is read again every two seconds, so an agent's answer
+ *  appears on its own. */
+export const homeQuery = queryOptions({
+  queryKey: ["home"],
+  queryFn: () => actions.home.orThrow(),
+  refetchInterval: (query) => (query.state.data?.sessions.some((s) => s.state === "generating") ? 2000 : false),
+});
 
-/** A session as the screen shows it. While it waits for a pair (no open round, not ended), it is read again every two
- *  seconds, so a round an agent proposes appears on its own. */
+/** A session as the screen shows it, read again every two seconds while it waits for its rounds. */
 export const sessionQuery = (id: string) =>
   queryOptions({
     queryKey: ["session", id],
     queryFn: () => actions.session.orThrow({ id }),
-    refetchInterval: (query) => {
-      const h = query.state.data?.history;
-      const waiting = h && !h.outcome && h.rounds.at(-1)?.verdict !== null; // a round closed, or none yet
-      return waiting ? 2000 : false;
-    },
+    refetchInterval: (query) => (query.state.data?.state === "generating" ? 2000 : false),
   });
 
-/** A candidate of a session's open round, tried and drawn as the round opens. Edits draw it again through `draw` and
- *  put the new drawing here, so the round's verdict buttons and the candidate read the same answer. */
-export const drawingQuery = (id: string, side: Side, openedAt: string) =>
-  queryOptions({ queryKey: ["session", id, "drawing", openedAt, side], queryFn: () => actions.draw.orThrow({ id, side }) });
+/** A candidate of the round waiting for a verdict, tried and drawn as the round opens. Edits draw it again through
+ *  `draw` and put the new drawing here, so the verdict buttons and the candidate read the same answer. */
+export const drawingQuery = (id: string, round: number, side: Side) =>
+  queryOptions({ queryKey: ["session", id, "drawing", round, side], queryFn: () => actions.draw.orThrow({ id, round, side }) });
 
-export const statusQuery = (id: string) => queryOptions({ queryKey: ["session", id, "status"], queryFn: () => actions.status.orThrow({ id }) });
-
-export const { start, startFromPrompt, ask, runAgain, addRound, draw, decide, keep, drop, commit } = actions;
+export const { startFromPrompt, startFromPlan, runAgain, draw, decide, finish, drop } = actions;

@@ -3,35 +3,45 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { repoDir } from "../shared/repo.ts";
 import { issuesOf } from "../shared/issues.ts";
-import { candidateSchema, merge, pairNames, pairSchema, panelValues, readPair, screensOf } from "./index.ts";
+import { candidateSchema, changedKeys, merge, planNames, planSchema, panelValues, readPlan, screensOf } from "./index.ts";
 
 const pair = {
   prompt: "Rounder controls",
-  system: "self",
   candidates: {
     a: { by: "hand", tokens: [{ file: "tokens.json", token: "size-radius-ctl", $value: { value: 2, unit: "px" } }] },
     b: { by: "hand", tokens: [{ file: "tokens.json", token: "size-radius-ctl", $value: { value: 6, unit: "px" } }] },
   },
 };
+const plan = { system: "self", title: "Corners", prompt: "Softer controls", rounds: [pair] };
 
-describe("pairs", () => {
-  test("every pair file in pairs/ has the pair's shape", () => {
-    expect(pairNames().length).toBeGreaterThan(0);
-    for (const name of pairNames()) expect({ name, read: readPair(name) }).toMatchObject({ name, read: { ok: true } });
+describe("plans", () => {
+  test("every plan file in plans/ has the plan's shape", () => {
+    expect(planNames().length).toBeGreaterThan(0);
+    for (const name of planNames()) expect({ name, read: readPlan(name) }).toMatchObject({ name, read: { ok: true } });
   });
 
-  test("a well-formed pair has no problems", () => {
-    expect(pairSchema.safeParse(pair).success).toBe(true);
+  test("a well-formed plan has no problems", () => {
+    expect(planSchema.safeParse(plan).success).toBe(true);
   });
 
-  test("names each problem of a malformed pair by where it is", () => {
-    const parsed = pairSchema.safeParse({ prompt: "", system: "No Such", candidates: { a: { by: "hand", files: { "STYLES.md": {} } } } });
+  test("names each problem of a malformed plan by where it is", () => {
+    const parsed = planSchema.safeParse({
+      system: "No Such",
+      title: "",
+      prompt: "x",
+      rounds: [{ prompt: "", candidates: { a: { by: "hand", files: { "STYLES.md": {} } } } }],
+    });
     expect(parsed.success).toBe(false);
     if (parsed.success) return;
     const problems = issuesOf(parsed.error);
-    expect(problems.some((p) => p.startsWith("prompt"))).toBe(true);
     expect(problems.some((p) => p.startsWith("system"))).toBe(true);
-    expect(problems.some((p) => p.startsWith("candidates"))).toBe(true);
+    expect(problems.some((p) => p.startsWith("title"))).toBe(true);
+    expect(problems.some((p) => p.startsWith("rounds.0.prompt") || p.startsWith("rounds › 0 › prompt") || p.includes("prompt"))).toBe(true);
+    expect(problems.some((p) => p.includes("candidates"))).toBe(true);
+  });
+
+  test("a plan has at least one round", () => {
+    expect(planSchema.safeParse({ ...plan, rounds: [] }).success).toBe(false);
   });
 
   test("a candidate that changes nothing, or a file it cannot change, is refused", () => {
@@ -39,17 +49,24 @@ describe("pairs", () => {
     expect(candidateSchema.safeParse({ by: "hand", files: { "examples/x.resolved.json": {} } }).success).toBe(false);
   });
 
-  test("reading a pair that does not exist says so", () => {
-    expect(readPair("nope.json")).toEqual({ ok: false, error: "pairs/nope.json does not exist" });
-    expect(readPair("../x.json").ok).toBe(false);
+  test("reading a plan that does not exist says so", () => {
+    expect(readPlan("nope.json")).toEqual({ ok: false, error: "plans/nope.json does not exist" });
+    expect(readPlan("../x.json").ok).toBe(false);
   });
 });
 
 describe("candidates", () => {
+  test("what a candidate changes is keyed by token and by file", () => {
+    expect(changedKeys({ files: { "components/chip.json": {} }, tokens: [{ file: "tokens.json", token: "size-radius-ctl", $value: 1 }] })).toEqual([
+      "tokens.json#size-radius-ctl",
+      "components/chip.json",
+    ]);
+  });
+
   test("a screen candidate gives an interface whole", () => {
-    const read = readPair("alert-screen.json");
+    const read = readPlan("alert-screen.json");
     if (!read.ok) throw new Error(read.error);
-    expect(screensOf(read.value.candidates.a)).toEqual(["alert-screen"]);
+    expect(screensOf(read.value.rounds[0]?.candidates.a ?? {})).toEqual(["alert-screen"]);
     expect(screensOf({ tokens: [] } as never)).toEqual([]);
   });
 

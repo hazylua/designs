@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AgentListing } from "../agents/ui.ts";
@@ -7,20 +7,23 @@ import { Status } from "./Status.tsx";
 
 const ANY = "";
 
-/** Starts a session from what the person asks for, answered by a configured agent or any agent connected over MCP. */
+/** Asks for a session in words, answered by a configured agent or any agent connected over MCP. The request shows in
+ *  the chat above while the agent makes the rounds. */
 export function PromptForm({ systems, agents, agentsProblem }: { systems: string[]; agents: AgentListing[]; agentsProblem: string | null }) {
   const { t } = useTranslation();
   const [system, setSystem] = useState(systems[0] ?? "");
   const [prompt, setPrompt] = useState("");
   const [agent, setAgent] = useState(agents[0]?.name ?? ANY);
+  const client = useQueryClient();
   const begin = useMutation({
     mutationFn: () => startFromPrompt.orThrow({ system, prompt, agent: agent === ANY ? null : agent }),
-    onSuccess: ({ id }) => window.location.assign(`/sessions/${id}`),
+    onSuccess: () => {
+      setPrompt("");
+      return client.invalidateQueries({ queryKey: ["home"] });
+    },
   });
   return (
-    <section className="card" aria-labelledby="ask-h">
-      <h2 id="ask-h">{t("sessions.home.ask")}</h2>
-      <p className="note">{t("sessions.home.askNote")}</p>
+    <>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -55,6 +58,6 @@ export function PromptForm({ systems, agents, agentsProblem }: { systems: string
       </form>
       {agentsProblem ? <p data-tone="bad">{t("sessions.home.agentsProblem", { problem: agentsProblem })}</p> : null}
       <Status mutation={begin} />
-    </section>
+    </>
   );
 }
