@@ -3,8 +3,9 @@
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "zod";
 import { PLAN_FILE, SIDES } from "../candidates/index.ts";
-import { describeError } from "../app/errors.ts";
+import { describeError, describeGalleryError } from "../app/errors.ts";
 import { startAgentFor } from "../app/agents.ts";
+import { addReference, chatReferences, drawView, galleryOf, removeReference, resetReferences, VIEW_KINDS, type GalleryError } from "../gallery/index.ts";
 import { AGENT_NAME, isRunning, labelOf, listAgents } from "../agents/index.ts";
 import {
   agentsSeen,
@@ -37,12 +38,26 @@ function valueOf<T>(result: Result<T, SessionError>): T {
   throw new ActionError({ code, message: describeError(result.error) });
 }
 
+/** A gallery flow's value, or its refusal as an ActionError. */
+function galleryValue<T>(result: Result<T, GalleryError>): T {
+  if (result.ok) return result.value;
+  throw new ActionError({ code: result.error.code === "not-a-view" ? "NOT_FOUND" : "BAD_REQUEST", message: describeGalleryError(result.error) });
+}
+
+const viewRef = z.object({ system: z.string().regex(/^[a-z0-9-]+$/), kind: z.enum(VIEW_KINDS), name: z.string().regex(/^[a-z0-9-]+$/) });
+
 const mcpUrlOf = (url: URL): string => new URL("/mcp", url).href;
 
 /** Who answers a session, as the screen shows it: its configured agent, if any, and whether it is running. */
 const agentStateOf = (id: string, h: Pick<History, "agent">) => ({ name: h.agent, label: h.agent ? labelOf(h.agent) : null, isRunning: isRunning(id) });
 
 export const server = {
+  gallery: defineAction({ input: z.object({ system: viewRef.shape.system }), handler: ({ system }) => galleryValue(galleryOf(system)) }),
+  view: defineAction({ input: viewRef, handler: async (ref) => galleryValue(await drawView(ref)) }),
+  references: defineAction({ handler: () => chatReferences() }),
+  addReference: defineAction({ input: viewRef, handler: (ref) => galleryValue(addReference(ref)) }),
+  removeReference: defineAction({ input: viewRef, handler: (ref) => removeReference(ref) }),
+  resetReferences: defineAction({ handler: () => resetReferences() }),
   home: defineAction({
     handler: () => {
       const agents = listAgents();

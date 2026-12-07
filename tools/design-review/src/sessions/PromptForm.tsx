@@ -2,9 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AgentListing } from "../agents/ui.ts";
+import { ReferenceTray } from "../gallery/ui.ts";
 import { CopyMcpSettings } from "./CopyMcpSettings.tsx";
 import { startFromPrompt } from "./queries.ts";
-import { Status } from "./Status.tsx";
+import { Status } from "../shared/Status.tsx";
 
 const ANY = "";
 
@@ -34,6 +35,7 @@ export function PromptForm({ systems, agents, agentsProblem }: { systems: string
       >
         <label htmlFor="prompt">{t("sessions.home.prompt")}</label>
         <textarea id="prompt" rows={3} value={prompt} required onChange={(e) => setPrompt(e.target.value)} />
+        <ReferenceTray on="chat" />
         <div className="row">
           <label htmlFor="system">{t("sessions.home.system")}</label>
           <select id="system" value={system} onChange={(e) => setSystem(e.target.value)}>

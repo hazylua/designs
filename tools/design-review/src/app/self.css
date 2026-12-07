@@ -289,3 +289,47 @@ tr[aria-current="step"] td {
   font-size: var(--size-type-body, 0.875rem);
   color: var(--color-text, CanvasText);
 }
+.band nav {
+  display: flex;
+  gap: 16px;
+}
+.band nav a[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: none;
+}
+/* The gallery: one card per view, as many across as fit. A view in the chat's context is outlined in the accent. */
+.views {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+  gap: 16px;
+}
+.view .row {
+  justify-content: space-between;
+}
+.view[data-in-chat] {
+  outline: 2px solid var(--color-accent, Highlight);
+  outline-offset: -1px;
+}
+/* The views in the chat's context, and those a request was about. */
+.references {
+  display: grid;
+  gap: 8px;
+}
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: var(--size-radius-ctl, 4px);
+  background: var(--color-surface-2, ButtonFace);
+  font-size: var(--size-type-small, 0.8125rem);
+}

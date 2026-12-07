@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { reopen } from "./queries.ts";
-import { Status } from "./Status.tsx";
+import { Status } from "../shared/Status.tsx";
 import type { SessionView } from "./types.ts";
 
 /** An ended session, read only: what it changed in the system, its release, the sessions that carry on from it, and

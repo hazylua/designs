@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
@@ -198,4 +198,41 @@ test("Copy MCP settings puts this app's MCP server on the clipboard", async ({ p
   await expect(page.getByText("Copied: paste it into your MCP client's settings")).toBeVisible();
   const copied = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()));
   expect(copied).toEqual({ mcpServers: { "design-review": { type: "http", url: "http://127.0.0.1:5311/mcp" } } });
+});
+
+test("views added from the gallery go with the next request as references, until they are reset", async ({ page, request }) => {
+  const file = join(historyDir, "chat", "references.json");
+  const saved = existsSync(file) ? readFileSync(file, "utf8") : null;
+  try {
+    rmSync(file, { force: true });
+    await page.goto("/");
+    await expect(page.getByText("No views in the chat yet.")).toBeVisible();
+    await page.getByRole("link", { name: "Open the gallery" }).click();
+    await expect(page.getByRole("heading", { name: /components$/ })).toBeVisible();
+    const chip = page.getByRole("article", { name: "Component chip" });
+    await expect(chip.getByTitle("Component chip, drawn")).toBeVisible();
+    await chip.getByRole("button", { name: "Add to chat" }).click();
+    await expect(chip.getByRole("button", { name: "Remove from chat" })).toHaveAttribute("aria-pressed", "true");
+    const screen = page.getByRole("article", { name: "Screen alert-settings" });
+    await screen.scrollIntoViewIfNeeded();
+    await screen.getByRole("button", { name: "Add to chat" }).click();
+    await expect(page.getByText("2 views in the chat")).toBeVisible();
+    await page.getByRole("button", { name: "Remove Screen alert-settings from the chat" }).click();
+    await expect(page.getByText("1 view in the chat")).toBeVisible();
+    await expect(screen.getByRole("button", { name: "Add to chat" })).toBeVisible();
+
+    await ask(page, "Make it quieter", "");
+    await expect(page.getByText("1 view in the chat")).toBeVisible();
+    const taken = (await (await mcp(request, "await_request", { agent: "terminal agent", wait: 5 })).json()).result.structuredContent;
+    expect(taken.request.text).toBe(
+      "Make it quieter\n\nThe person picked these views in the gallery as references; the request is about them:\n- component chip (systems/self/components/chip.json)",
+    );
+    await expect(page.getByRole("list", { name: "Views the request is about" }).getByText("Component chip")).toBeVisible();
+    await page.getByRole("button", { name: "Reset references" }).click();
+    await expect(page.getByText("No views in the chat yet.")).toBeVisible();
+    await page.getByRole("button", { name: "Drop it" }).click();
+  } finally {
+    if (saved === null) rmSync(file, { force: true });
+    else writeFileSync(file, saved);
+  }
 });

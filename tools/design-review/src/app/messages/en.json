@@ -2,6 +2,8 @@
   "app": {
     "title": "Design review",
     "busy": "Working",
-    "error": "Not done: {{reason}}"
+    "error": "Not done: {{reason}}",
+    "nav": "Screens",
+    "sessions": "Sessions"
   }
 }

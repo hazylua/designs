@@ -3,6 +3,7 @@
 // its retried rounds. Each flow reads the history file, decides with rules and writes the file back; flows that write
 // wait their turn, so two drawings asked for at once, or an agent's rounds arriving during one, never write the same
 // file over each other.
+import { chatReferences, referencesFor, requestWithReferences } from "../gallery/index.ts";
 import {
   merge,
   panelValues,
@@ -115,7 +116,7 @@ export function homeState(): { sessions: SessionSummary[]; chat: ChatEntry[]; pl
     .flatMap((id) => {
       const h = readHistory(id);
       return h.ok && h.value.messages.length
-        ? [{ session: summaryOf(id, h.value), messages: h.value.messages, request: h.value.request, agent: h.value.agent }]
+        ? [{ session: summaryOf(id, h.value), messages: h.value.messages, request: h.value.request, agent: h.value.agent, references: h.value.references }]
         : [];
     })
     .toSorted((x, y) => x.session.startedAt.localeCompare(y.session.startedAt));
@@ -150,7 +151,19 @@ export const startFromPrompt = (system: string, text: string, agent: string | nu
     if (!text.trim()) return err({ code: "empty-prompt" });
     const now = new Date();
     const id = sessionId(text, now, sessionExists);
-    writeHistory(id, newHistory({ system, version: versionOf(system), prompt: text.trim(), agent, plan: null, follows: null }, true, now));
+    const references = referencesFor(chatReferences(), system);
+    const prompt = text.trim();
+    const start = {
+      system,
+      version: versionOf(system),
+      prompt,
+      agent,
+      plan: null,
+      follows: null,
+      references,
+      request: requestWithReferences(prompt, references),
+    };
+    writeHistory(id, newHistory(start, true, now));
     return ok({ id });
   });
 

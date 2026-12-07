@@ -5,7 +5,7 @@ import { SIDES, type Side } from "../candidates/ui.ts";
 import { CandidateView } from "./CandidateView.tsx";
 import { decide, drawingQuery } from "./queries.ts";
 import { useScrollLock } from "./scroll-lock.ts";
-import { Status } from "./Status.tsx";
+import { Status } from "../shared/Status.tsx";
 import { VERDICTS, type Overlap, type Round, type Verdict } from "./types.ts";
 
 /** The round waiting for a verdict: both candidates side by side, and Pick A, Pick B, Keep current or Retry. */

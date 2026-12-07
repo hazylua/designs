@@ -13,8 +13,20 @@ import {
   type SessionSummary,
   type Verdict,
 } from "./types.ts";
+import type { ViewRef } from "../gallery/ui.ts";
 
-type Start = { system: string; version: string; prompt: string; agent: string | null; plan: string | null; follows: string | null };
+/** A session's start. `request`, when given, is what agents read in place of the prompt (the prompt with the
+ *  references listed, for one). */
+type Start = {
+  system: string;
+  version: string;
+  prompt: string;
+  agent: string | null;
+  plan: string | null;
+  follows: string | null;
+  references?: ViewRef[];
+  request?: string;
+};
 
 /** A new session. One asked for in words has the person's words as its first message and a request open for an
  *  agent; one from a plan file gets its rounds right away. */
@@ -28,10 +40,11 @@ export const newHistory = (start: Start, asked: boolean, now: Date): History => 
   rounds: [],
   outcome: null,
   messages: asked ? [{ from: "person", text: start.prompt, at: now.toISOString() }] : [],
-  request: asked ? { text: start.prompt, at: now.toISOString(), takenBy: null, takenAt: null } : null,
+  request: asked ? { text: start.request ?? start.prompt, at: now.toISOString(), takenBy: null, takenAt: null } : null,
   agent: start.agent,
   plan: start.plan,
   follows: start.follows,
+  references: start.references ?? [],
 });
 
 /** A round from a pair: its candidates as written, no verdict yet, with the checks they passed when proposed. */
