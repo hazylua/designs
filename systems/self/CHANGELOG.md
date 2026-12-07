@@ -10,6 +10,18 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [20.3.0] - 2026-12-07
+
+Component roundedness, picked in the design-review session 2026-12-07-reviewing-general-component-roundedness-i-wanna.
+
+### Breaking
+
+- **Control corners (size-radius-ctl, now 4): buttons, fields, switches, segmented controls, meter bars.** `size-radius-ctl` to 2px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Container corners at compact density (size-radius-card, now 4): panels, stats, tables, notices, dialogs in tools.** `size-radius-card` to 2px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Container corners at roomy density (size-radius-card, now 8): panels, notices and the composer in conversation.** `size-radius-card` to 6px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Speech bubble corners (size-radius-bubble, now 12): the user's message.** `size-radius-bubble` to 6px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Chip shape: it is described as a pill, and STYLES.md allows full rounding for chips, but its corner is 4. Which should it be?.** `components/chip.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+
 ## [20.2.0] - 2026-12-07
 
 Self writes its own releases. A tool writes the tokens' values where `STYLES.md` states them, and another writes a release's version and CHANGELOG entry everywhere the check wants them, so the design-review app can commit each pick as it is made and finish a session with its release.
