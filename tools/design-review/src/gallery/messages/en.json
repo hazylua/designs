@@ -1,0 +1,39 @@
+{
+  "gallery": {
+    "title": "Gallery",
+    "back": "Back to the chat",
+    "intro": "Every component and example screen of the system, drawn as it is now. Add a view to the chat to point at it when you ask for changes: the request lists it, with its file, for the agent.",
+    "system": "System",
+    "filter": "Filter views",
+    "meta": "{{system}} {{version}}",
+    "nothing": "No view matches the filter.",
+    "section": {
+      "component_one": "{{count}} component",
+      "component_other": "{{count}} components",
+      "screen_one": "{{count}} screen",
+      "screen_other": "{{count}} screens"
+    },
+    "kind": {
+      "component": "Component {{name}}",
+      "screen": "Screen {{name}}"
+    },
+    "view": {
+      "add": "Add to chat",
+      "remove": "Remove from chat",
+      "frame": "{{view}}, drawn"
+    },
+    "refs": {
+      "none": "No views in the chat yet.",
+      "count_one": "{{count}} view in the chat",
+      "count_other": "{{count}} views in the chat",
+      "reset": "Reset references",
+      "remove": "Remove {{view}} from the chat",
+      "toGallery": "Open the gallery",
+      "toChat": "Ask about them in the chat"
+    },
+    "error": {
+      "not-a-system": "{{system}} is not a design system here",
+      "not-a-view": "{{name}} is not a {{kind}} of the system"
+    }
+  }
+}

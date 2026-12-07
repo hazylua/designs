@@ -21,7 +21,13 @@ const theme = first ? themeCss(resolveSystem(systemDir(first)), tokenCss) : "";
     <style is:inline data-adapter set:html={theme} />
   </head>
   <body>
-    <header class="band"><h1>{t("app.title")}</h1></header>
+    <header class="band">
+      <h1>{t("app.title")}</h1>
+      <nav aria-label={t("app.nav")}>
+        <a href="/" aria-current={Astro.url.pathname === "/" ? "page" : undefined}>{t("app.sessions")}</a>
+        <a href="/gallery" aria-current={Astro.url.pathname === "/gallery" ? "page" : undefined}>{t("gallery.title")}</a>
+      </nav>
+    </header>
     <main><slot /></main>
   </body>
 </html>

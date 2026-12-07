@@ -18,7 +18,8 @@ const isCurrent = (h: unknown): h is History => typeof h === "object" && h !== n
 export function readHistory(id: string): Result<History, SessionError> {
   if (!sessionExists(id)) return err({ code: "not-a-session", id });
   const h: unknown = JSON.parse(readFileSync(fileOf(id), "utf8"));
-  return isCurrent(h) ? ok(h) : err({ code: "not-a-session", id });
+  // Sessions from before references were kept have none.
+  return isCurrent(h) ? ok({ ...h, references: h.references ?? [] }) : err({ code: "not-a-session", id });
 }
 
 export function writeHistory(id: string, history: History): void {

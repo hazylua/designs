@@ -25,6 +25,7 @@ The web stack the repository's other app, the palette generator, uses: Astro wit
 - `candidates/`: what a candidate, a pair and a plan are (Zod schemas that follow [plan.schema.json](plan.schema.json)), merging changes, the values a panel shows, and the plan files.
 - `sessions/`: rounds, tweaks, verdicts, commit messages, releases and follow-ups (pure rules), the history files, the flows the screen and agents run, and the screen itself as React components with its text in `messages/en.json`.
 - `systems/`: the design systems' own tools, run from here: each system's check, resolver, manifest and query module, `tools/preview.mjs` and `tools/adapters/html.mjs`. They stay plain Node modules in the repository and are loaded from their files when the app starts, not bundled into it.
+- `gallery/`: every view a system can draw on its own (each component, and each example screen with a resolved file), and the chat's references to them.
 - `agents/`: the agents the app can start, as commands from a local config, and their runs.
 - `mcp/`: the MCP server.
 - `app/`, `pages/`, `actions/`, `middleware.ts`: the wiring, the routes, the screen's actions and the local-only guard.
@@ -86,6 +87,10 @@ On the home screen, say in the chat what the session should be about, and pick t
 
 The session shows up in the chat and under "Sessions to review" once its rounds are ready. A request that no agent can meet can be dropped from the chat.
 
+### Pointing at views
+
+The **Gallery** (`/gallery`) draws every component of the system, with its variants and states, and every example screen, as the system is now. **Add to chat** on a view puts it in the chat's context as a reference; the chat lists the references above Ask, each with a button to take it out, and **Reset references** takes them all out. Asking for a session sends the references of its system with the request: the request the agent reads ends with each view and its file (`systems/<system>/components/<name>.json`, or `examples/<name>.interface.json` for a screen), and the session keeps them, shown under your message in the chat. References stay in the chat after you ask, for the next request, until you reset them. They are kept in `history/chat/references.json`, local like the history.
+
 ### Adding an agent
 
 Agents are commands, so the app knows nothing of one agent's API. Copy [agents.example.json](agents.example.json) to `agents.json` (not committed) and add one:
@@ -118,4 +123,4 @@ Verdicts, commits and releases stay on the screen, with the person. The agent do
 
 ## History
 
-One file per session in `history/`, named by date and title ([history.schema.json](history.schema.json)): the theme, the title, the system and the version the rounds were proposed for, the chat, the agent, the plan file or the session it follows; each round with the candidates as given, the check's result for each as last drawn, the verdict, the reason, the tweaks (`{ candidate, path, from, to }`, with `path` a JSON Pointer into the candidate; one per value, its first `from` and latest `to`), when, and the commit of its pick; then the outcome, finished with its release and follow-up, or dropped. The history is local and not committed (`.gitignore`); the commits name the session by its file. Reasons that keep coming back are candidates for new rules in a system's `rules.json`, written by a person.
+One file per session in `history/`, named by date and title ([history.schema.json](history.schema.json)): the theme, the title, the system and the version the rounds were proposed for, the chat, the agent, the plan file or the session it follows, the gallery views it was asked about; each round with the candidates as given, the check's result for each as last drawn, the verdict, the reason, the tweaks (`{ candidate, path, from, to }`, with `path` a JSON Pointer into the candidate; one per value, its first `from` and latest `to`), when, and the commit of its pick; then the outcome, finished with its release and follow-up, or dropped. The history is local and not committed (`.gitignore`); the commits name the session by its file. Reasons that keep coming back are candidates for new rules in a system's `rules.json`, written by a person.

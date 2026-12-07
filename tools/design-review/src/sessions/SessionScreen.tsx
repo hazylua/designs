@@ -8,7 +8,7 @@ import { sessionQuery } from "./queries.ts";
 import { QuickSummary } from "./QuickSummary.tsx";
 import { RoundsTable } from "./RoundsTable.tsx";
 import { RoundView } from "./RoundView.tsx";
-import { Status } from "./Status.tsx";
+import { Status } from "../shared/Status.tsx";
 
 /** One session: while its rounds are made, the chat; then the round waiting for a verdict, every round, and
  *  finishing; once ended, a read-only summary of what it changed, and its rounds. */

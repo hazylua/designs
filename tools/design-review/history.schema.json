@@ -16,7 +16,8 @@
     "request",
     "agent",
     "plan",
-    "follows"
+    "follows",
+    "references"
   ],
   "additionalProperties": false,
   "properties": {
@@ -221,6 +222,36 @@
           }
         }
       ]
+    },
+    "references": {
+      "description": "The gallery's views the person had in the chat's context when asking: what the request is about. Empty for a session nobody asked for in words.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "system",
+          "kind",
+          "name"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "component",
+              "screen"
+            ],
+            "description": "A component (components/<name>.json) or an example screen (examples/<name>.interface.json)."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
     }
   },
   "$defs": {

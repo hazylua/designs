@@ -1,6 +1,7 @@
 // A review session: one theme, its rounds generated up front with a pair each, the verdict on each round, and the
 // commits its picks and its release made. Stored as history files; see history.schema.json, which these types follow.
 import type { Candidate, Side } from "../candidates/ui.ts";
+import type { ViewRef } from "../gallery/ui.ts";
 import type { Primitive } from "../shared/json.ts";
 
 /** A round's verdict: pick A or B, keep the system as it is, or retry (both are bad, with a reason). A retried round
@@ -58,6 +59,8 @@ export type History = {
   plan: string | null;
   /** The ended session this one carries on from: it makes that one's retried rounds again, or was reopened from it. */
   follows: string | null;
+  /** The gallery's views the person had in the chat's context when asking: what the request is about. */
+  references: ViewRef[];
 };
 
 /** Where a session is: waiting for its rounds, being reviewed, every round decided, or ended. */
@@ -79,7 +82,7 @@ export type SessionSummary = {
 };
 
 /** A session's lines in the chat on the home screen, with where the session is. */
-export type ChatEntry = { session: SessionSummary; messages: Message[]; request: SessionRequest | null; agent: string | null };
+export type ChatEntry = { session: SessionSummary; messages: Message[]; request: SessionRequest | null; agent: string | null; references: ViewRef[] };
 
 /** A plan file as the home screen lists it: its problems when it cannot be used. */
 export type PlanListing = { name: string; title: string; system: string; rounds: number; problems: string[] };

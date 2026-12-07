@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Side } from "../candidates/ui.ts";
 import { draw, drawingQuery } from "./queries.ts";
 import type { ScrollLock } from "./scroll-lock.ts";
-import { Status } from "./Status.tsx";
+import { Status } from "../shared/Status.tsx";
 import type { Round } from "./types.ts";
 import { ValuesPanel } from "./ValuesPanel.tsx";
 import { emptyPanel, panelReducer } from "./panel.ts";

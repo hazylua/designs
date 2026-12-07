@@ -1,0 +1,26 @@
+import type { ViewKind, ViewRef } from "./types.ts";
+
+/** The view's file, from the repository's root. */
+export const fileOf = (ref: ViewRef): string =>
+  `systems/${ref.system}/${ref.kind === "component" ? `components/${ref.name}.json` : `examples/${ref.name}.interface.json`}`;
+
+export const sameView = (x: ViewRef, y: ViewRef): boolean => x.system === y.system && x.kind === y.kind && x.name === y.name;
+
+/** The references with `ref` added at the end; one already there stays where it is. */
+export const withReference = (refs: readonly ViewRef[], ref: ViewRef): ViewRef[] =>
+  refs.some((r) => sameView(r, ref)) ? [...refs] : [...refs, { system: ref.system, kind: ref.kind, name: ref.name }];
+
+export const withoutReference = (refs: readonly ViewRef[], ref: ViewRef): ViewRef[] => refs.filter((r) => !sameView(r, ref));
+
+/** The references a request for `system` takes: those of other systems stay in the chat for a later request. */
+export const referencesFor = (refs: readonly ViewRef[], system: string): ViewRef[] => refs.filter((r) => r.system === system);
+
+const KIND_WORDS: Record<ViewKind, string> = { component: "component", screen: "screen" };
+
+/** The request's words with the references after them, each with its file, so an agent reads what the person
+ *  pointed at before anything else. The words alone when there are none. */
+export function requestWithReferences(text: string, refs: readonly ViewRef[]): string {
+  if (!refs.length) return text;
+  const lines = refs.map((r) => `- ${KIND_WORDS[r.kind]} ${r.name} (${fileOf(r)})`);
+  return `${text}\n\nThe person picked these views in the gallery as references; the request is about them:\n${lines.join("\n")}`;
+}

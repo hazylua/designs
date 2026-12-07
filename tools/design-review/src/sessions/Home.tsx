@@ -5,7 +5,7 @@ import { ChatLines } from "./ChatLines.tsx";
 import { useDate } from "./format.ts";
 import { PromptForm } from "./PromptForm.tsx";
 import { homeQuery, startFromPlan } from "./queries.ts";
-import { Status } from "./Status.tsx";
+import { Status } from "../shared/Status.tsx";
 import type { SessionSummary } from "./types.ts";
 
 const ENDED = new Set(["finished", "dropped"]);
@@ -64,6 +64,7 @@ export function Home() {
                   request={entry.session.state === "generating" ? entry.request : null}
                   agent={agentStates[entry.session.id] ?? { name: null, label: null, isRunning: false }}
                   seen={seen}
+                  references={entry.references}
                 />
                 {entry.session.state === "generating" ? null : (
                   <p>

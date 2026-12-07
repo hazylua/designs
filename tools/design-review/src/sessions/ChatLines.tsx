@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useDate } from "./format.ts";
 import { drop, runAgain } from "./queries.ts";
-import { Status } from "./Status.tsx";
+import { Status } from "../shared/Status.tsx";
+import type { ViewRef } from "../gallery/ui.ts";
 import type { Message, SessionRequest } from "./types.ts";
 
 export type AgentState = { name: string | null; label: string | null; isRunning: boolean };
@@ -15,12 +16,14 @@ export function ChatLines({
   request,
   agent,
   seen,
+  references = [],
 }: {
   id: string;
   messages: Message[];
   request: SessionRequest | null;
   agent: AgentState;
   seen: string[];
+  references?: ViewRef[];
 }) {
   const { t } = useTranslation();
   const date = useDate();
@@ -31,12 +34,19 @@ export function ChatLines({
   return (
     <>
       <ol className="messages">
-        {messages.map((m) => (
+        {messages.map((m, i) => (
           <li key={`${m.at}${m.from}${m.text.length}`} data-from={m.from}>
             <span className="note">
               {m.from === "person" ? t("sessions.chat.you") : t("sessions.chat.agent", { by: m.by ?? "" })}, {date(m.at)}
             </span>
             <p>{m.text}</p>
+            {i === 0 && references.length ? (
+              <ul className="chips" aria-label={t("sessions.chat.references")}>
+                {references.map((r) => (
+                  <li key={`${r.kind}/${r.name}`}>{t(`gallery.kind.${r.kind}`, { name: r.name })}</li>
+                ))}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ol>
