@@ -215,7 +215,7 @@
     {
       "name": "chip",
       "file": "components/chip.json",
-      "description": "A short word in a tone: a pill that never wraps, its label centered on both axes.",
+      "description": "A short word in a tone: a tag that never wraps, its label centered on both axes.",
       "axes": {
         "content": {"default":"word","values":["word","technical"]},
         "row": {"default":"plain","values":["plain","tinted"]},

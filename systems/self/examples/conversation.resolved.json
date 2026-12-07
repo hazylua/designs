@@ -257,7 +257,7 @@
             "height": {"value":20,"from":"base"},
             "padding-block": {"value":0,"from":"base"},
             "padding-inline": {"value":8,"from":"base"},
-            "radius": {"value":4,"from":"base"},
+            "radius": {"value":{"value":2,"unit":"px"},"token":"size-radius-ctl","from":"base"},
             "fill": {"value":"#282829","token":"color-surface-2","via":["color-palette-neutral-16"],"from":"tone neutral"},
             "foreground": {"value":"#a2a3a9","token":"color-text-muted","via":["color-palette-neutral-variant-67"],"from":"base","var":"tone"},
             "border-width": {"value":0,"from":"base"},
