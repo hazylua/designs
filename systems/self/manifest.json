@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "20.1.0",
+  "version": "20.3.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -215,7 +215,7 @@
     {
       "name": "chip",
       "file": "components/chip.json",
-      "description": "A short word in a tone: a pill that never wraps, its label centered on both axes.",
+      "description": "A short word in a tone: a tag that never wraps, its label centered on both axes.",
       "axes": {
         "content": {"default":"word","values":["word","technical"]},
         "row": {"default":"plain","values":["plain","tinted"]},
@@ -779,6 +779,8 @@
   "tools": {
     "check": "node systems/self/tools/check.mjs",
     "resolve": "node systems/self/tools/resolve.mjs <interface>",
-    "query": "node systems/self/tools/query.mjs <operation> [<json>]"
+    "query": "node systems/self/tools/query.mjs <operation> [<json>]",
+    "statedValues": "node systems/self/tools/stated-values.mjs --write",
+    "release": "node systems/self/tools/release.mjs <version> < entry.md"
   }
 }

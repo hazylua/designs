@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan.schema.json",
+  "title": "A session plan for tools/design-review",
+  "description": "A session's rounds for one theme, written up front, as data: each round is a pair of candidates. Each candidate is tried on a scratch copy of the system and shown only if the system's check passes there. An agent proposes a plan through the MCP tool propose_session; a person can write one in plans/.",
+  "type": "object",
+  "required": [
+    "system",
+    "title",
+    "prompt",
+    "rounds"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "system": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The folder in systems/ the candidates change."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The session's name, in a few words."
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The theme: what the session is about, in the person's words or a sentence."
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/pair"
+      }
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "object",
+      "required": [
+        "prompt",
+        "candidates"
+      ],
+      "additionalProperties": false,
+      "description": "One round: two candidates for one prompt.",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the candidates should produce, in a sentence."
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Components to draw besides those the candidates change or that use a changed token."
+        },
+        "candidates": {
+          "type": "object",
+          "required": [
+            "a",
+            "b"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "a": {
+              "$ref": "#/$defs/candidate"
+            },
+            "b": {
+              "$ref": "#/$defs/candidate"
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "by"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "files"
+          ]
+        },
+        {
+          "required": [
+            "tokens"
+          ]
+        }
+      ],
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who made it: \"hand\", or the model's name."
+        },
+        "note": {
+          "type": "string",
+          "description": "What sets it apart, in a line."
+        },
+        "files": {
+          "type": "object",
+          "description": "Whole files of the system, by their path in its folder. A file replaces the one there.",
+          "propertyNames": {
+            "pattern": "^(components/[a-z0-9-]+\\.json|palettes\\.json|examples/[a-z0-9-]+\\.interface\\.json)$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          }
+        },
+        "tokens": {
+          "type": "array",
+          "description": "Value changes to tokens that hold a value of their own, as tools/preview.mjs saves them. Not colors, when the system has a palettes.json.",
+          "items": {
+            "$ref": "#/$defs/tokenChange"
+          }
+        }
+      }
+    },
+    "tokenChange": {
+      "type": "object",
+      "required": [
+        "file",
+        "token",
+        "$value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "A token file the system's resolver names, by its path in the system's folder."
+        },
+        "token": {
+          "type": "string"
+        },
+        "$value": {
+          "description": "A value of the token's $type."
+        }
+      }
+    }
+  }
+}

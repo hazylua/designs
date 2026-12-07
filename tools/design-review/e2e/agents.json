@@ -1,0 +1,6 @@
+{
+  "agents": {
+    "test-agent": { "label": "Test agent", "command": "node", "args": ["tools/design-review/e2e/fake-agent.mjs", "{mcpUrl}", "{session}"] },
+    "broken-agent": { "label": "Broken agent", "command": "node", "args": ["-e", "console.error('no model available'); process.exit(3)"] }
+  }
+}

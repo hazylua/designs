@@ -2,37 +2,223 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "history.schema.json",
   "title": "A review session in tools/design-review",
-  "description": "Every round of one session: what was shown, what the check said, the verdict and its reason, and each value tweaked. What the session keeps is every picked candidate with its tweaks, in round order.",
+  "description": "One review session: the theme the person asked for, its rounds (proposed together, a pair each), each round's verdict, reason, tweaks and the commit of its pick, the chat about it, and how it ended: finished, with its release and the follow-up of its retried rounds, or dropped.",
   "type": "object",
-  "required": ["prompt", "system", "version", "startedAt", "rounds", "outcome"],
+  "required": [
+    "title",
+    "prompt",
+    "system",
+    "version",
+    "startedAt",
+    "rounds",
+    "outcome",
+    "messages",
+    "request",
+    "agent",
+    "plan",
+    "follows"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "prompt": { "type": "string", "description": "The first round's prompt." },
-    "system": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "The system's version when the session started. Keeping refuses once the system has moved on." },
-    "startedAt": { "type": "string", "format": "date-time" },
-    "rounds": { "type": "array", "items": { "$ref": "#/$defs/round" } },
-    "outcome": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The session's name, as the agent or the plan file gives it; null until its rounds are proposed, except for a follow-up, named after the session it follows until then."
+    },
+    "prompt": {
+      "type": "string",
+      "description": "The theme: what the person asked for, or the plan file's prompt."
+    },
+    "system": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "The system's version when the rounds were proposed (when the session was asked for, before that)."
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rounds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/round"
+      }
+    },
+    "messages": {
+      "type": "array",
+      "description": "The chat about the session: the person asking for it, and agents answering or saying why they cannot. A session from a plan file has none.",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "text",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "enum": [
+              "person",
+              "agent"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": "string",
+            "description": "The agent that spoke."
+          }
+        }
+      }
+    },
+    "request": {
+      "description": "What the person asked for that no agent has answered with rounds yet; null once answered or for a session from a plan file.",
       "oneOf": [
-        { "type": "null", "description": "Still open." },
+        {
+          "type": "null"
+        },
         {
           "type": "object",
-          "required": ["result", "at", "problems", "commit", "branch"],
+          "required": [
+            "text",
+            "at",
+            "takenBy",
+            "takenAt"
+          ],
           "additionalProperties": false,
           "properties": {
-            "result": { "const": "kept" },
-            "at": { "type": "string", "format": "date-time" },
-            "problems": { "type": "array", "items": { "type": "string" }, "description": "What the check reported right after writing, before the release work." },
-            "commit": { "type": ["string", "null"], "description": "The commit made from the review screen, once made." },
-            "branch": { "type": ["string", "null"] }
+            "text": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "takenBy": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The agent working on it, if any."
+            },
+            "takenAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "agent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The configured agent (agents.json or a preset) the app starts for this session; null for any agent connected over MCP."
+    },
+    "plan": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The plan file in plans/ the rounds came from; null when an agent proposed them."
+    },
+    "follows": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The session whose retried rounds this one makes again."
+    },
+    "outcome": {
+      "oneOf": [
+        {
+          "type": "null",
+          "description": "Still going."
+        },
+        {
+          "type": "object",
+          "required": [
+            "result",
+            "at",
+            "release",
+            "followUp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "const": "finished"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "release": {
+              "description": "The release finishing made, when picks were committed and the system has a release tool.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "commit"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "commit": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "followUp": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The session asked for to make the retried rounds again."
+            }
           }
         },
         {
           "type": "object",
-          "required": ["result", "at"],
+          "required": [
+            "result",
+            "at"
+          ],
           "additionalProperties": false,
-          "properties": { "result": { "const": "dropped" }, "at": { "type": "string", "format": "date-time" } }
+          "properties": {
+            "result": {
+              "const": "dropped"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
         }
       ]
     }
@@ -40,51 +226,163 @@
   "$defs": {
     "round": {
       "type": "object",
-      "required": ["pair", "prompt", "show", "candidates", "checks", "verdict", "reason", "tweaks", "openedAt", "at"],
+      "required": [
+        "prompt",
+        "show",
+        "candidates",
+        "checks",
+        "verdict",
+        "reason",
+        "tweaks",
+        "at",
+        "commit"
+      ],
       "additionalProperties": false,
       "properties": {
-        "pair": { "type": ["string", "null"], "description": "The pair file the round came from, in pairs/; null when an agent proposed it through the MCP server." },
-        "prompt": { "type": "string" },
-        "show": { "type": "array", "items": { "type": "string" } },
+        "prompt": {
+          "type": "string"
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "candidates": {
           "type": "object",
-          "required": ["a", "b"],
+          "required": [
+            "a",
+            "b"
+          ],
           "additionalProperties": false,
-          "properties": { "a": { "$ref": "pair.schema.json#/$defs/candidate" }, "b": { "$ref": "pair.schema.json#/$defs/candidate" } },
+          "properties": {
+            "a": {
+              "$ref": "plan.schema.json#/$defs/candidate"
+            },
+            "b": {
+              "$ref": "plan.schema.json#/$defs/candidate"
+            }
+          },
           "description": "The candidates as the pair gave them; the tweaks apply on top."
         },
         "checks": {
           "type": "object",
           "additionalProperties": false,
-          "properties": { "a": { "$ref": "#/$defs/check" }, "b": { "$ref": "#/$defs/check" } },
+          "properties": {
+            "a": {
+              "$ref": "#/$defs/check"
+            },
+            "b": {
+              "$ref": "#/$defs/check"
+            }
+          },
           "description": "The check's result for each candidate as last drawn, with its tweaks."
         },
-        "verdict": { "enum": [null, "a", "b", "reject", "scrap", "retry"], "description": "null while the round is open." },
-        "reason": { "type": ["string", "null"], "description": "Required for reject." },
-        "tweaks": { "type": "array", "items": { "$ref": "#/$defs/tweak" } },
-        "openedAt": { "type": "string", "format": "date-time" },
-        "at": { "type": ["string", "null"], "format": "date-time", "description": "When the verdict was given." }
+        "verdict": {
+          "enum": [
+            null,
+            "a",
+            "b",
+            "keep",
+            "retry"
+          ],
+          "description": "null until decided. keep leaves the system as it is; retry carries the round, with its reason, into the follow-up session."
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why both were wrong: required to retry."
+        },
+        "tweaks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tweak"
+          }
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "When the verdict was given."
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The commit that applied the pick; null for any other verdict."
+        }
       }
     },
     "check": {
       "type": "object",
-      "required": ["passed", "problems", "release"],
+      "required": [
+        "passed",
+        "problems",
+        "release"
+      ],
       "additionalProperties": false,
       "properties": {
-        "passed": { "type": "boolean" },
-        "problems": { "type": "array", "items": { "type": "string" } },
-        "release": { "type": "array", "items": { "type": "string" }, "description": "Parity failures: where STYLES.md would have to change to keep the candidate. They do not block drawing." }
+        "passed": {
+          "type": "boolean"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "release": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Parity failures: where STYLES.md would have to change to keep the candidate. They do not block drawing."
+        }
       }
     },
     "tweak": {
       "type": "object",
-      "required": ["candidate", "path", "from", "to"],
+      "required": [
+        "candidate",
+        "path",
+        "from",
+        "to"
+      ],
       "additionalProperties": false,
       "properties": {
-        "candidate": { "enum": ["a", "b"] },
-        "path": { "type": "string", "description": "A JSON Pointer (RFC 6901) into the candidate." },
-        "from": { "type": ["string", "number", "boolean", "null"], "description": "The candidate's own value." },
-        "to": { "type": ["string", "number", "boolean", "null"], "description": "The value after the last edit." }
+        "candidate": {
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "A JSON Pointer (RFC 6901) into the candidate."
+        },
+        "from": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "description": "The candidate's own value."
+        },
+        "to": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "description": "The value after the last edit."
+        }
       }
     }
   }

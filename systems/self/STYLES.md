@@ -126,7 +126,7 @@ Line height applies to paragraphs only; everywhere else a line is the glyph heig
 
 - **Space** is one unit, `size-space`, of 4px, used at multiples 1, 2, 3, 4, 6 and 8. Multiples 0.5 and 1.5 are allowed only inside a component, never between components. Blocks sit 16 apart, sections 24.
 - **Padding.** Nothing inside a container with a visible edge or fill touches or runs tangent to that edge: text, icons, glyphs, a select's chevron, a close button's mark. Each sits at least 6 from the block edges and 8 from the inline edges, so nothing feels pressed against its frame. A chip and a control of fixed height center their content on the block axis instead, and keep the 8 inline. Two marks side by side inside one frame, such as a value and a chevron, keep 8 between them too. A platform-drawn part that ignores the padding (a native select arrow) is replaced by the system's own mark.
-- **Radius.** `size-radius-ctl` 4 for controls; `size-radius-card` for containers (4 compact, 8 roomy); `size-radius-bubble` 12 for speech. Full rounding only for chips, dots, rail bars, scrollbar thumbs and tiny round buttons, never for buttons, fields or cards.
+- **Radius.** `size-radius-ctl` 2 for controls; `size-radius-card` for containers (4 compact, 8 roomy); `size-radius-bubble` 6 for speech. Full rounding only for chips, dots, rail bars, scrollbar thumbs and tiny round buttons, never for buttons, fields or cards.
 - **Edges.** A solid hairline by default. Dotted for a container with no fill of its own, and for leaders. Controls are not containers: they keep a solid outline. Dashed appears only on a chart's projected line and a ledger's separator.
 - **Dots.** A dotted edge is round dots, 1.5 across, 4 apart, in `color-border-strong`, never the platform's square dotted border, so it never reads as dashed. On a frame the dots follow the corner radius. A leader is the same dots, centered on the middle of the text box of the label it extends, not resting on the baseline.
 - **Quiet borders.** A secondary control's border sits close to its background and strengthens on hover or focus. A text control's outline is always clearly visible.
@@ -184,7 +184,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 
 ### Layout and density
 
-- **Density.** Compact: `size-type-body` body, 4px cards. Roomy: `size-type-prose` body, 8px cards. The rail follows the corner. Everything else is shared.
+- **Density.** Compact: `size-type-body` body, 2px cards. Roomy: `size-type-prose` body, 6px cards. The rail follows the corner. Everything else is shared.
 - **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Anything that appears in containers of varying width SHOULD use the container cut.
 - **Small:** a single column, critical information first, secondary behind disclosure, nothing silently removed. **Large:** use the space to compare, not to scale up a phone layout.
 - **Horizontal scroll** never reaches the page; a table or tab row scrolls inside itself.

@@ -93,6 +93,8 @@ export function buildManifest(dir = here) {
       check: "node systems/self/tools/check.mjs",
       resolve: "node systems/self/tools/resolve.mjs <interface>",
       query: "node systems/self/tools/query.mjs <operation> [<json>]",
+      statedValues: "node systems/self/tools/stated-values.mjs --write",
+      release: "node systems/self/tools/release.mjs <version> < entry.md",
     },
   };
 }

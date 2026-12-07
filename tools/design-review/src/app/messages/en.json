@@ -1,0 +1,7 @@
+{
+  "app": {
+    "title": "Design review",
+    "busy": "Working",
+    "error": "Not done: {{reason}}"
+  }
+}

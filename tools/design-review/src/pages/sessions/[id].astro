@@ -1,0 +1,13 @@
+---
+import Layout from "../../app/Layout.astro";
+import { ReviewApp } from "../../app/ReviewApp.tsx";
+import { DEFAULT_LOCALE } from "../../app/i18n.ts";
+import { SESSION_ID } from "../../sessions/index.ts";
+
+const { id = "" } = Astro.params;
+if (!SESSION_ID.test(id)) return new Response("Not found", { status: 404 });
+---
+
+<Layout>
+  <ReviewApp client:only="react" screen={{ name: "session", id }} locale={DEFAULT_LOCALE} />
+</Layout>

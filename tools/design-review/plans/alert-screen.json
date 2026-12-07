@@ -1,0 +1,151 @@
+{
+  "$schema": "../plan.schema.json",
+  "system": "self",
+  "title": "Latency alert screen",
+  "prompt": "Settings for a latency alert, as a whole screen.",
+  "rounds": [
+    {
+      "prompt": "Settings for a latency alert, as a whole screen",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "The form straight on the page.",
+          "files": {
+            "examples/alert-screen.interface.json": {
+              "$schema": "../schemas/interface.schema.json",
+              "name": "alert-screen",
+              "description": "A latency alert's settings.",
+              "system": "self",
+              "context": {
+                "mode": "light",
+                "density": "compact"
+              },
+              "root": {
+                "pattern": "workbench-frame",
+                "fill": {
+                  "content": [
+                    {
+                      "pattern": "form",
+                      "fill": {
+                        "fields": [
+                          {
+                            "component": "field",
+                            "picks": {
+                              "failing": "can"
+                            },
+                            "show": ["description"],
+                            "text": {
+                              "label": "Threshold",
+                              "description": "Milliseconds, at the 95th percentile."
+                            }
+                          },
+                          {
+                            "component": "field",
+                            "show": ["description"],
+                            "text": {
+                              "label": "Notify",
+                              "description": "An address or a channel."
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "status": ["Saved 2 minutes ago"]
+                }
+              },
+              "unsupported": [
+                {
+                  "requirement": "A switch to turn the alert on",
+                  "reason": "Switch takes its name from its context, and nothing a Form's fields slot accepts gives it one: Field holds only a text control, and Fieldset has no slot. Placing a bare Switch would leave it unnamed."
+                },
+                {
+                  "requirement": "A color picker for the alert's color",
+                  "reason": "Self has no color input component, and an alert's color is not a choice the system offers: colors are roles from palettes.json, and an alert takes the danger tone."
+                },
+                {
+                  "requirement": "The primary button labelled Save",
+                  "reason": "Form's buttons are parts of the pattern, an interface cannot give a pattern's parts words, and Form gives its primary button none, so its label is left to the app."
+                }
+              ]
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "The form in a titled panel.",
+          "files": {
+            "examples/alert-screen.interface.json": {
+              "$schema": "../schemas/interface.schema.json",
+              "name": "alert-screen",
+              "description": "A latency alert's settings.",
+              "system": "self",
+              "context": {
+                "mode": "light",
+                "density": "compact"
+              },
+              "root": {
+                "pattern": "workbench-frame",
+                "fill": {
+                  "content": [
+                    {
+                      "component": "panel",
+                      "text": {
+                        "title": "Latency alert"
+                      },
+                      "fill": {
+                        "content": [
+                          {
+                            "pattern": "form",
+                            "fill": {
+                              "fields": [
+                                {
+                                  "component": "field",
+                                  "picks": {
+                                    "failing": "can"
+                                  },
+                                  "show": ["description"],
+                                  "text": {
+                                    "label": "Threshold",
+                                    "description": "Milliseconds, at the 95th percentile."
+                                  }
+                                },
+                                {
+                                  "component": "field",
+                                  "show": ["description"],
+                                  "text": {
+                                    "label": "Notify",
+                                    "description": "An address or a channel."
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "status": ["Saved 2 minutes ago"]
+                }
+              },
+              "unsupported": [
+                {
+                  "requirement": "A switch to turn the alert on",
+                  "reason": "Switch takes its name from its context, and nothing a Form's fields slot accepts gives it one: Field holds only a text control, and Fieldset has no slot. Placing a bare Switch would leave it unnamed."
+                },
+                {
+                  "requirement": "A color picker for the alert's color",
+                  "reason": "Self has no color input component, and an alert's color is not a choice the system offers: colors are roles from palettes.json, and an alert takes the danger tone."
+                },
+                {
+                  "requirement": "The primary button labelled Save",
+                  "reason": "Form's buttons are parts of the pattern, an interface cannot give a pattern's parts words, and Form gives its primary button none, so its label is left to the app."
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

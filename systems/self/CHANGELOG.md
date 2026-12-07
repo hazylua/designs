@@ -10,6 +10,29 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [20.3.0] - 2026-12-07
+
+Component roundedness, picked in the design-review session 2026-12-07-reviewing-general-component-roundedness-i-wanna.
+
+### Breaking
+
+- **Control corners (size-radius-ctl, now 4): buttons, fields, switches, segmented controls, meter bars.** `size-radius-ctl` to 2px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Container corners at compact density (size-radius-card, now 4): panels, stats, tables, notices, dialogs in tools.** `size-radius-card` to 2px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Container corners at roomy density (size-radius-card, now 8): panels, notices and the composer in conversation.** `size-radius-card` to 6px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Speech bubble corners (size-radius-bubble, now 12): the user's message.** `size-radius-bubble` to 6px. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Chip shape: it is described as a pill, and STYLES.md allows full rounding for chips, but its corner is 4. Which should it be?.** `components/chip.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+
+## [20.2.0] - 2026-12-07
+
+Self writes its own releases. A tool writes the tokens' values where `STYLES.md` states them, and another writes a release's version and CHANGELOG entry everywhere the check wants them, so the design-review app can commit each pick as it is made and finish a session with its release.
+
+### Added
+
+- **`tools/stated-values.mjs`:** finds every value `STYLES.md` states (the color table, the type table, the named sizes, durations and opacities, the card radius per density); `--write` writes the tokens' values in their place. The check's parity section now finds the statements through it.
+- **`tools/release.mjs <version>`:** writes `VERSION`, the version in `tokens.json` and in every interface, the CHANGELOG entry given on standard input, the stated values, the resolved interfaces and the manifest, then runs the check. It never commits.
+- **The manifest** lists both under `tools`.
+- **Outside the system:** the design-review app takes a whole session from an agent, its rounds up front; commits each pick as it is made, naming the session and round; and finishes a session with a release written by `tools/release.mjs`.
+
 ## [20.1.0] - 2026-12-06
 
 Agents can read Self and write interfaces with it without guessing. A manifest names everything the system has, a query module answers what an agent needs to ask, and the interface file carries the generation contract: a departure from a SHOULD is recorded with its reason, a requirement the system cannot meet is named instead of improvised, and the check enforces both.
