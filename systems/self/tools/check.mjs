@@ -41,6 +41,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { manifestText } from "./manifest.mjs";
 import { format, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
+import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // The checks this file runs, by the names rules.json gives in `verified.checks`.
@@ -731,51 +732,16 @@ for (const { name, where, c } of loaded) {
 section("parity");
 const spec = read("STYLES.md");
 const lineOf = (text) => spec.slice(0, spec.indexOf(text)).split("\n").length;
-const first = Object.values(resolved).find((r) => r.combo.mode === "light" && r.combo.density === "compact") ?? Object.values(resolved)[0];
-const dark = Object.values(resolved).find((r) => r.combo.mode === "dark");
-const tokenHex = (set, name) => (set?.tokens[name] ? hexOf(set.tokens[name]) : null);
-const rows = [...spec.matchAll(/^\| `([\w-]+)`(?: to `color-series-6`)? \|[^|]*\| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \|/gim)];
-if (rows.length < 15) fail(`STYLES.md: found only ${rows.length} rows in the color table`);
-for (const [row, name, light, darkText] of rows) {
-  const hexes = (s) => s.match(/#[0-9a-f]{6}/gi).map((h) => h.toLowerCase());
-  const names = name === "color-series-1" ? SERIES.map((s) => `color-${s}`) : [name];
-  names.forEach((n, i) => {
-    const want = [hexes(light)[i], hexes(darkText)[i]];
-    const got = [tokenHex(first, n), tokenHex(dark, n)];
-    if (want.join() !== got.join()) fail(`STYLES.md:${lineOf(row)} ${n} is ${want.join(" / ")}, the tokens have ${got.join(" / ")}`);
-  });
+// Each value STYLES.md states, found by tools/stated-values.mjs, which also writes the tokens' values in their place.
+const stated = statements(spec);
+if (stated.colorRows < 15) fail(`STYLES.md: found only ${stated.colorRows} rows in the color table`);
+if (stated.typeSteps !== 5) fail(`STYLES.md: expected 5 type steps, found ${stated.typeSteps}`);
+for (const what of stated.missing) fail(`STYLES.md does not state ${what}`);
+const statedSets = contexts(Object.values(resolved));
+for (const s of stated.found) {
+  const wanted = asStated(statedSets[s.context]?.[s.token], s.kind);
+  if (!agrees(s, wanted)) fail(`STYLES.md:${spec.slice(0, s.start).split("\n").length} ${s.token}${s.context === "light" ? "" : ` (${s.context})`} is ${s.stated}, the tokens have ${wanted ?? "nothing"}`);
 }
-const lua = spec.match(/Deep purple `(#[0-9a-f]{6})`/i);
-if (!lua) fail("STYLES.md does not state the wordmark's fallback purple");
-else if (tokenHex(first, "color-brand-lua-fallback") !== lua[1].toLowerCase()) fail(`STYLES.md:${lineOf(lua[0])} the fallback purple is ${lua[1]}, color-brand-lua-fallback is ${tokenHex(first, "color-brand-lua-fallback")}`);
-const px = (d) => (d ? (d.unit === "rem" ? d.value * 16 : d.value) : NaN);
-const steps = [...spec.matchAll(/^\| `size-type-(\w+)` \| (\d+) \/ ([\d.]+) \|/gm)];
-if (steps.length !== 5) fail(`STYLES.md: expected 5 type steps, found ${steps.length}`);
-for (const [row, step, size, lh] of steps) {
-  if (px(first.tokens[`size-type-${step}`]) !== Number(size)) fail(`STYLES.md:${lineOf(row)} size-type-${step} is ${size}, the tokens have ${px(first.tokens[`size-type-${step}`])}`);
-  if (first.tokens[`line-height-type-${step}`] !== Number(lh)) fail(`STYLES.md:${lineOf(row)} line-height-type-${step} is ${lh}, the tokens have ${first.tokens[`line-height-type-${step}`]}`);
-}
-const named = [
-  ["size-space", /`size-space`, of (\d+)px/, px],
-  ["size-radius-ctl", /`size-radius-ctl` (\d+)/, px],
-  ["size-radius-bubble", /`size-radius-bubble` (\d+)/, px],
-  ["size-control-h", /`size-control-h`, (\d+)px/, px],
-  ["size-target-min", /`size-target-min`, (\d+)px/, px],
-  ["size-rail", /`size-rail`, (\d+)px/, px],
-  ["duration-fast", /`duration-fast`, (\d+)ms/, (d) => d?.value],
-  ["duration-enter", /`duration-enter`, (\d+)ms/, (d) => d?.value],
-  ["opacity-disabled", /`opacity-disabled`, (\d+)%/, (n) => Math.round(n * 100)],
-  ["opacity-faded", /`opacity-faded`, (\d+)%/, (n) => Math.round(n * 100)],
-];
-for (const [name, re, as] of named) {
-  const m = spec.match(re);
-  if (!m) fail(`STYLES.md does not state ${name}`);
-  else if (as(first.tokens[name]) !== Number(m[1])) fail(`STYLES.md:${lineOf(m[0])} ${name} is ${m[1]}, the tokens have ${as(first.tokens[name])}`);
-}
-const roomy = Object.values(resolved).find((r) => r.combo.density === "roomy");
-const cards = spec.match(/Compact: [^.]*?(\d+)px cards\. Roomy: [^.]*?(\d+)px cards/);
-if (!cards) fail("STYLES.md does not state the card radius per density");
-else if (px(first.tokens["size-radius-card"]) !== Number(cards[1]) || px(roomy?.tokens["size-radius-card"]) !== Number(cards[2])) fail(`STYLES.md:${lineOf(cards[0])} size-radius-card is ${cards[1]} and ${cards[2]}, the tokens have ${px(first.tokens["size-radius-card"])} and ${px(roomy?.tokens["size-radius-card"])}`);
 // Components and Patterns name a type token, never a bare size beside a weight.
 const components = spec.search(/^## \d+\. Components$/m);
 if (components < 0) fail("STYLES.md has no Components section");

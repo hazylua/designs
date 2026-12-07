@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "20.1.0",
+  "version": "20.2.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -779,6 +779,8 @@
   "tools": {
     "check": "node systems/self/tools/check.mjs",
     "resolve": "node systems/self/tools/resolve.mjs <interface>",
-    "query": "node systems/self/tools/query.mjs <operation> [<json>]"
+    "query": "node systems/self/tools/query.mjs <operation> [<json>]",
+    "statedValues": "node systems/self/tools/stated-values.mjs --write",
+    "release": "node systems/self/tools/release.mjs <version> < entry.md"
   }
 }
