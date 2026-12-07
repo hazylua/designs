@@ -184,7 +184,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 
 ### Layout and density
 
-- **Density.** Compact: `size-type-body` body, 2px cards. Roomy: `size-type-prose` body, 8px cards. The rail follows the corner. Everything else is shared.
+- **Density.** Compact: `size-type-body` body, 2px cards. Roomy: `size-type-prose` body, 6px cards. The rail follows the corner. Everything else is shared.
 - **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Anything that appears in containers of varying width SHOULD use the container cut.
 - **Small:** a single column, critical information first, secondary behind disclosure, nothing silently removed. **Large:** use the space to compare, not to scale up a phone layout.
 - **Horizontal scroll** never reaches the page; a table or tab row scrolls inside itself.

@@ -514,7 +514,7 @@
               "justify": {"value":"start","from":"base"},
               "width": {"value":"fill","from":"base"},
               "height": {"value":"hug","from":"base"},
-              "radius": {"value":{"value":8,"unit":"px"},"token":"size-radius-card","from":"base"},
+              "radius": {"value":{"value":6,"unit":"px"},"token":"size-radius-card","from":"base"},
               "fill": {"value":"#171719","token":"color-surface","via":["color-palette-neutral-8"],"from":"base"},
               "foreground": {"value":"#f0edee","token":"color-text","via":["color-palette-neutral-94"],"from":"base"},
               "border-width": {"value":1,"from":"base"},
@@ -660,7 +660,7 @@
               "justify": {"value":"start","from":"base"},
               "width": {"value":"fill","from":"base"},
               "height": {"value":"hug","from":"base"},
-              "radius": {"value":{"value":8,"unit":"px"},"token":"size-radius-card","from":"base"},
+              "radius": {"value":{"value":6,"unit":"px"},"token":"size-radius-card","from":"base"},
               "fill": {"value":"transparent","from":"base"},
               "foreground": {"value":"#f0edee","token":"color-text","via":["color-palette-neutral-94"],"from":"base"},
               "border-width": {"value":1,"from":"base"},
@@ -675,7 +675,7 @@
               "width": {"value":"fill","from":"base"},
               "height": {"value":{"value":3,"unit":"px"},"token":"size-rail","from":"base"},
               "radius": {
-                "value": {"start-start":{"value":8,"unit":"px"},"start-end":{"value":8,"unit":"px"}},
+                "value": {"start-start":{"value":6,"unit":"px"},"start-end":{"value":6,"unit":"px"}},
                 "tokens": ["size-radius-card","size-radius-card"],
                 "from": "base"
               },
