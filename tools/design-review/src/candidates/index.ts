@@ -12,5 +12,5 @@ export {
   type Side,
   type TokenChange,
 } from "./types.ts";
-export { changedKeys, isEmpty, labelOf, merge, panelValues, screensOf } from "./rules.ts";
+export { changedKeys, isEmpty, labelOf, merge, panelValues, screensOf, withSystemVersion } from "./rules.ts";
 export { PLAN_FILE, planNames, readPlan } from "./store.ts";

@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { merge, planNames, readPlan } from "../candidates/index.ts";
+import { merge, planNames, readPlan, withSystemVersion } from "../candidates/index.ts";
 import { repoDir } from "../shared/repo.ts";
-import { discard, tryChanges } from "./index.ts";
+import { discard, resolveSystem, systemDir, tryChanges } from "./index.ts";
 
 const hasGenerator = existsSync(join(repoDir, "tools", "palette-generator", "node_modules"));
 
@@ -18,7 +18,8 @@ describe("trying changes", () => {
     for (const name of planNames()) {
       const read = readPlan(name);
       if (!read.ok) throw new Error(read.error);
-      const { rounds, system } = read.value;
+      const { system } = read.value;
+      const rounds = withSystemVersion(read.value.rounds, resolveSystem(systemDir(system)).version);
       for (const [i, { candidates }] of rounds.entries()) {
         if (!hasGenerator && [candidates.a, candidates.b].some((c) => c.files?.["palettes.json"])) continue; // needs the palette generator installed
         for (const c of [candidates.a, candidates.b])

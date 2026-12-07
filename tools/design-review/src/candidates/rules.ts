@@ -1,5 +1,5 @@
 import { isObject, isPrimitive, pointerOf } from "../shared/json.ts";
-import type { Candidate, Changes, PanelValue, TokenChange } from "./types.ts";
+import type { Candidate, Changes, PanelValue, Pair, TokenChange } from "./types.ts";
 
 /** Changes in order, later ones over earlier ones: a file replaces the file, a token change replaces that token's. */
 export function merge(...changes: ReadonlyArray<Partial<Pick<Candidate, "files" | "tokens">> | undefined>): Changes {
@@ -60,3 +60,24 @@ export const changedKeys = (candidate: Partial<Pick<Candidate, "files" | "tokens
   ...(candidate.tokens ?? []).map((t) => `${t.file}#${t.token}`),
   ...Object.keys(candidate.files ?? {}),
 ];
+
+/**
+ * A plan's rounds with every interface that gives no version written against `version`, the system's current one.
+ * Plan files leave the version out so a release doesn't make them stale; the check still holds each interface to the
+ * current system, so a plan that no longer fits it fails there. Interfaces that give a version keep it.
+ */
+export function withSystemVersion(rounds: readonly Pair[], version: string): Pair[] {
+  const stamp = (c: Candidate): Candidate =>
+    c.files
+      ? {
+          ...c,
+          files: Object.fromEntries(
+            Object.entries(c.files).map(([path, file]) => [
+              path,
+              screensOf({ files: { [path]: file } }).length && !("version" in file) ? { ...file, version } : file,
+            ]),
+          ),
+        }
+      : c;
+  return rounds.map((round) => ({ ...round, candidates: { a: stamp(round.candidates.a), b: stamp(round.candidates.b) } }));
+}

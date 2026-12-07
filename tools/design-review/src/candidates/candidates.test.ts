@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { repoDir } from "../shared/repo.ts";
 import { issuesOf } from "../shared/issues.ts";
-import { candidateSchema, changedKeys, merge, planNames, planSchema, panelValues, readPlan, screensOf } from "./index.ts";
+import { candidateSchema, changedKeys, merge, planNames, planSchema, panelValues, readPlan, screensOf, withSystemVersion, type Pair } from "./index.ts";
 
 const pair = {
   prompt: "Rounder controls",
@@ -107,5 +107,24 @@ describe("candidates", () => {
       { path: "/tokens/0/$value/value", value: 2 },
       { path: "/tokens/0/$value/unit", value: "px" },
     ]);
+  });
+});
+
+const roundWith = (file: Record<string, string | Record<string, never>>): Pair => ({
+  prompt: "p",
+  candidates: { a: { by: "hand", files: { "examples/s.interface.json": file } }, b: { by: "hand", tokens: [] } },
+});
+
+describe("plan interfaces without a version", () => {
+  const screen = { name: "s", system: "self", root: {} };
+
+  test("are written against the system's current version", () => {
+    const [stamped] = withSystemVersion([roundWith(screen)], "20.3.0");
+    expect(stamped?.candidates.a.files?.["examples/s.interface.json"]).toEqual({ ...screen, version: "20.3.0" });
+  });
+
+  test("an interface that gives its version keeps it", () => {
+    const [kept] = withSystemVersion([roundWith({ ...screen, version: "20.2.0" })], "20.3.0");
+    expect(kept?.candidates.a.files?.["examples/s.interface.json"]).toMatchObject({ version: "20.2.0" });
   });
 });

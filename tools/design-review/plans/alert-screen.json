@@ -16,7 +16,6 @@
               "name": "alert-screen",
               "description": "A latency alert's settings.",
               "system": "self",
-              "version": "20.2.0",
               "context": {
                 "mode": "light",
                 "density": "compact"
@@ -81,7 +80,6 @@
               "name": "alert-screen",
               "description": "A latency alert's settings.",
               "system": "self",
-              "version": "20.2.0",
               "context": {
                 "mode": "light",
                 "density": "compact"

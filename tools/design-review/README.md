@@ -73,6 +73,8 @@ A plan is a session written up front: a title, the theme and its rounds, each a 
 }
 ```
 
+An interface in a plan file can leave out `version`: starting the session writes it against the system's current version, so a release doesn't make the plan stale. The check still holds it to the current system.
+
 `by` says who made the candidate: `hand`, or the model's name. `show` is optional. A token change has the shape the preview saves, `{ file, token, $value }`, and only reaches a token with a value of its own. The two plans here are examples: `controls` has a token change, a component file and a palette change, and `alert-screen` two screens.
 
 ## Asking for a session

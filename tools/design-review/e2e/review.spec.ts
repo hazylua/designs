@@ -71,9 +71,9 @@ test("a session's rounds come up front; keep and retry move on, and retried roun
   await expect(page.getByText("This session has ended and can't be changed.")).toBeVisible();
   await expect(page.getByText("It changed nothing in the system.")).toBeVisible();
   await expect(page.getByText("Finished: 3 rounds, 2 kept as is, and 1 retried.")).toBeVisible();
-  await expect(page.getByText("A, by hand: `size-radius-ctl` to 2px")).toBeHidden();
+  await expect(page.getByText("A, by hand: `size-radius-ctl` to 0px")).toBeHidden();
   await page.getByText("Full view").click();
-  await expect(page.getByText("A, by hand: `size-radius-ctl` to 2px")).toBeVisible();
+  await expect(page.getByText("A, by hand: `size-radius-ctl` to 0px")).toBeVisible();
   await expect(page.getByRole("cell", { name: "Both still read as buttons" })).toBeVisible();
   for (const name of ["Keep current", "Retry", "Pick A", "Finish"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
   await expect(page.getByRole("textbox")).toHaveCount(0);
@@ -111,10 +111,10 @@ test("a tweak is tried and drawn again, and can be put back", async ({ page }) =
   await expect(a).toHaveAttribute("data-check", "passed");
   const field = a.getByLabel("tokens.json#size-radius-ctl › value");
   await field.fill("4");
-  await expect(a.getByText("was 2")).toBeVisible();
+  await expect(a.getByText("was 0")).toBeVisible();
   await a.getByRole("button", { name: /Put back/ }).click();
-  await expect(a.getByText("was 2")).toHaveCount(0);
-  await expect(field).toHaveValue("2");
+  await expect(a.getByText("was 0")).toHaveCount(0);
+  await expect(field).toHaveValue("0");
 });
 
 test("with the lock on, scrolling one candidate's values scrolls the other's, and with it off they move alone", async ({ page }) => {

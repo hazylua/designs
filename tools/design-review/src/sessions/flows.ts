@@ -3,7 +3,19 @@
 // its retried rounds. Each flow reads the history file, decides with rules and writes the file back; flows that write
 // wait their turn, so two drawings asked for at once, or an agent's rounds arriving during one, never write the same
 // file over each other.
-import { merge, panelValues, planNames, readPlan, screensOf, SIDES, type Changes, type Pair, type Plan, type Side } from "../candidates/index.ts";
+import {
+  merge,
+  panelValues,
+  planNames,
+  readPlan,
+  screensOf,
+  SIDES,
+  withSystemVersion,
+  type Changes,
+  type Pair,
+  type Plan,
+  type Side,
+} from "../candidates/index.ts";
 import { getAt } from "../shared/json.ts";
 import { err, ok, type Result } from "../shared/result.ts";
 import {
@@ -161,15 +173,16 @@ export const startFromPlan = (name: string): Promise<Result<{ id: string }, Sess
   serial(() => {
     const plan = readPlan(name);
     if (!plan.ok) return err({ code: "bad-plan", problems: plan.error });
-    const { system, title, prompt, rounds } = plan.value;
+    const { system, title, prompt } = plan.value;
     if (!systemNames().includes(system)) return err({ code: "not-a-system", system });
+    const version = versionOf(system);
+    const rounds = withSystemVersion(plan.value.rounds, version);
     const checks = checkRounds(system, rounds);
     if (!allPass(checks)) {
       const failing = checks.flatMap((c, i) => SIDES.flatMap((s) => (c[s].passed ? [] : [`round ${i + 1} ${s.toUpperCase()}: ${c[s].problems.join("; ")}`])));
       return err({ code: "bad-plan", problems: failing.join(" | ") });
     }
     const now = new Date();
-    const version = versionOf(system);
     const h = newHistory({ system, version, prompt, agent: null, plan: name, follows: null }, false, now);
     const filled = withRounds(
       h,
