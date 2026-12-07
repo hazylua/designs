@@ -80,7 +80,7 @@ A plan is a session written up front: a title, the theme and its rounds, each a 
 On the home screen, say in the chat what the session should be about, and pick the system and who answers:
 
 - **A configured agent** (Claude Code by default): the app starts it with instructions to read the system, plan the rounds, propose the session through MCP and stop. It runs on your machine with your own sign-in, so Claude Code counts against your Claude plan like any other Claude Code work. A run that fails says why in the chat, with a button to run it again.
-- **Any agent connected over MCP:** an agent you run yourself (in a terminal, an editor, any MCP client) calls `await_request`, which hands it the oldest waiting request, then answers with `propose_session` or `say`. The chat shows which agents connected in the last minute.
+- **Any agent connected over MCP:** an agent you run yourself (in a terminal, an editor, any MCP client) calls `await_request`, which hands it the oldest waiting request, then answers with `propose_session` or `say`. The chat shows which agents connected in the last minute. **Copy MCP settings**, beside Ask, copies the server's entry in the `mcpServers` format to paste into a client.
 
 The session shows up in the chat and under "Sessions to review" once its rounds are ready. A request that no agent can meet can be dropped from the chat.
 

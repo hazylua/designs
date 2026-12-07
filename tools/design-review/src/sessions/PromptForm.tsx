@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AgentListing } from "../agents/ui.ts";
+import { CopyMcpSettings } from "./CopyMcpSettings.tsx";
 import { startFromPrompt } from "./queries.ts";
 import { Status } from "./Status.tsx";
 
@@ -54,6 +55,7 @@ export function PromptForm({ systems, agents, agentsProblem }: { systems: string
           <button type="submit" data-primary="" disabled={begin.isPending || !prompt.trim()}>
             {t("sessions.home.send")}
           </button>
+          <CopyMcpSettings />
         </div>
       </form>
       {agentsProblem ? <p data-tone="bad">{t("sessions.home.agentsProblem", { problem: agentsProblem })}</p> : null}

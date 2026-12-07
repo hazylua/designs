@@ -190,3 +190,12 @@ test("an ended session takes no more changes, and starts a new session instead",
   await expect(page.getByRole("link", { name: "Carries on from an earlier session" })).toHaveAttribute("href", `/sessions/${taken.session}`);
   await expect(page.getByText(/which committed nothing\./)).toBeVisible();
 });
+
+test("Copy MCP settings puts this app's MCP server on the clipboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Copy MCP settings" }).click();
+  await expect(page.getByText("Copied: paste it into your MCP client's settings")).toBeVisible();
+  const copied = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()));
+  expect(copied).toEqual({ mcpServers: { "design-review": { type: "http", url: "http://127.0.0.1:5311/mcp" } } });
+});

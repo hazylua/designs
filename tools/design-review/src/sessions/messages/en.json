@@ -27,7 +27,10 @@
       "released": "released {{version}}",
       "followUp": "retried rounds went to a follow-up session",
       "follows": "Follows an earlier session",
-      "openSession": "Open the session"
+      "openSession": "Open the session",
+      "copyMcp": "Copy MCP settings",
+      "copiedMcp": "Copied: paste it into your MCP client's settings, under mcpServers.",
+      "copyMcpFailed": "Not copied: {{reason}}"
     },
     "state": {
       "generating": "waiting for its rounds",
