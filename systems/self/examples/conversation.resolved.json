@@ -366,7 +366,7 @@
               "justify": {"value":"start","from":"base"},
               "width": {"value":"fill","from":"base"},
               "height": {"value":"hug","from":"base"},
-              "gap": {"value":16,"from":"base"},
+              "gap": {"value":24,"from":"base"},
               "radius": {"value":0,"from":"base"},
               "fill": {"value":"transparent","from":"base"},
               "foreground": {"value":"#f0edee","token":"color-text","via":["color-palette-neutral-94"],"from":"base"},

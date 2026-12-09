@@ -237,7 +237,7 @@
     {
       "name": "conversation",
       "file": "components/conversation.json",
-      "description": "The column of a conversation: Messages 16 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
+      "description": "The column of a conversation: Messages 24 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
       "axes": {},
       "states": [],
       "grounds": ["color-bg"],

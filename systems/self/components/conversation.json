@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "conversation",
-  "description": "The column of a conversation: Messages 16 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
+  "description": "The column of a conversation: Messages 24 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
   "semantics": { "display": { "role": "log", "live": "polite" } },
   "name-from": "context",
   "grounds": ["{color-bg}"],
@@ -13,7 +13,7 @@
     { "part": "total", "type": "component", "component": "running-total", "in": "container", "optional": true, "description": "What it has used so far." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 16, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" }
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 24, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" }
   },
   "axes": [],
   "states": [],
