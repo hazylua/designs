@@ -27,6 +27,14 @@ Menus, a toggle for any number of options, and a timeline. A Menu floats from th
 - **The `menu` role and the `open` and `back` actions** in `schemas/components.schema.json`.
 - **STYLES.md** describes Menu, Menu item, submenus, drill-in and Timeline, and the Reading frame's menu button opens a Menu.
 
+## [20.4.0] - 2026-12-09
+
+Select spacing: value, chevron and edges, picked in the design-review session 2026-12-09-lets-review-select-and-menus-inner.
+
+### Breaking
+
+- **The select's inner spacing: today its value sits 8 from the start edge, the chevron 8 from the end edge and 8 from the value. Which spacing reads better?.** `components/text-control.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+
 ## [20.3.0] - 2026-12-07
 
 Component roundedness, picked in the design-review session 2026-12-07-reviewing-general-component-roundedness-i-wanna.
