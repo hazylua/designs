@@ -6,6 +6,7 @@ import { useDate } from "./format.ts";
 import { PromptForm } from "./PromptForm.tsx";
 import { homeQuery, startFromPlan } from "./queries.ts";
 import { Status } from "../shared/Status.tsx";
+import { useStickToEnd } from "../shared/stick-to-end.ts";
 import type { SessionSummary } from "./types.ts";
 
 const ENDED = new Set(["finished", "dropped"]);
@@ -40,6 +41,7 @@ function SessionItem({ session: s }: { session: SessionSummary }) {
 export function Home() {
   const { t } = useTranslation();
   const home = useQuery(homeQuery);
+  const stream = useStickToEnd<HTMLDivElement>(home.data?.chat.reduce((n, e) => n + e.messages.length + 1, 0) ?? 0);
   const [chosen, setChosen] = useState("");
   const begin = useMutation({
     mutationFn: (plan: string) => startFromPlan.orThrow({ plan }),
@@ -57,7 +59,7 @@ export function Home() {
         <header className="panel-head">
           <h2 id="chat-h">{t("sessions.home.chat")}</h2>
         </header>
-        <div className="panel-body">
+        <div className="panel-body" ref={stream.ref} onScroll={stream.onScroll}>
           {chat.length ? (
             <ol className="chat">
               {chat.map((entry) => (

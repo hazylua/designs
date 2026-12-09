@@ -4,8 +4,36 @@
    panels with a title band on color-bg, and no container inside another unless it is a control or a drawing. */
 :root {
   color-scheme: light dark;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong, GrayText) transparent;
+}
+/* One scrollbar for every scrolling region, the page included: no track or arrows, a fully rounded thumb 4 wide in an
+   8 gutter, at rest half-way between color-border-strong and the ground, full strength under the pointer, and
+   color-text-muted while dragged. Browsers with the scrollbar pseudo-elements draw exactly that; the rest only take
+   colors and a thin bar. */
+::-webkit-scrollbar {
+  inline-size: 8px;
+  block-size: 8px;
+  background: transparent;
+}
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-corner {
+  display: none;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-border-strong, GrayText) 50%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-border-strong, GrayText);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-text-muted, GrayText);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-border-strong, GrayText) 50%, transparent) transparent;
+  }
 }
 * {
   box-sizing: border-box;
@@ -298,6 +326,14 @@ ul.stack {
 }
 
 /* The conversation: a person's message is a bubble at the inline-end; an agent's fills the column. */
+/* The chat scrolls inside itself, so the composer under it stays in place; its gutter is kept, so a scrollbar
+   appearing never moves the messages. */
+.conversation > .panel-body {
+  max-block-size: min(60vh, 40rem);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
 .chat {
   list-style: none;
   padding: 0;
