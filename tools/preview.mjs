@@ -712,6 +712,8 @@ const GLYPHS = {
   check: { d: "M3 8.5l3 3 7-7" },
   "arrow-up": { d: "M8 13V3M4 7l4-4 4 4" },
   "arrow-end": { d: "M3 8h10M9 4l4 4-4 4" },
+  "chevron-end": { d: "M6 4l4 4-4 4" },
+  "chevron-start": { d: "M10 4l-4 4 4 4" },
   plus: { d: "M8 3v10M3 8h10" },
   info: { d: "M8 7v5M8 4.5v.5" },
   menu: { d: "M3 4h10M3 8h10M3 12h10" },
@@ -949,8 +951,9 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const draw = (p, text) => {
       const s = cell.parts[p.part];
       if (p.type === "box") {
-        const each = (x) => (["text", "component"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => draw(x, String(item))) : [draw(x), draw(x), draw(x)]);
-        const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x)])).join("");
+        // A repeated box over a list the drawing has says each item in its text, as a toggle's options do.
+        const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => draw(x, String(item))) : [draw(x), draw(x), draw(x)]);
+        const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
         return `<span class="cmp-box${fx}" style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part)))}">${inside}</span>`;
       }

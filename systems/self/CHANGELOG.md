@@ -10,6 +10,23 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [21.0.0] - 2026-12-09
+
+Menus, a toggle for any number of options, and a timeline. A Menu floats from the button or menu item it is attached to, opens submenus beside it or drills in place with a one-level way back, and gives the Reading frame's menu button something to open. Segmented becomes Self's toggle for two or more options, kept in their own order.
+
+### Breaking
+
+- **Segmented's options keep their order.** The parts `current` and `current-text` are gone: every option is an `option` with its `option-text`, repeated over the `options` input, which now lists every option, the chosen one included, and each option's `chosen` (`no` or `yes`) comes with its data, as a table row's tone does. Do: draw the options in the order the input gives, raise the one whose `chosen` is `yes` in its place, and rename any `current-text` words in an interface or example to `option-text`.
+
+### Added
+
+- **Menu,** `components/menu.json`: a floating list of choices attached to its `trigger` (a Button, or a Menu item for a submenu), with arrow keys, Home and End, Escape, a press outside and focus returning to the trigger. `attach` is `below` (from a button) or `beside` (a submenu, which drills in under the container cut or on a coarse pointer); `level` `drilled` shows a header whose back control names the item drilled into, a single crumb.
+- **Menu item,** `components/menu-item.json`: one choice in a Menu, with an optional icon and current value, a chevron when it `leads` to a `submenu` or `drill`s in, an `expanded` state while its submenu is open, and a `danger` tone.
+- **Timeline,** `components/timeline.json`: events in time order down a hairline, each a Dot with its time in mono, a name and an optional sentence, the tone chosen per event.
+- **Segmented** takes `width` `fill`, the options sharing the width of their place, and Home and End.
+- **The `menu` role and the `open` and `back` actions** in `schemas/components.schema.json`.
+- **STYLES.md** describes Menu, Menu item, submenus, drill-in and Timeline, and the Reading frame's menu button opens a Menu.
+
 ## [20.3.0] - 2026-12-07
 
 Component roundedness, picked in the design-review session 2026-12-07-reviewing-general-component-roundedness-i-wanna.

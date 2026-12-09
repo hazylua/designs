@@ -1,0 +1,262 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "timeline",
+  "description": "Events in time order down a line: each a Dot on the line, its time in mono, a name and an optional sentence. Each event takes a tone of its own, shown by its dot and word only. New events arrive at the end, and nothing above them moves.",
+  "semantics": {
+    "display": {
+      "role": "list"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "events": {
+      "type": "list",
+      "description": "The events, oldest first unless the caller says otherwise; each with its time, name, optional sentence and tone."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The list."
+    },
+    {
+      "part": "event",
+      "type": "box",
+      "in": "container",
+      "repeat": "events",
+      "description": "One event: its track and its text, side by side."
+    },
+    {
+      "part": "track",
+      "type": "box",
+      "in": "event",
+      "description": "The dot and the line down to the next event, at the inline-start."
+    },
+    {
+      "part": "marker",
+      "type": "component",
+      "in": "track",
+      "component": "dot",
+      "picks": {
+        "word": "hidden"
+      },
+      "description": "The event's dot, its word the tone's word, read but not shown."
+    },
+    {
+      "part": "line",
+      "type": "box",
+      "in": "track",
+      "description": "A hairline from this dot down to the next event; every event but the last shows it.",
+      "optional": true
+    },
+    {
+      "part": "body",
+      "type": "box",
+      "in": "event",
+      "description": "The event's time, name and sentence."
+    },
+    {
+      "part": "time",
+      "type": "text",
+      "in": "body",
+      "description": "When it happened, from the locale's formatter, in mono; a technical timestamp keeps its 24-hour shape."
+    },
+    {
+      "part": "name",
+      "type": "text",
+      "in": "body",
+      "description": "What happened."
+    },
+    {
+      "part": "detail",
+      "type": "text",
+      "in": "body",
+      "optional": true,
+      "description": "One sentence more about it."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "event": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "track": {
+      "direction": "column",
+      "align": "center",
+      "justify": "start",
+      "width": 8,
+      "height": "fill",
+      "gap": 4,
+      "padding-block-start": 2,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "marker": {},
+    "line": {
+      "direction": "column",
+      "align": "center",
+      "justify": "start",
+      "width": 1,
+      "height": "hug",
+      "grow": true,
+      "radius": 0,
+      "fill": "{color-border}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "body": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "grow": true,
+      "gap": 4,
+      "padding-block-end": 16,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "time": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr"
+    },
+    "name": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "detail": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "per": "event",
+      "values": {
+        "neutral": {
+          "description": "No state: a dot in the color of a strong edge."
+        },
+        "accent": {
+          "description": "In progress, or the current step.",
+          "look": {
+            "marker": {
+              "picks": {
+                "tone": "accent"
+              }
+            }
+          }
+        },
+        "success": {
+          "description": "Went well.",
+          "look": {
+            "marker": {
+              "picks": {
+                "tone": "success"
+              }
+            }
+          }
+        },
+        "warning": {
+          "description": "Needs attention.",
+          "look": {
+            "marker": {
+              "picks": {
+                "tone": "warning"
+              }
+            }
+          }
+        },
+        "danger": {
+          "description": "Failed.",
+          "look": {
+            "marker": {
+              "picks": {
+                "tone": "danger"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "A deploy",
+      "show": [
+        "line",
+        "detail"
+      ],
+      "inputs": {
+        "events": [
+          "Built",
+          "Deployed",
+          "Rolled back"
+        ]
+      },
+      "text": {
+        "time": "14:02:11",
+        "name": "Deployed to production",
+        "detail": "Took 42 seconds.",
+        "marker": "Good"
+      }
+    }
+  ]
+}

@@ -158,7 +158,9 @@
         "decrement",
         "select",
         "toggle",
-        "copy"
+        "copy",
+        "open",
+        "back"
       ]
     },
     "semantic": {
@@ -183,6 +185,7 @@
             "combobox",
             "listbox",
             "slider",
+            "menu",
             "menuitem",
             "option",
             "dialog",

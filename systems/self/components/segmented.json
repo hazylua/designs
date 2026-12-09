@@ -1,25 +1,21 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "segmented",
-  "description": "An exclusive choice among a few: a well with its options, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
-  "semantics": { "action": { "role": "radiogroup", "keys": { "ArrowRight": "next", "ArrowLeft": "previous", "ArrowDown": "next", "ArrowUp": "previous", "Space": "select" } } },
+  "description": "Self's toggle: an exclusive choice among two or more, a well with its options in their own order, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
+  "semantics": { "action": { "role": "radiogroup", "keys": { "ArrowRight": "next", "ArrowLeft": "previous", "ArrowDown": "next", "ArrowUp": "previous", "Home": "first", "End": "last", "Space": "select" } } },
   "name-from": "context",
   "grounds": ["{color-bg}", "{color-surface}"],
   "inputs": {
-    "options": { "type": "list", "description": "The other options, after the chosen one." }
+    "options": { "type": "list", "description": "The options, two or more, in their order; exactly one is chosen." }
   },
   "anatomy": [
     { "part": "container", "type": "box", "description": "The well: color-surface-2, a hairline and a 2px inset." },
-    { "part": "current", "type": "box", "in": "container", "description": "The chosen option, raised on color-surface with a hairline ring." },
-    { "part": "current-text", "type": "text", "in": "current", "description": "Its name, in full text." },
-    { "part": "option", "type": "box", "in": "container", "repeat": "options", "description": "Another option." },
-    { "part": "option-text", "type": "text", "in": "option", "description": "Its name, muted." }
+    { "part": "option", "type": "box", "in": "container", "repeat": "options", "description": "An option: muted, or raised on color-surface with a hairline ring when chosen." },
+    { "part": "option-text", "type": "text", "in": "option", "description": "Its name: muted, or in full text when chosen." }
   ],
   "base": {
     "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "hug", "height": "{size-control-h}", "padding-block": 2, "padding-inline": 2, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "opacity": 1 },
-    "current": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "fill", "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 1, "ring-offset": 0, "ring-color": "{color-border}", "cursor": "pointer", "transition": 0 },
-    "current-text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" },
-    "option": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "fill", "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "cursor": "pointer", "transition": 0 },
+    "option": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "fill", "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 0, "ring-color": "transparent", "cursor": "pointer", "transition": 0 },
     "option-text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" }
   },
   "axes": [
@@ -30,12 +26,36 @@
         "choices": { "description": "Form choices: a radio group." },
         "links": { "description": "Links, each with its own address; the chosen one is the current page.", "semantics": { "destination": { "role": "navigation", "keys": { "Enter": "activate" } } } }
       }
+    },
+    {
+      "axis": "width",
+      "default": "hug",
+      "values": {
+        "hug": { "description": "As wide as its options." },
+        "fill": { "description": "The width its place gives, the options growing to share it, as a toggle across a narrow panel.", "look": { "container": { "width": "fill" }, "option": { "grow": true } } }
+      }
+    },
+    {
+      "axis": "chosen",
+      "default": "no",
+      "per": "option",
+      "values": {
+        "no": { "description": "Not chosen: muted, on the well." },
+        "yes": {
+          "description": "The chosen option, raised on color-surface with a hairline ring, its name in full text.",
+          "look": { "option": { "fill": "{color-surface}", "foreground": "{color-text}", "ring-width": 1, "ring-color": "{color-border}" } },
+          "states": { "focus": { "option": { "ring-width": 2, "ring-offset": 2, "ring-color": "{color-accent}" } } }
+        }
+      }
     }
   ],
   "states": [
-    { "state": "hover", "trigger": "pointer-over", "look": { "option": { "foreground": "{color-text}" } } },
-    { "state": "focus", "trigger": "focus-visible", "look": { "current": { "ring-width": 2, "ring-offset": 2, "ring-color": "{color-accent}" } } },
-    { "state": "disabled", "trigger": "declared", "exposes": "aria-disabled", "blocks": ["select", "next", "previous"], "suppresses": ["hover"], "contrast": "exempt", "look": { "container": { "opacity": "{opacity-disabled}" } } }
+    { "state": "hover", "trigger": "pointer-over", "on": "option", "look": { "option": { "foreground": "{color-text}" } } },
+    { "state": "focus", "trigger": "focus-visible", "look": {} },
+    { "state": "disabled", "trigger": "declared", "exposes": "aria-disabled", "blocks": ["select", "next", "previous", "first", "last"], "suppresses": ["hover"], "contrast": "exempt", "look": { "container": { "opacity": "{opacity-disabled}" }, "option": { "cursor": "not-allowed" } } }
   ],
-  "examples": [{ "example": "Three ranges", "text": { "current-text": "24 hours", "option-text": "7 days" } }]
+  "examples": [
+    { "example": "Two options", "inputs": { "options": ["Monthly", "Yearly"] }, "text": { "option-text": "Monthly" } },
+    { "example": "Three ranges", "inputs": { "options": ["24 hours", "7 days", "30 days"] }, "text": { "option-text": "7 days" } }
+  ]
 }

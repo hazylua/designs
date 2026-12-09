@@ -269,7 +269,7 @@ Medium is the default size; small is for a row action. An icon sits at the inlin
 - **Slider.** A value on a range, with the exact value beside it in mono and an optional tick at the recommended value. The thumb's ring shows whatever lies beneath, the track cut away behind it; without script, where the thumb's position is unknown, the ring is opaque. Larger on a coarse pointer.
 - **Switch.** On or off, taking effect at once. State is position and fill. It always has a name.
 - **Upload.** The platform's file chooser filling a dotted box. Once loaded it shows the file's name and size in mono. Dropping a file works at the baseline.
-- **Segmented.** An exclusive choice among a few, changing at once with no animation. Its options are either form choices or links, each with its own address. Language names are written in their own language.
+- **Segmented.** Self's toggle: an exclusive choice among two or more, changing at once with no animation. Its options keep their own order, and the chosen one is raised in its place, so choosing never moves an option. Two options are the common toggle; past five, or where names are long, a select reads better. Its options are either form choices or links, each with its own address. It hugs its options, or fills its place with the options sharing the width. Language names are written in their own language.
 
 ### Status
 
@@ -303,11 +303,12 @@ Medium is the default size; small is for a row action. An icon sits at the inlin
   - **Direction:** marks mirror; text never does.
 - **Ledger.** Labels and values joined by a dotted leader, centered on the label's text box, and a total row.
 - **Ledger card.** Recurring information, shown once as a card and afterwards only as a running total: a dotted frame with a rail of one tone, a heading, a muted sentence, a dashed separator, the ledger and an optional secondary button.
+- **Timeline.** Events in time order down a hairline, each a Dot on the line with its time in mono, its name and an optional sentence. An event's tone is carried by its dot and the dot's word only; its text stays neutral. Oldest first unless the screen says otherwise. New events arrive at the end of the list, which grows without moving the events above.
 - **Output.** Generated text to take away, selected whole with one click. It does not wrap, because a line broken at a hyphen misreads; it scrolls inside itself and can take focus.
 
 ### Containers
 
-Dialog, Popover and Drawer are floating layers: each lies over the page in its own layer and opens at the baseline where the platform allows; otherwise it is its own page. Escape closes each, and focus returns to what opened it. A press outside closes a Popover or a Drawer, never a Dialog, which waits for its decision.
+Dialog, Popover, Drawer and Menu are floating layers: each lies over the page in its own layer and opens at the baseline where the platform allows; otherwise it is its own page. Escape closes each, and focus returns to what opened it. A press outside closes a Popover, a Drawer or a Menu, never a Dialog, which waits for its decision.
 
 - **Panel.** A titled region of a tool. Its title truncates to one line; title, state chip and actions share the title band, which wraps before anything overlaps. Its body has no padding when it holds a table. Optional: a rail and chip for state, a wave on its border while loading, a glow, a close button where it can be dismissed. A card arriving in a stream enters at `duration-enter`. At a layer's edge, as a Drawer's content, it has no frame of its own and its title band stays in view while it scrolls.
 - **Dialog.** Blocks for a decision, over `color-scrim`. Actions at the inline-end, the secondary before the primary. A long body scrolls; title and actions stay. It keeps a margin from the page's edges on a small screen.
@@ -315,6 +316,13 @@ Dialog, Popover and Drawer are floating layers: each lies over the page in its o
 - **Drawer.** Read beside the page, at its inline-end edge, over `color-scrim`; the full width where the page is narrower. It holds a Panel at the edge, with a close button in its title band. Its only edge is the hairline facing the page.
 - **Veil.** Covers a region whose content is about to change or cannot be trusted, so the change happens out of sight and nothing around it moves. A layer exactly the region's size, with no blur, appearing at once. What is under it stays faintly visible and cannot be reached. It carries a word for what is happening, waving, on a label, or a Notice, opaque and lifted. Either sits at the block-start of the region and stays in view while it scrolls. Only the affected region is covered. It goes when the change is done, and the new content is simply there.
 - **Work area.** Where a function needs an enhancement: a hatched frame and, centered, a localized message saying so. It is information, not an error: no close button, never a toast. When the function runs, hatch and padding go and its result fills the area. Inside a Panel, the panel frames it.
+
+### Menus
+
+- **Menu.** A list of choices that floats from the component it is attached to, its trigger: a button, or a Menu item for a submenu. It opens 4 below its button, its inline-start edge on the button's, and above it where there is no room below. Arrow keys move through its items, Home and End reach the ends, and typing a letter moves to the next item starting with it. Choosing an item that acts or goes somewhere closes the whole menu. It holds choices only: a short explanation is a Popover, and a form is a Dialog or a Drawer. Its items are links and buttons the baseline can reach in order, so it works before any enhancement loads.
+  - **Submenu:** a Menu placed among another menu's items, its trigger a Menu item that leads to it. It opens beside its menu at the inline-end, its first item level with its trigger, and mirrors. ArrowRight, Enter or a press opens it with focus on its first item; ArrowLeft or Escape closes it and returns focus to its trigger. One submenu is open at a time. Under the container cut or on a coarse pointer, where a menu beside a menu does not fit or hover cannot reach it, it drills in instead.
+  - **Drill-in:** the chosen item's choices replace the menu's items in place. The layer keeps its place and its inline-start edge, and does not animate. A header above the items is the one way back: a back glyph and the name of the item drilled into, a single crumb and never a trail of every level. Back, ArrowLeft and the header return one level, with focus on the item drilled into; Escape closes the whole menu.
+- **Menu item.** One choice in a Menu, full width at the control height: an optional icon, its name, an optional current value muted at the inline-end, and a chevron where it leads to a submenu or drills in. Hover, focus and an open submenu step its fill to `color-surface-2`; nothing changes its size. A destructive item is in the danger tone and asks for confirmation.
 
 ### Navigation
 
@@ -337,7 +345,7 @@ Every pattern is defined in [patterns/](patterns), in a file named for it (Workb
 ### Frames
 
 - **Workbench frame.** A tool people work in: the wordmark, an optional version chip, a divider and the screen's title in the header, actions at its end and the views below; content that scrolls alone; a footer for status, muted. An optional sidebar at the start becomes a Drawer under the window cut.
-- **Reading frame.** A tool people read in: one gutter throughout, a header with the menu, a centered title under the wordmark, a context chip and a new-item button. On a large screen the frame is centered and an aside repeats the facts the stream tells on a phone. The reading column keeps its measure. Preferences stay reachable on a phone through the menu.
+- **Reading frame.** A tool people read in: one gutter throughout, a header with the menu button, which opens a Menu, a centered title under the wordmark, a context chip and a new-item button. On a large screen the frame is centered and an aside repeats the facts the stream tells on a phone. The reading column keeps its measure. Preferences stay reachable on a phone through the menu.
 
 ### Compositions
 
