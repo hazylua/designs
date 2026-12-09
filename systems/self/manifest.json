@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "20.3.0",
+  "version": "21.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -329,6 +329,24 @@
       "slots": []
     },
     {
+      "name": "menu-item",
+      "file": "components/menu-item.json",
+      "description": "One choice in a Menu, full width: an optional icon, its name, an optional current value and, where it leads to more, a chevron at the inline-end. It acts, goes somewhere, opens a submenu beside it or drills into one in place. Hover and focus step its fill; nothing changes its size.",
+      "axes": {"leads":{"default":"nowhere","values":["nowhere","submenu","drill"]},"tone":{"default":"neutral","values":["neutral","danger"]}},
+      "states": ["hover","focus","expanded","disabled"],
+      "grounds": ["color-surface"],
+      "slots": []
+    },
+    {
+      "name": "menu",
+      "file": "components/menu.json",
+      "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level.",
+      "axes": {"attach":{"default":"below","values":["below","beside"]},"level":{"default":"top","values":["top","drilled"]}},
+      "states": ["back-hover","back-focus","open"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["trigger","items"]
+    },
+    {
       "name": "message-meta",
       "file": "components/message-meta.json",
       "description": "A line about the conversation rather than in it, centered between two hairlines, such as a change of model; technical values in it are mono.",
@@ -415,8 +433,12 @@
     {
       "name": "segmented",
       "file": "components/segmented.json",
-      "description": "An exclusive choice among a few: a well with its options, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
-      "axes": {"kind":{"default":"choices","values":["choices","links"]}},
+      "description": "Self's toggle: an exclusive choice among two or more, a well with its options in their own order, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
+      "axes": {
+        "kind": {"default":"choices","values":["choices","links"]},
+        "width": {"default":"hug","values":["hug","fill"]},
+        "chosen": {"default":"no","values":["no","yes"],"per":"option"}
+      },
       "states": ["hover","focus","disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -525,6 +547,15 @@
         "sensitive": {"default":"no","values":["no","yes"]}
       },
       "states": ["hover","focus","invalid","disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "timeline",
+      "file": "components/timeline.json",
+      "description": "Events in time order down a line: each a Dot on the line, its time in mono, a name and an optional sentence. Each event takes a tone of its own, shown by its dot and word only. New events arrive at the end, and nothing above them moves.",
+      "axes": {"tone":{"default":"neutral","values":["neutral","accent","success","warning","danger"],"per":"event"}},
+      "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },

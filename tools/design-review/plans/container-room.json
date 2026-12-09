@@ -1,0 +1,3617 @@
+{
+  "$schema": "../plan.schema.json",
+  "system": "self",
+  "title": "Room inside containers",
+  "prompt": "Containers keep their components away from their edges: what minimum room should a component or slot have inside a container with a visible edge or fill?",
+  "rounds": [
+    {
+      "prompt": "Panel title band: its chip, actions and close button sit 4 from the band's top and bottom edges. How much room should they have?",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "8 on every side: the band is 44 tall.",
+          "files": {
+            "components/panel.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "panel",
+              "description": "A titled region of a tool: a frame on color-surface with a title band above its body. The title truncates to one line; title and actions share the band, which wraps before anything overlaps. Optional: a rail and a chip for state, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
+              "semantics": {
+                "display": {
+                  "role": "region"
+                }
+              },
+              "name-from": "title",
+              "grounds": [
+                "{color-bg}"
+              ],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The frame."
+                },
+                {
+                  "part": "head",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The title band, a hairline below it."
+                },
+                {
+                  "part": "title",
+                  "type": "text",
+                  "in": "head",
+                  "description": "What the panel holds, on one line."
+                },
+                {
+                  "part": "actions",
+                  "type": "box",
+                  "in": "head",
+                  "optional": true,
+                  "description": "Its state chip and actions, at the inline-end."
+                },
+                {
+                  "part": "state",
+                  "type": "component",
+                  "component": "chip",
+                  "in": "actions",
+                  "optional": true,
+                  "description": "Its state, in the tone of its rail."
+                },
+                {
+                  "part": "action",
+                  "type": "component",
+                  "component": "button",
+                  "in": "actions",
+                  "optional": true,
+                  "picks": {
+                    "variant": "secondary",
+                    "size": "sm"
+                  },
+                  "description": "An action on what it holds."
+                },
+                {
+                  "part": "close",
+                  "type": "component",
+                  "component": "button",
+                  "in": "head",
+                  "optional": true,
+                  "picks": {
+                    "variant": "icon"
+                  },
+                  "description": "Closes it, where it can be dismissed, as in a Drawer."
+                },
+                {
+                  "part": "body",
+                  "type": "box",
+                  "in": "container",
+                  "description": "Its content."
+                },
+                {
+                  "part": "content",
+                  "type": "slot",
+                  "in": "body",
+                  "accepts": {
+                    "components": [
+                      "table",
+                      "chart",
+                      "ledger",
+                      "stat",
+                      "meter",
+                      "spark",
+                      "notice",
+                      "statusarea",
+                      "output",
+                      "field",
+                      "fieldset",
+                      "segmented",
+                      "switch",
+                      "slider",
+                      "upload",
+                      "button",
+                      "work-area",
+                      "veil",
+                      "ledger-card",
+                      "conversation"
+                    ],
+                    "patterns": [
+                      "verdict-table",
+                      "threshold",
+                      "ranges-and-filters",
+                      "what-if",
+                      "form",
+                      "trust-figures"
+                    ],
+                    "text": "paragraph"
+                  },
+                  "description": "What the panel holds: data, controls, a work area, or paragraphs. A table in it takes the flush body."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "radius": "{size-radius-card}",
+                  "fill": "{color-surface}",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "clip": true,
+                  "effect": "none",
+                  "effect-color": "{color-accent}",
+                  "enter": "fade"
+                },
+                "head": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "space-between",
+                  "width": "fill",
+                  "height": "hug",
+                  "min-height": 44,
+                  "gap": 8,
+                  "padding-block": 8,
+                  "padding-inline": 12,
+                  "radius": 0,
+                  "fill": "{color-surface-2}",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "border-block-end-width": 1,
+                  "wrap": true
+                },
+                "title": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-body}",
+                  "weight": 600,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "truncate"
+                },
+                "actions": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "end",
+                  "width": "hug",
+                  "height": "hug",
+                  "gap": 8,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "wrap": true
+                },
+                "body": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 12,
+                  "padding-block": 12,
+                  "padding-inline": 12,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "clip": true
+                },
+                "content": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-body}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "grow"
+                },
+                "close": {
+                  "content": "message:panel.close",
+                  "glyph": "close"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state: no rail.",
+                      "vars": {
+                        "glow": "{color-accent}"
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "rail": "{color-accent}",
+                        "glow": "{color-accent}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "accent"
+                          }
+                        }
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "rail": "{color-success}",
+                        "glow": "{color-success}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "success"
+                          }
+                        }
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "rail": "{color-warning}",
+                        "glow": "{color-warning}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "warning"
+                          }
+                        }
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "rail": "{color-danger}",
+                        "glow": "{color-danger}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "danger"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "body",
+                  "default": "padded",
+                  "values": {
+                    "padded": {
+                      "description": "Its content 12 in."
+                    },
+                    "flush": {
+                      "description": "For a table, which brings its own cells: no padding.",
+                      "look": {
+                        "body": {
+                          "padding-block": 0,
+                          "padding-inline": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "frame",
+                  "default": "framed",
+                  "values": {
+                    "framed": {
+                      "description": "In its own frame."
+                    },
+                    "edge": {
+                      "description": "At a layer's edge, as a Drawer's content: no frame of its own, and the title band stays in view while it scrolls.",
+                      "look": {
+                        "container": {
+                          "border-width": 0,
+                          "radius": 0,
+                          "clip": false
+                        },
+                        "head": {
+                          "position": "sticky",
+                          "inset-block-start": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "glow",
+                  "default": "off",
+                  "values": {
+                    "off": {
+                      "description": "No glow."
+                    },
+                    "on": {
+                      "description": "A glow in its tone, to find it among others.",
+                      "look": {
+                        "container": {
+                          "effect": "glow",
+                          "effect-color": "var:glow"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "states": [
+                {
+                  "state": "loading",
+                  "trigger": "declared",
+                  "look": {
+                    "container": {
+                      "effect": "wave",
+                      "effect-color": "{color-accent}"
+                    }
+                  },
+                  "exposes": "aria-busy"
+                }
+              ],
+              "relations": [
+                {
+                  "from": "title",
+                  "verb": "labels",
+                  "to": "self"
+                },
+                {
+                  "from": "close",
+                  "verb": "closes",
+                  "to": "self",
+                  "on": "press"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "With a state and an action",
+                  "picks": {
+                    "tone": "accent"
+                  },
+                  "show": [
+                    "actions",
+                    "state",
+                    "action"
+                  ],
+                  "text": {
+                    "title": "Requests",
+                    "state": "Live",
+                    "action": "Export",
+                    "content": "The last hour, per service."
+                  }
+                },
+                {
+                  "example": "Loading",
+                  "state": "loading",
+                  "text": {
+                    "title": "Latency",
+                    "content": "The values stay until new ones arrive."
+                  }
+                }
+              ],
+              "messages": {
+                "panel.close": "Close"
+              }
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "12 on every side: the band is 52 tall.",
+          "files": {
+            "components/panel.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "panel",
+              "description": "A titled region of a tool: a frame on color-surface with a title band above its body. The title truncates to one line; title and actions share the band, which wraps before anything overlaps. Optional: a rail and a chip for state, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
+              "semantics": {
+                "display": {
+                  "role": "region"
+                }
+              },
+              "name-from": "title",
+              "grounds": [
+                "{color-bg}"
+              ],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The frame."
+                },
+                {
+                  "part": "head",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The title band, a hairline below it."
+                },
+                {
+                  "part": "title",
+                  "type": "text",
+                  "in": "head",
+                  "description": "What the panel holds, on one line."
+                },
+                {
+                  "part": "actions",
+                  "type": "box",
+                  "in": "head",
+                  "optional": true,
+                  "description": "Its state chip and actions, at the inline-end."
+                },
+                {
+                  "part": "state",
+                  "type": "component",
+                  "component": "chip",
+                  "in": "actions",
+                  "optional": true,
+                  "description": "Its state, in the tone of its rail."
+                },
+                {
+                  "part": "action",
+                  "type": "component",
+                  "component": "button",
+                  "in": "actions",
+                  "optional": true,
+                  "picks": {
+                    "variant": "secondary",
+                    "size": "sm"
+                  },
+                  "description": "An action on what it holds."
+                },
+                {
+                  "part": "close",
+                  "type": "component",
+                  "component": "button",
+                  "in": "head",
+                  "optional": true,
+                  "picks": {
+                    "variant": "icon"
+                  },
+                  "description": "Closes it, where it can be dismissed, as in a Drawer."
+                },
+                {
+                  "part": "body",
+                  "type": "box",
+                  "in": "container",
+                  "description": "Its content."
+                },
+                {
+                  "part": "content",
+                  "type": "slot",
+                  "in": "body",
+                  "accepts": {
+                    "components": [
+                      "table",
+                      "chart",
+                      "ledger",
+                      "stat",
+                      "meter",
+                      "spark",
+                      "notice",
+                      "statusarea",
+                      "output",
+                      "field",
+                      "fieldset",
+                      "segmented",
+                      "switch",
+                      "slider",
+                      "upload",
+                      "button",
+                      "work-area",
+                      "veil",
+                      "ledger-card",
+                      "conversation"
+                    ],
+                    "patterns": [
+                      "verdict-table",
+                      "threshold",
+                      "ranges-and-filters",
+                      "what-if",
+                      "form",
+                      "trust-figures"
+                    ],
+                    "text": "paragraph"
+                  },
+                  "description": "What the panel holds: data, controls, a work area, or paragraphs. A table in it takes the flush body."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "radius": "{size-radius-card}",
+                  "fill": "{color-surface}",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "clip": true,
+                  "effect": "none",
+                  "effect-color": "{color-accent}",
+                  "enter": "fade"
+                },
+                "head": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "space-between",
+                  "width": "fill",
+                  "height": "hug",
+                  "min-height": 52,
+                  "gap": 8,
+                  "padding-block": 12,
+                  "padding-inline": 12,
+                  "radius": 0,
+                  "fill": "{color-surface-2}",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "border-block-end-width": 1,
+                  "wrap": true
+                },
+                "title": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-body}",
+                  "weight": 600,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "truncate"
+                },
+                "actions": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "end",
+                  "width": "hug",
+                  "height": "hug",
+                  "gap": 8,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "wrap": true
+                },
+                "body": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 12,
+                  "padding-block": 12,
+                  "padding-inline": 12,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "clip": true
+                },
+                "content": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-body}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "grow"
+                },
+                "close": {
+                  "content": "message:panel.close",
+                  "glyph": "close"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state: no rail.",
+                      "vars": {
+                        "glow": "{color-accent}"
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "rail": "{color-accent}",
+                        "glow": "{color-accent}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "accent"
+                          }
+                        }
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "rail": "{color-success}",
+                        "glow": "{color-success}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "success"
+                          }
+                        }
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "rail": "{color-warning}",
+                        "glow": "{color-warning}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "warning"
+                          }
+                        }
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "rail": "{color-danger}",
+                        "glow": "{color-danger}"
+                      },
+                      "look": {
+                        "container": {
+                          "border-inline-start-width": "{size-rail}",
+                          "border-inline-start-color": "var:rail"
+                        },
+                        "state": {
+                          "picks": {
+                            "tone": "danger"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "body",
+                  "default": "padded",
+                  "values": {
+                    "padded": {
+                      "description": "Its content 12 in."
+                    },
+                    "flush": {
+                      "description": "For a table, which brings its own cells: no padding.",
+                      "look": {
+                        "body": {
+                          "padding-block": 0,
+                          "padding-inline": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "frame",
+                  "default": "framed",
+                  "values": {
+                    "framed": {
+                      "description": "In its own frame."
+                    },
+                    "edge": {
+                      "description": "At a layer's edge, as a Drawer's content: no frame of its own, and the title band stays in view while it scrolls.",
+                      "look": {
+                        "container": {
+                          "border-width": 0,
+                          "radius": 0,
+                          "clip": false
+                        },
+                        "head": {
+                          "position": "sticky",
+                          "inset-block-start": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "glow",
+                  "default": "off",
+                  "values": {
+                    "off": {
+                      "description": "No glow."
+                    },
+                    "on": {
+                      "description": "A glow in its tone, to find it among others.",
+                      "look": {
+                        "container": {
+                          "effect": "glow",
+                          "effect-color": "var:glow"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "states": [
+                {
+                  "state": "loading",
+                  "trigger": "declared",
+                  "look": {
+                    "container": {
+                      "effect": "wave",
+                      "effect-color": "{color-accent}"
+                    }
+                  },
+                  "exposes": "aria-busy"
+                }
+              ],
+              "relations": [
+                {
+                  "from": "title",
+                  "verb": "labels",
+                  "to": "self"
+                },
+                {
+                  "from": "close",
+                  "verb": "closes",
+                  "to": "self",
+                  "on": "press"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "With a state and an action",
+                  "picks": {
+                    "tone": "accent"
+                  },
+                  "show": [
+                    "actions",
+                    "state",
+                    "action"
+                  ],
+                  "text": {
+                    "title": "Requests",
+                    "state": "Live",
+                    "action": "Export",
+                    "content": "The last hour, per service."
+                  }
+                },
+                {
+                  "example": "Loading",
+                  "state": "loading",
+                  "text": {
+                    "title": "Latency",
+                    "content": "The values stay until new ones arrive."
+                  }
+                }
+              ],
+              "messages": {
+                "panel.close": "Close"
+              }
+            }
+          }
+        }
+      },
+      "show": [
+        "drawer"
+      ]
+    },
+    {
+      "prompt": "Menu layer: its items sit 4 from the layer's edges, so a hovered item almost touches the frame. How much room should they have?",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "8 from every edge.",
+          "files": {
+            "components/menu.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "menu",
+              "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level.",
+              "semantics": {
+                "action": {
+                  "role": "menu",
+                  "keys": {
+                    "ArrowDown": "next",
+                    "ArrowUp": "previous",
+                    "Home": "first",
+                    "End": "last",
+                    "ArrowLeft": "back",
+                    "Escape": "close",
+                    "Tab": "close"
+                  },
+                  "outside": "close",
+                  "returns-focus": true
+                }
+              },
+              "name-from": "context",
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}"
+              ],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The opener and its layer."
+                },
+                {
+                  "part": "trigger",
+                  "type": "slot",
+                  "in": "container",
+                  "max": 1,
+                  "accepts": {
+                    "components": [
+                      "button",
+                      "menu-item"
+                    ]
+                  },
+                  "description": "What the menu is attached to and opens from: a button, or the menu item of a submenu."
+                },
+                {
+                  "part": "layer",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The menu's layer, anchored to its trigger."
+                },
+                {
+                  "part": "header",
+                  "type": "box",
+                  "in": "layer",
+                  "optional": true,
+                  "description": "In a drill-in menu below its top level: one way back, above a hairline."
+                },
+                {
+                  "part": "back",
+                  "type": "box",
+                  "in": "header",
+                  "description": "Goes back one level; its name is the item drilled into, a single crumb and never a trail."
+                },
+                {
+                  "part": "back-glyph",
+                  "type": "icon",
+                  "in": "back",
+                  "description": "Points to the inline-start and mirrors."
+                },
+                {
+                  "part": "back-text",
+                  "type": "text",
+                  "in": "back",
+                  "description": "The name of the item this level came from."
+                },
+                {
+                  "part": "items",
+                  "type": "slot",
+                  "in": "layer",
+                  "accepts": {
+                    "components": [
+                      "menu-item",
+                      "menu"
+                    ]
+                  },
+                  "description": "The items, in order; a submenu is a Menu placed here, its opener a menu item."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "start",
+                  "justify": "start",
+                  "width": "hug",
+                  "height": "hug",
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "{color-text}",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "trigger": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow"
+                },
+                "layer": {
+                  "position": "anchored",
+                  "offset": 4,
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "hug",
+                  "min-width": 160,
+                  "max-width": "fill",
+                  "height": "hug",
+                  "gap": 2,
+                  "padding-block": 8,
+                  "padding-inline": 8,
+                  "radius": "{size-radius-card}",
+                  "fill": "{color-surface}",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border-strong}",
+                  "shadow": "{shadow-pop}",
+                  "scroll": "block",
+                  "visible": false
+                },
+                "header": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "padding-block-end": 4,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "border-block-end-width": 1
+                },
+                "back": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "{size-control-h}",
+                  "gap": 6,
+                  "padding-inline": 8,
+                  "radius": "{size-radius-ctl}",
+                  "fill": "transparent",
+                  "foreground": "{color-text-muted}",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "ring-width": 0,
+                  "ring-offset": 0,
+                  "ring-color": "{color-accent}",
+                  "cursor": "pointer",
+                  "hit-min": "{size-target-min}",
+                  "transition": "{duration-fast}"
+                },
+                "back-glyph": {
+                  "size": 16,
+                  "glyph": "chevron-start",
+                  "color": "current",
+                  "mirror": true
+                },
+                "back-text": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 600,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "truncate"
+                },
+                "items": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "attach",
+                  "default": "below",
+                  "values": {
+                    "below": {
+                      "description": "Opened from a button: 4 below it, its inline-start edge on the button's, above it where there is no room below."
+                    },
+                    "beside": {
+                      "description": "A submenu, opened from a menu item: 4 past its menu's inline-end edge, its first item level with its opener, at the inline-start where there is no room; it mirrors. Under the container cut or on a coarse pointer, where a menu beside a menu does not fit or cannot be reached by hover, it drills in instead.",
+                      "look": {
+                        "container": {
+                          "width": "fill"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "level",
+                  "default": "top",
+                  "values": {
+                    "top": {
+                      "description": "The menu's first level, or a menu that does not drill."
+                    },
+                    "drilled": {
+                      "description": "A level reached by drilling in: the header names the item it came from and takes it back; the layer keeps its place and its inline-start edge.",
+                      "requires": [
+                        "header"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "condition": "touch",
+                  "when": {
+                    "pointer": "coarse"
+                  },
+                  "look": {
+                    "back": {
+                      "height": "{size-target-min}"
+                    }
+                  }
+                }
+              ],
+              "states": [
+                {
+                  "state": "back-hover",
+                  "trigger": "pointer-over",
+                  "on": "back",
+                  "look": {
+                    "back": {
+                      "fill": "{color-surface-2}",
+                      "foreground": "{color-text}"
+                    }
+                  }
+                },
+                {
+                  "state": "back-focus",
+                  "trigger": "focus-visible",
+                  "on": "back",
+                  "as": "back-hover",
+                  "look": {
+                    "back": {
+                      "ring-width": 2
+                    }
+                  }
+                },
+                {
+                  "state": "open",
+                  "trigger": "declared",
+                  "exposes": "aria-expanded",
+                  "look": {
+                    "layer": {
+                      "visible": true
+                    }
+                  }
+                }
+              ],
+              "relations": [
+                {
+                  "from": "trigger",
+                  "verb": "opens",
+                  "to": "layer",
+                  "on": "press"
+                },
+                {
+                  "from": "back-text",
+                  "verb": "labels",
+                  "to": "layer"
+                },
+                {
+                  "from": "back",
+                  "verb": "updates",
+                  "to": "items",
+                  "on": "press",
+                  "description": "Back one level: the items of the level above, focus on the item drilled into."
+                },
+                {
+                  "from": "layer",
+                  "verb": "closes",
+                  "to": "layer",
+                  "on": "escape"
+                },
+                {
+                  "from": "layer",
+                  "verb": "closes",
+                  "to": "layer",
+                  "on": "press-outside"
+                },
+                {
+                  "from": "layer",
+                  "verb": "returns-focus-to",
+                  "to": "trigger",
+                  "on": "close"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "Opened from a button",
+                  "state": "open",
+                  "fill": {
+                    "trigger": [
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "ghost"
+                        },
+                        "text": {
+                          "label": "Actions"
+                        }
+                      }
+                    ],
+                    "items": [
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Duplicate"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "picks": {
+                          "leads": "submenu"
+                        },
+                        "text": {
+                          "label": "Export as"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "picks": {
+                          "tone": "danger"
+                        },
+                        "text": {
+                          "label": "Delete view"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "example": "With a submenu open",
+                  "state": "open",
+                  "fill": {
+                    "trigger": [
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "ghost"
+                        },
+                        "text": {
+                          "label": "Actions"
+                        }
+                      }
+                    ],
+                    "items": [
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Duplicate"
+                        }
+                      },
+                      {
+                        "component": "menu",
+                        "picks": {
+                          "attach": "beside"
+                        },
+                        "state": "open",
+                        "fill": {
+                          "trigger": [
+                            {
+                              "component": "menu-item",
+                              "picks": {
+                                "leads": "submenu"
+                              },
+                              "state": "expanded",
+                              "text": {
+                                "label": "Export as"
+                              }
+                            }
+                          ],
+                          "items": [
+                            {
+                              "component": "menu-item",
+                              "text": {
+                                "label": "CSV"
+                              }
+                            },
+                            {
+                              "component": "menu-item",
+                              "text": {
+                                "label": "JSON"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "example": "Drilled in one level",
+                  "state": "open",
+                  "picks": {
+                    "level": "drilled"
+                  },
+                  "text": {
+                    "back-text": "Mode"
+                  },
+                  "fill": {
+                    "trigger": [
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "icon"
+                        },
+                        "text": {
+                          "label": "Menu"
+                        }
+                      }
+                    ],
+                    "items": [
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Light"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Dark"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Same as the system"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "12 from every edge.",
+          "files": {
+            "components/menu.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "menu",
+              "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level.",
+              "semantics": {
+                "action": {
+                  "role": "menu",
+                  "keys": {
+                    "ArrowDown": "next",
+                    "ArrowUp": "previous",
+                    "Home": "first",
+                    "End": "last",
+                    "ArrowLeft": "back",
+                    "Escape": "close",
+                    "Tab": "close"
+                  },
+                  "outside": "close",
+                  "returns-focus": true
+                }
+              },
+              "name-from": "context",
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}"
+              ],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The opener and its layer."
+                },
+                {
+                  "part": "trigger",
+                  "type": "slot",
+                  "in": "container",
+                  "max": 1,
+                  "accepts": {
+                    "components": [
+                      "button",
+                      "menu-item"
+                    ]
+                  },
+                  "description": "What the menu is attached to and opens from: a button, or the menu item of a submenu."
+                },
+                {
+                  "part": "layer",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The menu's layer, anchored to its trigger."
+                },
+                {
+                  "part": "header",
+                  "type": "box",
+                  "in": "layer",
+                  "optional": true,
+                  "description": "In a drill-in menu below its top level: one way back, above a hairline."
+                },
+                {
+                  "part": "back",
+                  "type": "box",
+                  "in": "header",
+                  "description": "Goes back one level; its name is the item drilled into, a single crumb and never a trail."
+                },
+                {
+                  "part": "back-glyph",
+                  "type": "icon",
+                  "in": "back",
+                  "description": "Points to the inline-start and mirrors."
+                },
+                {
+                  "part": "back-text",
+                  "type": "text",
+                  "in": "back",
+                  "description": "The name of the item this level came from."
+                },
+                {
+                  "part": "items",
+                  "type": "slot",
+                  "in": "layer",
+                  "accepts": {
+                    "components": [
+                      "menu-item",
+                      "menu"
+                    ]
+                  },
+                  "description": "The items, in order; a submenu is a Menu placed here, its opener a menu item."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "start",
+                  "justify": "start",
+                  "width": "hug",
+                  "height": "hug",
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "{color-text}",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "trigger": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow"
+                },
+                "layer": {
+                  "position": "anchored",
+                  "offset": 4,
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "hug",
+                  "min-width": 160,
+                  "max-width": "fill",
+                  "height": "hug",
+                  "gap": 2,
+                  "padding-block": 12,
+                  "padding-inline": 12,
+                  "radius": "{size-radius-card}",
+                  "fill": "{color-surface}",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border-strong}",
+                  "shadow": "{shadow-pop}",
+                  "scroll": "block",
+                  "visible": false
+                },
+                "header": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "padding-block-end": 4,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "border-block-end-width": 1
+                },
+                "back": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "{size-control-h}",
+                  "gap": 6,
+                  "padding-inline": 8,
+                  "radius": "{size-radius-ctl}",
+                  "fill": "transparent",
+                  "foreground": "{color-text-muted}",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "ring-width": 0,
+                  "ring-offset": 0,
+                  "ring-color": "{color-accent}",
+                  "cursor": "pointer",
+                  "hit-min": "{size-target-min}",
+                  "transition": "{duration-fast}"
+                },
+                "back-glyph": {
+                  "size": 16,
+                  "glyph": "chevron-start",
+                  "color": "current",
+                  "mirror": true
+                },
+                "back-text": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 600,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "truncate"
+                },
+                "items": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "attach",
+                  "default": "below",
+                  "values": {
+                    "below": {
+                      "description": "Opened from a button: 4 below it, its inline-start edge on the button's, above it where there is no room below."
+                    },
+                    "beside": {
+                      "description": "A submenu, opened from a menu item: 4 past its menu's inline-end edge, its first item level with its opener, at the inline-start where there is no room; it mirrors. Under the container cut or on a coarse pointer, where a menu beside a menu does not fit or cannot be reached by hover, it drills in instead.",
+                      "look": {
+                        "container": {
+                          "width": "fill"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "level",
+                  "default": "top",
+                  "values": {
+                    "top": {
+                      "description": "The menu's first level, or a menu that does not drill."
+                    },
+                    "drilled": {
+                      "description": "A level reached by drilling in: the header names the item it came from and takes it back; the layer keeps its place and its inline-start edge.",
+                      "requires": [
+                        "header"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "condition": "touch",
+                  "when": {
+                    "pointer": "coarse"
+                  },
+                  "look": {
+                    "back": {
+                      "height": "{size-target-min}"
+                    }
+                  }
+                }
+              ],
+              "states": [
+                {
+                  "state": "back-hover",
+                  "trigger": "pointer-over",
+                  "on": "back",
+                  "look": {
+                    "back": {
+                      "fill": "{color-surface-2}",
+                      "foreground": "{color-text}"
+                    }
+                  }
+                },
+                {
+                  "state": "back-focus",
+                  "trigger": "focus-visible",
+                  "on": "back",
+                  "as": "back-hover",
+                  "look": {
+                    "back": {
+                      "ring-width": 2
+                    }
+                  }
+                },
+                {
+                  "state": "open",
+                  "trigger": "declared",
+                  "exposes": "aria-expanded",
+                  "look": {
+                    "layer": {
+                      "visible": true
+                    }
+                  }
+                }
+              ],
+              "relations": [
+                {
+                  "from": "trigger",
+                  "verb": "opens",
+                  "to": "layer",
+                  "on": "press"
+                },
+                {
+                  "from": "back-text",
+                  "verb": "labels",
+                  "to": "layer"
+                },
+                {
+                  "from": "back",
+                  "verb": "updates",
+                  "to": "items",
+                  "on": "press",
+                  "description": "Back one level: the items of the level above, focus on the item drilled into."
+                },
+                {
+                  "from": "layer",
+                  "verb": "closes",
+                  "to": "layer",
+                  "on": "escape"
+                },
+                {
+                  "from": "layer",
+                  "verb": "closes",
+                  "to": "layer",
+                  "on": "press-outside"
+                },
+                {
+                  "from": "layer",
+                  "verb": "returns-focus-to",
+                  "to": "trigger",
+                  "on": "close"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "Opened from a button",
+                  "state": "open",
+                  "fill": {
+                    "trigger": [
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "ghost"
+                        },
+                        "text": {
+                          "label": "Actions"
+                        }
+                      }
+                    ],
+                    "items": [
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Duplicate"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "picks": {
+                          "leads": "submenu"
+                        },
+                        "text": {
+                          "label": "Export as"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "picks": {
+                          "tone": "danger"
+                        },
+                        "text": {
+                          "label": "Delete view"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "example": "With a submenu open",
+                  "state": "open",
+                  "fill": {
+                    "trigger": [
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "ghost"
+                        },
+                        "text": {
+                          "label": "Actions"
+                        }
+                      }
+                    ],
+                    "items": [
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Duplicate"
+                        }
+                      },
+                      {
+                        "component": "menu",
+                        "picks": {
+                          "attach": "beside"
+                        },
+                        "state": "open",
+                        "fill": {
+                          "trigger": [
+                            {
+                              "component": "menu-item",
+                              "picks": {
+                                "leads": "submenu"
+                              },
+                              "state": "expanded",
+                              "text": {
+                                "label": "Export as"
+                              }
+                            }
+                          ],
+                          "items": [
+                            {
+                              "component": "menu-item",
+                              "text": {
+                                "label": "CSV"
+                              }
+                            },
+                            {
+                              "component": "menu-item",
+                              "text": {
+                                "label": "JSON"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "example": "Drilled in one level",
+                  "state": "open",
+                  "picks": {
+                    "level": "drilled"
+                  },
+                  "text": {
+                    "back-text": "Mode"
+                  },
+                  "fill": {
+                    "trigger": [
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "icon"
+                        },
+                        "text": {
+                          "label": "Menu"
+                        }
+                      }
+                    ],
+                    "items": [
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Light"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Dark"
+                        }
+                      },
+                      {
+                        "component": "menu-item",
+                        "text": {
+                          "label": "Same as the system"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "show": [
+        "menu-item"
+      ]
+    },
+    {
+      "prompt": "StatusArea message: its close button sits 6 from the message's top and bottom. How much room should it have?",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "8 above and below, 12 at the sides.",
+          "files": {
+            "components/statusarea.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "statusarea",
+              "description": "A small notice board with its own address, usually empty, holding at most one message. A later message erases an earlier one: no queue, no history, no timer.",
+              "semantics": {
+                "display": {
+                  "role": "status",
+                  "live": "polite",
+                  "focusable": true
+                }
+              },
+              "name-from": "text",
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}"
+              ],
+              "inputs": {
+                "time": {
+                  "type": "text",
+                  "description": "When the message arrived, formatted as a technical time."
+                }
+              },
+              "messages": {
+                "statusarea.close": "Close"
+              },
+              "anatomy": [
+                {
+                  "part": "area",
+                  "type": "box",
+                  "description": "The place: a hairline frame with the lighter hatch, visibly reserved, the same whether or not a message has been there. It never changes size."
+                },
+                {
+                  "part": "message",
+                  "type": "box",
+                  "in": "area",
+                  "description": "One piece, opaque over the hatch, the full size of the place. A longer message scrolls inside it."
+                },
+                {
+                  "part": "text",
+                  "type": "text",
+                  "in": "message",
+                  "description": "The message, starting with a keyword at 600 in its tone."
+                },
+                {
+                  "part": "time",
+                  "type": "text",
+                  "in": "message",
+                  "description": "When it arrived."
+                },
+                {
+                  "part": "close",
+                  "type": "component",
+                  "component": "button",
+                  "in": "message",
+                  "picks": {
+                    "variant": "icon"
+                  },
+                  "description": "Its close button, on the edge. Its space is kept whether or not it shows."
+                }
+              ],
+              "base": {
+                "area": {
+                  "direction": "row",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": {
+                    "lines": 1
+                  },
+                  "radius": "{size-radius-ctl}",
+                  "fill": "transparent",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "pattern": {
+                    "kind": "hatch",
+                    "color": {
+                      "alpha": [
+                        "{color-text}",
+                        0.05
+                      ]
+                    },
+                    "gap": 8
+                  }
+                },
+                "message": {
+                  "position": "overlay",
+                  "inset-block-start": 0,
+                  "inset-block-end": 0,
+                  "inset-inline-start": 0,
+                  "inset-inline-end": 0,
+                  "direction": "row",
+                  "align": "start",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "fill",
+                  "gap": 8,
+                  "padding-block": 8,
+                  "padding-inline": 12,
+                  "radius": "{size-radius-ctl}",
+                  "fill": {
+                    "mix": [
+                      "{color-surface}",
+                      "var:tone",
+                      0.12
+                    ]
+                  },
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "border-inline-start-width": "{size-rail}",
+                  "border-inline-start-color": "var:rail",
+                  "scroll": "block",
+                  "enter": "wipe"
+                },
+                "text": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "scroll"
+                },
+                "time": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-meta}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "direction": "ltr",
+                  "content": "{time}"
+                },
+                "close": {
+                  "content": "message:statusarea.close"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "content",
+                  "default": "empty",
+                  "values": {
+                    "empty": {
+                      "description": "No message: the hatch inside the hairline, and no text.",
+                      "look": {
+                        "message": {
+                          "visible": false
+                        }
+                      }
+                    },
+                    "message": {
+                      "description": "One message over the place."
+                    }
+                  }
+                },
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state.",
+                      "vars": {
+                        "tone": "{color-text}",
+                        "rail": "{color-border-strong}"
+                      },
+                      "look": {
+                        "message": {
+                          "fill": "{color-surface-2}"
+                        }
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}",
+                        "rail": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}",
+                        "rail": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}",
+                        "rail": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}",
+                        "rail": "{color-danger}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "arrival",
+                  "default": "wipe",
+                  "values": {
+                    "wipe": {
+                      "description": "The whole message sweeps over the old one from the reading start; it mirrors by direction."
+                    },
+                    "roll": {
+                      "description": "The old message leaves upward as the new one comes in from below.",
+                      "look": {
+                        "message": {
+                          "enter": "roll"
+                        }
+                      }
+                    },
+                    "fade": {
+                      "description": "The entrance: fading in over 6px from above.",
+                      "look": {
+                        "message": {
+                          "enter": "fade"
+                        }
+                      }
+                    },
+                    "words": {
+                      "description": "Words appear in reading order, whole, so joined scripts keep their shapes.",
+                      "look": {
+                        "message": {
+                          "enter": "words"
+                        }
+                      }
+                    },
+                    "cut": {
+                      "description": "At once.",
+                      "look": {
+                        "message": {
+                          "enter": "cut"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "closable",
+                  "default": "yes",
+                  "values": {
+                    "yes": {
+                      "description": "Its close button shows."
+                    },
+                    "no": {
+                      "description": "No close button; its space is kept.",
+                      "look": {
+                        "close": {
+                          "visible": false
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "condition": "narrow",
+                  "when": {
+                    "container-below": 512
+                  },
+                  "look": {
+                    "area": {
+                      "height": {
+                        "lines": 2
+                      }
+                    }
+                  }
+                },
+                {
+                  "condition": "still",
+                  "when": {
+                    "reduced-motion": true
+                  },
+                  "look": {
+                    "message": {
+                      "enter": "cut"
+                    }
+                  }
+                }
+              ],
+              "states": [],
+              "relations": [
+                {
+                  "from": "close",
+                  "verb": "closes",
+                  "to": "message",
+                  "on": "press"
+                },
+                {
+                  "from": "message",
+                  "verb": "returns-focus-to",
+                  "to": "area",
+                  "on": "close"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "Empty"
+                },
+                {
+                  "example": "A message",
+                  "picks": {
+                    "content": "message",
+                    "tone": "success"
+                  },
+                  "inputs": {
+                    "time": "14:02:09"
+                  },
+                  "text": {
+                    "text": "Saved. Three values were written to the token files."
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "12 on every side.",
+          "files": {
+            "components/statusarea.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "statusarea",
+              "description": "A small notice board with its own address, usually empty, holding at most one message. A later message erases an earlier one: no queue, no history, no timer.",
+              "semantics": {
+                "display": {
+                  "role": "status",
+                  "live": "polite",
+                  "focusable": true
+                }
+              },
+              "name-from": "text",
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}"
+              ],
+              "inputs": {
+                "time": {
+                  "type": "text",
+                  "description": "When the message arrived, formatted as a technical time."
+                }
+              },
+              "messages": {
+                "statusarea.close": "Close"
+              },
+              "anatomy": [
+                {
+                  "part": "area",
+                  "type": "box",
+                  "description": "The place: a hairline frame with the lighter hatch, visibly reserved, the same whether or not a message has been there. It never changes size."
+                },
+                {
+                  "part": "message",
+                  "type": "box",
+                  "in": "area",
+                  "description": "One piece, opaque over the hatch, the full size of the place. A longer message scrolls inside it."
+                },
+                {
+                  "part": "text",
+                  "type": "text",
+                  "in": "message",
+                  "description": "The message, starting with a keyword at 600 in its tone."
+                },
+                {
+                  "part": "time",
+                  "type": "text",
+                  "in": "message",
+                  "description": "When it arrived."
+                },
+                {
+                  "part": "close",
+                  "type": "component",
+                  "component": "button",
+                  "in": "message",
+                  "picks": {
+                    "variant": "icon"
+                  },
+                  "description": "Its close button, on the edge. Its space is kept whether or not it shows."
+                }
+              ],
+              "base": {
+                "area": {
+                  "direction": "row",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": {
+                    "lines": 1
+                  },
+                  "radius": "{size-radius-ctl}",
+                  "fill": "transparent",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "pattern": {
+                    "kind": "hatch",
+                    "color": {
+                      "alpha": [
+                        "{color-text}",
+                        0.05
+                      ]
+                    },
+                    "gap": 8
+                  }
+                },
+                "message": {
+                  "position": "overlay",
+                  "inset-block-start": 0,
+                  "inset-block-end": 0,
+                  "inset-inline-start": 0,
+                  "inset-inline-end": 0,
+                  "direction": "row",
+                  "align": "start",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "fill",
+                  "gap": 8,
+                  "padding-block": 12,
+                  "padding-inline": 12,
+                  "radius": "{size-radius-ctl}",
+                  "fill": {
+                    "mix": [
+                      "{color-surface}",
+                      "var:tone",
+                      0.12
+                    ]
+                  },
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "border-inline-start-width": "{size-rail}",
+                  "border-inline-start-color": "var:rail",
+                  "scroll": "block",
+                  "enter": "wipe"
+                },
+                "text": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "scroll"
+                },
+                "time": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-meta}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "direction": "ltr",
+                  "content": "{time}"
+                },
+                "close": {
+                  "content": "message:statusarea.close"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "content",
+                  "default": "empty",
+                  "values": {
+                    "empty": {
+                      "description": "No message: the hatch inside the hairline, and no text.",
+                      "look": {
+                        "message": {
+                          "visible": false
+                        }
+                      }
+                    },
+                    "message": {
+                      "description": "One message over the place."
+                    }
+                  }
+                },
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state.",
+                      "vars": {
+                        "tone": "{color-text}",
+                        "rail": "{color-border-strong}"
+                      },
+                      "look": {
+                        "message": {
+                          "fill": "{color-surface-2}"
+                        }
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}",
+                        "rail": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}",
+                        "rail": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}",
+                        "rail": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}",
+                        "rail": "{color-danger}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "arrival",
+                  "default": "wipe",
+                  "values": {
+                    "wipe": {
+                      "description": "The whole message sweeps over the old one from the reading start; it mirrors by direction."
+                    },
+                    "roll": {
+                      "description": "The old message leaves upward as the new one comes in from below.",
+                      "look": {
+                        "message": {
+                          "enter": "roll"
+                        }
+                      }
+                    },
+                    "fade": {
+                      "description": "The entrance: fading in over 6px from above.",
+                      "look": {
+                        "message": {
+                          "enter": "fade"
+                        }
+                      }
+                    },
+                    "words": {
+                      "description": "Words appear in reading order, whole, so joined scripts keep their shapes.",
+                      "look": {
+                        "message": {
+                          "enter": "words"
+                        }
+                      }
+                    },
+                    "cut": {
+                      "description": "At once.",
+                      "look": {
+                        "message": {
+                          "enter": "cut"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "closable",
+                  "default": "yes",
+                  "values": {
+                    "yes": {
+                      "description": "Its close button shows."
+                    },
+                    "no": {
+                      "description": "No close button; its space is kept.",
+                      "look": {
+                        "close": {
+                          "visible": false
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "condition": "narrow",
+                  "when": {
+                    "container-below": 512
+                  },
+                  "look": {
+                    "area": {
+                      "height": {
+                        "lines": 2
+                      }
+                    }
+                  }
+                },
+                {
+                  "condition": "still",
+                  "when": {
+                    "reduced-motion": true
+                  },
+                  "look": {
+                    "message": {
+                      "enter": "cut"
+                    }
+                  }
+                }
+              ],
+              "states": [],
+              "relations": [
+                {
+                  "from": "close",
+                  "verb": "closes",
+                  "to": "message",
+                  "on": "press"
+                },
+                {
+                  "from": "message",
+                  "verb": "returns-focus-to",
+                  "to": "area",
+                  "on": "close"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "Empty"
+                },
+                {
+                  "example": "A message",
+                  "picks": {
+                    "content": "message",
+                    "tone": "success"
+                  },
+                  "inputs": {
+                    "time": "14:02:09"
+                  },
+                  "text": {
+                    "text": "Saved. Three values were written to the token files."
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "prompt": "Notice: its close and Try again buttons sit 8 from the top and bottom and 12 from the end. Should they have more room?",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "12 above and below, 12 at the end.",
+          "files": {
+            "components/notice.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "notice",
+              "description": "A message in a tone, announced politely. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
+              "semantics": {
+                "display": {
+                  "role": "status",
+                  "live": "polite"
+                }
+              },
+              "name-from": "message",
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}"
+              ],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The frame: a hairline, the card corner and the tone's tint."
+                },
+                {
+                  "part": "edge",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The rail as the inline-start edge, where the corner is small. Zero wide where the rail is a bar."
+                },
+                {
+                  "part": "bar",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The rail as a rounded bar 12 from the edge, where the corner is large and a side border would become a crescent. Zero wide where the rail is the edge."
+                },
+                {
+                  "part": "head",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The title and the close button, on one line."
+                },
+                {
+                  "part": "title",
+                  "type": "text",
+                  "in": "head",
+                  "optional": true,
+                  "description": "A failure's optional title."
+                },
+                {
+                  "part": "close",
+                  "type": "component",
+                  "component": "button",
+                  "in": "head",
+                  "optional": true,
+                  "picks": {
+                    "variant": "icon"
+                  },
+                  "description": "A failure's close button, at the block-start and inline-end."
+                },
+                {
+                  "part": "message",
+                  "type": "text",
+                  "in": "container",
+                  "description": "The message in clear language. In conversation it starts with a keyword at 600 and ends with a fact."
+                },
+                {
+                  "part": "detail",
+                  "type": "text",
+                  "in": "container",
+                  "optional": true,
+                  "description": "Technical detail, on its own mono line."
+                },
+                {
+                  "part": "retry",
+                  "type": "component",
+                  "component": "button",
+                  "in": "container",
+                  "optional": true,
+                  "content": "message:notice.retry",
+                  "description": "Try again, when there is a path."
+                }
+              ],
+              "messages": {
+                "notice.retry": "Try again",
+                "notice.close": "Close"
+              },
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 4,
+                  "padding-block": 12,
+                  "padding-inline-start": "{size-notice-start}",
+                  "padding-inline-end": 12,
+                  "radius": "{size-radius-card}",
+                  "fill": {
+                    "mix": [
+                      "ground",
+                      "var:tone",
+                      0.12
+                    ]
+                  },
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}"
+                },
+                "edge": {
+                  "position": "overlay",
+                  "inset-inline-start": 0,
+                  "inset-block-start": 0,
+                  "inset-block-end": 0,
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "{size-rail-edge}",
+                  "height": "fill",
+                  "radius": {
+                    "start-start": "{size-radius-card}",
+                    "end-start": "{size-radius-card}"
+                  },
+                  "fill": "var:rail",
+                  "foreground": "var:rail",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "bar": {
+                  "position": "overlay",
+                  "inset-inline-start": 12,
+                  "inset-block-start": 8,
+                  "inset-block-end": 8,
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "{size-rail-bar}",
+                  "height": "fill",
+                  "radius": "full",
+                  "fill": "var:rail",
+                  "foreground": "var:rail",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "head": {
+                  "direction": "row",
+                  "align": "start",
+                  "justify": "space-between",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 8,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "title": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-body}",
+                  "weight": 600,
+                  "color": "var:tone",
+                  "flow": "line",
+                  "wrap": true,
+                  "overflow": "grow"
+                },
+                "message": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "grow"
+                },
+                "detail": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "scroll",
+                  "direction": "ltr"
+                },
+                "close": {
+                  "content": "message:notice.close"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "kind",
+                  "default": "notice",
+                  "values": {
+                    "notice": {
+                      "description": "A message to note."
+                    },
+                    "failure": {
+                      "description": "Something failed: the danger tone, a full danger border, announced at once, always closable.",
+                      "requires": [
+                        "close"
+                      ],
+                      "semantics": {
+                        "display": {
+                          "role": "alert",
+                          "live": "assertive"
+                        }
+                      },
+                      "look": {
+                        "container": {
+                          "border-color": "{color-danger}"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state: color-surface-2, with a color-border-strong rail.",
+                      "vars": {
+                        "tone": "{color-text}",
+                        "rail": "{color-border-strong}"
+                      },
+                      "look": {
+                        "container": {
+                          "fill": "{color-surface-2}"
+                        }
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}",
+                        "rail": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}",
+                        "rail": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}",
+                        "rail": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}",
+                        "rail": "{color-danger}"
+                      }
+                    }
+                  }
+                }
+              ],
+              "derive": [
+                {
+                  "axis": "tone",
+                  "value": "danger",
+                  "when": {
+                    "kind": "failure"
+                  }
+                }
+              ],
+              "states": [],
+              "relations": [
+                {
+                  "from": "close",
+                  "verb": "closes",
+                  "to": "self",
+                  "on": "press"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "A warning",
+                  "picks": {
+                    "tone": "warning"
+                  },
+                  "text": {
+                    "message": "Limit approaching. 12 answers left."
+                  }
+                },
+                {
+                  "example": "A failure, with a path back",
+                  "picks": {
+                    "kind": "failure"
+                  },
+                  "show": [
+                    "title",
+                    "detail",
+                    "retry"
+                  ],
+                  "text": {
+                    "title": "Could not refresh",
+                    "message": "The last good values stay on screen.",
+                    "detail": "metrics.internal:443"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "16 above and below, 16 at the end.",
+          "files": {
+            "components/notice.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "notice",
+              "description": "A message in a tone, announced politely. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
+              "semantics": {
+                "display": {
+                  "role": "status",
+                  "live": "polite"
+                }
+              },
+              "name-from": "message",
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}"
+              ],
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The frame: a hairline, the card corner and the tone's tint."
+                },
+                {
+                  "part": "edge",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The rail as the inline-start edge, where the corner is small. Zero wide where the rail is a bar."
+                },
+                {
+                  "part": "bar",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The rail as a rounded bar 12 from the edge, where the corner is large and a side border would become a crescent. Zero wide where the rail is the edge."
+                },
+                {
+                  "part": "head",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The title and the close button, on one line."
+                },
+                {
+                  "part": "title",
+                  "type": "text",
+                  "in": "head",
+                  "optional": true,
+                  "description": "A failure's optional title."
+                },
+                {
+                  "part": "close",
+                  "type": "component",
+                  "component": "button",
+                  "in": "head",
+                  "optional": true,
+                  "picks": {
+                    "variant": "icon"
+                  },
+                  "description": "A failure's close button, at the block-start and inline-end."
+                },
+                {
+                  "part": "message",
+                  "type": "text",
+                  "in": "container",
+                  "description": "The message in clear language. In conversation it starts with a keyword at 600 and ends with a fact."
+                },
+                {
+                  "part": "detail",
+                  "type": "text",
+                  "in": "container",
+                  "optional": true,
+                  "description": "Technical detail, on its own mono line."
+                },
+                {
+                  "part": "retry",
+                  "type": "component",
+                  "component": "button",
+                  "in": "container",
+                  "optional": true,
+                  "content": "message:notice.retry",
+                  "description": "Try again, when there is a path."
+                }
+              ],
+              "messages": {
+                "notice.retry": "Try again",
+                "notice.close": "Close"
+              },
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 4,
+                  "padding-block": 16,
+                  "padding-inline-start": "{size-notice-start}",
+                  "padding-inline-end": 16,
+                  "radius": "{size-radius-card}",
+                  "fill": {
+                    "mix": [
+                      "ground",
+                      "var:tone",
+                      0.12
+                    ]
+                  },
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}"
+                },
+                "edge": {
+                  "position": "overlay",
+                  "inset-inline-start": 0,
+                  "inset-block-start": 0,
+                  "inset-block-end": 0,
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "{size-rail-edge}",
+                  "height": "fill",
+                  "radius": {
+                    "start-start": "{size-radius-card}",
+                    "end-start": "{size-radius-card}"
+                  },
+                  "fill": "var:rail",
+                  "foreground": "var:rail",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "bar": {
+                  "position": "overlay",
+                  "inset-inline-start": 12,
+                  "inset-block-start": 8,
+                  "inset-block-end": 8,
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "{size-rail-bar}",
+                  "height": "fill",
+                  "radius": "full",
+                  "fill": "var:rail",
+                  "foreground": "var:rail",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "head": {
+                  "direction": "row",
+                  "align": "start",
+                  "justify": "space-between",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 8,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent"
+                },
+                "title": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-body}",
+                  "weight": 600,
+                  "color": "var:tone",
+                  "flow": "line",
+                  "wrap": true,
+                  "overflow": "grow"
+                },
+                "message": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "grow"
+                },
+                "detail": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "current",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "scroll",
+                  "direction": "ltr"
+                },
+                "close": {
+                  "content": "message:notice.close"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "kind",
+                  "default": "notice",
+                  "values": {
+                    "notice": {
+                      "description": "A message to note."
+                    },
+                    "failure": {
+                      "description": "Something failed: the danger tone, a full danger border, announced at once, always closable.",
+                      "requires": [
+                        "close"
+                      ],
+                      "semantics": {
+                        "display": {
+                          "role": "alert",
+                          "live": "assertive"
+                        }
+                      },
+                      "look": {
+                        "container": {
+                          "border-color": "{color-danger}"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "tone",
+                  "default": "neutral",
+                  "values": {
+                    "neutral": {
+                      "description": "No state: color-surface-2, with a color-border-strong rail.",
+                      "vars": {
+                        "tone": "{color-text}",
+                        "rail": "{color-border-strong}"
+                      },
+                      "look": {
+                        "container": {
+                          "fill": "{color-surface-2}"
+                        }
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}",
+                        "rail": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}",
+                        "rail": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}",
+                        "rail": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}",
+                        "rail": "{color-danger}"
+                      }
+                    }
+                  }
+                }
+              ],
+              "derive": [
+                {
+                  "axis": "tone",
+                  "value": "danger",
+                  "when": {
+                    "kind": "failure"
+                  }
+                }
+              ],
+              "states": [],
+              "relations": [
+                {
+                  "from": "close",
+                  "verb": "closes",
+                  "to": "self",
+                  "on": "press"
+                }
+              ],
+              "examples": [
+                {
+                  "example": "A warning",
+                  "picks": {
+                    "tone": "warning"
+                  },
+                  "text": {
+                    "message": "Limit approaching. 12 answers left."
+                  }
+                },
+                {
+                  "example": "A failure, with a path back",
+                  "picks": {
+                    "kind": "failure"
+                  },
+                  "show": [
+                    "title",
+                    "detail",
+                    "retry"
+                  ],
+                  "text": {
+                    "title": "Could not refresh",
+                    "message": "The last good values stay on screen.",
+                    "detail": "metrics.internal:443"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "prompt": "Stat tile: its value and Delta sit 8 from the tile's top and bottom. Should they have more room?",
+      "candidates": {
+        "a": {
+          "by": "hand",
+          "note": "12 on every side.",
+          "files": {
+            "components/stat.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "stat",
+              "description": "One figure in a bordered tile: a label, the value, an optional mono unit, an optional Delta, and optional content below. Empty, it keeps its place and says None.",
+              "semantics": {
+                "display": {
+                  "role": "group"
+                }
+              },
+              "name-from": "label",
+              "grounds": [
+                "{color-bg}"
+              ],
+              "messages": {
+                "stat.none": "None"
+              },
+              "inputs": {
+                "value": {
+                  "type": "text",
+                  "description": "The figure, formatted in the locale."
+                },
+                "unit": {
+                  "type": "text",
+                  "description": "Its unit, when it has one."
+                }
+              },
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The tile, on color-surface."
+                },
+                {
+                  "part": "label",
+                  "type": "text",
+                  "in": "container",
+                  "description": "What the figure is."
+                },
+                {
+                  "part": "row",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The value, its unit and its Delta, on one baseline."
+                },
+                {
+                  "part": "value",
+                  "type": "text",
+                  "in": "row",
+                  "description": "The figure, or the word None."
+                },
+                {
+                  "part": "unit",
+                  "type": "text",
+                  "in": "row",
+                  "optional": true,
+                  "description": "Its unit."
+                },
+                {
+                  "part": "delta",
+                  "type": "component",
+                  "component": "delta",
+                  "in": "row",
+                  "optional": true,
+                  "description": "How it changed."
+                },
+                {
+                  "part": "note",
+                  "type": "text",
+                  "in": "container",
+                  "optional": true,
+                  "description": "Content below: a note, or the next step when it is empty."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 4,
+                  "padding-block": 12,
+                  "padding-inline": 12,
+                  "radius": "{size-radius-card}",
+                  "fill": "{color-surface}",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "opacity": 1
+                },
+                "label": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-meta}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "line",
+                  "wrap": true,
+                  "overflow": "grow",
+                  "tracking": 0.02
+                },
+                "row": {
+                  "direction": "row",
+                  "align": "baseline",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 6,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "text-size": "{size-type-small}",
+                  "wrap": true
+                },
+                "value": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-title}",
+                  "weight": 600,
+                  "color": "var:tone",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "numeric": "tabular",
+                  "direction": "ltr",
+                  "content": "{value}"
+                },
+                "unit": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "numeric": "tabular",
+                  "direction": "ltr",
+                  "content": "{unit}"
+                },
+                "note": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "grow"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "tone",
+                  "default": "none",
+                  "values": {
+                    "none": {
+                      "description": "The value carries no state.",
+                      "vars": {
+                        "tone": "{color-text}"
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "content",
+                  "default": "value",
+                  "values": {
+                    "value": {
+                      "description": "A figure."
+                    },
+                    "empty": {
+                      "description": "No figure: the word None, in the sans face at 400 and muted, never a dash; the next step below as a link where there is one.",
+                      "look": {
+                        "value": {
+                          "content": "message:stat.none",
+                          "font": "{font-sans}",
+                          "weight": 400,
+                          "color": "{color-text-muted}",
+                          "direction": "auto"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "states": [
+                {
+                  "state": "stale",
+                  "trigger": "declared",
+                  "contrast": "exempt",
+                  "look": {
+                    "container": {
+                      "opacity": "{opacity-faded}"
+                    }
+                  }
+                }
+              ],
+              "examples": [
+                {
+                  "example": "With a unit and a Delta",
+                  "show": [
+                    "unit",
+                    "delta"
+                  ],
+                  "inputs": {
+                    "value": "1,284",
+                    "unit": "req/s"
+                  },
+                  "text": {
+                    "label": "Requests"
+                  }
+                },
+                {
+                  "example": "Empty",
+                  "picks": {
+                    "content": "empty"
+                  },
+                  "show": [
+                    "note"
+                  ],
+                  "text": {
+                    "label": "Errors",
+                    "note": "Connect a source to count them."
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "b": {
+          "by": "hand",
+          "note": "16 on every side.",
+          "files": {
+            "components/stat.json": {
+              "$schema": "../schemas/components.schema.json",
+              "name": "stat",
+              "description": "One figure in a bordered tile: a label, the value, an optional mono unit, an optional Delta, and optional content below. Empty, it keeps its place and says None.",
+              "semantics": {
+                "display": {
+                  "role": "group"
+                }
+              },
+              "name-from": "label",
+              "grounds": [
+                "{color-bg}"
+              ],
+              "messages": {
+                "stat.none": "None"
+              },
+              "inputs": {
+                "value": {
+                  "type": "text",
+                  "description": "The figure, formatted in the locale."
+                },
+                "unit": {
+                  "type": "text",
+                  "description": "Its unit, when it has one."
+                }
+              },
+              "anatomy": [
+                {
+                  "part": "container",
+                  "type": "box",
+                  "description": "The tile, on color-surface."
+                },
+                {
+                  "part": "label",
+                  "type": "text",
+                  "in": "container",
+                  "description": "What the figure is."
+                },
+                {
+                  "part": "row",
+                  "type": "box",
+                  "in": "container",
+                  "description": "The value, its unit and its Delta, on one baseline."
+                },
+                {
+                  "part": "value",
+                  "type": "text",
+                  "in": "row",
+                  "description": "The figure, or the word None."
+                },
+                {
+                  "part": "unit",
+                  "type": "text",
+                  "in": "row",
+                  "optional": true,
+                  "description": "Its unit."
+                },
+                {
+                  "part": "delta",
+                  "type": "component",
+                  "component": "delta",
+                  "in": "row",
+                  "optional": true,
+                  "description": "How it changed."
+                },
+                {
+                  "part": "note",
+                  "type": "text",
+                  "in": "container",
+                  "optional": true,
+                  "description": "Content below: a note, or the next step when it is empty."
+                }
+              ],
+              "base": {
+                "container": {
+                  "direction": "column",
+                  "align": "stretch",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 4,
+                  "padding-block": 16,
+                  "padding-inline": 16,
+                  "radius": "{size-radius-card}",
+                  "fill": "{color-surface}",
+                  "foreground": "{color-text}",
+                  "border-width": 1,
+                  "border-style": "solid",
+                  "border-color": "{color-border}",
+                  "opacity": 1
+                },
+                "label": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-meta}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "line",
+                  "wrap": true,
+                  "overflow": "grow",
+                  "tracking": 0.02
+                },
+                "row": {
+                  "direction": "row",
+                  "align": "baseline",
+                  "justify": "start",
+                  "width": "fill",
+                  "height": "hug",
+                  "gap": 6,
+                  "radius": 0,
+                  "fill": "transparent",
+                  "foreground": "current",
+                  "border-width": 0,
+                  "border-style": "none",
+                  "border-color": "transparent",
+                  "text-size": "{size-type-small}",
+                  "wrap": true
+                },
+                "value": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-title}",
+                  "weight": 600,
+                  "color": "var:tone",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "numeric": "tabular",
+                  "direction": "ltr",
+                  "content": "{value}"
+                },
+                "unit": {
+                  "font": "{font-mono}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "line",
+                  "wrap": false,
+                  "overflow": "grow",
+                  "numeric": "tabular",
+                  "direction": "ltr",
+                  "content": "{unit}"
+                },
+                "note": {
+                  "font": "{font-sans}",
+                  "size": "{size-type-small}",
+                  "weight": 400,
+                  "color": "{color-text-muted}",
+                  "flow": "paragraph",
+                  "wrap": true,
+                  "overflow": "grow"
+                }
+              },
+              "axes": [
+                {
+                  "axis": "tone",
+                  "default": "none",
+                  "values": {
+                    "none": {
+                      "description": "The value carries no state.",
+                      "vars": {
+                        "tone": "{color-text}"
+                      }
+                    },
+                    "accent": {
+                      "description": "In progress, or emphasis.",
+                      "vars": {
+                        "tone": "{color-accent}"
+                      }
+                    },
+                    "success": {
+                      "description": "Good.",
+                      "vars": {
+                        "tone": "{color-success}"
+                      }
+                    },
+                    "warning": {
+                      "description": "Needs attention.",
+                      "vars": {
+                        "tone": "{color-warning}"
+                      }
+                    },
+                    "danger": {
+                      "description": "Bad.",
+                      "vars": {
+                        "tone": "{color-danger}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "axis": "content",
+                  "default": "value",
+                  "values": {
+                    "value": {
+                      "description": "A figure."
+                    },
+                    "empty": {
+                      "description": "No figure: the word None, in the sans face at 400 and muted, never a dash; the next step below as a link where there is one.",
+                      "look": {
+                        "value": {
+                          "content": "message:stat.none",
+                          "font": "{font-sans}",
+                          "weight": 400,
+                          "color": "{color-text-muted}",
+                          "direction": "auto"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "states": [
+                {
+                  "state": "stale",
+                  "trigger": "declared",
+                  "contrast": "exempt",
+                  "look": {
+                    "container": {
+                      "opacity": "{opacity-faded}"
+                    }
+                  }
+                }
+              ],
+              "examples": [
+                {
+                  "example": "With a unit and a Delta",
+                  "show": [
+                    "unit",
+                    "delta"
+                  ],
+                  "inputs": {
+                    "value": "1,284",
+                    "unit": "req/s"
+                  },
+                  "text": {
+                    "label": "Requests"
+                  }
+                },
+                {
+                  "example": "Empty",
+                  "picks": {
+                    "content": "empty"
+                  },
+                  "show": [
+                    "note"
+                  ],
+                  "text": {
+                    "label": "Errors",
+                    "note": "Connect a source to count them."
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

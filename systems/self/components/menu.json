@@ -1,0 +1,463 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "menu",
+  "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level.",
+  "semantics": {
+    "action": {
+      "role": "menu",
+      "keys": {
+        "ArrowDown": "next",
+        "ArrowUp": "previous",
+        "Home": "first",
+        "End": "last",
+        "ArrowLeft": "back",
+        "Escape": "close",
+        "Tab": "close"
+      },
+      "outside": "close",
+      "returns-focus": true
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The opener and its layer."
+    },
+    {
+      "part": "trigger",
+      "type": "slot",
+      "in": "container",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "button",
+          "menu-item"
+        ]
+      },
+      "description": "What the menu is attached to and opens from: a button, or the menu item of a submenu."
+    },
+    {
+      "part": "layer",
+      "type": "box",
+      "in": "container",
+      "description": "The menu's layer, anchored to its trigger."
+    },
+    {
+      "part": "header",
+      "type": "box",
+      "in": "layer",
+      "optional": true,
+      "description": "In a drill-in menu below its top level: one way back, above a hairline."
+    },
+    {
+      "part": "back",
+      "type": "box",
+      "in": "header",
+      "description": "Goes back one level; its name is the item drilled into, a single crumb and never a trail."
+    },
+    {
+      "part": "back-glyph",
+      "type": "icon",
+      "in": "back",
+      "description": "Points to the inline-start and mirrors."
+    },
+    {
+      "part": "back-text",
+      "type": "text",
+      "in": "back",
+      "description": "The name of the item this level came from."
+    },
+    {
+      "part": "items",
+      "type": "slot",
+      "in": "layer",
+      "accepts": {
+        "components": [
+          "menu-item",
+          "menu"
+        ]
+      },
+      "description": "The items, in order; a submenu is a Menu placed here, its opener a menu item."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "trigger": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "layer": {
+      "position": "anchored",
+      "offset": 4,
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "hug",
+      "min-width": 160,
+      "max-width": "fill",
+      "height": "hug",
+      "gap": 2,
+      "padding-block": 4,
+      "padding-inline": 4,
+      "radius": "{size-radius-card}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "shadow": "{shadow-pop}",
+      "scroll": "block",
+      "visible": false
+    },
+    "header": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "padding-block-end": 4,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-end-width": 1
+    },
+    "back": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "{size-control-h}",
+      "gap": 6,
+      "padding-inline": 8,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "ring-width": 0,
+      "ring-offset": 0,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "back-glyph": {
+      "size": 16,
+      "glyph": "chevron-start",
+      "color": "current",
+      "mirror": true
+    },
+    "back-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "items": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "attach",
+      "default": "below",
+      "values": {
+        "below": {
+          "description": "Opened from a button: 4 below it, its inline-start edge on the button's, above it where there is no room below."
+        },
+        "beside": {
+          "description": "A submenu, opened from a menu item: 4 past its menu's inline-end edge, its first item level with its opener, at the inline-start where there is no room; it mirrors. Under the container cut or on a coarse pointer, where a menu beside a menu does not fit or cannot be reached by hover, it drills in instead.",
+          "look": {
+            "container": {
+              "width": "fill"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "level",
+      "default": "top",
+      "values": {
+        "top": {
+          "description": "The menu's first level, or a menu that does not drill."
+        },
+        "drilled": {
+          "description": "A level reached by drilling in: the header names the item it came from and takes it back; the layer keeps its place and its inline-start edge.",
+          "requires": [
+            "header"
+          ]
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "touch",
+      "when": {
+        "pointer": "coarse"
+      },
+      "look": {
+        "back": {
+          "height": "{size-target-min}"
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "back-hover",
+      "trigger": "pointer-over",
+      "on": "back",
+      "look": {
+        "back": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "back-focus",
+      "trigger": "focus-visible",
+      "on": "back",
+      "as": "back-hover",
+      "look": {
+        "back": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "open",
+      "trigger": "declared",
+      "exposes": "aria-expanded",
+      "look": {
+        "layer": {
+          "visible": true
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "trigger",
+      "verb": "opens",
+      "to": "layer",
+      "on": "press"
+    },
+    {
+      "from": "back-text",
+      "verb": "labels",
+      "to": "layer"
+    },
+    {
+      "from": "back",
+      "verb": "updates",
+      "to": "items",
+      "on": "press",
+      "description": "Back one level: the items of the level above, focus on the item drilled into."
+    },
+    {
+      "from": "layer",
+      "verb": "closes",
+      "to": "layer",
+      "on": "escape"
+    },
+    {
+      "from": "layer",
+      "verb": "closes",
+      "to": "layer",
+      "on": "press-outside"
+    },
+    {
+      "from": "layer",
+      "verb": "returns-focus-to",
+      "to": "trigger",
+      "on": "close"
+    }
+  ],
+  "examples": [
+    {
+      "example": "Opened from a button",
+      "state": "open",
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "ghost"
+            },
+            "text": {
+              "label": "Actions"
+            }
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Duplicate"
+            }
+          },
+          {
+            "component": "menu-item",
+            "picks": {
+              "leads": "submenu"
+            },
+            "text": {
+              "label": "Export as"
+            }
+          },
+          {
+            "component": "menu-item",
+            "picks": {
+              "tone": "danger"
+            },
+            "text": {
+              "label": "Delete view"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "With a submenu open",
+      "state": "open",
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "ghost"
+            },
+            "text": {
+              "label": "Actions"
+            }
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Duplicate"
+            }
+          },
+          {
+            "component": "menu",
+            "picks": {
+              "attach": "beside"
+            },
+            "state": "open",
+            "fill": {
+              "trigger": [
+                {
+                  "component": "menu-item",
+                  "picks": {
+                    "leads": "submenu"
+                  },
+                  "state": "expanded",
+                  "text": {
+                    "label": "Export as"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "CSV"
+                  }
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "JSON"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Drilled in one level",
+      "state": "open",
+      "picks": {
+        "level": "drilled"
+      },
+      "text": {
+        "back-text": "Mode"
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Menu"
+            }
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Light"
+            }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Dark"
+            }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Same as the system"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

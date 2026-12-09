@@ -45,7 +45,7 @@
       "type": "icon",
       "in": "container",
       "optional": true,
-      "description": "A select's own chevron, 8 wide, 8 from the inline-end edge and 8 from the value."
+      "description": "A select's own chevron, 8 wide, 8 from the inline-end edge and 12 from the value."
     }
   ],
   "base": {
@@ -129,7 +129,8 @@
           },
           "look": {
             "container": {
-              "cursor": "pointer"
+              "cursor": "pointer",
+              "gap": 12
             },
             "value": {
               "overflow": "truncate"
