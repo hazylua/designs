@@ -7,7 +7,7 @@ on:
   pull_request:
     paths: ["tools/palette-generator/**", "tools/cloudflare/**", "systems/*/palettes.json", "systems/*/palettes.schema.json", "systems/*/tokens.json", "systems/*/tokens/**", ".github/workflows/palette-generator.yml"]
   push:
-    branches: [master]
+    branches: [main]
     paths: ["tools/palette-generator/**", "tools/cloudflare/**", "systems/*/palettes.json", "systems/*/palettes.schema.json", "systems/*/tokens.json", "systems/*/tokens/**", ".github/workflows/palette-generator.yml"]
 
 jobs:

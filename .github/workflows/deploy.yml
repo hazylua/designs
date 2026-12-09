@@ -1,12 +1,12 @@
 # Builds what hazylua.dev/designs/ serves into static files (tools/cloudflare/dist/) and uploads them to Cloudflare, with
-# the Worker that answers the palette generator's API and MCP routes, on every push to master. The build is plain Node
+# the Worker that answers the palette generator's API and MCP routes, on every push to main. The build is plain Node
 # and pnpm with no host in it; only the last step is Cloudflare's. Needs two repository secrets:
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 name: Deploy
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

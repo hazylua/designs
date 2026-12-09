@@ -137,7 +137,7 @@ Errors are `{ "error": { "code", "detail" } }`: 400 for a malformed request (not
 
 `pnpm build` writes the page, `openapi.json` and `llms.txt` to `dist/client/`, and a Node server for everything, the API and MCP routes included, to `dist/server/entry.mjs`. Astro's `base` is the path in `src/app/paths.ts`, so the build serves at that path on any host.
 
-On hazylua.dev, the designs Worker ([tools/cloudflare/](../cloudflare)) serves `dist/client/` as static files and runs `src/app/server.ts` for the API and MCP paths only. It is also at the site's workers.dev address under the same path. Every push to `master` publishes it again.
+On hazylua.dev, the designs Worker ([tools/cloudflare/](../cloudflare)) serves `dist/client/` as static files and runs `src/app/server.ts` for the API and MCP paths only. It is also at the site's workers.dev address under the same path. Every push to `main` publishes it again.
 
 ## Vendor
 

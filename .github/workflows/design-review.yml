@@ -7,7 +7,7 @@ on:
   pull_request:
     paths: ["tools/design-review/**", "tools/preview.mjs", "tools/adapters/**", "systems/**", ".github/workflows/design-review.yml"]
   push:
-    branches: [master]
+    branches: [main]
     paths: ["tools/design-review/**", "tools/preview.mjs", "tools/adapters/**", "systems/**", ".github/workflows/design-review.yml"]
 
 jobs:

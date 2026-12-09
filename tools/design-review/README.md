@@ -49,7 +49,7 @@ The screen has no look of its own: its components carry class names and data att
   Changes `size-radius-ctl` to 6px.
   ```
 
-- **Finishing is the release.** When the session committed picks, finishing writes the release with the system's `tools/release.mjs`: the version you give (the next major by default, since changed values break apps) and the CHANGELOG entry, drafted from the picks for you to edit, and commits it as `Release Self <version>: <title>`, listing each pick's commit. The tag is made once it reaches master.
+- **Finishing is the release.** When the session committed picks, finishing writes the release with the system's `tools/release.mjs`: the version you give (the next major by default, since changed values break apps) and the CHANGELOG entry, drafted from the picks for you to edit, and commits it as `Release Self <version>: <title>`, listing each pick's commit. The tag is made once it reaches main.
 
 ## Plans
 

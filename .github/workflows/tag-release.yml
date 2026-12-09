@@ -1,11 +1,11 @@
-# Tags each release of Self on master as v<version>, on the master commit that brought that version in, so nobody has
-# to push release tags by hand. Runs on every push to master; does nothing when the tag already exists. The tag is
+# Tags each release of Self on main as v<version>, on the main commit that brought that version in, so nobody has
+# to push release tags by hand. Runs on every push to main; does nothing when the tag already exists. The tag is
 # lightweight, like every earlier one.
 name: Tag release
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
             echo "$tag already exists"
             exit 0
           fi
-          # Along master's own line (merge commits, not the branch commits inside them), the newest commit that
+          # Along main's own line (merge commits, not the branch commits inside them), the newest commit that
           # changed VERSION is the one that released it.
           commit=$(git log --first-parent --format=%H -1 HEAD -- systems/self/VERSION)
           if [ "$(git show "$commit:systems/self/VERSION" | tr -d '[:space:]')" != "$version" ]; then
