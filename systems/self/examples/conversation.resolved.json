@@ -691,7 +691,7 @@
               "justify": {"value":"start","from":"base"},
               "width": {"value":"fill","from":"base"},
               "height": {"value":"hug","from":"base"},
-              "gap": {"value":12,"from":"base"},
+              "gap": {"value":8,"from":"base"},
               "padding-block": {"value":12,"from":"base"},
               "padding-inline": {"value":12,"from":"base"},
               "radius": {"value":0,"from":"base"},
