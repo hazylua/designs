@@ -1,7 +1,7 @@
 {
   "gallery": {
     "title": "Gallery",
-    "intro": "Every component and example screen of the system, drawn as it is now. Add a view to the chat to point at it when you ask for changes: the request lists it, with its file, for the agent.",
+    "intro": "Every component and example screen of the system, drawn as it is now. Open one to see all its variants, states and examples. Add a view to the chat to point at it when you ask for changes: the request lists it, with its file, for the agent.",
     "system": "System",
     "filter": "Filter views",
     "meta": "{{system}} {{version}}",
@@ -33,6 +33,9 @@
     "error": {
       "not-a-system": "{{system}} is not a design system here",
       "not-a-view": "{{name}} is not a {{kind}} of the system"
+    },
+    "detail": {
+      "back": "Back to the gallery"
     }
   }
 }

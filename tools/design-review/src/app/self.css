@@ -678,19 +678,166 @@ button:disabled {
   padding-block-end: 16px;
   border-block-end: 1px solid var(--color-border, GrayText);
 }
-.views {
+/* The views as one Work grid: tiles on the ground, no padding inside the grid, and soft lines (color-border halfway
+   into color-surface) between and around them, drawn as the 1px gaps the grid's own color shows through. */
+.work-grid {
+  list-style: none;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1px;
+  background: color-mix(in srgb, var(--color-surface, Canvas), var(--color-border, GrayText) 50%);
+  border: 1px solid color-mix(in srgb, var(--color-surface, Canvas), var(--color-border, GrayText) 50%);
+  border-radius: var(--size-radius-card, 2px);
+  overflow: clip;
 }
-.view[data-in-chat] {
-  border-color: var(--color-accent, Highlight);
-  box-shadow: 0 0 0 1px var(--color-accent, Highlight);
+.work-grid[data-kind="screen"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+.tile {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 12px;
+  min-inline-size: 0;
+  background: var(--color-bg, Canvas);
+}
+.tile[data-in-chat] {
+  box-shadow: inset 0 0 0 1px var(--color-accent, Highlight);
+}
+.tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 28px;
+}
+.tile-head h4 {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1;
+}
+.tile-head h4 a {
+  color: inherit;
+  text-decoration: none;
+}
+.tile-head h4 a:hover {
+  text-decoration: underline;
+}
+/* The example sits on its own ground, centered, and only opens the view: it takes no pointer of its own. */
+.tile-sample {
+  display: block;
+  position: relative;
+  block-size: 160px;
+  overflow: hidden;
+  border-radius: var(--size-radius-ctl, 2px);
+}
+.tile-sample iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  pointer-events: none;
+}
+/* A screen is drawn at a desktop width and scaled to a quarter, so the tile shows the whole of its top. */
+.tile-sample[data-kind="screen"] {
+  block-size: auto;
+  aspect-ratio: 16 / 10;
+}
+.tile-sample[data-kind="screen"] iframe {
+  inline-size: 400%;
+  block-size: 400%;
+  transform: scale(0.25);
+  transform-origin: 0 0;
+}
+.tile-sample[data-kind="screen"]:dir(rtl) iframe {
+  transform-origin: 100% 0;
+}
+
+/* A view's own screen: Self's inner navigation. A layer over the content, under the header band, that wipes in from
+   the inline-start edge in duration-enter and wipes back out the same way, the gallery live beneath it. */
+.detail {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  padding: calc(var(--band-height, 0px) + 16px) 16px 32px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  background: var(--color-bg, Canvas);
+  animation: wipe-in var(--duration-enter, 200ms) var(--ease-enter, ease-out) both;
+}
+.detail[data-leaving] {
+  animation: wipe-out var(--duration-enter, 200ms) var(--ease-enter, ease-out) both;
+}
+.detail:dir(rtl) {
+  animation-name: wipe-in-rtl;
+}
+.detail[data-leaving]:dir(rtl) {
+  animation-name: wipe-out-rtl;
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes wipe-out {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes wipe-in-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes wipe-out-rtl {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.detail-head h3 {
+  flex: 1 1 12rem;
+  font-size: var(--size-type-title, 1.125rem);
+}
+.detail-body {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.detail-frame {
+  display: block;
+  inline-size: 100%;
+  block-size: 75vh;
+  border: 0;
+  border-block-start: 1px solid var(--color-border, GrayText);
+  background: var(--color-bg, Canvas);
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
   }
 }

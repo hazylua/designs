@@ -1101,6 +1101,15 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const unnamed = components.filter((c) => !catalogue.some((g) => g.entries.some((e) => e.slug === c.name)));
   if (unnamed.length) catalogue.push({ title: t("section.components"), entries: unnamed.map((c) => ({ name: c.name, slug: c.name, md: c.description })) });
   if (focus) catalogue.splice(0, Infinity, ...catalogue.map((g) => ({ ...g, entries: g.entries.filter((e) => focus.components?.includes(e.slug) && bySlug.has(e.slug)) })).filter((g) => g.entries.length));
+  // With `focus.sample`, the page is one component's first example alone (its defaults at rest where it has none), on
+  // its ground, light or dark as the reader's setting is: what a gallery tile shows.
+  let sample = null;
+  if (focus?.sample) {
+    const c = bySlug.get(focus.components?.[0]);
+    const ex = c?.examples?.[0];
+    const cell = ex ?? c?.cells.find((x) => !x.condition && x.state === null && x.ground === c.data.grounds[0] && c.data.axes.every((ax) => x.picks[ax.axis] === ax.default));
+    if (cell) sample = { ground: cell.ground, html: drawCell(c, cell, ex ? { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill } : {}) };
+  }
   const entry = (e) => {
     const c = bySlug.get(e.slug);
     const status = c
@@ -1335,6 +1344,7 @@ footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:v
 .cmp-figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText);line-height:1}
 .cmp-groups--focus .cmp-list{background:none;border:0}
 .cmp-groups--focus .cmp{padding:0}
+body.sample{min-block-size:100vh;box-sizing:border-box;padding:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cmp-icon{flex:none;display:block}
 .cmp-line{flex:none}
 .fx-pulse{animation:fx-pulse var(--fx-duration,2.4s) ease-out infinite}
@@ -1362,10 +1372,8 @@ ${examples.css ?? ""}
 <title>${t("page.title", { name: data.name, version: data.version })}</title>
 <style>${style}</style>
 </head>
-<body>
-<main>
-${drawn.join("\n")}
-</main>
+<body${sample ? ` class="sample" style="background:${esc(cssColor(sample.ground))}"` : ""}>
+${sample ? sample.html : `<main>\n${drawn.join("\n")}\n</main>`}
 </body>
 </html>
 `;
