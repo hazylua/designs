@@ -12,11 +12,12 @@ Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends 
 
 ## [21.0.0] - 2026-12-09
 
-Menus, a toggle for any number of options, and a timeline. A Menu floats from the button or menu item it is attached to, opens submenus beside it or drills in place with a one-level way back, and gives the Reading frame's menu button something to open. Segmented becomes Self's toggle for two or more options, kept in their own order.
+Menus, a toggle for any number of options, a timeline and a quieter scrollbar. A Menu floats from the button or menu item it is attached to, opens submenus beside it or drills in place with a one-level way back, and gives the Reading frame's menu button something to open. Segmented becomes Self's toggle for two or more options, kept in their own order.
 
 ### Breaking
 
 - **Segmented's options keep their order.** The parts `current` and `current-text` are gone: every option is an `option` with its `option-text`, repeated over the `options` input, which now lists every option, the chosen one included, and each option's `chosen` (`no` or `yes`) comes with its data, as a table row's tone does. Do: draw the options in the order the input gives, raise the one whose `chosen` is `yes` in its place, and rename any `current-text` words in an interface or example to `option-text`.
+- **A thinner, softer scrollbar.** The thumb is 4 wide in an 8 gutter (was 6 in 10), and at rest it is `color-border-strong` mixed halfway into its ground (was full `color-border-strong`); full `color-border-strong` under the pointer, `color-text-muted` while dragged. Do: redraw every scrolling region's scrollbar with these values, the page's included.
 
 ### Added
 

@@ -188,7 +188,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 - **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Anything that appears in containers of varying width SHOULD use the container cut.
 - **Small:** a single column, critical information first, secondary behind disclosure, nothing silently removed. **Large:** use the space to compare, not to scale up a phone layout.
 - **Horizontal scroll** never reaches the page; a table or tab row scrolls inside itself.
-- **Scrollbar.** Every scrolling region uses the same one, the page included, and nothing styles its own. No arrows and no visible track: a fully rounded thumb 6 wide, centered in a 10 gutter, in `color-border-strong`, and `color-text-muted` under the pointer or while dragged. Where a platform allows only colors, it keeps its own thin bar in those colors. Touch platforms keep their overlay scrollbars, and forced colors keep the platform's.
+- **Scrollbar.** Every scrolling region uses the same one, the page included, and nothing styles its own. No arrows and no visible track: a thin, quiet thumb, fully rounded, 4 wide and centered in an 8 gutter, in `color-border-strong` mixed halfway into the ground it scrolls over, so it is there without drawing the eye. It takes full `color-border-strong` under the pointer, and `color-text-muted` while dragged. Where a platform allows only colors, it keeps its own thin bar in those colors. Touch platforms keep their overlay scrollbars, and forced colors keep the platform's.
 
 ### Language and direction
 
