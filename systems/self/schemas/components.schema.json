@@ -836,6 +836,46 @@
         "gap": {
           "$ref": "#/$defs/length"
         },
+        "columns": {
+          "description": "Lays the box's children out in a grid of explicit cells instead of a row or a column, one child to a cell, in reading order. A number is that many columns of equal share; `min` is as many columns as fit, none narrower than the length; `input` takes the count from an integer input.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "object",
+              "required": [
+                "min"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "$ref": "#/$defs/length"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "input"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "input": {
+                  "$ref": "#/$defs/inputName"
+                }
+              }
+            }
+          ]
+        },
+        "rule-width": {
+          "$ref": "#/$defs/length",
+          "description": "A grid's lines: drawn between its cells, where a gap would be. Its outer edge is its border."
+        },
+        "rule-color": {
+          "$ref": "#/$defs/color"
+        },
         "padding-block": {
           "$ref": "#/$defs/length"
         },

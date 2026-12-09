@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "22.0.0",
+  "version": "22.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -594,6 +594,24 @@
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": ["result"]
+    },
+    {
+      "name": "work-grid-tile",
+      "file": "components/work-grid-tile.json",
+      "description": "One cell of a Work grid, filling it to the lines: the card's fill, no frame of its own, and the padding a filled container keeps. It holds what would otherwise be a card of its own.",
+      "axes": {"surface":{"default":"card","values":["card","ground","band"]},"align":{"default":"start","values":["start","center"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["content"]
+    },
+    {
+      "name": "work-grid",
+      "file": "components/work-grid.json",
+      "description": "Tiles laid out on an explicit grid, every cell drawn: no padding inside, and soft lines between the tiles instead of a frame around each. It sets things side by side to compare them without stacking frames.",
+      "axes": {"flow":{"default":"fixed","values":["fixed","fit"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["tiles"]
     }
   ],
   "patterns": [

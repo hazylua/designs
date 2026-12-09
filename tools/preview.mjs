@@ -617,6 +617,13 @@ function boxCss(s, ground, inputs, lines) {
   const anchored = s.position === "anchored";
   const page = s.position === "page";
   const d = ["display:inline-flex", "box-sizing:border-box", "flex:none", `position:${overlay ? "absolute" : s.position === "sticky" ? "sticky" : "relative"}`];
+  // A grid lays its children in explicit cells. It grows past a narrow place to its content, as a table does, so the
+  // place around it scrolls instead of cutting a column.
+  if (s.columns !== undefined) {
+    d[0] = "display:inline-grid";
+    const count = typeof s.columns === "number" ? s.columns : s.columns.input !== undefined ? Math.max(1, Math.round(Number(inputs?.[s.columns.input]) || 1)) : null;
+    d.push(count ? `grid-template-columns:repeat(${count},minmax(max-content,1fr))` : `grid-template-columns:repeat(auto-fill,minmax(min(100%,${cssLen(s.columns.min)}),1fr))`);
+  }
   if (s.visible === false) d.push(anchored ? "display:none" : "visibility:hidden");
   if (anchored && s.offset !== undefined) d.push(`margin-block-start:${cssLen(s.offset)}`);
   if (page) d.push("min-block-size:240px", "z-index:0");
@@ -634,7 +641,8 @@ function boxCss(s, ground, inputs, lines) {
   // An overlay held between two insets takes its size from them.
   const heldInline = overlay && s["inset-inline-start"] !== undefined && s["inset-inline-end"] !== undefined;
   const heldBlock = overlay && s["inset-block-start"] !== undefined && s["inset-block-end"] !== undefined;
-  if (s.width !== undefined && !(heldInline && s.width === "fill")) d.push(`inline-size:${cssExtent(s.width, inputs, lines)}`);
+  if (s.columns !== undefined && s.width === "fill") d.push("min-inline-size:100%");
+  else if (s.width !== undefined && !(heldInline && s.width === "fill")) d.push(`inline-size:${cssExtent(s.width, inputs, lines)}`);
   if (s.height !== undefined && !(heldBlock && s.height === "fill") && !(page && s.height === "fill")) d.push(`block-size:${cssExtent(s.height, inputs, lines)}`);
   for (const side of SIDES) {
     const v = s[`inset-${side}`];
@@ -651,6 +659,8 @@ function boxCss(s, ground, inputs, lines) {
     else d.push(`border-radius:${radiusCss(s.radius)}`);
   }
   if (s.fill) d.push(`background-color:${cssColor(s.fill)}`);
+  // A grid's lines are its gaps, showing its own color through; every cell holds an opaque tile over it.
+  if (s["rule-width"] !== undefined) d.push(`gap:${cssLen(s["rule-width"])}`, `background-color:${cssColor(s["rule-color"] ?? "transparent")}`);
   if (s.pattern) {
     const color = cssColor(s.pattern.color);
     const gap = s.pattern.gap === undefined ? "8px" : cssLen(s.pattern.gap);
@@ -933,8 +943,9 @@ async function render(dir, { served = false, site = null, focus = null, data: re
    *  example shows them; a part that repeats, three times, or once per item where it is text repeating a list the
    *  drawing has, saying that item. */
   function drawCell(component, cell, ctx = {}) {
-    ctx = { inputs: {}, ...ctx };
     const { anatomy, axes } = component.data;
+    const defaults = Object.fromEntries(Object.entries(component.data.inputs ?? {}).filter(([, i]) => i.default !== undefined).map(([k, i]) => [k, i.default]));
+    ctx = { ...ctx, inputs: { ...defaults, ...ctx.inputs } };
     const required = new Set([...axes.flatMap((ax) => ax.values[cell.picks[ax.axis]].requires ?? []), ...(ctx.show ?? [])]);
     const present = (p) => !p.optional || required.has(p.part);
     ctx.iconOnly = axes.some((ax) => (ax.values[cell.picks[ax.axis]].requires ?? []).some((r) => anatomy.find((p) => p.part === r)?.type === "icon"));
@@ -956,6 +967,16 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
         return `<span class="cmp-box${fx}" style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part)))}">${inside}</span>`;
+      }
+      // A slot an example fills draws what it places: words as text in the slot's look, and each component on the
+      // ground under it, with its own choices, words and fill.
+      // A slot that takes no text and that nothing fills draws what the component's first example places there, so a
+      // holder is drawn holding something, not saying sample words it never would.
+      const sample = p.type === "slot" && !ctx.fill?.[p.part] && !p.accepts?.text ? component.examples?.find((ex) => ex.fill?.[p.part])?.fill : undefined;
+      if (sample) ctx = { ...ctx, fill: { ...ctx.fill, [p.part]: sample[p.part] } };
+      if (p.type === "slot" && ctx.fill?.[p.part]) {
+        const under = typeof cell.parts[p.in]?.fill === "string" && cell.parts[p.in].fill.startsWith("{") ? cell.parts[p.in].fill : cell.ground;
+        return ctx.fill[p.part].map((item) => (typeof item === "string" ? `<span class="cmp-text" style="${esc(textCss(s))}">${esc(item)}</span>` : placedItem(item, under))).join("");
       }
       // A slot draws the words an example gives it, as text; what else it may hold is drawn where it is placed.
       if (p.type === "text" || p.type === "slot") {
@@ -984,6 +1005,37 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     return draw(anatomy.find((p) => !p.in));
   }
   const components = data.components ?? [];
+  /** A component placed in a slot, drawn from its resolved cell on the ground it lies on, or on its first ground. */
+  function placedItem(item, ground) {
+    const held = components.find((x) => x.name === item.component);
+    if (!held) return "";
+    const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(item.picks ?? {}) };
+    const on = held.data.grounds.includes(ground) ? ground : held.data.grounds[0];
+    const heldCell = held.cells.find((x) => !x.condition && x.state === (item.state ?? null) && x.ground === on && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
+    return heldCell ? drawCell(held, heldCell, { inputs: item.inputs ?? {}, show: item.show, text: item.text, fill: item.fill }) : "";
+  }
+  // The gallery's own tables and examples are drawn as the system's Work grid and Work grid tiles at rest, where the
+  // system has them, and as a plain grid of the same shape where it does not.
+  const gridDef = components.find((x) => x.name === "work-grid");
+  const tileDef = components.find((x) => x.name === "work-grid-tile");
+  const restOf = (def, picks) => def?.cells.find((x) => !x.condition && x.state === null && x.ground === def.data.grounds[0] && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
+  const SURFACE = { "{color-bg}": "ground", "{color-surface}": "card", "{color-surface-2}": "band" };
+  function workGrid(count, inside, { role, label, scope }) {
+    const cell = restOf(gridDef, { flow: count === "fit" ? "fit" : "fixed" });
+    const style = cell
+      ? boxCss(cell.parts.container, cell.ground, { columns: count === "fit" ? 1 : count })
+      : `display:inline-grid;min-inline-size:100%;gap:1px;grid-template-columns:${count === "fit" ? "repeat(auto-fill,minmax(192px,1fr))" : `repeat(${count},minmax(max-content,1fr))`}`;
+    return `<span class="cmp-grid ${scope}" role="${role}" aria-label="${esc(label)}" style="${esc(style)}">${inside}</span>`;
+  }
+  const gridRow = (tiles) => `<span role="row" style="display:contents">${tiles.join("")}</span>`;
+  /** One tile on a ground: a header's words in mono at the band's size, or a drawing. */
+  function tile(inside, ground, role) {
+    const cell = restOf(tileDef, { surface: SURFACE[ground] ?? "card", align: "start" });
+    const header = role === "columnheader" || role === "rowheader";
+    const words = header ? `<span class="cmp-text" dir="ltr" style="${esc(textCss({ ...(cell?.parts.content ?? {}), font: "{font-mono}", flow: "line" }))}">${inside}</span>` : inside;
+    const style = cell ? boxCss(cell.parts.container, ground, {}) : `display:flex;flex-direction:column;gap:8px;padding:12px;background-color:${cssColor(ground)}`;
+    return `<span role="${role}" style="${esc(style)}">${words}</span>`;
+  }
   /** A component defined as data, drawn from its resolved cells: its largest axis down the side and its states across,
    *  or, when it has no states, its next axis across; the rest at their defaults in one table, then each of their other
    *  values in a table of its own, the others still at their defaults. */
@@ -1009,30 +1061,35 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const tableSets = [atDefaults, ...rest.flatMap((ax) => Object.keys(ax.values).filter((v) => v !== ax.default).map((v) => ({ ...atDefaults, [ax.axis]: v })))];
     const cellAt = (tp, v, col, ground) => cellOf({ ...tp, ...rowPick(v), ...col.picks }, col.state, ground);
     const differs = (v, ground) => columns.some((col) => JSON.stringify(cellAt(atDefaults, v, col, ground)?.parts) !== JSON.stringify(cellAt(atDefaults, v, col)?.parts));
-    const head = `<tr><th scope="col" class="mono">${esc(rowAxis?.axis ?? "")}${colAxis ? ` / ${esc(colAxis.axis)}` : ""}</th>${columns.map((col) => `<th scope="col" class="mono">${esc(col.label)}</th>`).join("")}</tr>`;
-    const row = (tp, v, ground) => `<tr><th scope="row" class="mono">${esc(v)}</th>${columns.map((col) => { const cell = cellAt(tp, v, col, ground); return `<td>${cell ? drawCell(c, cell) : ""}</td>`; }).join("")}</tr>`;
-    const onGrounds = grounds
-      .slice(1)
-      .map((g) => {
-        const rows = rowValues.filter((v) => differs(v, g));
-        if (!rows.length) return "";
-        const caption = t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") || "\u2014" });
-        return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(g))}"><caption class="mono">${caption}</caption><thead>${head}</thead><tbody>${rows.map((v) => row(atDefaults, v, g)).join("")}</tbody></table></div>`;
-      })
-      .join("");
-    const examples = (c.examples ?? []).length
-      ? `<div class="cmp-examples" role="group" aria-label="${t("component.examples")}">${c.examples.map((ex) => `<figure class="cmp-example" style="background:${esc(cssColor(ex.ground))}">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text })}<figcaption>${esc(ex.example)}</figcaption></figure>`).join("")}</div>`
-      : "";
+    // Every table is one Work grid: the axes' names and values in band tiles, each drawing in a tile on its ground. The
+    // context and the choices it is drawn at are a line above it, so nothing is framed twice.
+    const corner = `${esc(rowAxis?.axis ?? "")}${colAxis ? ` / ${esc(colAxis.axis)}` : ""}`;
+    const matrix = (tp, values, ground, label, scope) => {
+      const headRow = gridRow([tile(corner, "{color-surface-2}", "columnheader"), ...columns.map((col) => tile(esc(col.label), "{color-surface-2}", "columnheader"))]);
+      const bodyRows = values.map((v) => gridRow([tile(esc(v), "{color-surface-2}", "rowheader"), ...columns.map((col) => { const cell = cellAt(tp, v, col, ground); return tile(cell ? drawCell(c, cell) : "", ground, "cell"); })]));
+      return `<div class="cmp-table"><p class="cmp-caption mono">${label}</p><div class="cmp-scroll">${workGrid(columns.length + 1, headRow + bodyRows.join(""), { role: "table", label, scope })}</div></div>`;
+    };
+    // A component that fills its place takes a whole row for each example, as it would on a screen; the rest share rows.
+    const root = c.data.anatomy.find((p) => !p.in)?.part;
+    const stretches = c.data.base?.[root]?.width === "fill";
     const tables = contexts
       .map((cb) => {
-        const inner = tableSets
-          .map((tp) => {
-            const caption = Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ");
-            return `<div class="scroll"><table class="cmp-matrix" style="background:${esc(cssColor(grounds[0]))}">${caption ? `<caption class="mono">${caption}</caption>` : ""}<thead>${head}</thead><tbody>${rowValues.map((v) => row(tp, v)).join("")}</tbody></table></div>`;
+        const scope = `scope c-${key(cb)}`;
+        const where = varying.map((m) => cb[m]).join(" ");
+        const caption = (rest) => [where, rest].filter(Boolean).join(" \u00b7 ");
+        const inner = tableSets.map((tp) => matrix(tp, rowValues, grounds[0], caption(Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ")), scope)).join("");
+        const onGrounds = grounds
+          .slice(1)
+          .map((g) => {
+            const rows = rowValues.filter((v) => differs(v, g));
+            if (!rows.length) return "";
+            return matrix(atDefaults, rows, g, caption(t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") || "—" })), scope);
           })
           .join("");
-        const label = varying.map((m) => cb[m]).join(" ");
-        return `<div class="cmp-context scope c-${key(cb)}">${label ? `<h4 class="mono">${esc(label)}</h4>` : ""}${inner}${onGrounds}${examples}</div>`;
+        const examples = (c.examples ?? []).length
+          ? `<div class="cmp-table"><p class="cmp-caption mono">${caption(t("component.examples"))}</p>${workGrid(stretches ? 1 : "fit", c.examples.map((ex) => tile(`<span class="cmp-drawing">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill })}</span><span class="cmp-figcaption">${esc(ex.example)}</span>`, ex.ground, "listitem")).join(""), { role: "list", label: t("component.examples"), scope })}</div>`
+          : "";
+        return `<div class="cmp-context">${inner}${onGrounds}${examples}</div>`;
       })
       .join("");
     return tables;
@@ -1053,7 +1110,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   };
   if (catalogue.length) {
     const body = catalogue.map((g) => `<div class="cmp-group"><h3>${esc(g.title)}</h3><div class="cmp-list">${g.entries.map(entry).join("")}</div></div>`).join("");
-    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2>${focus ? "" : `<p class="note">${t("components.intro", { count: components.length })}</p>`}<div class="cmp-groups">${body}</div></section>`);
+    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2>${focus ? "" : `<p class="note">${t("components.intro", { count: components.length })}</p>`}<div class="cmp-groups${focus ? " cmp-groups--focus" : ""}">${body}</div></section>`);
     groups.push({ id: "components" });
   }
 
@@ -1269,16 +1326,17 @@ footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:v
 .cmp-status--data{color:var(--color-text,CanvasText);font-weight:600}
 .cmp-drawn{grid-column:1/-1;display:grid;gap:12px;min-inline-size:0;contain:inline-size}
 @media (min-width:40rem){.cmp-groups{grid-template-columns:max-content minmax(0,1fr)}}
-.cmp-context{display:grid;gap:8px;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);padding:12px;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
-.cmp-matrix{background:var(--color-bg,Canvas);inline-size:auto}
-.cmp-matrix caption{text-align:start;padding:8px;color:var(--color-text-muted,GrayText)}
-.cmp-matrix td{position:relative;padding:12px;vertical-align:middle;border-block-end:1px solid var(--color-border,GrayText)}
-.cmp-matrix th[scope=row]{vertical-align:middle;background:var(--color-surface-2,ButtonFace)}
+.cmp-context{display:grid;gap:16px;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
+.cmp-table{display:grid;gap:8px;min-inline-size:0}
+.cmp-caption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
+.cmp-scroll{overflow-x:auto;max-inline-size:100%}
+/* A drawing in a tile has no definite height to fill, so a part that fills takes its content's height. */
+.cmp-drawing{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;min-inline-size:0}
+.cmp-figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText);line-height:1}
+.cmp-groups--focus .cmp-list{background:none;border:0}
+.cmp-groups--focus .cmp{padding:0}
 .cmp-icon{flex:none;display:block}
 .cmp-line{flex:none}
-.cmp-examples{display:flex;flex-wrap:wrap;gap:12px}
-.cmp-example{flex:1 1 auto;display:grid;gap:8px;align-content:start;justify-items:start;padding:12px;border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);min-inline-size:0;max-inline-size:100%;grid-template-columns:minmax(0,1fr)}
-.cmp-example figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
 .fx-pulse{animation:fx-pulse var(--fx-duration,2.4s) ease-out infinite}
 @keyframes fx-pulse{from{box-shadow:0 0 0 0 var(--fx-color)}to{box-shadow:0 0 0 var(--fx-spread,6px) transparent}}
 .fx-spin{animation:fx-spin 1s linear infinite}
