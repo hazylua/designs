@@ -18,12 +18,11 @@ export function Gallery({ systems }: { systems: string[] }) {
   const shown = (gallery.data?.views ?? []).filter((v) => !words || v.name.includes(words) || v.description.toLowerCase().includes(words));
   return (
     <>
-      <section className="card" aria-labelledby="gallery-h">
-        <div className="row">
-          <h2 id="gallery-h">{t("gallery.title")}</h2>
-          <a href="/">{t("gallery.back")}</a>
-        </div>
+      <header className="page-head" aria-labelledby="gallery-h">
+        <h2 id="gallery-h">{t("gallery.title")}</h2>
         <p className="note">{t("gallery.intro")}</p>
+      </header>
+      <div className="toolbar">
         <div className="row">
           {systems.length > 1 ? (
             <>
@@ -37,16 +36,16 @@ export function Gallery({ systems }: { systems: string[] }) {
           ) : null}
           <label htmlFor="gallery-filter">{t("gallery.filter")}</label>
           <input id="gallery-filter" type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
-          {gallery.data ? <span className="note">{t("gallery.meta", { system: gallery.data.system, version: gallery.data.version })}</span> : null}
+          {gallery.data ? <span className="chip code">{t("gallery.meta", { system: gallery.data.system, version: gallery.data.version })}</span> : null}
         </div>
         <ReferenceTray on="gallery" />
         <Status query={gallery} />
-      </section>
+      </div>
       {VIEW_KINDS.map((kind) => {
         const views = shown.filter((v) => v.kind === kind);
         return views.length ? (
-          <section key={kind} aria-labelledby={`gallery-${kind}`} className="stack">
-            <h2 id={`gallery-${kind}`}>{t(`gallery.section.${kind}`, { count: views.length })}</h2>
+          <section key={kind} aria-labelledby={`gallery-${kind}`} className="group">
+            <h3 id={`gallery-${kind}`}>{t(`gallery.section.${kind}`, { count: views.length })}</h3>
             <div className="views">
               {views.map((v) => (
                 <ViewCard key={`${v.kind}/${v.name}`} view={v} />

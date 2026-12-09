@@ -33,30 +33,43 @@ export function CandidateView({ id, round, index, side, lock }: { id: string; ro
   const failed = drawing?.check.problems.length ?? 0;
   const label = side.toUpperCase();
   return (
-    <article className="card candidate" data-side={side} data-check={drawing ? (failed ? "failed" : "passed") : "checking"}>
-      <h3>{t("sessions.candidate.label", { side: label })}</h3>
-      <p className="note">{t("sessions.candidate.by", { by: candidate.by })}</p>
-      {candidate.note ? <p>{candidate.note}</p> : null}
-      <p className="check" data-tone={drawing ? (failed ? "bad" : "good") : undefined}>
-        {!drawing ? t("sessions.candidate.checking") : failed ? t("sessions.candidate.failed", { count: failed }) : t("sessions.candidate.passed")}
-      </p>
-      {failed ? (
-        <ul className="problems">
-          {drawing?.check.problems.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      ) : null}
-      {drawing?.check.release.length ? (
-        <div data-tone="warn">
-          <p>{t("sessions.candidate.release")}</p>
-          <ul>
-            {drawing.check.release.map((p) => (
+    <article
+      className="panel candidate"
+      aria-labelledby={`candidate-${side}`}
+      data-side={side}
+      data-check={drawing ? (failed ? "failed" : "passed") : "checking"}
+    >
+      <header className="panel-head">
+        <h3 id={`candidate-${side}`}>{t("sessions.candidate.label", { side: label })}</h3>
+        <div className="row">
+          <span className="chip" data-tone={drawing ? (failed ? "bad" : "good") : undefined}>
+            {!drawing ? t("sessions.candidate.checking") : failed ? t("sessions.candidate.failed", { count: failed }) : t("sessions.candidate.passed")}
+          </span>
+        </div>
+      </header>
+      <div className="panel-body">
+        <p className="note small">{t("sessions.candidate.by", { by: candidate.by })}</p>
+        {candidate.note ? <p>{candidate.note}</p> : null}
+        {failed ? (
+          <ul className="problems">
+            {drawing?.check.problems.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
-        </div>
-      ) : null}
+        ) : null}
+        {drawing?.check.release.length ? (
+          <div data-tone="warn">
+            <p>{t("sessions.candidate.release")}</p>
+            <ul>
+              {drawing.check.release.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {drawing && !failed && !drawing.html ? <p className="note">{t("sessions.candidate.nothing")}</p> : null}
+        <Status query={{ isPending: first.isPending, error: first.error }} />
+      </div>
       {drawing?.html && !failed ? (
         <iframe
           ref={frame}
@@ -72,10 +85,14 @@ export function CandidateView({ id, round, index, side, lock }: { id: string; ro
           }}
         />
       ) : null}
-      {drawing && !failed && !drawing.html ? <p className="note">{t("sessions.candidate.nothing")}</p> : null}
-      {drawing ? <ValuesPanel candidate={candidate} side={side} values={drawing.values} state={panel} dispatch={dispatch} onTry={tryWith} lock={lock} /> : null}
-      <Status query={{ isPending: first.isPending, error: first.error }} />
-      <Status mutation={tried} />
+      {drawing ? (
+        <div className="panel-body">
+          <ValuesPanel candidate={candidate} side={side} values={drawing.values} state={panel} dispatch={dispatch} onTry={tryWith} lock={lock} />
+          <Status mutation={tried} />
+        </div>
+      ) : (
+        <Status mutation={tried} />
+      )}
     </article>
   );
 }

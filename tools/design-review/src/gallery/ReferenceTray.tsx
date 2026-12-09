@@ -17,10 +17,12 @@ export function ReferenceTray({ on }: { on: "chat" | "gallery" }) {
   return (
     <div className="references">
       <div className="row">
-        <span>{list.length ? t("gallery.refs.count", { count: list.length }) : t("gallery.refs.none")}</span>
-        <button type="button" disabled={!list.length || reset.isPending} onClick={() => reset.mutate()}>
-          {t("gallery.refs.reset")}
-        </button>
+        <span className="note">{list.length ? t("gallery.refs.count", { count: list.length }) : t("gallery.refs.none")}</span>
+        {list.length ? (
+          <button type="button" data-small="" disabled={reset.isPending} onClick={() => reset.mutate()}>
+            {t("gallery.refs.reset")}
+          </button>
+        ) : null}
         {on === "chat" ? <a href="/gallery">{t("gallery.refs.toGallery")}</a> : <a href="/#prompt">{t("gallery.refs.toChat")}</a>}
       </div>
       {list.length ? (
