@@ -86,7 +86,7 @@
       "justify": "start",
       "width": "fill",
       "height": "hug",
-      "gap": 6,
+      "gap": 4,
       "padding-block": 8,
       "padding-inline": 16,
       "radius": 0,
@@ -121,7 +121,7 @@
       "justify": "start",
       "width": "fill",
       "height": "hug",
-      "padding-block": 12,
+      "padding-block": 8,
       "padding-inline": 12,
       "radius": 0,
       "fill": "transparent",
@@ -146,7 +146,7 @@
       "direction": "row",
       "align": "center",
       "justify": "center",
-      "width": 48,
+      "width": 40,
       "height": "fill",
       "radius": 0,
       "fill": "{color-accent}",
@@ -159,7 +159,7 @@
       "transition": "{duration-fast}"
     },
     "arrow": {
-      "size": 20,
+      "size": 16,
       "glyph": "arrow-up",
       "color": "current",
       "mirror": false
