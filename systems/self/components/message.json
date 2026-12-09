@@ -12,7 +12,7 @@
   ],
   "base": {
     "container": { "direction": "row", "align": "start", "justify": "end", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "bubble": { "direction": "column", "align": "stretch", "justify": "start", "width": "hug", "max-width": { "fraction": 0.8 }, "height": "hug", "gap": 12, "padding-block": 8, "padding-inline": 12, "radius": "{size-radius-bubble}", "fill": "{color-surface-2}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "bubble": { "direction": "column", "align": "stretch", "justify": "start", "width": "hug", "max-width": { "fraction": 0.8 }, "height": "hug", "gap": 12, "padding-block": 8, "padding-inline": 16, "radius": "{size-radius-bubble}", "fill": "{color-surface-2}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "text": { "font": "{font-sans}", "size": "{size-type-prose}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow", "direction": "auto" }
   },
   "axes": [
