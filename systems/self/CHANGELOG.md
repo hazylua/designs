@@ -10,6 +10,18 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [22.0.0] - 2026-12-09
+
+Conversation screen: spacing, icons and padding, picked in the design-review session 2026-12-09-review-spacing-icon-sizing-and-padding.
+
+### Breaking
+
+- **Conversation rhythm: how far apart turns sit in the column (now 24).** `components/conversation.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **User bubble padding (now 8 block, 16 inline around 16px text).** `components/message.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Composer: band padding, field padding and the send icon (now band 8/16 with footnote 4 below, input 8/12, a 40-wide cap with a 16 arrow).** `components/composer.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Running total: icon size, its gap to the words, and the tag's padding (now a 16 icon, 6 from 13px text, padding 4/8).** `components/running-total.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+- **Ledger card in the aside: body padding and the gaps between heading, note and ledger (now 12 all round, 8 apart, 12 under the dashed separator).** `components/ledger-card.json`. Do: nothing where the app takes these values from the tokens; replace any copy of the old ones.
+
 ## [21.0.0] - 2026-12-09
 
 Menus, a toggle for any number of options, a timeline and a quieter scrollbar. A Menu floats from the button or menu item it is attached to, opens submenus beside it or drills in place with a one-level way back, and gives the Reading frame's menu button something to open. Segmented becomes Self's toggle for two or more options, kept in their own order.
