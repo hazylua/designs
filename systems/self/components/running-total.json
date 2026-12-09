@@ -11,7 +11,7 @@
     { "part": "text", "type": "text", "in": "container", "description": "The total, in words and numbers." }
   ],
   "base": {
-    "container": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "hug", "gap": 8, "padding-block": 6, "padding-inline": 8, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "align-self": "center" },
+    "container": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "hug", "gap": 6, "padding-block": 4, "padding-inline": 8, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "align-self": "center" },
     "icon": { "size": 16, "glyph": "sum", "color": "current", "mirror": false },
     "text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular" }
   },
