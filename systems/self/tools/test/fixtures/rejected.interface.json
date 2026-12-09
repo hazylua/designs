@@ -3,7 +3,7 @@
   "name": "rejected",
   "description": "What an agent writes when it improvises: an invented variant, a raw color, a component the system lacks, and a departure from a MUST. Kept to show what validation rejects.",
   "system": "self",
-  "version": "20.4.0",
+  "version": "21.0.0",
   "root": {
     "pattern": "workbench-frame",
     "fill": {

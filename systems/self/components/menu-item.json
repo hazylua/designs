@@ -1,0 +1,294 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "menu-item",
+  "description": "One choice in a Menu, full width: an optional icon, its name, an optional current value and, where it leads to more, a chevron at the inline-end. It acts, goes somewhere, opens a submenu beside it or drills into one in place. Hover and focus step its fill; nothing changes its size.",
+  "semantics": {
+    "action": {
+      "role": "menuitem",
+      "keys": {
+        "Enter": "activate",
+        "Space": "activate"
+      }
+    },
+    "destination": {
+      "role": "menuitem",
+      "keys": {
+        "Enter": "activate"
+      }
+    }
+  },
+  "name-from": "label",
+  "grounds": [
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The item, the full width of its menu."
+    },
+    {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "A 16px glyph at the inline-start, decorative."
+    },
+    {
+      "part": "name",
+      "type": "box",
+      "in": "container",
+      "description": "Holds the label and takes the room the row leaves, so the value and chevron sit at the inline-end."
+    },
+    {
+      "part": "label",
+      "type": "text",
+      "in": "name",
+      "description": "What it does or where it goes."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "container",
+      "optional": true,
+      "description": "The current value of what it opens, muted, such as the chosen mode."
+    },
+    {
+      "part": "chevron",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "Says the item leads to more; it points to the inline-end and mirrors."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "{size-control-h}",
+      "gap": 8,
+      "padding-inline": 8,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "ring-width": 0,
+      "ring-offset": 0,
+      "ring-color": "{color-accent}",
+      "opacity": 1,
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "icon": {
+      "size": 16,
+      "color": "current",
+      "mirror": false
+    },
+    "name": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "grow": true,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "label": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "value": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "chevron": {
+      "size": 16,
+      "glyph": "chevron-end",
+      "color": "{color-text-muted}",
+      "mirror": true
+    }
+  },
+  "axes": [
+    {
+      "axis": "leads",
+      "default": "nowhere",
+      "values": {
+        "nowhere": {
+          "description": "Acts or goes somewhere, and the menu closes."
+        },
+        "submenu": {
+          "description": "Opens a submenu beside the menu, at the inline-end; ArrowRight opens it too, mirrored in right-to-left.",
+          "requires": [
+            "chevron"
+          ],
+          "semantics": {
+            "action": {
+              "role": "menuitem",
+              "keys": {
+                "Enter": "open",
+                "Space": "open",
+                "ArrowRight": "open"
+              }
+            }
+          }
+        },
+        "drill": {
+          "description": "Replaces the menu's items in place with the ones it holds, and the menu's header names where it came from.",
+          "requires": [
+            "chevron"
+          ],
+          "semantics": {
+            "action": {
+              "role": "menuitem",
+              "keys": {
+                "Enter": "open",
+                "Space": "open",
+                "ArrowRight": "open"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": {
+          "description": "Any choice."
+        },
+        "danger": {
+          "description": "Destroys something, after confirmation: its name and icon in color-danger.",
+          "look": {
+            "container": {
+              "foreground": "{color-danger}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "touch",
+      "when": {
+        "pointer": "coarse"
+      },
+      "look": {
+        "container": {
+          "height": "{size-target-min}"
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "look": {
+        "container": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "as": "hover",
+      "look": {
+        "container": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "expanded",
+      "trigger": "declared",
+      "exposes": "aria-expanded",
+      "look": {
+        "container": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    },
+    {
+      "state": "disabled",
+      "trigger": "declared",
+      "exposes": "aria-disabled",
+      "blocks": [
+        "activate",
+        "open"
+      ],
+      "suppresses": [
+        "hover"
+      ],
+      "contrast": "exempt",
+      "look": {
+        "container": {
+          "opacity": "{opacity-disabled}",
+          "cursor": "not-allowed"
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "An action",
+      "text": {
+        "label": "Duplicate"
+      }
+    },
+    {
+      "example": "Drills in, with its value",
+      "picks": {
+        "leads": "drill"
+      },
+      "show": [
+        "value"
+      ],
+      "text": {
+        "label": "Mode",
+        "value": "Dark"
+      }
+    },
+    {
+      "example": "Opens a submenu",
+      "picks": {
+        "leads": "submenu"
+      },
+      "state": "expanded",
+      "text": {
+        "label": "Export as"
+      }
+    },
+    {
+      "example": "Destructive",
+      "picks": {
+        "tone": "danger"
+      },
+      "text": {
+        "label": "Delete view"
+      }
+    }
+  ]
+}
