@@ -25,17 +25,16 @@ export function PromptForm({ systems, agents, agentsProblem }: { systems: string
     },
   });
   return (
-    <>
-      <form
-        className="stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          begin.mutate();
-        }}
-      >
-        <label htmlFor="prompt">{t("sessions.home.prompt")}</label>
-        <textarea id="prompt" rows={3} value={prompt} required onChange={(e) => setPrompt(e.target.value)} />
-        <ReferenceTray on="chat" />
+    <form
+      className="composer"
+      onSubmit={(e) => {
+        e.preventDefault();
+        begin.mutate();
+      }}
+    >
+      <label htmlFor="prompt">{t("sessions.home.prompt")}</label>
+      <textarea id="prompt" rows={3} value={prompt} required onChange={(e) => setPrompt(e.target.value)} />
+      <div className="composer-bar">
         <div className="row">
           <label htmlFor="system">{t("sessions.home.system")}</label>
           <select id="system" value={system} onChange={(e) => setSystem(e.target.value)}>
@@ -54,14 +53,18 @@ export function PromptForm({ systems, agents, agentsProblem }: { systems: string
             ))}
             <option value={ANY}>{t("sessions.home.anyAgent")}</option>
           </select>
-          <button type="submit" data-primary="" disabled={begin.isPending || !prompt.trim()}>
-            {t("sessions.home.send")}
-          </button>
-          <CopyMcpSettings />
         </div>
-      </form>
+        <button type="submit" data-primary="" disabled={begin.isPending || !prompt.trim()}>
+          {t("sessions.home.send")}
+        </button>
+      </div>
+      <ReferenceTray on="chat" />
       {agentsProblem ? <p data-tone="bad">{t("sessions.home.agentsProblem", { problem: agentsProblem })}</p> : null}
       <Status mutation={begin} />
-    </>
+      <p className="note footnote">{t("sessions.home.chatNote")}</p>
+      <div className="row">
+        <CopyMcpSettings />
+      </div>
+    </form>
   );
 }

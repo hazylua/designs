@@ -23,21 +23,30 @@ export function SessionScreen({ id }: { id: string }) {
   const round = current === null ? null : h.rounds[current];
   return (
     <>
-      <header className="session-head">
-        <a href="/">{t("sessions.session.back")}</a>
+      <header className="page-head">
+        <a className="back" href="/">
+          {t("sessions.session.back")}
+        </a>
         <h2>{h.title ?? h.prompt}</h2>
-        <p className="note">{t("sessions.session.meta", { system: h.system, version: h.version, date: date(h.startedAt) })}</p>
-        {h.follows ? (
-          <p className="note">
-            <a href={`/sessions/${h.follows}`}>{t("sessions.session.follows")}</a>
-          </p>
-        ) : null}
+        <p className="note">
+          {t("sessions.session.meta", { system: h.system, version: h.version, date: date(h.startedAt) })}
+          {h.follows ? (
+            <>
+              {" · "}
+              <a href={`/sessions/${h.follows}`}>{t("sessions.session.follows")}</a>
+            </>
+          ) : null}
+        </p>
         <QuickSummary view={view} />
       </header>
       {view.state === "generating" ? (
-        <section className="card conversation" aria-labelledby="chat-h">
-          <h3 id="chat-h">{t("sessions.session.generating")}</h3>
-          <ChatLines id={id} messages={h.messages} request={h.request} agent={view.agent} seen={view.seen} />
+        <section className="panel conversation" aria-labelledby="chat-h">
+          <header className="panel-head">
+            <h3 id="chat-h">{t("sessions.session.generating")}</h3>
+          </header>
+          <div className="panel-body">
+            <ChatLines id={id} messages={h.messages} request={h.request} agent={view.agent} seen={view.seen} />
+          </div>
         </section>
       ) : null}
       {round && current !== null ? (
@@ -47,13 +56,17 @@ export function SessionScreen({ id }: { id: string }) {
       {outcome ? <EndedView id={id} view={view} /> : null}
       {h.rounds.length ? <RoundsTable history={h} current={current} candidateChanges={view.candidateChanges} /> : null}
       {!outcome && view.state === "decided" ? (
-        <section className="card" aria-labelledby="finish-h">
-          <h3 id="finish-h">{t("sessions.finish.heading")}</h3>
-          <FinishView key={`${view.release?.version}${view.release?.entry}`} id={id} view={view} />
+        <section className="panel" aria-labelledby="finish-h">
+          <header className="panel-head">
+            <h3 id="finish-h">{t("sessions.finish.heading")}</h3>
+          </header>
+          <div className="panel-body">
+            <FinishView key={`${view.release?.version}${view.release?.entry}`} id={id} view={view} />
+          </div>
         </section>
       ) : null}
       {!outcome && view.state === "reviewing" ? (
-        <details className="card">
+        <details className="fold">
           <summary>{t("sessions.finish.early")}</summary>
           <FinishView key={`${view.release?.version}${view.release?.entry}`} id={id} view={view} />
         </details>

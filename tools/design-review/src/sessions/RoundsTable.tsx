@@ -18,7 +18,7 @@ export function RoundsTable({
   const { t } = useTranslation();
   const number = useNumber();
   return (
-    <details className="card full-view">
+    <details className="fold full-view">
       <summary>{t("sessions.quick.full")}</summary>
       <div className="scroll">
         <table>

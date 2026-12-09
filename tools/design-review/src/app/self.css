@@ -1,7 +1,11 @@
 /* The Self design system as this screen's styling adapter: the components carry class names and data attributes
-   (data-tone, data-primary, data-check, data-tweaked), and only this file gives them a look, from Self's tokens. */
+   (data-tone, data-primary, data-small, data-check, data-tweaked, data-from), and only this file gives them a look,
+   from Self's tokens. It follows Self's workbench frame: a header band with the wordmark and the views as tabs, flat
+   panels with a title band on color-bg, and no container inside another unless it is a control or a drawing. */
 :root {
   color-scheme: light dark;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong, GrayText) transparent;
 }
 * {
   box-sizing: border-box;
@@ -20,27 +24,28 @@ h3,
 h4,
 p,
 ul,
+ol,
 figure {
   margin: 0;
 }
-h1 {
-  font-size: var(--size-type-body, 0.875rem);
-  font-weight: 600;
-}
-h2 {
-  font-size: var(--size-type-title, 1.125rem);
-  font-weight: 600;
-}
-h3 {
-  font-size: var(--size-type-prose, 1rem);
-  font-weight: 600;
-}
+/* Titles: weight and tone make the hierarchy, not size. Only the screen's own title steps up. */
+h1,
+h2,
+h3,
 h4 {
   font-size: var(--size-type-body, 0.875rem);
   font-weight: 600;
+  line-height: 1.2;
+}
+.page-head h2 {
+  font-size: var(--size-type-title, 1.125rem);
 }
 a {
   color: var(--color-accent, LinkText);
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--color-accent-hover, LinkText);
 }
 :focus-visible {
   outline: 2px solid var(--color-accent, Highlight);
@@ -56,47 +61,162 @@ code {
 .note {
   color: var(--color-text-muted, GrayText);
 }
+.small {
+  font-size: var(--size-type-meta, 0.75rem);
+}
 [data-tone="bad"] {
   color: var(--color-danger, CanvasText);
-  font-weight: 600;
 }
 [data-tone="good"] {
   color: var(--color-success, CanvasText);
-  font-weight: 600;
+}
+/* A Notice: a message in a tone, its rail at the inline-start. */
+p[data-tone="bad"],
+[data-tone="warn"] {
+  border-inline-start: var(--size-rail, 3px) solid currentColor;
+  padding: 6px 8px;
+  background: var(--color-surface, Canvas);
+  border-radius: var(--size-radius-ctl, 2px);
 }
 [data-tone="warn"] {
-  border-inline-start: var(--size-rail, 3px) solid var(--color-warning, CanvasText);
-  padding-inline-start: 8px;
+  border-inline-start-color: var(--color-warning, CanvasText);
 }
+
+/* The header band: wordmark, then the views as tabs. */
 .band {
   position: sticky;
   inset-block-start: 0;
-  z-index: 2;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  padding: 8px 16px 0;
   background: var(--color-surface, Canvas);
   border-block-end: 1px solid var(--color-border, GrayText);
-  padding: 8px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  min-block-size: 45px;
+  box-shadow: var(--shadow-edge, none);
 }
+.band-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: var(--size-control-h, 28px);
+}
+.band h1 {
+  font-size: var(--size-type-title, 1.125rem);
+  line-height: 1;
+}
+.wordmark {
+  font-family: var(--font-brand, system-ui, sans-serif);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.wordmark [data-run="hazy"],
+.wordmark [data-run="scheme"] {
+  color: var(--color-brand-haze, GrayText);
+}
+.wordmark [data-run="scheme"] {
+  letter-spacing: -0.02em;
+}
+.wordmark [data-run="lua"] {
+  color: var(--color-accent, LinkText);
+}
+.wordmark [data-run="name"] {
+  color: var(--color-text, CanvasText);
+}
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  margin-inline: -12px;
+}
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding-inline: 12px;
+  color: var(--color-text-muted, GrayText);
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1;
+  border-block-end: 2px solid transparent;
+  transition: border-color var(--duration-fast, 120ms);
+}
+.tabs a:hover {
+  color: var(--color-text, CanvasText);
+  border-block-end-color: var(--color-border-strong, GrayText);
+}
+.tabs a[aria-current="page"] {
+  color: var(--color-text, CanvasText);
+  font-weight: 600;
+  border-block-end-color: var(--color-accent, Highlight);
+}
+
 main {
   max-inline-size: 1600px;
   margin-inline: auto;
   padding: 24px 16px 48px;
   display: grid;
-  gap: 16px;
+  gap: 24px;
 }
-.card {
+.page-head {
+  display: grid;
+  gap: 6px;
+}
+.back {
+  font-size: var(--size-type-meta, 0.75rem);
+  justify-self: start;
+}
+.lead {
+  color: var(--color-text, CanvasText);
+}
+
+/* A Panel: a titled region on color-surface, its title band in color-surface-2 with a hairline below. */
+.panel {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
   background: var(--color-surface, Canvas);
   border: 1px solid var(--color-border, GrayText);
-  border-radius: var(--size-radius-card, 4px);
-  padding: 16px;
+  border-radius: var(--size-radius-card, 2px);
+  overflow: clip;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 36px;
+  padding: 4px 12px;
+  background: var(--color-surface-2, ButtonFace);
+  border-block-end: 1px solid var(--color-border, GrayText);
+}
+.panel-head > :is(h2, h3, h4) {
+  min-inline-size: 0;
+  flex: 1 1 12rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+.panel-body {
   display: grid;
   gap: 12px;
   align-content: start;
+  padding: 12px;
   min-inline-size: 0;
+}
+.group {
+  display: grid;
+  gap: 8px;
+}
+.group > h4,
+.group > h3 {
+  font-size: var(--size-type-meta, 0.75rem);
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted, GrayText);
 }
 .row {
   display: flex;
@@ -104,35 +224,282 @@ main {
   align-items: center;
   gap: 8px;
 }
-.session-head {
+.stack {
+  display: grid;
+  gap: 8px;
+}
+ul.stack {
+  padding-inline-start: 20px;
+}
+
+/* A fold: something opened on purpose, under a hairline. */
+.fold {
+  border-block-start: 1px solid var(--color-border, GrayText);
+}
+.fold > summary {
+  padding-block: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1;
+}
+.fold[open] > summary {
+  margin-block-end: 4px;
+}
+.fold > :not(summary) {
+  margin-block-end: 12px;
+}
+.panel > .fold {
+  padding-inline: 12px;
+}
+
+/* Home: the chat, and beside it on a wide window the sessions to review and the history. */
+.home {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.side {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 64rem) {
+  .home {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+  }
+}
+/* A side list of sessions: each a Side item, its rail at the start, its fill changing on hover. */
+.side-list {
+  list-style: none;
+  padding: 4px;
+  display: grid;
+  gap: 2px;
+}
+.side-item {
   display: grid;
   gap: 4px;
+  padding: 6px 12px 6px 8px;
+  border-inline-start: var(--size-rail, 3px) solid transparent;
+  border-radius: var(--size-radius-ctl, 2px);
+  color: var(--color-text, CanvasText);
+  text-decoration: none;
+  transition: background-color var(--duration-fast, 120ms);
 }
-.round {
+.side-item:hover {
+  color: var(--color-text, CanvasText);
+  background: var(--color-surface-2, ButtonFace);
+  border-inline-start-color: var(--color-border-strong, GrayText);
+}
+.side-item .name {
+  font-weight: 600;
+}
+.side-item .meta {
+  font-size: var(--size-type-meta, 0.75rem);
+  color: var(--color-text-muted, GrayText);
+}
+
+/* The conversation: a person's message is a bubble at the inline-end; an agent's fills the column. */
+.chat {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+.chat > li {
+  display: grid;
+  gap: 8px;
+}
+.chat > li + li {
+  border-block-start: 1px solid var(--color-border, GrayText);
+  padding-block-start: 24px;
+}
+.messages {
+  list-style: none;
+  padding: 0;
   display: grid;
   gap: 12px;
+}
+.messages li {
+  display: grid;
+  gap: 4px;
+  max-inline-size: 72ch;
+}
+.messages li > .note {
+  font-size: var(--size-type-meta, 0.75rem);
+}
+.messages li[data-from="person"] {
+  justify-self: end;
+  max-inline-size: min(80%, 72ch);
+  padding: 8px 12px;
+  border-radius: var(--size-radius-bubble, 6px);
+  background: var(--color-surface-2, ButtonFace);
+}
+.messages p {
+  white-space: pre-wrap;
+}
+.chat-session {
+  font-size: var(--size-type-small, 0.8125rem);
+}
+[data-waiting] {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+/* The composer: a band under the conversation, on the ground the conversation is not, with a shadow toward it. */
+.composer {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-bg, Canvas);
+  border-block-start: 1px solid var(--color-border, GrayText);
+  box-shadow: var(--shadow-edge-up, none);
+}
+.composer > label {
+  font-weight: 600;
+  line-height: 1;
+}
+.composer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.footnote {
+  font-size: var(--size-type-meta, 0.75rem);
+}
+
+/* Chips: a short word in a tone, never wrapping. */
+.chip,
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 20px;
+  padding-inline: 8px;
+  border-radius: var(--size-radius-ctl, 2px);
+  background: var(--color-surface-2, ButtonFace);
+  color: var(--color-text-muted, GrayText);
+  font-size: var(--size-type-meta, 0.75rem);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.panel-head .chip {
+  background: var(--color-surface, Canvas);
+}
+.chip[data-tone="good"] {
+  color: var(--color-success, CanvasText);
+  background: color-mix(in srgb, var(--color-success, CanvasText) 12%, var(--color-surface, Canvas));
+}
+.chip[data-tone="bad"] {
+  color: var(--color-danger, CanvasText);
+  background: color-mix(in srgb, var(--color-danger, CanvasText) 12%, var(--color-surface, Canvas));
+}
+.chips {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chips li {
+  padding-inline-end: 2px;
+}
+.chips li:only-child,
+.chips li:not(:has(button)) {
+  padding-inline-end: 8px;
+}
+.chips button {
+  block-size: 16px;
+  inline-size: 16px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  line-height: 1;
+}
+.chips button:hover {
+  border-color: var(--color-border-strong, GrayText);
+}
+.references {
+  display: grid;
+  gap: 6px;
+}
+
+/* A round: its heading and scroll lock, the two candidates side by side, and the verdict band. */
+.round {
+  display: grid;
+  gap: 16px;
+}
+.round-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.round-head h3 {
+  font-size: var(--size-type-prose, 1rem);
 }
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  align-items: start;
 }
-@media (min-width: 70rem) {
+@media (min-width: 64rem) {
   .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* A drawing fills its panel edge to edge, between hairlines, and scrolls inside itself past three quarters of the
+   window. */
 .frame {
+  display: block;
   inline-size: 100%;
   block-size: 480px;
   max-block-size: 75vh;
-  border: 1px solid var(--color-border, GrayText);
-  border-radius: var(--size-radius-ctl, 4px);
+  border: 0;
+  border-block: 1px solid var(--color-border, GrayText);
   background: var(--color-bg, Canvas);
+}
+.panel > .frame:last-child {
+  border-block-end: 0;
 }
 .problems {
   font-size: var(--size-type-small, 0.8125rem);
+  color: var(--color-danger, CanvasText);
+  padding-inline-start: 20px;
 }
+.verdict {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-surface, Canvas);
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: var(--size-radius-card, 2px);
+  box-shadow: var(--shadow-edge-up, none);
+}
+.verdict h3 {
+  margin-inline-end: 8px;
+}
+.verdict-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.retry {
+  flex: 1 1 28rem;
+}
+.retry input {
+  flex: 1 1 12rem;
+}
+
+/* The values a candidate sets, each editable. */
 .values {
   display: grid;
   gap: 8px;
@@ -140,6 +507,7 @@ main {
 .values summary {
   font-weight: 600;
   cursor: pointer;
+  line-height: 1;
 }
 .values input[type="search"] {
   inline-size: 100%;
@@ -150,7 +518,7 @@ main {
   max-inline-size: 100%;
   max-block-size: 420px;
   border: 1px solid var(--color-border, GrayText);
-  border-radius: var(--size-radius-ctl, 4px);
+  border-radius: var(--size-radius-ctl, 2px);
 }
 table {
   border-collapse: collapse;
@@ -159,13 +527,19 @@ table {
 }
 th,
 td {
-  padding: 4px 8px;
+  padding: 6px 8px;
   text-align: start;
   vertical-align: middle;
   border-block-end: 1px solid var(--color-border, GrayText);
 }
+tbody tr:last-child > * {
+  border-block-end: 0;
+}
 thead th {
+  position: sticky;
+  inset-block-start: 0;
   font-size: var(--size-type-meta, 0.75rem);
+  font-weight: 600;
   color: var(--color-text-muted, GrayText);
   background: var(--color-surface-2, ButtonFace);
 }
@@ -179,9 +553,18 @@ tr[data-tweaked] th {
 tr[data-tweaked] input {
   border-color: var(--color-accent, Highlight);
 }
+/* The round waiting for a verdict, in the table of every round. */
+tr[aria-current="step"] td {
+  font-weight: 600;
+}
+tr[aria-current="step"] td:first-child {
+  box-shadow: inset var(--size-rail, 3px) 0 0 var(--color-accent, Highlight);
+}
 .tweaks {
   padding-inline-start: 16px;
 }
+
+/* Controls: one height, a quiet border on buttons, a clear outline on text controls. */
 button,
 input,
 select,
@@ -189,7 +572,7 @@ textarea {
   font: inherit;
   font-size: var(--size-type-small, 0.8125rem);
   border: 1px solid var(--color-border-strong, GrayText);
-  border-radius: var(--size-radius-ctl, 4px);
+  border-radius: var(--size-radius-ctl, 2px);
   background: var(--color-surface, Field);
   color: var(--color-text, FieldText);
   min-inline-size: 0;
@@ -203,133 +586,75 @@ select {
 input[type="number"] {
   inline-size: 96px;
 }
+input[type="checkbox"] {
+  accent-color: var(--color-accent, Highlight);
+  margin: 0;
+}
 textarea {
   inline-size: 100%;
-  padding: 8px;
+  padding: 6px 8px;
   resize: vertical;
 }
+label {
+  line-height: 1;
+}
 button {
+  padding-inline: 12px;
   cursor: pointer;
-  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--color-surface-2, ButtonFace);
+  border-color: var(--color-border, GrayText);
+  transition:
+    border-color var(--duration-fast, 120ms),
+    background-color var(--duration-fast, 120ms);
+}
+button:hover:not(:disabled) {
+  border-color: var(--color-border-strong, GrayText);
 }
 button[data-primary] {
   background: var(--color-accent, ButtonText);
   color: var(--color-accent-contrast, ButtonFace);
   border-color: transparent;
+  font-weight: 600;
+}
+button[data-primary]:hover:not(:disabled) {
+  background: var(--color-accent-hover, ButtonText);
+  border-color: transparent;
+}
+button[aria-pressed="true"] {
+  border-color: var(--color-accent, Highlight);
+  font-weight: 600;
 }
 button[data-small] {
-  block-size: auto;
-  padding: 2px 6px;
-  font-weight: 400;
+  padding-inline: 8px;
+  font-size: var(--size-type-meta, 0.75rem);
 }
 button:disabled {
   opacity: var(--opacity-disabled, 0.55);
-  cursor: default;
-}
-.sessions {
-  display: grid;
-  gap: 8px;
-  padding-inline-start: 20px;
-}
-.sessions li {
-  display: grid;
-  gap: 2px;
-}
-.stack {
-  display: grid;
-  gap: 8px;
-}
-/* The chat on the home screen: one entry per session asked for, each its own lines and where the session is. */
-.chat {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 16px;
-}
-.chat > li {
-  display: grid;
-  gap: 8px;
-}
-.messages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.messages li {
-  display: grid;
-  gap: 2px;
-  padding: 8px 12px;
-  border-radius: var(--size-radius-ctl, 4px);
-  background: var(--color-surface-2, ButtonFace);
-  max-inline-size: 72ch;
-}
-.messages li[data-from="person"] {
-  justify-self: end;
-  background: var(--color-bg, Canvas);
-  border: 1px solid var(--color-border, GrayText);
-}
-.messages p {
-  white-space: pre-wrap;
-}
-/* The round waiting for a verdict, in the table of every round. */
-tr[aria-current="step"] td {
-  font-weight: 600;
-}
-[data-waiting] {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
+  cursor: not-allowed;
 }
 
-/* A session's summary as it opens. */
-.lead {
-  font-size: var(--size-type-body, 0.875rem);
-  color: var(--color-text, CanvasText);
+/* The gallery: its filter and references above, then one panel per view, as many across as fit. */
+.toolbar {
+  display: grid;
+  gap: 8px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid var(--color-border, GrayText);
 }
-.band nav {
-  display: flex;
-  gap: 16px;
-}
-.band nav a[aria-current="page"] {
-  font-weight: 600;
-  text-decoration: none;
-}
-/* The gallery: one card per view, as many across as fit. A view in the chat's context is outlined in the accent. */
 .views {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
   gap: 16px;
-}
-.view .row {
-  justify-content: space-between;
+  align-items: start;
 }
 .view[data-in-chat] {
-  outline: 2px solid var(--color-accent, Highlight);
-  outline-offset: -1px;
+  border-color: var(--color-accent, Highlight);
+  box-shadow: 0 0 0 1px var(--color-accent, Highlight);
 }
-/* The views in the chat's context, and those a request was about. */
-.references {
-  display: grid;
-  gap: 8px;
-}
-.chips {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.chips li {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border: 1px solid var(--color-border, GrayText);
-  border-radius: var(--size-radius-ctl, 4px);
-  background: var(--color-surface-2, ButtonFace);
-  font-size: var(--size-type-small, 0.8125rem);
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 1ms !important;
+  }
 }

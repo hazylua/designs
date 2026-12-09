@@ -1,7 +1,6 @@
 {
   "gallery": {
     "title": "Gallery",
-    "back": "Back to the chat",
     "intro": "Every component and example screen of the system, drawn as it is now. Add a view to the chat to point at it when you ask for changes: the request lists it, with its file, for the agent.",
     "system": "System",
     "filter": "Filter views",

@@ -34,21 +34,19 @@ export function ViewCard({ view }: { view: GalleryView }) {
   const toggle = useMutation({ mutationFn: () => (inChat ? removeReference.orThrow(ref) : addReference.orThrow(ref)), onSuccess: set });
   const label = t(`gallery.kind.${view.kind}`, { name: view.name });
   return (
-    <article ref={card} className="card view" aria-labelledby={`v-${view.kind}-${view.name}`} data-in-chat={inChat || undefined}>
-      <div className="row">
-        <h3 id={`v-${view.kind}-${view.name}`}>{label}</h3>
-        <button
-          type="button"
-          aria-pressed={inChat}
-          data-primary={inChat ? undefined : ""}
-          disabled={toggle.isPending || !refs.data}
-          onClick={() => toggle.mutate()}
-        >
+    <article ref={card} className="panel view" aria-labelledby={`v-${view.kind}-${view.name}`} data-in-chat={inChat || undefined}>
+      <header className="panel-head">
+        <h4 id={`v-${view.kind}-${view.name}`}>{label}</h4>
+        <button type="button" data-small="" aria-pressed={inChat} disabled={toggle.isPending || !refs.data} onClick={() => toggle.mutate()}>
           {inChat ? t("gallery.view.remove") : t("gallery.view.add")}
         </button>
+      </header>
+      <div className="panel-body">
+        {view.description ? <p className="note">{view.description}</p> : null}
+        <p className="note code">{view.file}</p>
+        {near ? <Status query={drawing} /> : null}
+        <Status mutation={toggle} />
       </div>
-      {view.description ? <p className="note">{view.description}</p> : null}
-      <p className="note mono">{view.file}</p>
       {drawing.data ? (
         <iframe
           ref={frame}
@@ -63,8 +61,6 @@ export function ViewCard({ view }: { view: GalleryView }) {
           }}
         />
       ) : null}
-      {near ? <Status query={drawing} /> : null}
-      <Status mutation={toggle} />
     </article>
   );
 }
