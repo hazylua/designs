@@ -1,16 +1,23 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "field",
-  "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button.",
+  "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button. A field with a limit shows its count against it under the control, at the end, and past the limit says by how much, in words.",
   "semantics": { "display": { "role": "group" } },
   "name-from": "label",
   "grounds": ["{color-bg}", "{color-surface}"],
+  "inputs": {
+    "count": { "type": "integer", "min": 0, "description": "How many characters or items the control holds, for a field with a limit." },
+    "limit": { "type": "integer", "min": 0, "description": "How many it may hold." },
+    "excess": { "type": "integer", "min": 1, "description": "By how much the count is past the limit." }
+  },
   "anatomy": [
     { "part": "container", "type": "box", "description": "The field: its parts 6 apart." },
     { "part": "head", "type": "box", "in": "container", "description": "The label and its description, 2 apart." },
     { "part": "label", "type": "text", "in": "head", "description": "What the control is for. Never replaced by a placeholder." },
     { "part": "description", "type": "text", "in": "head", "optional": true, "description": "A sentence more, when the label is not enough." },
     { "part": "control", "type": "component", "component": "text-control", "in": "container", "description": "The control the field holds." },
+    { "part": "countline", "type": "box", "in": "container", "optional": true, "description": "The count's line, at the end, for a field with a limit." },
+    { "part": "count", "type": "component", "component": "chip", "in": "countline", "picks": { "content": "technical" }, "description": "A technical chip with the count against the limit." },
     { "part": "errorline", "type": "box", "in": "container", "optional": true, "description": "The error's line, one line tall, kept whether or not there is an error." },
     { "part": "error", "type": "text", "in": "errorline", "description": "What is wrong, in clear language." }
   ],
@@ -19,6 +26,8 @@
     "head": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 2, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "opacity": 1 },
     "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
     "description": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow" },
+    "countline": { "direction": "row", "align": "center", "justify": "end", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "count": { "content": "{count} / {limit}" },
     "errorline": { "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": { "lines": 1 }, "radius": 0, "fill": "transparent", "foreground": "{color-danger}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "error": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow", "content": "" }
   },
@@ -31,10 +40,20 @@
         "can": { "description": "It can fail: its error line is kept, empty.", "requires": ["errorline"] },
         "failed": { "description": "It failed: the error beside the control, the control invalid.", "requires": ["errorline"], "look": { "error": { "content": "message:field.error" }, "control": { "state": "invalid" } } }
       }
+    },
+    {
+      "axis": "counted",
+      "default": "no",
+      "values": {
+        "no": { "description": "No limit: no count." },
+        "within": { "description": "At or under the limit.", "requires": ["countline"] },
+        "past": { "description": "Over the limit: by how much, in words, in the danger tone.", "requires": ["countline"], "look": { "count": { "picks": { "content": "technical", "tone": "danger" }, "content": "message:field.count-past" } } }
+      }
     }
   ],
   "messages": {
-    "field.error": "Enter a path inside the repository."
+    "field.error": "Enter a path inside the repository.",
+    "field.count-past": "{excess} over the limit"
   },
   "states": [
     { "state": "disabled", "trigger": "declared", "contrast": "exempt", "look": { "head": { "opacity": "{opacity-disabled}" }, "control": { "state": "disabled" } } }
@@ -46,6 +65,7 @@
   ],
   "examples": [
     { "example": "With a description", "show": ["description"], "text": { "label": "Token file", "description": "Relative to the system's folder." } },
-    { "example": "Failed", "picks": { "failing": "failed" }, "text": { "label": "Token file" } }
+    { "example": "Failed", "picks": { "failing": "failed" }, "text": { "label": "Token file" } },
+    { "example": "Past its limit", "picks": { "counted": "past" }, "inputs": { "count": 262, "limit": 250, "excess": 12 }, "text": { "label": "Summary" } }
   ]
 }

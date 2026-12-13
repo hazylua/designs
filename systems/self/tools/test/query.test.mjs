@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { root, system } from "../check.mjs";
+import { definitionFiles } from "../definitions.mjs";
 import { buildManifest, manifestText } from "../manifest.mjs";
 import { answer, OPERATIONS } from "../query.mjs";
 
@@ -24,8 +25,9 @@ test("the manifest is written the same way every time and matches the committed 
 test("the manifest names every component, pattern and example", () => {
   const m = buildManifest(root);
   const names = (folder, suffix) => readdirSync(join(root, folder)).filter((f) => f.endsWith(suffix)).map((f) => f.slice(0, -suffix.length)).sort();
-  assert.deepEqual(m.components.map((c) => c.name).sort(), names("components", ".json"));
-  assert.deepEqual(m.patterns.map((p) => p.name).sort(), names("patterns", ".json"));
+  const defined = (kind) => definitionFiles(root, kind).map((d) => d.name).sort();
+  assert.deepEqual(m.components.map((c) => c.name).sort(), defined("components"));
+  assert.deepEqual(m.patterns.map((p) => p.name).sort(), defined("patterns"));
   assert.deepEqual(m.examples.map((x) => x.name).sort(), names("examples", ".interface.json"));
   assert.equal(m.version, system.version);
   assert.deepEqual(m.components.find((c) => c.name === "button").axes.variant.values, ["primary", "secondary", "danger", "ghost", "link", "icon"]);

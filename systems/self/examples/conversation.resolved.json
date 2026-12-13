@@ -8,7 +8,7 @@
   "context": {"mode":"dark","density":"roomy"},
   "root": {
     "pattern": "reading-frame",
-    "file": "patterns/reading-frame.json",
+    "file": "extensions/chat/patterns/reading-frame.json",
     "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
     "parts": {
       "frame": {
@@ -356,7 +356,7 @@
       "stream": [
         {
           "component": "conversation",
-          "file": "components/conversation.json",
+          "file": "extensions/chat/components/conversation.json",
           "picks": {},
           "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
           "parts": {
@@ -378,7 +378,7 @@
           "holds": {
             "asked": {
               "component": "message",
-              "file": "components/message.json",
+              "file": "extensions/chat/components/message.json",
               "picks": {"from":"user"},
               "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
               "parts": {
@@ -426,7 +426,7 @@
             },
             "answered": {
               "component": "message",
-              "file": "components/message.json",
+              "file": "extensions/chat/components/message.json",
               "picks": {"from":"assistant"},
               "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
               "parts": {
@@ -476,7 +476,7 @@
         },
         {
           "component": "composer",
-          "file": "components/composer.json",
+          "file": "extensions/chat/components/composer.json",
           "picks": {"content":"empty"},
           "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
           "parts": {
@@ -649,9 +649,9 @@
       ],
       "aside": [
         {
-          "component": "ledger",
-          "file": "components/ledger.json",
-          "picks": {},
+          "component": "description-list",
+          "file": "components/description-list.json",
+          "picks": {"leader":"dotted"},
           "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
           "parts": {
             "container": {
@@ -773,7 +773,7 @@
               "flow": {"value":"line","from":"base"},
               "wrap": {"value":false,"from":"base"},
               "overflow": {"value":"grow","from":"base"},
-              "content": {"value":"Total","message":"ledger.total","from":"base"}
+              "content": {"value":"Total","message":"description-list.total","from":"base"}
             },
             "total-leader": {
               "direction": {"value":"row","from":"base"},

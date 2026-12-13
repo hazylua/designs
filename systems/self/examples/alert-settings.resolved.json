@@ -339,7 +339,7 @@
               {
                 "component": "field",
                 "file": "components/field.json",
-                "picks": {"failing":"can"},
+                "picks": {"failing":"can","counted":"no"},
                 "ground": {"value":"#f3f0f1","token":"color-bg","via":["color-palette-neutral-95"]},
                 "parts": {
                   "container": {
@@ -487,7 +487,7 @@
               {
                 "component": "field",
                 "file": "components/field.json",
-                "picks": {"failing":"never"},
+                "picks": {"failing":"never","counted":"no"},
                 "ground": {"value":"#f3f0f1","token":"color-bg","via":["color-palette-neutral-95"]},
                 "parts": {
                   "container": {

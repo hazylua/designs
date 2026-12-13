@@ -24,7 +24,7 @@ test("STYLES.md states every value the check compares, and each agrees with the 
 test("a changed token is written where STYLES.md states it, and nowhere else", () => {
   const sets = withToken("size-radius-ctl", { value: 6, unit: "px" });
   const off = differing(spec, sets);
-  assert.deepEqual(off.map((d) => [d.token, d.stated, d.wanted]), [["size-radius-ctl", "4", "6"]]);
+  assert.deepEqual(off.map((d) => [d.token, d.stated, d.wanted]), [["size-radius-ctl", "2", "6"]]);
   const { text, changed } = withTokenValues(spec, sets);
   assert.equal(changed, 1);
   assert.match(text, /`size-radius-ctl` 6 for controls/);

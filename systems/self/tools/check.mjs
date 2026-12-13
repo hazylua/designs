@@ -1063,6 +1063,11 @@ export const system = {
   sets: Object.values(resolved).map(({ combo, tokens, defs }) => ({ combo, tokens, defs })),
   components: byName,
   patterns,
+  // Where each definition's file is, relative to root: an extension's lives under extensions/<name>/.
+  files: {
+    components: Object.fromEntries(componentDefs.map((d) => [d.name, d.file])),
+    patterns: Object.fromEntries(patternDefs.map((d) => [d.name, d.file])),
+  },
 };
 export { root };
 const resolvedOut = [];

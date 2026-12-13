@@ -208,7 +208,7 @@ export function resolveInterface(system, iface, context = iface.context ?? {}) {
     const name = item[kind];
     const def = kind === "component" ? system.components.get(name) : system.patterns.get(name)?.p;
     if (!def) return problems.push(`${path}: ${name} is not a ${kind}`), { [kind]: name };
-    const file = `${kind}s/${name}.json`;
+    const file = system.files?.[`${kind}s`]?.[name] ?? `${kind}s/${name}.json`;
     const perAxes = (def.axes ?? []).filter((ax) => ax.per);
     const { picks, derived } = picksOf(def, item.picks, item.inputs);
     const at = { ...picks };

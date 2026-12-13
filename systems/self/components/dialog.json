@@ -12,7 +12,7 @@
     { "part": "title", "type": "text", "in": "head", "description": "The decision, as a question or a name." },
     { "part": "close", "type": "component", "component": "button", "in": "head", "picks": { "variant": "icon" }, "description": "Closes it without deciding." },
     { "part": "body", "type": "box", "in": "container", "description": "What the decision needs; it scrolls when long." },
-    { "part": "content", "type": "slot", "in": "body", "accepts": { "components": ["field", "fieldset", "notice", "ledger", "output"], "patterns": ["form"], "text": "paragraph" }, "description": "What the decision needs: paragraphs, and the fields or facts it rests on." },
+    { "part": "content", "type": "slot", "in": "body", "accepts": { "components": ["field", "fieldset", "notice", "description-list", "output"], "patterns": ["form"], "text": "paragraph" }, "description": "What the decision needs: paragraphs, and the fields or facts it rests on." },
     { "part": "actions", "type": "box", "in": "container", "description": "The actions, at the inline-end." },
     { "part": "secondary", "type": "component", "component": "button", "in": "actions", "picks": { "variant": "secondary" }, "description": "The way out." },
     { "part": "primary", "type": "component", "component": "button", "in": "actions", "description": "The decision." }

@@ -35,9 +35,9 @@ test("current takes the foreground of the box a part sits in", () => {
 });
 
 test("an item on a ground it does not list is an unsupported combination", () => {
-  // A Panel's body is color-surface; What-if lies only on color-bg.
-  const { problems } = resolveInterface(system, frame([{ component: "panel", text: { title: "x" }, fill: { content: [{ pattern: "what-if" }] } }]));
-  assert.ok(problems.some((p) => /what-if lies on color-surface/.test(p)), problems.join("\n"));
+  // A Panel's body is color-surface; a Stat lies only on color-bg.
+  const { problems } = resolveInterface(system, frame([{ component: "panel", text: { title: "x" }, fill: { content: [{ component: "stat" }] } }]));
+  assert.ok(problems.some((p) => /stat lies on color-surface/.test(p)), problems.join("\n"));
 });
 
 test("a color under its minimum on what lies under it is a problem", () => {

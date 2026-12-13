@@ -81,7 +81,7 @@
         "components": [
           "table",
           "chart",
-          "ledger",
+          "description-list",
           "stat",
           "meter",
           "spark",
@@ -103,9 +103,7 @@
           "verdict-table",
           "threshold",
           "ranges-and-filters",
-          "what-if",
-          "form",
-          "trust-figures"
+          "form"
         ],
         "text": "paragraph"
       },

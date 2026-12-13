@@ -148,7 +148,7 @@
     },
     "opacity": {
       "opacity-disabled": {"type":"number","description":"A disabled control.","in":["tokens.json"]},
-      "opacity-faded": {"type":"number","description":"Stale values, and rows left out of a what-if.","in":["tokens.json"]}
+      "opacity-faded": {"type":"number","description":"Stale values, and rows left out of a trial selection.","in":["tokens.json"]}
     },
     "shadow": {
       "shadow-edge": {"type":"shadow","description":"From a top band, 2 down, no blur.","in":["tokens.json"]},
@@ -226,21 +226,21 @@
       "slots": []
     },
     {
-      "name": "counter",
-      "file": "components/counter.json",
-      "description": "A count against a limit, in a mono chip. Past the limit it says by how much, in words, in the danger tone.",
-      "axes": {"standing":{"default":"within","values":["within","past"]}},
-      "states": [],
-      "grounds": ["color-bg","color-surface","color-surface-2"],
-      "slots": []
-    },
-    {
       "name": "delta",
       "file": "components/delta.json",
       "description": "A change: a 10px triangle, a sign and a mono value, on one center. Its direction is carried by the triangle, the sign and a hidden word; its tone says good or bad.",
       "axes": {"direction":{"default":"up","values":["up","down","flat"]},"outcome":{"default":"good","values":["good","bad","neutral"]}},
       "states": [],
       "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "description-list",
+      "file": "components/description-list.json",
+      "description": "Labels and their values, one pair to a row: the label muted in the sans face at the start, the value mono at the end, an optional total row. A dotted leader joins each pair by default; without leaders the value sits right after the label's column.",
+      "axes": {"leader":{"default":"dotted","values":["dotted","none"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
       "slots": []
     },
     {
@@ -277,8 +277,8 @@
     {
       "name": "field",
       "file": "components/field.json",
-      "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button.",
-      "axes": {"failing":{"default":"never","values":["never","can","failed"]}},
+      "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button. A field with a limit shows its count against it under the control, at the end, and past the limit says by how much, in words.",
+      "axes": {"failing":{"default":"never","values":["never","can","failed"]},"counted":{"default":"no","values":["no","within","past"]}},
       "states": ["disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -289,15 +289,6 @@
       "description": "A group of fields under a legend: the legend 8 from what follows and 2 from its description; the fields 16 apart.",
       "axes": {},
       "states": ["disabled"],
-      "grounds": ["color-bg","color-surface"],
-      "slots": []
-    },
-    {
-      "name": "ledger",
-      "file": "components/ledger.json",
-      "description": "Labels and values joined by a dotted leader, centered on the label's text box: the label muted in the sans face at the start, the value mono at the end, a total row at 600.",
-      "axes": {},
-      "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },
@@ -329,6 +320,15 @@
         "glow": {"default":"off","values":["off","on"]}
       },
       "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "nav-item",
+      "file": "components/nav-item.json",
+      "description": "One item in a side list, full width: its name and a line of metadata, a rail at the start. Hover and selection change its fill and rail, never its size.",
+      "axes": {},
+      "states": ["hover","focus","selected"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },
@@ -386,15 +386,6 @@
         "chosen": {"default":"no","values":["no","yes"],"per":"option"}
       },
       "states": ["hover","focus","disabled"],
-      "grounds": ["color-bg","color-surface"],
-      "slots": []
-    },
-    {
-      "name": "side-item",
-      "file": "components/side-item.json",
-      "description": "One item in a side list, full width: its name and a line of metadata, a rail at the start. Hover and selection change its fill and rail, never its size.",
-      "axes": {},
-      "states": ["hover","focus","selected"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },
@@ -674,15 +665,6 @@
       "states": []
     },
     {
-      "name": "release-notes",
-      "file": "patterns/release-notes.json",
-      "kind": "composition",
-      "description": "What changed in a tool people return to: a version chip beside the wordmark opens a Drawer, where each release shows its version, its date and one line starting \"Focus:\".",
-      "grounds": ["color-bg"],
-      "regions": [],
-      "states": []
-    },
-    {
       "name": "request-states",
       "file": "patterns/request-states.json",
       "kind": "behavior",
@@ -701,15 +683,6 @@
       "states": ["recommended","moved"]
     },
     {
-      "name": "trust-figures",
-      "file": "patterns/trust-figures.json",
-      "kind": "behavior",
-      "description": "How an estimate and the health of the data behind it are shown: an estimate carries a tilde and words saying it is directional; data health is a Stat of its own, with the reason in a Popover.",
-      "grounds": ["color-bg"],
-      "regions": [],
-      "states": ["within","past"]
-    },
-    {
       "name": "verdict-table",
       "file": "patterns/verdict-table.json",
       "kind": "composition",
@@ -717,15 +690,6 @@
       "grounds": ["color-bg","color-surface"],
       "regions": [],
       "states": ["verdict","none"]
-    },
-    {
-      "name": "what-if",
-      "file": "patterns/what-if.json",
-      "kind": "composition",
-      "description": "Trying a plan before acting on it: stats for today, with the plan, the saving and the change, over a table with a Switch per row, updated with each toggle.",
-      "grounds": ["color-bg"],
-      "regions": [],
-      "states": []
     },
     {
       "name": "workbench-frame",

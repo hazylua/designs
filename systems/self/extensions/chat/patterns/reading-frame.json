@@ -100,7 +100,7 @@
       "optional": true,
       "accepts": {
         "components": [
-          "ledger",
+          "description-list",
           "stat",
           "notice"
         ]

@@ -14,7 +14,7 @@
         { "component": "composer", "picks": { "content": "empty" } }
       ],
       "aside": [
-        { "component": "ledger", "show": ["total"], "text": { "label": "Tokens in", "value": "12,480", "total-value": "37,440" } }
+        { "component": "description-list", "show": ["total"], "text": { "label": "Tokens in", "value": "12,480", "total-value": "37,440" } }
       ]
     }
   }

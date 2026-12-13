@@ -302,7 +302,7 @@ ul.stack {
   display: grid;
   gap: 2px;
 }
-.side-item {
+.nav-item {
   display: grid;
   gap: 4px;
   padding: 6px 12px 6px 8px;
@@ -312,15 +312,15 @@ ul.stack {
   text-decoration: none;
   transition: background-color var(--duration-fast, 120ms);
 }
-.side-item:hover {
+.nav-item:hover {
   color: var(--color-text, CanvasText);
   background: var(--color-surface-2, ButtonFace);
   border-inline-start-color: var(--color-border-strong, GrayText);
 }
-.side-item .name {
+.nav-item .name {
   font-weight: 600;
 }
-.side-item .meta {
+.nav-item .meta {
   font-size: var(--size-type-meta, 0.75rem);
   color: var(--color-text-muted, GrayText);
 }

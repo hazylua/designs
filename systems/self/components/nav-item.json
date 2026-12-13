@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/components.schema.json",
-  "name": "side-item",
+  "name": "nav-item",
   "description": "One item in a side list, full width: its name and a line of metadata, a rail at the start. Hover and selection change its fill and rail, never its size.",
   "semantics": {
     "action": { "role": "button", "keys": { "Enter": "activate", "Space": "activate" } },
