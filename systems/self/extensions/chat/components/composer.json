@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/components.schema.json",
+  "$schema": "../../../schemas/components.schema.json",
   "name": "composer",
   "description": "Where a message is written and sent: a band at the foot of the conversation with one field, whose end cap is the send button, and a one-sentence footnote. It sends at the baseline and is never disabled in the first render. Empty or sending, the cap drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
   "semantics": {

@@ -649,9 +649,9 @@
       ],
       "aside": [
         {
-          "component": "ledger-card",
-          "file": "components/ledger-card.json",
-          "picks": {"tone":"accent"},
+          "component": "ledger",
+          "file": "components/ledger.json",
+          "picks": {},
           "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
           "parts": {
             "container": {
@@ -660,40 +660,21 @@
               "justify": {"value":"start","from":"base"},
               "width": {"value":"fill","from":"base"},
               "height": {"value":"hug","from":"base"},
-              "radius": {"value":{"value":6,"unit":"px"},"token":"size-radius-card","from":"base"},
+              "gap": {"value":6,"from":"base"},
+              "radius": {"value":0,"from":"base"},
               "fill": {"value":"transparent","from":"base"},
               "foreground": {"value":"#f0edee","token":"color-text","via":["color-palette-neutral-94"],"from":"base"},
-              "border-width": {"value":1,"from":"base"},
-              "border-style": {"value":"dotted","from":"base"},
-              "border-color": {"value":"#78797f","token":"color-border-strong","via":["color-palette-neutral-variant-51"],"from":"base"},
-              "clip": {"value":true,"from":"base"}
-            },
-            "rail": {
-              "direction": {"value":"row","from":"base"},
-              "align": {"value":"stretch","from":"base"},
-              "justify": {"value":"start","from":"base"},
-              "width": {"value":"fill","from":"base"},
-              "height": {"value":{"value":3,"unit":"px"},"token":"size-rail","from":"base"},
-              "radius": {
-                "value": {"start-start":{"value":6,"unit":"px"},"start-end":{"value":6,"unit":"px"}},
-                "tokens": ["size-radius-card","size-radius-card"],
-                "from": "base"
-              },
-              "fill": {"value":"#f4f6ff","token":"color-accent","via":["color-palette-primary-97"],"from":"base","var":"rail"},
-              "foreground": {"value":"#f0edee","current":"color-text","from":"base"},
               "border-width": {"value":0,"from":"base"},
               "border-style": {"value":"none","from":"base"},
               "border-color": {"value":"transparent","from":"base"}
             },
-            "body": {
-              "direction": {"value":"column","from":"base"},
-              "align": {"value":"stretch","from":"base"},
+            "row": {
+              "direction": {"value":"row","from":"base"},
+              "align": {"value":"end","from":"base"},
               "justify": {"value":"start","from":"base"},
               "width": {"value":"fill","from":"base"},
               "height": {"value":"hug","from":"base"},
               "gap": {"value":8,"from":"base"},
-              "padding-block": {"value":12,"from":"base"},
-              "padding-inline": {"value":12,"from":"base"},
               "radius": {"value":0,"from":"base"},
               "fill": {"value":"transparent","from":"base"},
               "foreground": {"value":"#f0edee","current":"color-text","from":"base"},
@@ -701,128 +682,126 @@
               "border-style": {"value":"none","from":"base"},
               "border-color": {"value":"transparent","from":"base"}
             },
-            "heading": {
-              "font": {"value":["Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-sans","from":"base"},
-              "size": {"value":{"value":1,"unit":"rem"},"token":"size-type-prose","from":"base"},
-              "weight": {"value":600,"from":"base"},
-              "color": {"value":"#f0edee","current":"color-text","from":"base"},
-              "flow": {"value":"line","from":"base"},
-              "wrap": {"value":true,"from":"base"},
-              "overflow": {"value":"grow","from":"base"},
-              "text": "This session"
-            },
-            "note": {
-              "font": {"value":["Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-sans","from":"base"},
-              "size": {"value":{"value":0.8125,"unit":"rem"},"token":"size-type-small","from":"base"},
-              "weight": {"value":400,"from":"base"},
-              "color": {"value":"#a2a3a9","token":"color-text-muted","via":["color-palette-neutral-variant-67"],"from":"base"},
-              "flow": {"value":"paragraph","from":"base"},
-              "wrap": {"value":true,"from":"base"},
-              "overflow": {"value":"grow","from":"base"}
-            },
-            "separated": {
-              "direction": {"value":"column","from":"base"},
-              "align": {"value":"stretch","from":"base"},
+            "lead": {
+              "direction": {"value":"row","from":"base"},
+              "align": {"value":"center","from":"base"},
               "justify": {"value":"start","from":"base"},
               "width": {"value":"fill","from":"base"},
               "height": {"value":"hug","from":"base"},
-              "padding-block-start": {"value":12,"from":"base"},
+              "gap": {"value":8,"from":"base"},
+              "radius": {"value":0,"from":"base"},
+              "fill": {"value":"transparent","from":"base"},
+              "foreground": {"value":"#a2a3a9","token":"color-text-muted","via":["color-palette-neutral-variant-67"],"from":"base"},
+              "border-width": {"value":0,"from":"base"},
+              "border-style": {"value":"none","from":"base"},
+              "border-color": {"value":"transparent","from":"base"},
+              "grow": {"value":true,"from":"base"}
+            },
+            "label": {
+              "font": {"value":["Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-sans","from":"base"},
+              "size": {"value":{"value":0.8125,"unit":"rem"},"token":"size-type-small","from":"base"},
+              "weight": {"value":400,"from":"base"},
+              "color": {"value":"#a2a3a9","current":"color-text-muted","from":"base"},
+              "flow": {"value":"line","from":"base"},
+              "wrap": {"value":false,"from":"base"},
+              "overflow": {"value":"grow","from":"base"},
+              "text": "Tokens in"
+            },
+            "leader": {
+              "direction": {"value":"row","from":"base"},
+              "align": {"value":"center","from":"base"},
+              "justify": {"value":"start","from":"base"},
+              "width": {"value":"fill","from":"base"},
+              "height": {"value":1.5,"from":"base"},
+              "min-width": {"value":16,"from":"base"},
+              "radius": {"value":0,"from":"base"},
+              "fill": {"value":"transparent","from":"base"},
+              "foreground": {"value":"#a2a3a9","current":"color-text-muted","from":"base"},
+              "border-width": {"value":0,"from":"base"},
+              "border-style": {"value":"none","from":"base"},
+              "border-color": {"value":"transparent","from":"base"},
+              "pattern": {"value":{"kind":"dots","color":"#78797f","gap":4},"tokens":["color-border-strong"],"from":"base"},
+              "grow": {"value":true,"from":"base"}
+            },
+            "value": {
+              "font": {"value":["Cascadia Mono","Consolas","monospace"],"token":"font-mono","from":"base"},
+              "size": {"value":{"value":0.8125,"unit":"rem"},"token":"size-type-small","from":"base"},
+              "weight": {"value":600,"from":"base"},
+              "color": {"value":"#f0edee","current":"color-text","from":"base"},
+              "flow": {"value":"line","from":"base"},
+              "wrap": {"value":false,"from":"base"},
+              "overflow": {"value":"grow","from":"base"},
+              "numeric": {"value":"tabular","from":"base"},
+              "direction": {"value":"ltr","from":"base"},
+              "text": "12,480"
+            },
+            "total": {
+              "direction": {"value":"row","from":"base"},
+              "align": {"value":"end","from":"base"},
+              "justify": {"value":"start","from":"base"},
+              "width": {"value":"fill","from":"base"},
+              "height": {"value":"hug","from":"base"},
+              "gap": {"value":8,"from":"base"},
+              "padding-block-start": {"value":4,"from":"base"},
               "radius": {"value":0,"from":"base"},
               "fill": {"value":"transparent","from":"base"},
               "foreground": {"value":"#f0edee","current":"color-text","from":"base"},
               "border-width": {"value":0,"from":"base"},
-              "border-style": {"value":"dashed","from":"base"},
-              "border-color": {"value":"#78797f","token":"color-border-strong","via":["color-palette-neutral-variant-51"],"from":"base"},
-              "border-block-start-width": {"value":1,"from":"base"}
-            }
-          },
-          "holds": {
-            "ledger": {
-              "component": "ledger",
-              "file": "components/ledger.json",
-              "picks": {},
-              "ground": {"value":"#0b0b0c","token":"color-bg","via":["color-palette-neutral-3"]},
-              "parts": {
-                "container": {
-                  "direction": {"value":"column","from":"base"},
-                  "align": {"value":"stretch","from":"base"},
-                  "justify": {"value":"start","from":"base"},
-                  "width": {"value":"fill","from":"base"},
-                  "height": {"value":"hug","from":"base"},
-                  "gap": {"value":6,"from":"base"},
-                  "radius": {"value":0,"from":"base"},
-                  "fill": {"value":"transparent","from":"base"},
-                  "foreground": {"value":"#f0edee","token":"color-text","via":["color-palette-neutral-94"],"from":"base"},
-                  "border-width": {"value":0,"from":"base"},
-                  "border-style": {"value":"none","from":"base"},
-                  "border-color": {"value":"transparent","from":"base"}
-                },
-                "row": {
-                  "direction": {"value":"row","from":"base"},
-                  "align": {"value":"end","from":"base"},
-                  "justify": {"value":"start","from":"base"},
-                  "width": {"value":"fill","from":"base"},
-                  "height": {"value":"hug","from":"base"},
-                  "gap": {"value":8,"from":"base"},
-                  "radius": {"value":0,"from":"base"},
-                  "fill": {"value":"transparent","from":"base"},
-                  "foreground": {"value":"#f0edee","current":"color-text","from":"base"},
-                  "border-width": {"value":0,"from":"base"},
-                  "border-style": {"value":"none","from":"base"},
-                  "border-color": {"value":"transparent","from":"base"}
-                },
-                "lead": {
-                  "direction": {"value":"row","from":"base"},
-                  "align": {"value":"center","from":"base"},
-                  "justify": {"value":"start","from":"base"},
-                  "width": {"value":"fill","from":"base"},
-                  "height": {"value":"hug","from":"base"},
-                  "gap": {"value":8,"from":"base"},
-                  "radius": {"value":0,"from":"base"},
-                  "fill": {"value":"transparent","from":"base"},
-                  "foreground": {"value":"#a2a3a9","token":"color-text-muted","via":["color-palette-neutral-variant-67"],"from":"base"},
-                  "border-width": {"value":0,"from":"base"},
-                  "border-style": {"value":"none","from":"base"},
-                  "border-color": {"value":"transparent","from":"base"},
-                  "grow": {"value":true,"from":"base"}
-                },
-                "label": {
-                  "font": {"value":["Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-sans","from":"base"},
-                  "size": {"value":{"value":0.8125,"unit":"rem"},"token":"size-type-small","from":"base"},
-                  "weight": {"value":400,"from":"base"},
-                  "color": {"value":"#a2a3a9","current":"color-text-muted","from":"base"},
-                  "flow": {"value":"line","from":"base"},
-                  "wrap": {"value":false,"from":"base"},
-                  "overflow": {"value":"grow","from":"base"}
-                },
-                "leader": {
-                  "direction": {"value":"row","from":"base"},
-                  "align": {"value":"center","from":"base"},
-                  "justify": {"value":"start","from":"base"},
-                  "width": {"value":"fill","from":"base"},
-                  "height": {"value":1.5,"from":"base"},
-                  "min-width": {"value":16,"from":"base"},
-                  "radius": {"value":0,"from":"base"},
-                  "fill": {"value":"transparent","from":"base"},
-                  "foreground": {"value":"#a2a3a9","current":"color-text-muted","from":"base"},
-                  "border-width": {"value":0,"from":"base"},
-                  "border-style": {"value":"none","from":"base"},
-                  "border-color": {"value":"transparent","from":"base"},
-                  "pattern": {"value":{"kind":"dots","color":"#78797f","gap":4},"tokens":["color-border-strong"],"from":"base"},
-                  "grow": {"value":true,"from":"base"}
-                },
-                "value": {
-                  "font": {"value":["Cascadia Mono","Consolas","monospace"],"token":"font-mono","from":"base"},
-                  "size": {"value":{"value":0.8125,"unit":"rem"},"token":"size-type-small","from":"base"},
-                  "weight": {"value":600,"from":"base"},
-                  "color": {"value":"#f0edee","current":"color-text","from":"base"},
-                  "flow": {"value":"line","from":"base"},
-                  "wrap": {"value":false,"from":"base"},
-                  "overflow": {"value":"grow","from":"base"},
-                  "numeric": {"value":"tabular","from":"base"},
-                  "direction": {"value":"ltr","from":"base"}
-                }
-              }
+              "border-style": {"value":"none","from":"base"},
+              "border-color": {"value":"transparent","from":"base"}
+            },
+            "total-lead": {
+              "direction": {"value":"row","from":"base"},
+              "align": {"value":"center","from":"base"},
+              "justify": {"value":"start","from":"base"},
+              "width": {"value":"fill","from":"base"},
+              "height": {"value":"hug","from":"base"},
+              "gap": {"value":8,"from":"base"},
+              "radius": {"value":0,"from":"base"},
+              "fill": {"value":"transparent","from":"base"},
+              "foreground": {"value":"#f0edee","token":"color-text","via":["color-palette-neutral-94"],"from":"base"},
+              "border-width": {"value":0,"from":"base"},
+              "border-style": {"value":"none","from":"base"},
+              "border-color": {"value":"transparent","from":"base"},
+              "grow": {"value":true,"from":"base"}
+            },
+            "total-label": {
+              "font": {"value":["Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-sans","from":"base"},
+              "size": {"value":{"value":0.8125,"unit":"rem"},"token":"size-type-small","from":"base"},
+              "weight": {"value":600,"from":"base"},
+              "color": {"value":"#f0edee","current":"color-text","from":"base"},
+              "flow": {"value":"line","from":"base"},
+              "wrap": {"value":false,"from":"base"},
+              "overflow": {"value":"grow","from":"base"},
+              "content": {"value":"Total","message":"ledger.total","from":"base"}
+            },
+            "total-leader": {
+              "direction": {"value":"row","from":"base"},
+              "align": {"value":"center","from":"base"},
+              "justify": {"value":"start","from":"base"},
+              "width": {"value":"fill","from":"base"},
+              "height": {"value":1.5,"from":"base"},
+              "min-width": {"value":16,"from":"base"},
+              "radius": {"value":0,"from":"base"},
+              "fill": {"value":"transparent","from":"base"},
+              "foreground": {"value":"#f0edee","current":"color-text","from":"base"},
+              "border-width": {"value":0,"from":"base"},
+              "border-style": {"value":"none","from":"base"},
+              "border-color": {"value":"transparent","from":"base"},
+              "pattern": {"value":{"kind":"dots","color":"#78797f","gap":4},"tokens":["color-border-strong"],"from":"base"},
+              "grow": {"value":true,"from":"base"}
+            },
+            "total-value": {
+              "font": {"value":["Cascadia Mono","Consolas","monospace"],"token":"font-mono","from":"base"},
+              "size": {"value":{"value":0.8125,"unit":"rem"},"token":"size-type-small","from":"base"},
+              "weight": {"value":600,"from":"base"},
+              "color": {"value":"#f0edee","current":"color-text","from":"base"},
+              "flow": {"value":"line","from":"base"},
+              "wrap": {"value":false,"from":"base"},
+              "overflow": {"value":"grow","from":"base"},
+              "numeric": {"value":"tabular","from":"base"},
+              "direction": {"value":"ltr","from":"base"},
+              "text": "37,440"
             }
           }
         }

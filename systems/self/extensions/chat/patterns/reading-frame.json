@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/patterns.schema.json",
+  "$schema": "../../../schemas/patterns.schema.json",
   "name": "reading-frame",
   "description": "The frame of a tool people read in, such as a conversation: one column at a comfortable measure, a centered title, and on a large screen an aside repeating the facts the stream tells.",
   "kind": "frame",
@@ -100,7 +100,6 @@
       "optional": true,
       "accepts": {
         "components": [
-          "ledger-card",
           "ledger",
           "stat",
           "notice"

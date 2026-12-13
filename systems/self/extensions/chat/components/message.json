@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/components.schema.json",
+  "$schema": "../../../schemas/components.schema.json",
   "name": "message",
   "description": "One turn of a conversation. The user's sits in a bubble at the inline-end; the assistant's has no bubble and fills the column. Hierarchy comes from alignment and background, not avatars or colors. Each takes its direction from its content, and emphasis inside it is 600. Pieces attached to it sit 12 apart.",
   "semantics": { "display": { "role": "group" } },

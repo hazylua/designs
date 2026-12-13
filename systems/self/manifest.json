@@ -226,24 +226,6 @@
       "slots": []
     },
     {
-      "name": "composer",
-      "file": "components/composer.json",
-      "description": "Where a message is written and sent: a band at the foot of the conversation with one field, whose end cap is the send button, and a one-sentence footnote. It sends at the baseline and is never disabled in the first render. Empty or sending, the cap drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
-      "axes": {"content":{"default":"written","values":["written","empty"]}},
-      "states": ["hover","focus","sending"],
-      "grounds": ["color-bg"],
-      "slots": []
-    },
-    {
-      "name": "conversation",
-      "file": "components/conversation.json",
-      "description": "The column of a conversation: Messages 24 apart, a Message meta where something about it changed, and its Running total. New messages are announced politely.",
-      "axes": {},
-      "states": [],
-      "grounds": ["color-bg"],
-      "slots": []
-    },
-    {
       "name": "counter",
       "file": "components/counter.json",
       "description": "A count against a limit, in a mono chip. Past the limit it says by how much, in words, in the danger tone.",
@@ -311,15 +293,6 @@
       "slots": []
     },
     {
-      "name": "ledger-card",
-      "file": "components/ledger-card.json",
-      "description": "Recurring information shown once as a card: a dotted frame with no fill, a rail of one tone across the top, a heading, a muted sentence, a dashed separator, the ledger and an optional secondary button. After it, only a running total.",
-      "axes": {"tone":{"default":"neutral","values":["neutral","accent","success","warning","danger"]}},
-      "states": [],
-      "grounds": ["color-bg","color-surface"],
-      "slots": []
-    },
-    {
       "name": "ledger",
       "file": "components/ledger.json",
       "description": "Labels and values joined by a dotted leader, centered on the label's text box: the label muted in the sans face at the start, the value mono at the end, a total row at 600.",
@@ -345,24 +318,6 @@
       "states": ["back-hover","back-focus","open"],
       "grounds": ["color-bg","color-surface"],
       "slots": ["trigger","items"]
-    },
-    {
-      "name": "message-meta",
-      "file": "components/message-meta.json",
-      "description": "A line about the conversation rather than in it, centered between two hairlines, such as a change of model; technical values in it are mono.",
-      "axes": {},
-      "states": [],
-      "grounds": ["color-bg"],
-      "slots": []
-    },
-    {
-      "name": "message",
-      "file": "components/message.json",
-      "description": "One turn of a conversation. The user's sits in a bubble at the inline-end; the assistant's has no bubble and fills the column. Hierarchy comes from alignment and background, not avatars or colors. Each takes its direction from its content, and emphasis inside it is 600. Pieces attached to it sit 12 apart.",
-      "axes": {"from":{"default":"user","values":["user","assistant"]}},
-      "states": [],
-      "grounds": ["color-bg"],
-      "slots": []
     },
     {
       "name": "meter",
@@ -419,15 +374,6 @@
       "axes": {},
       "states": ["hover","focus","open"],
       "grounds": ["color-bg","color-surface"],
-      "slots": []
-    },
-    {
-      "name": "running-total",
-      "file": "components/running-total.json",
-      "description": "A centered tag keeping a total for the conversation, such as what it has used. It updates in place, without animating and without being announced.",
-      "axes": {},
-      "states": [],
-      "grounds": ["color-bg"],
       "slots": []
     },
     {
@@ -612,6 +558,46 @@
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": ["tiles"]
+    },
+    {
+      "name": "composer",
+      "file": "extensions/chat/components/composer.json",
+      "extension": "chat",
+      "description": "Where a message is written and sent: a band at the foot of the conversation with one field, whose end cap is the send button, and a one-sentence footnote. It sends at the baseline and is never disabled in the first render. Empty or sending, the cap drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
+      "axes": {"content":{"default":"written","values":["written","empty"]}},
+      "states": ["hover","focus","sending"],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "conversation",
+      "file": "extensions/chat/components/conversation.json",
+      "extension": "chat",
+      "description": "The column of a conversation: Messages 24 apart and a Message meta where something about it changed. New messages are announced politely.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "message-meta",
+      "file": "extensions/chat/components/message-meta.json",
+      "extension": "chat",
+      "description": "A line about the conversation rather than in it, centered between two hairlines, such as a change of model; technical values in it are mono.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
+    },
+    {
+      "name": "message",
+      "file": "extensions/chat/components/message.json",
+      "extension": "chat",
+      "description": "One turn of a conversation. The user's sits in a bubble at the inline-end; the assistant's has no bubble and fills the column. Hierarchy comes from alignment and background, not avatars or colors. Each takes its direction from its content, and emphasis inside it is 600. Pieces attached to it sit 12 apart.",
+      "axes": {"from":{"default":"user","values":["user","assistant"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": []
     }
   ],
   "patterns": [
@@ -688,15 +674,6 @@
       "states": []
     },
     {
-      "name": "reading-frame",
-      "file": "patterns/reading-frame.json",
-      "kind": "frame",
-      "description": "The frame of a tool people read in, such as a conversation: one column at a comfortable measure, a centered title, and on a large screen an aside repeating the facts the stream tells.",
-      "grounds": ["color-bg"],
-      "regions": ["stream","aside"],
-      "states": []
-    },
-    {
       "name": "release-notes",
       "file": "patterns/release-notes.json",
       "kind": "composition",
@@ -757,6 +734,16 @@
       "description": "The frame of a tool people work in: a header with the wordmark, the screen's title and its views, content that scrolls alone, and a footer for status.",
       "grounds": ["color-bg"],
       "regions": ["actions","sidebar","content","status"],
+      "states": []
+    },
+    {
+      "name": "reading-frame",
+      "file": "extensions/chat/patterns/reading-frame.json",
+      "extension": "chat",
+      "kind": "frame",
+      "description": "The frame of a tool people read in, such as a conversation: one column at a comfortable measure, a centered title, and on a large screen an aside repeating the facts the stream tells.",
+      "grounds": ["color-bg"],
+      "regions": ["stream","aside"],
       "states": []
     }
   ],

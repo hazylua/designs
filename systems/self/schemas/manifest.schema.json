@@ -64,6 +64,7 @@
         "properties": {
           "name": { "type": "string" },
           "file": { "$ref": "#/$defs/path" },
+          "extension": { "type": "string" },
           "description": { "type": "string" },
           "axes": {
             "type": "object",
@@ -90,6 +91,7 @@
         "properties": {
           "name": { "type": "string" },
           "file": { "$ref": "#/$defs/path" },
+          "extension": { "type": "string" },
           "kind": { "enum": ["frame", "composition", "behavior"] },
           "description": { "type": "string" },
           "grounds": { "$ref": "#/$defs/names" },

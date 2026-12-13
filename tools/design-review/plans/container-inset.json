@@ -110,7 +110,6 @@
                       "button",
                       "work-area",
                       "veil",
-                      "ledger-card",
                       "conversation"
                     ],
                     "patterns": [
@@ -525,7 +524,6 @@
                       "button",
                       "work-area",
                       "veil",
-                      "ledger-card",
                       "conversation"
                     ],
                     "patterns": [

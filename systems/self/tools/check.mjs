@@ -39,6 +39,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { definitionFiles } from "./definitions.mjs";
 import { manifestText } from "./manifest.mjs";
 import { format, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
@@ -307,8 +308,9 @@ for (const { combo, tokens } of Object.values(resolved)) {
 // as values and token references, its variants, sizes and states, its role and keys. The check validates it against
 // the schema, resolves every variant, size and state as the schema says, and measures the colors each one puts together.
 section("components");
-const componentDir = join(root, "components");
-const componentFiles = existsSync(componentDir) ? readdirSync(componentDir).filter((f) => f.endsWith(".json")).sort() : [];
+const componentDefs = definitionFiles(root, "components");
+const componentFiles = componentDefs.map((d) => `${d.name}.json`);
+const componentFileOf = Object.fromEntries(componentDefs.map((d) => [`${d.name}.json`, d.file]));
 const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, m.default]));
 const atRest = Object.values(resolved).find((r) => Object.entries(defaultContexts).every(([k, v]) => r.combo[k] === v)) ?? Object.values(resolved)[0];
 const componentsOut = [];
@@ -411,7 +413,7 @@ function relationProblems(relations, parts) {
 // First every file is read and checked against the schema, so a part can name another component.
 const loaded = [];
 for (const name of componentFiles) {
-  const where = `components/${name}`;
+  const where = componentFileOf[name];
   let c;
   try {
     c = JSON.parse(read(where));
@@ -823,13 +825,14 @@ current.ok = rules.length;
 // Patterns in patterns/ and interfaces in examples/, against their schemas; and every slot, region and placed item
 // across components, patterns and interfaces: what a slot accepts exists, and what is placed in one is accepted there.
 section("composition");
-const patternDir = join(root, "patterns");
-const patternFiles = existsSync(patternDir) ? readdirSync(patternDir).filter((f) => f.endsWith(".json")).sort() : [];
+const patternDefs = definitionFiles(root, "patterns");
+const patternFiles = patternDefs.map((d) => `${d.name}.json`);
+const patternFileOf = Object.fromEntries(patternDefs.map((d) => [`${d.name}.json`, d.file]));
 const patternSchema = schemas["patterns.schema.json"];
 if (patternFiles.length && !patternSchema) fail("schemas/patterns.schema.json is missing");
 const patterns = new Map();
 for (const name of patternFiles) {
-  const where = `patterns/${name}`;
+  const where = patternFileOf[name];
   let p;
   try {
     p = JSON.parse(read(where));

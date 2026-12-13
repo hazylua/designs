@@ -7,6 +7,7 @@
 // Every entry repeats something a definition holds, so the manifest is written from the files, never by hand. It holds
 // names, short descriptions and choices; a component's or pattern's full definition stays in its own file.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { definitionFiles } from "./definitions.mjs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { format } from "./resolve.mjs";
@@ -39,11 +40,12 @@ export function buildManifest(dir = here) {
     }
   }
 
-  const components = list("components", ".json").map((f) => {
-    const c = json(`components/${f}`);
+  const components = definitionFiles(dir, "components").map(({ file, extension }) => {
+    const c = json(file);
     return {
       name: c.name,
-      file: `components/${f}`,
+      file,
+      ...(extension ? { extension } : {}),
       description: c.description,
       axes: Object.fromEntries((c.axes ?? []).map((a) => [a.axis, { default: a.default, values: Object.keys(a.values), ...(a.per ? { per: a.per } : {}) }])),
       states: (c.states ?? []).map((s) => s.state),
@@ -51,11 +53,12 @@ export function buildManifest(dir = here) {
       slots: (c.anatomy ?? []).filter((p) => p.type === "slot").map((p) => p.part),
     };
   });
-  const patterns = list("patterns", ".json").map((f) => {
-    const p = json(`patterns/${f}`);
+  const patterns = definitionFiles(dir, "patterns").map(({ file, extension }) => {
+    const p = json(file);
     return {
       name: p.name,
-      file: `patterns/${f}`,
+      file,
+      ...(extension ? { extension } : {}),
       kind: p.kind,
       description: p.description,
       grounds: (p.grounds ?? []).map(unbrace),
