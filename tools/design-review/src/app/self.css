@@ -678,21 +678,24 @@ button:disabled {
   padding-block-end: 16px;
   border-block-end: 1px solid var(--color-border, GrayText);
 }
-/* The views as one Work grid: tiles on the ground, no padding inside the grid, and soft lines (color-border halfway
-   into color-surface) between and around them, drawn as the 1px gaps the grid's own color shows through. */
+/* The views as one Work grid of three columns: tiles on the ground, no padding inside the grid, and soft lines
+   (color-border halfway into color-surface) around each tile, so a cell left empty in the last row shows the ground,
+   not a block of line color. The 1px gap and padding are where the lines fall. */
 .work-grid {
+  --rule: color-mix(in srgb, var(--color-surface, Canvas), var(--color-border, GrayText) 50%);
   list-style: none;
-  padding: 0;
+  padding: 1px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  background: color-mix(in srgb, var(--color-surface, Canvas), var(--color-border, GrayText) 50%);
-  border: 1px solid color-mix(in srgb, var(--color-surface, Canvas), var(--color-border, GrayText) 50%);
   border-radius: var(--size-radius-card, 2px);
   overflow: clip;
 }
-.work-grid[data-kind="screen"] {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+/* A single column on a small screen, nothing left out (Self's layout rule for small screens). */
+@media (max-width: 40rem) {
+  .work-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .tile {
   display: grid;
@@ -701,9 +704,12 @@ button:disabled {
   padding: 12px;
   min-inline-size: 0;
   background: var(--color-bg, Canvas);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 .tile[data-in-chat] {
-  box-shadow: inset 0 0 0 1px var(--color-accent, Highlight);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    inset 0 0 0 1px var(--color-accent, Highlight);
 }
 .tile-head {
   display: flex;
