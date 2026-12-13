@@ -43,7 +43,8 @@ export function resolvedToHtml(spec, systemDir) {
   };
   const skipped = new Set();
 
-  function drawNode(node) {
+  // `held` is the holder's look for the part this node fills: a glyph there names the held component's icon.
+  function drawNode(node, held = {}) {
     if (node.text !== undefined && !node.component && !node.pattern) return esc(node.text);
     const { anatomy } = definition(node.file);
     const name = node.component ?? node.pattern;
@@ -67,16 +68,17 @@ export function resolvedToHtml(spec, systemDir) {
         const items = node.fill?.[p.part] ?? [];
         return items.map((item) => (item.component || item.pattern ? drawNode(item) : `<span style="${esc(textCss(look))}">${esc(item.text ?? "")}</span>`)).join("");
       }
-      if (p.type === "component") return node.holds?.[p.part] ? drawNode(node.holds[p.part]) : "";
-      if (p.type === "icon") return look.visible === false ? "" : glyph(look);
+      if (p.type === "component") return node.holds?.[p.part] ? drawNode(node.holds[p.part], look) : "";
+      if (p.type === "icon") return look.visible === false ? "" : glyph(held.glyph ? { ...look, glyph: held.glyph } : look);
       skipped.add(`${name}.${p.part}: ${p.type} parts are not drawn`);
       return "";
     };
     return draw(anatomy.find((p) => !p.in));
   }
 
-  const body = drawNode(spec.root);
+  // The system's data first: it carries the icon catalog the glyphs are drawn from.
   const data = resolveSystem(systemDir);
+  const body = drawNode(spec.root);
   const set = data.combinations.find((c) => Object.entries(spec.context).every(([k, v]) => c.combo[k] === v));
   const vars = set ? Object.entries(set.tokens).map(([n, tk]) => `--${n}:${S.css(tk.type, tk.value)}`).join(";") : "";
   const notes = [...skipped].sort();

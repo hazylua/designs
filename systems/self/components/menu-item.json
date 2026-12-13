@@ -123,7 +123,7 @@
     },
     "chevron": {
       "size": 16,
-      "glyph": "chevron-end",
+      "glyph": "chevron-right",
       "color": "{color-text-muted}",
       "mirror": true
     }

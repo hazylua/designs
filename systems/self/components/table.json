@@ -158,6 +158,7 @@
           "delta",
           "meter",
           "spark",
+          "checkbox",
           "switch",
           "button"
         ]
@@ -265,7 +266,7 @@
       "overflow": "grow"
     },
     "sort": {
-      "size": 10,
+      "size": 12,
       "glyph": "arrow-up",
       "color": "current",
       "mirror": false

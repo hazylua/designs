@@ -88,7 +88,7 @@
       "transition": "{duration-fast}"
     },
     "glyph": {
-      "size": 10,
+      "size": 12,
       "glyph": "info",
       "color": "current",
       "mirror": false

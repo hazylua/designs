@@ -15,7 +15,8 @@
 //   components each file in components/ against components.schema.json; every token it names exists with the right type;
 //              an axis chosen per repeated part styles only that part;
 //              every variant, size and state resolves to a complete look; what an axis keeps stays equal; spacing is on
-//              the space scale; and every text and icon color it puts on a fill or a ground meets its contrast minimum
+//              the space scale; every text and icon color it puts on a fill or a ground meets its contrast minimum; and
+//              every glyph it, a pattern or an interface names is in icons/catalog.json, which has the shape icons.mjs reads
 //   parity     the values STYLES.md states (color table, type table, named sizes) equal the tokens; no bare type size in Components
 //   palettes   palettes.json against palettes.schema.json, and each role it names is a color token that is an alias to
 //              color-palette-<palette>-<tone> in each mode, as palettes.json says (the values themselves are the palette
@@ -40,6 +41,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { definitionFiles } from "./definitions.mjs";
+import { catalogProblems, loadCatalog } from "./icons.mjs";
 import { manifestText } from "./manifest.mjs";
 import { format, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
@@ -59,6 +61,7 @@ const CHECKS = {
   "components.spacing": "a component's spacing is on the space scale",
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
   "components.contrast": "every text, icon and line of a component meets its contrast minimum on what lies under it",
+  "components.icons": "every glyph a component, pattern or interface names is in icons/catalog.json",
   "parity.values": "the values STYLES.md states equal the tokens",
   "parity.type-names": "Components and Patterns name a type token, never a bare size",
   "palettes.data": "palettes.json has the shape palettes.schema.json gives, and every color role points at the palette tone it names",
@@ -730,6 +733,25 @@ for (const { name, where, c } of loaded) {
   componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells, examples });
 }
 
+// Every glyph named anywhere is one the icon catalog draws; checked here, after the components, for patterns and
+// interfaces too (they are read again in composition).
+const catalog = loadCatalog(root);
+if (!catalog) fail("icons/catalog.json is missing");
+else {
+  for (const p of catalogProblems(catalog)) fail(p);
+  const glyphsIn = (x, out = []) => {
+    if (Array.isArray(x)) x.forEach((v) => glyphsIn(v, out));
+    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) k === "glyph" && typeof v === "string" ? out.push(v) : glyphsIn(v, out);
+    return out;
+  };
+  const named = [
+    ...componentDefs.map((d) => d.file),
+    ...definitionFiles(root, "patterns").map((d) => d.file),
+    ...readdirSync(join(root, "examples")).filter((f) => f.endsWith(".interface.json")).map((f) => `examples/${f}`),
+  ];
+  for (const file of named) for (const g of glyphsIn(JSON.parse(read(file)))) if (!catalog.glyphs[g]) fail(`${file}: the glyph ${g} is not in icons/catalog.json`);
+}
+
 /* ---------------------------------------------------------------- parity */
 section("parity");
 const spec = read("STYLES.md");
@@ -1165,6 +1187,7 @@ if (!isMain) {
     interfaces: interfacesOut,
     resolved: resolvedOut,
     rules,
+    icons: catalog,
     checks: CHECKS,
     results,
   };

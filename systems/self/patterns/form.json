@@ -22,6 +22,8 @@
           "field",
           "fieldset",
           "segmented",
+          "checkbox",
+          "radio-group",
           "switch",
           "slider",
           "upload"

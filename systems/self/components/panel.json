@@ -91,6 +91,8 @@
           "field",
           "fieldset",
           "segmented",
+          "checkbox",
+          "radio-group",
           "switch",
           "slider",
           "upload",
@@ -199,7 +201,7 @@
     },
     "close": {
       "content": "message:panel.close",
-      "glyph": "close"
+      "glyph": "x"
     }
   },
   "axes": [

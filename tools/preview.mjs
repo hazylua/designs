@@ -713,26 +713,19 @@ function textCss(s) {
   if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
   return d.join(";");
 }
-// The page's own drawings of the icon catalog's glyphs, in the icon foundation's 2px round stroke at any size.
-const GLYPHS = {
-  close: { d: "M4 4l8 8M12 4l-8 8" },
-  "triangle-up": { d: "M8 3.5l5 8h-10z", fill: true },
-  "triangle-down": { d: "M8 12.5l5-8h-10z", fill: true },
-  "chevron-down": { d: "M4 6l4 4 4-4" },
-  check: { d: "M3 8.5l3 3 7-7" },
-  "arrow-up": { d: "M8 13V3M4 7l4-4 4 4" },
-  "arrow-end": { d: "M3 8h10M9 4l4 4-4 4" },
-  "chevron-end": { d: "M6 4l4 4-4 4" },
-  "chevron-start": { d: "M10 4l-4 4 4 4" },
-  plus: { d: "M8 3v10M3 8h10" },
-  info: { d: "M8 7v5M8 4.5v.5" },
-  menu: { d: "M3 4h10M3 8h10M3 12h10" },
-  sum: { d: "M12 3.5H4l4.5 4.5L4 12.5h8" },
-};
+// Icons are drawn from the system's icon catalog (the check's JSON carries it): each glyph on its grid, its stroke a
+// fixed width whatever the icon's size (vector-effect keeps it from scaling), filled glyphs filled.
+let iconCatalog = null;
+const ICON_STROKE = "var(--size-icon-stroke, 1.25px)";
+const svgAttrs = (a) => Object.entries(a).map(([k, v]) => `${k}="${esc(String(v))}"`).join(" ");
 const glyph = (s) => {
-  const g = GLYPHS[s.glyph ?? "close"] ?? GLYPHS.close;
+  const glyphs = iconCatalog?.glyphs ?? {};
+  const g = glyphs[s.glyph] ?? glyphs.x;
+  const grid = iconCatalog?.grid ?? 24;
   const style = [s.color && s.color !== "current" ? `color:${cssColor(s.color)}` : "", s.visible === false ? "visibility:hidden" : ""].filter(Boolean).join(";");
-  return `<svg class="cmp-icon" width="${s.size}" height="${s.size}" viewBox="0 0 16 16" aria-hidden="true" style="${style}"><path d="${g.d}" fill="${g.fill ? "currentColor" : "none"}" stroke="${g.fill ? "none" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  const paint = g?.fill ? `fill="currentColor" stroke="none"` : `fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width:${ICON_STROKE}"`;
+  const body = (g?.nodes ?? []).map(([tag, a]) => `<${tag} ${svgAttrs(a)} ${paint}/>`).join("");
+  return `<svg class="cmp-icon${s.mirror ? " cmp-icon--mirror" : ""}" width="${s.size}" height="${s.size}" viewBox="0 0 ${grid} ${grid}" aria-hidden="true" style="${style}">${body}</svg>`;
 };
 
 /** What the system's check resolved: tokens, contrast pairs and results. */
@@ -741,7 +734,9 @@ function resolveSystem(dir) {
   if (!existsSync(check)) throw new Error(`${dir} has no tools/check.mjs`);
   const run = spawnSync(process.execPath, [check, "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   try {
-    return JSON.parse(run.stdout);
+    const data = JSON.parse(run.stdout);
+    iconCatalog = data.icons ?? iconCatalog;
+    return data;
   } catch {
     throw new Error(`${check} --json did not print JSON:\n${run.stdout}${run.stderr}`);
   }
@@ -758,6 +753,7 @@ function resolveSystem(dir) {
 async function render(dir, { served = false, site = null, focus = null, data: resolved = null, examplesFrom = dir } = {}) {
   const system = basename(dir);
   const data = resolved ?? resolveSystem(dir);
+  iconCatalog = data.icons ?? iconCatalog;
 
   // The system's examples by name pattern, if it keeps any. The query makes a server read the file again after it changes.
   const examplesFile = join(examplesFrom, "tools", "examples.mjs");
@@ -1345,7 +1341,7 @@ footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:v
 .cmp-groups--focus .cmp-list{background:none;border:0}
 .cmp-groups--focus .cmp{padding:0}
 body.sample{min-block-size:100vh;box-sizing:border-box;padding:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cmp-icon{flex:none;display:block}
+.cmp-icon{flex:none;display:block}[dir=rtl] .cmp-icon--mirror{transform:scaleX(-1)}
 .cmp-line{flex:none}
 .fx-pulse{animation:fx-pulse var(--fx-duration,2.4s) ease-out infinite}
 @keyframes fx-pulse{from{box-shadow:0 0 0 0 var(--fx-color)}to{box-shadow:0 0 0 var(--fx-spread,6px) transparent}}

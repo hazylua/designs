@@ -157,6 +157,11 @@
     },
     "size": {
       "size-control-h": {"type":"dimension","description":"The height of every button and control.","in":["tokens.json"]},
+      "size-icon-stroke": {
+        "type": "dimension",
+        "description": "The stroke of every drawn icon, at any icon size: it does not scale with the glyph.",
+        "in": ["tokens.json"]
+      },
       "size-notice-start": {
         "type": "dimension",
         "description": "Inline-start padding of a Notice, which makes room for an inset bar.",
@@ -209,6 +214,15 @@
       "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
       "axes": {"series":{"default":"one","values":["one","several"]}},
       "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "checkbox",
+      "file": "components/checkbox.json",
+      "description": "A choice that is on or off, or mixed for a group partly chosen, with its label beside it. The label is part of the target. It takes effect when the form is sent; a Switch is for what applies at once.",
+      "axes": {"checked":{"default":"off","values":["off","on","mixed"]}},
+      "states": ["hover","focus","disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },
@@ -373,6 +387,24 @@
       "description": "A floating layer holding a short explanation, opened by a small round button beside what it explains. It opens 4 from its button, or centered where there is no room, and works on touch, where hover does not. Escape and a press outside close it, and focus returns.",
       "axes": {},
       "states": ["hover","focus","open"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "radio-group",
+      "file": "components/radio-group.json",
+      "description": "One choice from a few options, all shown, under a legend: Radios in a column, 8 apart, one chosen. Arrow keys move the choice; Tab enters and leaves the group. For more than about six options, a select.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "radio",
+      "file": "components/radio.json",
+      "description": "One option of a Radio group, with its label beside it. The label is part of the target. Only one in a group is chosen.",
+      "axes": {"checked":{"default":"off","values":["off","on"]}},
+      "states": ["hover","focus","disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },

@@ -170,7 +170,7 @@
     },
     "back-glyph": {
       "size": 16,
-      "glyph": "chevron-start",
+      "glyph": "chevron-left",
       "color": "current",
       "mirror": true
     },

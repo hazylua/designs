@@ -1273,12 +1273,11 @@
       "properties": {
         "size": {
           "enum": [
-            8,
-            10,
+            12,
             16,
             20
           ],
-          "description": "10 beside small data, 16 in controls, 20 for a primary glyph; 8 is a select's chevron alone."
+          "description": "12 beside small data and for a select's chevron, 16 in controls, 20 for a primary glyph. The stroke stays size-icon-stroke at every size."
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1289,7 +1288,7 @@
         "glyph": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$",
-          "description": "The glyph's name in the icon catalog."
+          "description": "The glyph's name in icons/catalog.json."
         },
         "mirror": {
           "type": "boolean",
