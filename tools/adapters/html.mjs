@@ -50,11 +50,13 @@ export function resolvedToHtml(spec, systemDir) {
     const present = (p) => p.part in (node.parts ?? {}) || node.holds?.[p.part] || node.fill?.[p.part];
     if (node.states || node.conditions || node.per) skipped.add(`${name}: states, conditions and per-row values (drawn at rest)`);
     const ground = node.ground?.token ? `{${node.ground.token}}` : node.ground?.value;
+    // A look that reads an input, as a grid's column count does, takes the node's value or the definition's default.
+    const inputs = { ...Object.fromEntries(Object.entries(definition(node.file).inputs ?? {}).filter(([, i]) => i.default !== undefined).map(([k, i]) => [k, i.default])), ...(node.inputs ?? {}) };
     const draw = (p) => {
       const look = lookOf(node.parts?.[p.part]);
       if (p.type === "box") {
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).map(draw).join("");
-        return `<span data-part="${esc(name)}.${esc(p.part)}" style="${esc(boxCss(look, ground, {}, undefined))}">${inside}</span>`;
+        return `<span data-part="${esc(name)}.${esc(p.part)}" style="${esc(boxCss(look, ground, inputs, undefined))}">${inside}</span>`;
       }
       if (p.type === "text") {
         if (look.visible === false) return "";

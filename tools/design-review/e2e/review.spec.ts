@@ -209,11 +209,20 @@ test("views added from the gallery go with the next request as references, until
     await expect(page.getByText("No views in the chat yet.")).toBeVisible();
     await page.getByRole("link", { name: "Open the gallery" }).click();
     await expect(page.getByRole("heading", { name: /components$/ })).toBeVisible();
-    const chip = page.getByRole("article", { name: "Component chip" });
-    await expect(chip.getByTitle("Component chip, drawn")).toBeVisible();
-    await chip.getByRole("button", { name: "Add to chat" }).click();
-    await expect(chip.getByRole("button", { name: "Remove from chat" })).toHaveAttribute("aria-pressed", "true");
-    const screen = page.getByRole("article", { name: "Screen alert-settings" });
+    // A tile opens the view's own screen; Back returns to the grid, with focus on the tile's name.
+    const chip = page.getByRole("listitem", { name: "chip" });
+    await expect(chip.getByTitle("Component chip, drawn")).toBeAttached();
+    await chip.getByRole("link", { name: "chip" }).click();
+    await expect(page).toHaveURL(/\/gallery\?view=self\/component\/chip$/);
+    const detail = page.getByRole("region", { name: "Component chip" });
+    await expect(detail.getByTitle("Component chip, drawn")).toBeVisible();
+    await detail.getByRole("button", { name: "Add to chat" }).click();
+    await expect(detail.getByRole("button", { name: "Remove from chat" })).toHaveAttribute("aria-pressed", "true");
+    await detail.getByRole("button", { name: "Back to the gallery" }).click();
+    await expect(detail).toBeHidden();
+    await expect(chip.getByRole("link", { name: "chip" })).toBeFocused();
+    await expect(chip.getByRole("button", { name: "Remove from chat" })).toBeVisible();
+    const screen = page.getByRole("listitem", { name: "alert-settings" });
     await screen.scrollIntoViewIfNeeded();
     await screen.getByRole("button", { name: "Add to chat" }).click();
     await expect(page.getByText("2 views in the chat")).toBeVisible();

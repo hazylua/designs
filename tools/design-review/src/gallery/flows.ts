@@ -29,7 +29,11 @@ function viewsOf(system: string): GalleryView[] {
   const of = (kind: ViewKind, names: string[]) =>
     names.map((name) => {
       const ref = { system, kind, name };
-      return { ...ref, file: fileOf(ref), description: descriptionOf(join(repoDir, fileOf(ref))) };
+      return {
+        ...ref,
+        file: fileOf(ref),
+        description: descriptionOf(join(repoDir, fileOf(ref))),
+      };
     });
   // A screen is drawn from its resolved file, so only interfaces that have one are listed.
   const screens = namesIn(join(dir, "examples"), ".interface.json").filter((n) => existsSync(join(dir, "examples", `${n}.resolved.json`)));
@@ -39,18 +43,25 @@ function viewsOf(system: string): GalleryView[] {
 /** Every view of a system: its components, then its example screens. */
 export function galleryOf(system: string): Result<Gallery, GalleryError> {
   if (!systemNames().includes(system)) return err({ code: "not-a-system", system });
-  return ok({ system, version: resolveSystem(systemDir(system)).version, views: viewsOf(system) });
+  return ok({
+    system,
+    version: resolveSystem(systemDir(system)).version,
+    views: viewsOf(system),
+  });
 }
 
 const isView = (ref: ViewRef): boolean => systemNames().includes(ref.system) && viewsOf(ref.system).some((v) => v.kind === ref.kind && v.name === ref.name);
 
-/** A view drawn as the system is now: a component with all its variants and states, or a resolved screen. */
-export async function drawView(ref: ViewRef): Promise<Result<{ html: string }, GalleryError>> {
+/** A view drawn as the system is now: a component with all its variants and states, or a resolved screen. As a
+ *  `sample`, a component is its first example alone; a screen is the same page either way. */
+export async function drawView(ref: ViewRef, sample = false): Promise<Result<{ html: string }, GalleryError>> {
   if (!systemNames().includes(ref.system)) return err({ code: "not-a-system", system: ref.system });
   if (!isView(ref)) return err({ code: "not-a-view", kind: ref.kind, name: ref.name });
   const dir = systemDir(ref.system);
   if (ref.kind === "screen") return ok({ html: drawScreen(dir, ref.name) });
-  return ok({ html: await drawFocus(dir, ref.system, { tokens: [], components: [ref.name], contrast: false }, resolveSystem(dir)) });
+  return ok({
+    html: await drawFocus(dir, ref.system, { tokens: [], components: [ref.name], contrast: false, sample }, resolveSystem(dir)),
+  });
 }
 
 /** The chat's references, without any whose view no longer exists. */

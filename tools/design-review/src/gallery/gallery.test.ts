@@ -1,11 +1,18 @@
 import { describe, expect, test } from "vitest";
 import { drawView, fileOf, galleryOf, referencesFor, requestWithReferences } from "./index.ts";
-import { withoutReference, withReference } from "./rules.ts";
+import { hrefOf, viewFromSearch, withoutReference, withReference } from "./rules.ts";
 
 const chip = { system: "self", kind: "component", name: "chip" } as const;
 const alerts = { system: "self", kind: "screen", name: "alert-settings" } as const;
 
 describe("references", () => {
+  test("a view's address opens it again, and an address that names no view opens the grid", () => {
+    expect(hrefOf(chip)).toBe("/gallery?view=self/component/chip");
+    expect(viewFromSearch(new URL(hrefOf(alerts), "http://x").search)).toEqual(alerts);
+    for (const search of ["", "?view=self/component", "?view=self/token/chip", "?view=self/component/Chip", "?view=self/component/chip/x"])
+      expect(viewFromSearch(search)).toBeNull();
+  });
+
   test("each kind of view names its file", () => {
     expect(fileOf(chip)).toBe("systems/self/components/chip.json");
     expect(fileOf(alerts)).toBe("systems/self/examples/alert-settings.interface.json");
@@ -40,6 +47,9 @@ describe("the gallery", () => {
   test("draws a component and a screen, and refuses what the system does not have", async () => {
     const drawn = await drawView(chip);
     expect(drawn.ok && drawn.value.html.includes("<html")).toBe(true);
+    const sample = await drawView(chip, true);
+    expect(sample.ok && sample.value.html.includes('class="sample')).toBe(true);
+    expect(sample.ok && sample.value.html.includes("<main>")).toBe(false);
     const screen = await drawView(alerts);
     expect(screen.ok && screen.value.html.length > 0).toBe(true);
     expect(await drawView({ system: "self", kind: "component", name: "nope" })).toEqual({

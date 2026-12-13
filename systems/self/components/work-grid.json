@@ -1,0 +1,44 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "work-grid",
+  "description": "Tiles laid out on an explicit grid, every cell drawn: no padding inside, and soft lines between the tiles instead of a frame around each. It sets things side by side to compare them without stacking frames.",
+  "semantics": { "display": { "role": "group" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "inputs": {
+    "columns": { "type": "integer", "min": 1, "default": 3, "description": "How many columns a fixed grid has." }
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The grid: its lines and its outer edge." },
+    { "part": "tiles", "type": "slot", "in": "container", "accepts": { "components": ["work-grid-tile"] }, "description": "The tiles, one to a cell, in reading order. Every cell holds a tile, an empty one included, so no cell shows the lines' color." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "columns": { "input": "columns" }, "rule-width": 1, "rule-color": { "mix": ["{color-surface}", "{color-border}", 0.5] }, "radius": "{size-radius-card}", "clip": true, "fill": "transparent", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": { "mix": ["{color-surface}", "{color-border}", 0.5] } },
+    "tiles": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }
+  },
+  "axes": [
+    {
+      "axis": "flow",
+      "default": "fixed",
+      "values": {
+        "fixed": { "description": "The number of columns the columns input gives." },
+        "fit": { "description": "As many columns as fit, none narrower than 192, for tiles of one kind.", "look": { "container": { "columns": { "min": 192 } } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Three columns",
+      "inputs": { "columns": 3 },
+      "fill": { "tiles": [
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Variant"] } },
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["At rest"] } },
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Hover"] } },
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Primary"] } },
+        { "component": "work-grid-tile", "show": ["content"], "fill": { "content": [{ "component": "button", "picks": { "variant": "primary" }, "text": { "label": "Save" } }] } },
+        { "component": "work-grid-tile", "show": ["content"], "fill": { "content": [{ "component": "button", "picks": { "variant": "primary" }, "text": { "label": "Save" } }] } }
+      ] }
+    }
+  ]
+}

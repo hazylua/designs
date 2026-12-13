@@ -10,6 +10,16 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [22.1.0] - 2026-12-09
+
+Work grid and Work grid tile: tiles on an explicit grid with soft lines between them, for setting things side by side without stacking frames.
+
+### Added
+
+- **Work grid.** `components/work-grid.json`. Tiles on an explicit grid, every cell drawn, no padding inside and soft lines (`color-border` halfway into `color-surface`) between the tiles and around them. A fixed number of columns from its `columns` input, or `flow: fit` for as many columns of at least 192 as fit.
+- **Work grid tile.** `components/work-grid-tile.json`. One cell of a Work grid: the card's fill (`color-surface`), no frame, 12 padding. `surface: ground` lies on `color-bg`, `surface: band` on `color-surface-2` for a header tile; `align: center` centers a single drawn thing.
+- **Grid layout in a box's look.** `schemas/components.schema.json`: `columns` (a count, `{ "min": … }` or `{ "input": … }`) lays a box's children out in explicit cells, and `rule-width` and `rule-color` draw the lines between them where a gap would be. An implementation that draws boxes adds these two; nothing existing changes.
+
 ## [22.0.0] - 2026-12-09
 
 Conversation screen: spacing, icons and padding, picked in the design-review session 2026-12-09-review-spacing-icon-sizing-and-padding.
