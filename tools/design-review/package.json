@@ -19,6 +19,10 @@
   "dependencies": {
     "@astrojs/node": "11.1.15",
     "@astrojs/react": "7.1.9",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@fontsource/ibm-plex-serif": "5.3.1",
+    "@fontsource/lilex": "5.3.1",
+    "@fontsource/ubuntu": "5.3.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@tanstack/react-query": "5.108.6",
     "astro": "7.4.14",

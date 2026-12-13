@@ -152,7 +152,7 @@
     "title": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,
@@ -205,6 +205,14 @@
     }
   },
   "axes": [
+    {
+      "axis": "stripe",
+      "default": "none",
+      "values": {
+        "none": { "description": "No stripe." },
+        "brand": { "description": "A 2px stripe of color-brand along the top edge: a declared decoration, on at most one panel of a screen, the one the screen is about.", "look": { "container": { "border-block-start-width": 2, "border-block-start-color": "{color-brand}" } } }
+      }
+    },
     {
       "axis": "tone",
       "default": "neutral",

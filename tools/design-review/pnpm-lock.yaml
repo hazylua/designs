@@ -14,6 +14,18 @@ importers:
       '@astrojs/react':
         specifier: 7.1.9
         version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
+      '@fontsource/ibm-plex-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/ibm-plex-serif':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/lilex':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/ubuntu':
+        specifier: 5.3.1
+        version: 5.3.1
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
@@ -334,6 +346,18 @@ packages:
 
   '@emnapi/wasi-threads@1.2.3':
     resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
+
+  '@fontsource/ibm-plex-sans@5.3.1':
+    resolution: {integrity: sha512-hoPG0UApEs3Ih291ylTaf0nRsX8XJOC6xixDJrjyycEUtsNaEG7u4d2YSljBtxfeMtyBJYITGZXq2ssa1J4nQA==}
+
+  '@fontsource/ibm-plex-serif@5.3.1':
+    resolution: {integrity: sha512-UGev7zFbdSDtfmpi0AVDU4xFxPe1Z6UU5rwBqJzQ7LA5HyZmz7VAFez+AH0Vo7497cgzmXQlW4OCtHmhxyxJPA==}
+
+  '@fontsource/lilex@5.3.1':
+    resolution: {integrity: sha512-xM4g0pYP/Qrr7ayZ6RedSRHHw0jlfmscc016QfeiWN4Fk9pG2JOWuMZH3Lx+AO3vJ2y3rG69Hlb3XqJFl/9y4w==}
+
+  '@fontsource/ubuntu@5.3.1':
+    resolution: {integrity: sha512-AZ5H+B8rfUn9to13UsIG5olX+PX4f6kEMXqcHdL37n4cQqui8eL5aFvv/DnpLjJkpmZU4vK90yuUuGkUISlANQ==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -2891,6 +2915,14 @@ snapshots:
   '@emnapi/wasi-threads@1.2.3':
     dependencies:
       tslib: 2.9.1
+
+  '@fontsource/ibm-plex-sans@5.3.1': {}
+
+  '@fontsource/ibm-plex-serif@5.3.1': {}
+
+  '@fontsource/lilex@5.3.1': {}
+
+  '@fontsource/ubuntu@5.3.1': {}
 
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:

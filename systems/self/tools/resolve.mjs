@@ -22,6 +22,8 @@ const lum = (h) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 /** WCAG 2 contrast ratio of two opaque colors written #rrggbb. */
+/** The ground a fill counts as for "lies on": the Room's tint is its opaque baseline, color-bg (STYLES.md, Desk and Room). */
+export const groundOf = (token) => (token === "color-room" ? "color-bg" : token);
 export const ratio = (a, b) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
@@ -313,7 +315,7 @@ export function resolveInterface(system, iface, context = iface.context ?? {}) {
         const f = resolvedParts[box]?.fill;
         if (!f || f.value === "transparent") continue;
         fills.unshift(f.value);
-        if (!groundToken && f.value.length === 7) groundToken = f.token ?? (f.mix ? "a mix" : null);
+        if (!groundToken && f.value.length === 7) groundToken = f.token ? groundOf(f.token) : f.mix ? "a mix" : null;
       }
       let fg = null;
       for (let box = parts[part].in; box && !fg; box = parts[box].in) fg = resolvedParts[box]?.foreground ?? null;

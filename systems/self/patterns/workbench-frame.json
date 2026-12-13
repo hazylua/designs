@@ -14,7 +14,7 @@
     },
     {
       "part": "header",
-      "type": "box",
+      "type": "box", "surface": "room",
       "in": "frame",
       "description": "The header: its row, then the tabs."
     },
@@ -87,7 +87,7 @@
     },
     {
       "part": "sidebar",
-      "type": "slot",
+      "type": "slot", "surface": "room",
       "in": "body",
       "optional": true,
       "accepts": {
@@ -99,7 +99,7 @@
     },
     {
       "part": "main",
-      "type": "box",
+      "type": "box", "surface": "desk",
       "in": "body",
       "description": "The content area. It scrolls alone; header and footer stay."
     },
@@ -128,7 +128,7 @@
     },
     {
       "part": "footer",
-      "type": "box",
+      "type": "box", "surface": "room",
       "in": "frame",
       "description": "The footer, for status."
     },
@@ -167,7 +167,7 @@
       "width": "fill",
       "height": "hug",
       "radius": 0,
-      "fill": "transparent",
+      "fill": "{color-room}",
       "foreground": "current",
       "border-width": 0,
       "border-style": "solid",
@@ -207,7 +207,7 @@
     "title": {
       "font": "{font-sans}",
       "size": "{size-type-title}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,
@@ -280,7 +280,7 @@
       "width": "fill",
       "height": "hug",
       "radius": 0,
-      "fill": "transparent",
+      "fill": "{color-room}",
       "foreground": "{color-text-muted}",
       "border-width": 0,
       "border-style": "solid",

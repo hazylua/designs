@@ -95,8 +95,7 @@
       "border-width": 0,
       "border-style": "solid",
       "border-color": "{color-border}",
-      "border-block-start-width": 1,
-      "shadow": "{shadow-edge-up}"
+      "border-block-start-width": 1
     },
     "field": {
       "direction": "row",

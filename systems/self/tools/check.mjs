@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url";
 import { definitionFiles } from "./definitions.mjs";
 import { catalogProblems, loadCatalog } from "./icons.mjs";
 import { manifestText } from "./manifest.mjs";
-import { format, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
+import { format, groundOf, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -55,6 +55,8 @@ const CHECKS = {
   "tokens.type-minimum": "no type step is under 12px",
   "contrast.pairs": "the contrast pairs STYLES.md asks for, in each mode",
   "contrast.series": "neighboring chart series stay apart, also for color-blind readers",
+  "contrast.room": "opacity-room is at least the floor that keeps color-text and color-text-muted at 4.5:1 on the Room's glass over any content beneath",
+  "composition.surfaces": "a surface is declared only on a pattern's box or slot and on a floating layer's root, and a Room's fill is color-room or transparent",
   "components.schema": "each component file has the shape components.schema.json gives, and names only tokens, parts, states and components that exist",
   "components.resolve": "every choice, state, condition and ground of a component resolves to a complete look",
   "components.keeps": "what an axis keeps is equal across its values",
@@ -252,6 +254,7 @@ const distance = (a, b, kind) => {
 // The colors the pairs are made of, by role; each is the token color-<role>.
 const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
 const contrast = {}; // per mode, every pair with its two colors, for --json
+const roomFloor = {}; // per mode, the least opacity-room the glass may have
 const modesSeen = new Set();
 for (const { combo, tokens } of Object.values(resolved)) {
   const mode = combo.mode ?? "default";
@@ -301,6 +304,21 @@ for (const { combo, tokens } of Object.values(resolved)) {
     if (cvd < 6) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} collapse for color-blind readers (${cvd.toFixed(1)}, minimum 6)`);
     else if (cvd < 8) warn(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are close for color-blind readers (${cvd.toFixed(1)}, target 8)`);
     if (distance(a, b) < 15) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 15)`);
+  }
+  // The Room's glass: color-room at opacity-room over whatever scrolls beneath. The worst content beneath is text
+  // itself, so the floor is the least opacity at which text and muted text on the glass laid over color-text keep 4.5:1.
+  const room = tokens["color-room"] ? hexOf(tokens["color-room"]) : null;
+  const opacity = tokens["opacity-room"];
+  if (!room || typeof opacity !== "number") fail(`${mode}: color-room and opacity-room are needed for the Room's glass`);
+  else {
+    const glass = (o) => mixHex(v.text, room, o);
+    const holds = (o) => ratio(v.text, glass(o)) >= 4.5 && ratio(v["text-muted"], glass(o)) >= 4.5;
+    let floor = 1;
+    for (let o = 0.5; o <= 1.0001; o += 0.01) if (holds(o)) { floor = Math.round(o * 100) / 100; break; }
+    const worst = glass(opacity);
+    pairs.push({ name: "text-muted on the Room's glass over text", of: { fg: "color-text-muted", bg: "color-room" }, fg: v["text-muted"], bg: worst, r: ratio(v["text-muted"], worst), min: 4.5 });
+    if (opacity < floor) fail(`${mode}: opacity-room is ${opacity}, under the floor ${floor} that keeps text on the Room's glass at 4.5:1 over text beneath`);
+    roomFloor[mode] = floor;
   }
   current.ok = (current.ok ?? 0) + pairs.length;
   contrast[mode] = pairs;
@@ -759,7 +777,7 @@ const lineOf = (text) => spec.slice(0, spec.indexOf(text)).split("\n").length;
 // Each value STYLES.md states, found by tools/stated-values.mjs, which also writes the tokens' values in their place.
 const stated = statements(spec);
 if (stated.colorRows < 15) fail(`STYLES.md: found only ${stated.colorRows} rows in the color table`);
-if (stated.typeSteps !== 5) fail(`STYLES.md: expected 5 type steps, found ${stated.typeSteps}`);
+if (stated.typeSteps !== 6) fail(`STYLES.md: expected 6 type steps, found ${stated.typeSteps}`);
 for (const what of stated.missing) fail(`STYLES.md does not state ${what}`);
 const statedSets = contexts(Object.values(resolved));
 for (const s of stated.found) {
@@ -925,7 +943,7 @@ for (const { where, c } of loaded) for (const ex of c.examples ?? []) for (const
 }
 
 // A pattern's own looks lay out its parts on the surfaces; every other color comes from the components it holds.
-const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
+const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-room}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
 const PATTERN_INKS = new Set(["current", "{color-text}", "{color-text-muted}", "{color-success}", "{color-warning}", "{color-danger}", "{color-border}", "{color-border-strong}"]);
 for (const { where, p } of patterns.values()) {
   const problem = (m) => fail(`${where}: ${m}`);
@@ -990,7 +1008,7 @@ for (const { where, p } of patterns.values()) {
     const look = lookOf(p, { states: state ? [state] : [], ground, condition });
     const label = [state, condition, `on ${refOf(ground)}`].filter(Boolean).join(", ");
     const fillUnder = (part) => {
-      for (let box = parts[part].in; box; box = parts[box].in) if (look[box]?.fill && look[box].fill !== "transparent") return refOf(look[box].fill);
+      for (let box = parts[part].in; box; box = parts[box].in) if (look[box]?.fill && look[box].fill !== "transparent") return groundOf(refOf(look[box].fill));
       return refOf(ground);
     };
     const ink = (part) => {
@@ -1071,6 +1089,28 @@ for (const name of interfaceFiles) {
   interfacesOut.push({ file: where, data: x });
 }
 current.ok = patterns.size + interfaceFiles.length;
+
+// Desk and Room: a surface is declared where a region begins, a pattern's box or slot or a floating layer's root (a
+// part placed as a layer or a page, or the box it holds directly), and inside it everything takes that surface. A
+// Room's opaque baseline is color-room, so its fill is that or transparent over a Room already.
+{
+  const surfaced = [
+    ...loaded.map(({ where, c }) => ({ where, def: c, layered: true })),
+    ...[...patterns.values()].map(({ where, p }) => ({ where, def: p, layered: false })),
+  ];
+  for (const { where, def, layered } of surfaced) {
+    const parts = Object.fromEntries((def.anatomy ?? []).map((a) => [a.part, a]));
+    const base = def.base ?? {};
+    const isLayer = (part) => ["anchored", "page", "overlay"].includes(base[part]?.position);
+    for (const a of def.anatomy ?? []) {
+      if (!a.surface) continue;
+      if (!["box", "slot"].includes(a.type)) fail(`${where}: ${a.part} declares a surface, but only a box or a slot can`);
+      if (layered && !(isLayer(a.part) || (a.in && isLayer(a.in)))) fail(`${where}: ${a.part} declares a surface; in a component only a floating layer's root can`);
+      const fill = base[a.part]?.fill;
+      if (a.surface === "room" && a.type === "box" && fill !== "{color-room}" && fill !== "transparent") fail(`${where}: ${a.part} is a Room, so its fill is {color-room} or transparent, not ${JSON.stringify(fill)}`);
+    }
+  }
+}
 
 /* ---------------------------------------------------------------- resolution */
 // Each interface resolved by tools/resolve.mjs in every mode and density: every item on a ground it lists, every token
@@ -1189,6 +1229,7 @@ if (!isMain) {
     rules,
     icons: catalog,
     checks: CHECKS,
+    room: roomFloor,
     results,
   };
   process.stdout.write(JSON.stringify(out) + "\n");

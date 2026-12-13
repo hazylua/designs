@@ -707,12 +707,18 @@ function textCss(s) {
   if (s.overflow === "scroll") d.push("overflow:auto", "min-inline-size:0");
   if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
   if (s.tracking !== undefined) d.push(`letter-spacing:${s.tracking}em`);
+  if (s.case === "upper") d.push("text-transform:uppercase");
+  if (s.font === "{font-mono}") d.push("font-variant-ligatures:none");
   if (s.numeric === "tabular") d.push("font-variant-numeric:tabular-nums");
   if (s.align) d.push(`text-align:${s.align}`);
   if (s.direction === "ltr") d.push("direction:ltr", "unicode-bidi:isolate");
   if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
   return d.join(";");
 }
+// The Room's glass (STYLES.md, Desk and Room): a part that declares surface "room" draws color-room at opacity-room
+// with a blur where the platform can blur what lies behind; opaque color-room where it cannot, or the reader asks for
+// less transparency or more contrast, and in print; the system colors under forced colors.
+const ROOM_CSS = "[data-surface=room]{-webkit-backdrop-filter:blur(var(--size-room-blur));backdrop-filter:blur(var(--size-room-blur))}@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){[data-surface=room]{background-color:color-mix(in srgb,var(--color-room) calc(var(--opacity-room) * 100%),transparent)!important}}@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),print{[data-surface=room]{background-color:var(--color-room)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}@media (forced-colors:active){[data-surface=room]{background-color:Canvas!important;-webkit-backdrop-filter:none;backdrop-filter:none}}";
 // Icons are drawn from the system's icon catalog (the check's JSON carries it): each glyph on its grid, its stroke a
 // fixed width whatever the icon's size (vector-effect keeps it from scaling), filled glyphs filled.
 let iconCatalog = null;
@@ -962,7 +968,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => draw(x, String(item))) : [draw(x), draw(x), draw(x)]);
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
-        return `<span class="cmp-box${fx}" style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part)))}">${inside}</span>`;
+        return `<span class="cmp-box${fx}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part)))}">${inside}</span>`;
       }
       // A slot an example fills draws what it places: words as text in the slot's look, and each component on the
       // ground under it, with its own choices, words and fill.
@@ -1026,7 +1032,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const gridRow = (tiles) => `<span role="row" style="display:contents">${tiles.join("")}</span>`;
   /** One tile on a ground: a header's words in mono at the band's size, or a drawing. */
   function tile(inside, ground, role) {
-    const cell = restOf(tileDef, { surface: SURFACE[ground] ?? "card", align: "start" });
+    const cell = restOf(tileDef, { fill: SURFACE[ground] ?? "card", align: "start" });
     const header = role === "columnheader" || role === "rowheader";
     const words = header ? `<span class="cmp-text" dir="ltr" style="${esc(textCss({ ...(cell?.parts.content ?? {}), font: "{font-mono}", flow: "line" }))}">${inside}</span>` : inside;
     const style = cell ? boxCss(cell.parts.container, ground, {}) : `display:flex;flex-direction:column;gap:8px;padding:12px;background-color:${cssColor(ground)}`;
@@ -1341,7 +1347,7 @@ footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:v
 .cmp-groups--focus .cmp-list{background:none;border:0}
 .cmp-groups--focus .cmp{padding:0}
 body.sample{min-block-size:100vh;box-sizing:border-box;padding:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cmp-icon{flex:none;display:block}[dir=rtl] .cmp-icon--mirror{transform:scaleX(-1)}
+${ROOM_CSS}.cmp-icon{flex:none;display:block}[dir=rtl] .cmp-icon--mirror{transform:scaleX(-1)}
 .cmp-line{flex:none}
 .fx-pulse{animation:fx-pulse var(--fx-duration,2.4s) ease-out infinite}
 @keyframes fx-pulse{from{box-shadow:0 0 0 0 var(--fx-color)}to{box-shadow:0 0 0 var(--fx-spread,6px) transparent}}
@@ -1694,7 +1700,7 @@ function serve(dirs, port) {
 
 /* ---------------------------------------------------------------- run */
 // Imported (by tools/design-review), it only lends what it defines; run, it builds, serves or writes a site.
-export { S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, commitStatus, commitChanges, boxCss, textCss, glyph, cssColor };
+export { ROOM_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, commitStatus, commitChanges, boxCss, textCss, glyph, cssColor };
 const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (main) {
   const args = process.argv.slice(2);

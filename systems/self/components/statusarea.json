@@ -39,7 +39,7 @@
       "part": "text",
       "type": "text",
       "in": "message",
-      "description": "The message, starting with a keyword at 600 in its tone."
+      "description": "The message, starting with a keyword in its tone."
     },
     {
       "part": "time",

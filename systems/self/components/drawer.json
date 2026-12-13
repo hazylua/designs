@@ -25,7 +25,7 @@
     },
     {
       "part": "container",
-      "type": "box",
+      "type": "box", "surface": "desk",
       "in": "page",
       "description": "The drawer, as tall as the page; it scrolls inside itself."
     },

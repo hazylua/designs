@@ -56,13 +56,13 @@ ol,
 figure {
   margin: 0;
 }
-/* Titles: weight and tone make the hierarchy, not size. Only the screen's own title steps up. */
+/* Titles: one weight; tone, face and case make the hierarchy. Only the screen's own title steps up. */
 h1,
 h2,
 h3,
 h4 {
   font-size: var(--size-type-body, 0.875rem);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.2;
 }
 .page-head h2 {
@@ -110,7 +110,31 @@ p[data-tone="bad"],
   border-inline-start-color: var(--color-warning, CanvasText);
 }
 
-/* The header band: wordmark, then the views as tabs. */
+/* The Room (Self, Desk and Room): glass of color-room at opacity-room over what scrolls beneath, where the platform can
+   blur; opaque color-room where it cannot, or the reader asks for less transparency or more contrast, and in print. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  [data-surface="room"] {
+    background-color: color-mix(in srgb, var(--color-room) calc(var(--opacity-room) * 100%), transparent);
+    -webkit-backdrop-filter: blur(var(--size-room-blur));
+    backdrop-filter: blur(var(--size-room-blur));
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
+  [data-surface="room"] {
+    background-color: var(--color-room, Canvas);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-surface="room"] {
+    background-color: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The header band: wordmark, then the views as tabs. A Room. */
 .band {
   position: sticky;
   inset-block-start: 0;
@@ -118,9 +142,8 @@ p[data-tone="bad"],
   display: grid;
   gap: 4px;
   padding: 8px 16px 0;
-  background: var(--color-surface, Canvas);
+  background: var(--color-room, Canvas);
   border-block-end: 1px solid var(--color-border, GrayText);
-  box-shadow: var(--shadow-edge, none);
 }
 .band-row {
   display: flex;
@@ -177,7 +200,7 @@ p[data-tone="bad"],
 }
 .tabs a[aria-current="page"] {
   color: var(--color-text, CanvasText);
-  font-weight: 600;
+  font-weight: 400;
   border-block-end-color: var(--color-accent, Highlight);
 }
 
@@ -221,6 +244,17 @@ main {
   background: var(--color-surface-2, ButtonFace);
   border-block-end: 1px solid var(--color-border, GrayText);
 }
+/* Labels (Self, Type: Roles): mono, meta size, muted, in capitals. */
+.panel-head > :is(h2, h3, h4),
+.group > h4,
+.group > h3 {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--size-type-meta, 0.75rem);
+  font-variant-ligatures: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, GrayText);
+}
 .panel-head > :is(h2, h3, h4) {
   min-inline-size: 0;
   flex: 1 1 12rem;
@@ -239,12 +273,6 @@ main {
 .group {
   display: grid;
   gap: 8px;
-}
-.group > h4,
-.group > h3 {
-  font-size: var(--size-type-meta, 0.75rem);
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted, GrayText);
 }
 .row {
   display: flex;
@@ -267,7 +295,7 @@ ul.stack {
 .fold > summary {
   padding-block: 10px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
 }
 .fold[open] > summary {
@@ -318,7 +346,7 @@ ul.stack {
   border-inline-start-color: var(--color-border-strong, GrayText);
 }
 .nav-item .name {
-  font-weight: 600;
+  font-weight: 400;
 }
 .nav-item .meta {
   font-size: var(--size-type-meta, 0.75rem);
@@ -380,17 +408,16 @@ ul.stack {
   gap: 8px;
   justify-items: start;
 }
-/* The composer: a band under the conversation, on the ground the conversation is not, with a shadow toward it. */
+/* The composer: a band under the conversation, on the ground the conversation is not, a hairline facing it. */
 .composer {
   display: grid;
   gap: 8px;
   padding: 12px;
   background: var(--color-bg, Canvas);
   border-block-start: 1px solid var(--color-border, GrayText);
-  box-shadow: var(--shadow-edge-up, none);
 }
 .composer > label {
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
 }
 .composer-bar {
@@ -416,7 +443,7 @@ ul.stack {
   background: var(--color-surface-2, ButtonFace);
   color: var(--color-text-muted, GrayText);
   font-size: var(--size-type-meta, 0.75rem);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
 }
@@ -517,7 +544,6 @@ ul.stack {
   background: var(--color-surface, Canvas);
   border: 1px solid var(--color-border, GrayText);
   border-radius: var(--size-radius-card, 2px);
-  box-shadow: var(--shadow-edge-up, none);
 }
 .verdict h3 {
   margin-inline-end: 8px;
@@ -541,7 +567,7 @@ ul.stack {
   gap: 8px;
 }
 .values summary {
-  font-weight: 600;
+  font-weight: 400;
   cursor: pointer;
   line-height: 1;
 }
@@ -575,7 +601,7 @@ thead th {
   position: sticky;
   inset-block-start: 0;
   font-size: var(--size-type-meta, 0.75rem);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--color-text-muted, GrayText);
   background: var(--color-surface-2, ButtonFace);
 }
@@ -584,14 +610,14 @@ th[scope="row"] {
   overflow-wrap: anywhere;
 }
 tr[data-tweaked] th {
-  font-weight: 600;
+  font-weight: 400;
 }
 tr[data-tweaked] input {
   border-color: var(--color-accent, Highlight);
 }
 /* The round waiting for a verdict, in the table of every round. */
 tr[aria-current="step"] td {
-  font-weight: 600;
+  font-weight: 400;
 }
 tr[aria-current="step"] td:first-child {
   box-shadow: inset var(--size-rail, 3px) 0 0 var(--color-accent, Highlight);
@@ -652,7 +678,7 @@ button[data-primary] {
   background: var(--color-accent, ButtonText);
   color: var(--color-accent-contrast, ButtonFace);
   border-color: transparent;
-  font-weight: 600;
+  font-weight: 400;
 }
 button[data-primary]:hover:not(:disabled) {
   background: var(--color-accent-hover, ButtonText);
@@ -660,7 +686,7 @@ button[data-primary]:hover:not(:disabled) {
 }
 button[aria-pressed="true"] {
   border-color: var(--color-accent, Highlight);
-  font-weight: 600;
+  font-weight: 400;
 }
 button[data-small] {
   padding-inline: 8px;

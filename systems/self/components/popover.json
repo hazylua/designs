@@ -43,7 +43,7 @@
     },
     {
       "part": "layer",
-      "type": "box",
+      "type": "box", "surface": "room",
       "in": "container",
       "description": "The explanation's layer, anchored to the button."
     },
@@ -107,7 +107,7 @@
       "padding-block": 8,
       "padding-inline": 12,
       "radius": "{size-radius-card}",
-      "fill": "{color-surface}",
+      "fill": "{color-room}",
       "foreground": "{color-text}",
       "border-width": 1,
       "border-style": "solid",

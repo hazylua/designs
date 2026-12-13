@@ -91,7 +91,7 @@
     "value": {
       "font": "{font-mono}",
       "size": "{size-type-title}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,

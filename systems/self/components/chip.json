@@ -51,7 +51,7 @@
     "label": {
       "font": "{font-sans}",
       "size": "{size-type-meta}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,

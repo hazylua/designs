@@ -65,6 +65,7 @@
           "name": { "type": "string" },
           "file": { "$ref": "#/$defs/path" },
           "extension": { "type": "string" },
+          "surfaces": { "type": "object", "additionalProperties": { "enum": ["desk", "room"] }, "description": "The parts that declare Desk or Room." },
           "description": { "type": "string" },
           "axes": {
             "type": "object",
@@ -92,6 +93,7 @@
           "name": { "type": "string" },
           "file": { "$ref": "#/$defs/path" },
           "extension": { "type": "string" },
+          "surfaces": { "type": "object", "additionalProperties": { "enum": ["desk", "room"] }, "description": "The parts that declare Desk or Room." },
           "kind": { "enum": ["frame", "composition", "behavior"] },
           "description": { "type": "string" },
           "grounds": { "$ref": "#/$defs/names" },

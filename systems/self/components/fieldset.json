@@ -19,7 +19,7 @@
   "base": {
     "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "head": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 2, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "legend": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
+    "legend": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
     "description": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow" },
     "fields": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" }
   },

@@ -16,7 +16,7 @@ test("STYLES.md states every value the check compares, and each agrees with the 
   const found = statements(spec);
   assert.deepEqual(found.missing, []);
   assert.ok(found.colorRows >= 15);
-  assert.equal(found.typeSteps, 5);
+  assert.equal(found.typeSteps, 6);
   assert.ok(found.found.some((s) => s.token === "color-series-6" && s.context === "dark"));
   assert.deepEqual(differing(spec, system.sets), []);
 });
@@ -36,7 +36,7 @@ test("a changed color is written in its mode's column only", () => {
   const light = system.sets.find((s) => s.combo.mode === "light").tokens["color-bg"];
   const sets = system.sets.map((s) => (s.combo.mode === "dark" ? s : { ...s, tokens: { ...s.tokens, "color-bg": { ...light, components: [1, 1, 1] } } }));
   const { text } = withTokenValues(spec, sets);
-  assert.match(text, /^\| `color-bg` \|[^|]*\| `#ffffff` \| `#0b0b0c` \|/m);
+  assert.match(text, /^\| `color-bg` \|[^|]*\| `#ffffff` \| `#060809` \|/m);
 });
 
 test("versions compare and step by semantic versioning", () => {

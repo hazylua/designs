@@ -15,7 +15,7 @@
   },
   "axes": [
     {
-      "axis": "surface",
+      "axis": "fill",
       "default": "card",
       "values": {
         "card": { "description": "A card's fill: what would have been a card of its own." },
@@ -35,6 +35,6 @@
   "states": [],
   "examples": [
     { "example": "A card's fill", "show": ["content"], "fill": { "content": ["Saved three values."] } },
-    { "example": "A header", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Variant"] } }
+    { "example": "A header", "show": ["content"], "picks": { "fill": "band" }, "fill": { "content": ["Variant"] } }
   ]
 }

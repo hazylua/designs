@@ -7,7 +7,7 @@
   "grounds": ["{color-bg}"],
   "anatomy": [
     { "part": "page", "type": "box", "description": "The scrim over the page, which it centers the dialog on." },
-    { "part": "container", "type": "box", "in": "page", "description": "The dialog." },
+    { "part": "container", "type": "box", "surface": "desk", "in": "page", "description": "The dialog." },
     { "part": "head", "type": "box", "in": "container", "description": "The title and the close button." },
     { "part": "title", "type": "text", "in": "head", "description": "The decision, as a question or a name." },
     { "part": "close", "type": "component", "component": "button", "in": "head", "picks": { "variant": "icon" }, "description": "Closes it without deciding." },
@@ -24,7 +24,7 @@
     "page": { "position": "page", "direction": "column", "align": "center", "justify": "center", "width": "fill", "height": "fill", "padding-block": 16, "padding-inline": 16, "radius": 0, "fill": "{color-scrim}", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "max-width": 520, "height": "hug", "max-height": "fill", "gap": 16, "padding-block": 24, "padding-inline": 24, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "shadow": "{shadow-pop}" },
     "head": { "direction": "row", "align": "start", "justify": "space-between", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "title": { "font": "{font-sans}", "size": "{size-type-title}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
+    "title": { "font": "{font-sans}", "size": "{size-type-title}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
     "close": { "content": "message:dialog.close", "glyph": "x" },
     "body": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "scroll": "block", "grow": true },
     "content": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },

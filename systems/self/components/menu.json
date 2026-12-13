@@ -44,7 +44,7 @@
     },
     {
       "part": "layer",
-      "type": "box",
+      "type": "box", "surface": "room",
       "in": "container",
       "description": "The menu's layer, anchored to its trigger."
     },
@@ -123,7 +123,7 @@
       "padding-block": 4,
       "padding-inline": 4,
       "radius": "{size-radius-card}",
-      "fill": "{color-surface}",
+      "fill": "{color-room}",
       "foreground": "{color-text}",
       "border-width": 1,
       "border-style": "solid",
@@ -177,7 +177,7 @@
     "back-text": {
       "font": "{font-sans}",
       "size": "{size-type-small}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,

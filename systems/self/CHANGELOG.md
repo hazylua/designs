@@ -10,6 +10,29 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [24.0.0] - 2026-12-13
+
+Desk and Room, and a new look closer to a quiet product page than an instrument panel: every region is the Desk, opaque, where the work is, or the Room around it, drawn as frosted glass; one weight, IBM Plex and Lilex, mono labels in capitals, a serif display step, blue-tinted greys and one warm brand hue.
+
+### Breaking
+
+- **Desk and Room replace the band rule and the edge shadows.** Parts may declare `surface: "desk"` or `"room"`: the Workbench frame's header, sidebar and footer and the Reading frame's header and aside are Room, their main regions Desk; a Menu's and a Popover's layer are Room, a Dialog, a Drawer and the Inner navigation detail layer Desk. A Room's fill is the new `color-room`; where the platform can blur, it is drawn as glass, `color-room` at `opacity-room` (0.92 light, 0.85 dark; the check derives the floor, now 0.91 and 0.76) blurring by `size-room-blur` (16). `shadow-edge`, `shadow-edge-up` and `color-shadow-edge` are removed; `shadow-pop` stays. Do: read `surface` from the manifest or the files and draw each Room as `background: color-mix(in srgb, var(--color-room) calc(var(--opacity-room) * 100%), transparent); backdrop-filter: blur(var(--size-room-blur))` inside `@supports (backdrop-filter: blur(1px))`, opaque `var(--color-room)` under `prefers-reduced-transparency: reduce`, `prefers-contrast: more` and print, and `Canvas` under forced colors; drop every `shadow-edge*` shadow and keep the hairline facing the content; let only the Desk scroll under a glass top bar.
+- **One weight.** Every `weight: 600` is now 400 (the schema no longer allows 600); hierarchy comes from tone, size, face and case. Do: draw all text at 400, the wordmark's 500 aside.
+- **New families.** `font-sans` is IBM Plex Sans, `font-mono` Lilex then IBM Plex Mono with ligatures off, and the new `font-display` IBM Plex Serif. Do: serve these faces with the app (for example from @fontsource) with `font-display: optional`, never from a font service, and turn ligatures off for `font-mono`.
+- **Labels in mono capitals.** A text look may set `case: "upper"`; Stat labels and table headers are now `font-mono`, `size-type-meta`, in capitals with 0.06em tracking. Do: apply `text-transform: uppercase` where a look says `case: "upper"`.
+- **New colors.** The primary moves to a blue hue (HCT 240), the neutrals carry chroma 4 and 8, dark mode is deeper (bg tone 2, surface 6, surface-2 14, border 15, text 89, muted 68), the danger band narrows to hues 0–20, and `color-brand-haze` darkens in light mode to keep apart from success. Do: nothing where the app takes colors from the tokens; replace any copy of the old values.
+- **Rounder no more.** `size-radius-card` roomy is 4 (was 6) and `size-radius-bubble` 4 (was 6). Do: nothing where the app takes these from the tokens; replace any copy.
+- **Work grid tile's `surface` axis is renamed `fill`.** Same values (`card`, `ground`, `band`); `surface` now means Desk or Room. Do: rename the pick in interfaces.
+- **StatusArea's "Room" rule is now "Size"**, and the principle "Depth is a step, not a blur" is now "Desk and Room" (rule `desk-and-room`, was `depth-is-a-step`). Do: update any reference to the rule id.
+
+### Added
+
+- **`color-brand`.** The brand's warm hue from its own palette (source #d0660f), on about one percent of a screen, kept apart from danger and warning by the palette generator's distinct check.
+- **`size-type-display`** (40, line height 1.2) in `font-display`: at most one hero title on a screen.
+- **Declared decorations.** Work grid `gutter: hatched` (tiles 16 apart over hatched gutters) and Panel `stripe: brand` (a 2px `color-brand` top edge). Principle 1 now allows a decoration a component or pattern declares.
+- **Condition `reduced-transparency`**, and the checks `contrast.room` and `composition.surfaces`, under the new rules `layer-surface` and `room-fallback`.
+- **Axiom 1:** a web font never replaces another after first paint.
+
 ## [23.0.0] - 2026-12-13
 
 A library of common building blocks: one-off pieces copied from a style example are gone, chat pieces move to an extension, names follow what people call them, the form choices it lacked are added, and icons come from Lucide.

@@ -40,6 +40,11 @@ export function buildManifest(dir = here) {
     }
   }
 
+  // The parts that declare Desk or Room, by part; absent when none does.
+  const surfacesOf = (def) => {
+    const found = (def.anatomy ?? []).filter((p) => p.surface).map((p) => [p.part, p.surface]);
+    return found.length ? { surfaces: Object.fromEntries(found) } : {};
+  };
   const components = definitionFiles(dir, "components").map(({ file, extension }) => {
     const c = json(file);
     return {
@@ -51,6 +56,7 @@ export function buildManifest(dir = here) {
       states: (c.states ?? []).map((s) => s.state),
       grounds: (c.grounds ?? []).map(unbrace),
       slots: (c.anatomy ?? []).filter((p) => p.type === "slot").map((p) => p.part),
+      ...surfacesOf(c),
     };
   });
   const patterns = definitionFiles(dir, "patterns").map(({ file, extension }) => {
@@ -64,6 +70,7 @@ export function buildManifest(dir = here) {
       grounds: (p.grounds ?? []).map(unbrace),
       regions: (p.anatomy ?? []).filter((x) => x.type === "slot").map((x) => x.part),
       states: (p.states ?? []).map((s) => s.state),
+      ...surfacesOf(p),
     };
   });
   const rules = json("rules.json").rules.map((r) => ({ id: r.id, title: r.title, level: r.level, scope: r.scope }));

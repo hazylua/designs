@@ -168,7 +168,7 @@
     "name": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": true,

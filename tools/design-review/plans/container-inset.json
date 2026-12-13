@@ -163,7 +163,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -575,7 +575,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -1022,7 +1022,7 @@
                 "back-text": {
                   "font": "{font-sans}",
                   "size": "{size-type-small}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -1491,7 +1491,7 @@
                 "back-text": {
                   "font": "{font-sans}",
                   "size": "{size-type-small}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -2616,7 +2616,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": true,
@@ -2933,7 +2933,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": true,
@@ -3213,7 +3213,7 @@
                 "value": {
                   "font": "{font-mono}",
                   "size": "{size-type-title}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": false,
@@ -3471,7 +3471,7 @@
                 "value": {
                   "font": "{font-mono}",
                   "size": "{size-type-title}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": false,

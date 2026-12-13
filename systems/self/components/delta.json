@@ -22,7 +22,7 @@
   "base": {
     "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "gap": 6, "radius": 0, "fill": "transparent", "foreground": "var:tone", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "mark": { "size": 12, "color": "current", "mirror": false },
-    "value": { "font": "{font-mono}", "size": "inherit", "weight": 600, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr" },
+    "value": { "font": "{font-mono}", "size": "inherit", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr" },
     "word": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "visible": false }
   },
   "axes": [

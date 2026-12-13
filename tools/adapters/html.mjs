@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { S, boxCss, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
+import { ROOM_CSS, S, boxCss, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
 
 /** A part's resolved properties in the form a look has: a token as {token}, anything else as its value. */
 const lookOf = (props = {}) => Object.fromEntries(Object.entries(props).filter(([k]) => k !== "text").map(([k, p]) => [k, p.token ? `{${p.token}}` : p.current ? "current" : p.value]));
@@ -57,7 +57,7 @@ export function resolvedToHtml(spec, systemDir) {
       const look = lookOf(node.parts?.[p.part]);
       if (p.type === "box") {
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).map(draw).join("");
-        return `<span data-part="${esc(name)}.${esc(p.part)}" style="${esc(boxCss(look, ground, inputs, undefined))}">${inside}</span>`;
+        return `<span data-part="${esc(name)}.${esc(p.part)}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(look, ground, inputs, undefined))}">${inside}</span>`;
       }
       if (p.type === "text") {
         if (look.visible === false) return "";
@@ -89,7 +89,7 @@ export function resolvedToHtml(spec, systemDir) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(spec.name)}</title>
 ${notes.length ? `<!-- Not drawn:\n${notes.map((n) => `  ${esc(n)}`).join("\n")}\n-->` : ""}
-<style>:root{${vars}}body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--size-type-body)}body>span{min-block-size:100vh}</style>
+<style>:root{${vars}}body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--size-type-body)}body>span{min-block-size:100vh}${ROOM_CSS}</style>
 </head>
 <body>${body}</body>
 </html>
