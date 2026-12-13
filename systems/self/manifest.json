@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "22.1.0",
+  "version": "23.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -766,6 +766,7 @@
     {"id":"stated-values-match-tokens","title":"What STYLES.md states equals the data","level":"must","scope":"universal"},
     {"id":"gradients-rare","title":"Gradients are rare","level":"should","scope":"self"},
     {"id":"flair","title":"Small flair","level":"may","scope":"self"},
+    {"id":"icons-from-catalog","title":"Icons come from the catalog","level":"must","scope":"self"},
     {"id":"decorative-italics","title":"No decorative italics","level":"should","scope":"self"},
     {"id":"glow-opt-in","title":"Glow is opt-in","level":"may","scope":"self"},
     {"id":"glow-breathes","title":"Glow may breathe","level":"may","scope":"self"},

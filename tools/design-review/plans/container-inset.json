@@ -212,7 +212,7 @@
                 },
                 "close": {
                   "content": "message:panel.close",
-                  "glyph": "close"
+                  "glyph": "x"
                 }
               },
               "axes": [
@@ -624,7 +624,7 @@
                 },
                 "close": {
                   "content": "message:panel.close",
-                  "glyph": "close"
+                  "glyph": "x"
                 }
               },
               "axes": [
@@ -1015,7 +1015,7 @@
                 },
                 "back-glyph": {
                   "size": 16,
-                  "glyph": "chevron-start",
+                  "glyph": "chevron-left",
                   "color": "current",
                   "mirror": true
                 },
@@ -1484,7 +1484,7 @@
                 },
                 "back-glyph": {
                   "size": 16,
-                  "glyph": "chevron-start",
+                  "glyph": "chevron-left",
                   "color": "current",
                   "mirror": true
                 },

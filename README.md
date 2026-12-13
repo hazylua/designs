@@ -63,6 +63,7 @@ Anyone may use, change and share this for free for noncommercial purposes. Selli
 
 - **Source code** (everything in [tools/](tools) and the scripts in each system's `tools/` folder): [PolyForm Noncommercial 1.0.0](LICENSE).
 - **The design systems' content** (specifications, tokens, components, palettes, brand assets and other documentation in [systems/](systems)): [CC BY-NC 4.0](LICENSE-CONTENT).
+- **[systems/self/icons/](systems/self/icons)** holds glyphs copied from [Lucide](https://lucide.dev), under its own [ISC license, MIT for the icons derived from Feather](systems/self/icons/LICENSE).
 - **[tools/palette-generator/vendor/material-color-utilities/](tools/palette-generator/vendor/material-color-utilities)** is third-party code under its own [Apache-2.0 license](tools/palette-generator/vendor/material-color-utilities/LICENSE).
 
 These terms cover every version of the repository, including commits made before the license files were added.

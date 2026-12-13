@@ -10,6 +10,31 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [23.0.0] - 2026-12-13
+
+A library of common building blocks: one-off pieces copied from a style example are gone, chat pieces move to an extension, names follow what people call them, the form choices it lacked are added, and icons come from Lucide.
+
+### Breaking
+
+- **Ledger card and Running total are removed.** `components/ledger-card.json` and `components/running-total.json`. They copied one style example rather than a common block. Do: show the same facts as a Panel or a Work grid tile holding a Description list, and a running total as a Description list row in the aside.
+- **The chat pieces move to an extension.** Conversation, Message, Message meta and Composer are now in `extensions/chat/components/`, and the Reading frame pattern in `extensions/chat/patterns/`, with their names unchanged; the Conversation has no `total` part. Do: read them from their new paths; tools that list `components/` or `patterns/` also list `extensions/<name>/components/` and `extensions/<name>/patterns/` (the manifest gives each file, with `extension` set).
+- **Ledger is renamed Description list.** `components/description-list.json`, message `description-list.total`; a new `leader` axis (`dotted`, the default, or `none`). Do: rename `ledger` to `description-list` in interfaces and code, and the message id `ledger.total` to `description-list.total`.
+- **Side item is renamed Nav item.** `components/nav-item.json`, same parts and states. Do: rename `side-item` to `nav-item`.
+- **Counter is folded into Field.** A Field with a limit shows its count itself: inputs `count`, `limit`, `excess`, a `countline` and `count` part, and the axis `counted` (`no`, `within`, `past`); message `field.count-past`. Do: replace a Counter beside a field with the field's own count; set `counted` and pass the inputs.
+- **The What-if, Trust figures and Release notes patterns are removed.** They described one tool's screens. The estimate and data-health rule now opens the Data section of STYLES.md, and release notes are an example of the Drawer. Do: drop any `what-if`, `trust-figures` or `release-notes` pattern from interfaces; keep applying the estimate rule as text.
+- **Icons are Lucide's, from `icons/catalog.json`.** Every glyph is drawn on a 24 grid from the catalog, with a fixed stroke of the new `size-icon-stroke` (1.25px) at every size, and glyph names follow Lucide: `close` is `x`, `chevron-end` is `chevron-right` and `chevron-start` is `chevron-left`, both mirrored. Icon sizes are 12, 16 and 20 (8 and 10 are now 12). Do: draw icons from the catalog's nodes (or the Lucide package of the version it pins) with `stroke-width: var(--size-icon-stroke)` and `vector-effect: non-scaling-stroke`, rename the three glyphs, and draw 8 and 10 icons at 12.
+
+### Added
+
+- **Checkbox.** `components/checkbox.json`: on, off or mixed (`checked`), its label part of the target, applied when the form is sent.
+- **Radio and Radio group.** `components/radio.json`, `components/radio-group.json`: one choice among a few under a legend, arrow keys moving the choice.
+- **Extensions.** `extensions/<name>/components/` and `extensions/<name>/patterns/` hold pieces only one kind of tool needs; names stay unique across the core and every extension. The check, manifest, query and resolver read them.
+- **Icon catalog.** `icons/catalog.json` with its own `LICENSE` (ISC, MIT for Feather-derived icons), `tools/icons.mjs` to write the Lucide glyphs again from the pinned `lucide-static` version, and the check `components.icons` under the new rule `icons-from-catalog`.
+
+### Changed
+
+- **STYLES.md states the card radius the tokens hold:** 2 compact, 6 roomy (it said 4 and 8).
+
 ## [22.1.0] - 2026-12-09
 
 Work grid and Work grid tile: tiles on an explicit grid with soft lines between them, for setting things side by side without stacking frames.

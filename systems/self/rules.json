@@ -303,6 +303,15 @@
       }
     },
     {
+      "id": "icons-from-catalog",
+      "title": "Icons come from the catalog",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "Icons are Lucide's, drawn from [icons/catalog.json](icons/catalog.json)",
+      "verified": { "checks": ["components.icons"] }
+    },
+    {
       "id": "decorative-italics",
       "title": "No decorative italics",
       "section": "foundations",
