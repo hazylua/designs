@@ -1422,7 +1422,7 @@ footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:v
 .show-head{display:flex;flex-direction:column;gap:8px}
 .show .show-label,.show-label{margin:0;font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--size-type-meta,.75rem);line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted,GrayText);font-weight:400}
 .show-label a{color:inherit}
-.show-title{margin:0;font-family:var(--font-display,Georgia,serif);font-size:var(--size-type-display,2.5rem);line-height:var(--line-height-type-display,1.2);letter-spacing:-.025em;font-weight:400;color:var(--color-text,CanvasText)}
+.show-title{margin:0;font-family:var(--font-display,Georgia,serif);font-size:var(--size-type-display,2.5rem);line-height:var(--line-height-type-display,1.2);letter-spacing:calc(var(--tracking-type-display,0) * 1em);font-weight:400;color:var(--color-text,CanvasText)}
 .show-words{display:grid;gap:8px;max-inline-size:72ch;font-size:var(--size-type-body,.875rem);color:var(--color-text-muted,GrayText)}
 .show-section{display:flex;flex-direction:column;gap:12px;min-inline-size:0}
 .show-examples{list-style:none;margin:0;padding:0;display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}

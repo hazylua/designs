@@ -17,7 +17,7 @@ The Composer is laid out as one box: the message on top and a toolbar row under 
 ### Breaking
 
 - **Composer: the send button moves into a toolbar row under the message.** The field is now a column: `input` (the message, growing to eight lines, then scrolling inside the field), then the new `toolbar` row holding the new `tools` box at the inline-start and `send` at the inline-end. `send` is no longer the field's full-height end cap with a divider but a `size-control-h` square with `size-radius-ctl` corners; its fills and states are unchanged. The optional `attach` part is an icon button (`plus`, named by the new message `composer.attach`) in `tools`. The input's padding is 8 by 12 and the toolbar's 0/8 by 8. The container's anatomy no longer mentions a shadow. Do: draw the field as a column of the message and a toolbar row, put send at the toolbar's end as a square button, cap the message at eight lines with its own scroll, and add an attach button in the toolbar where the app takes files.
-- **The hero title is tracked -0.025em.** `size-type-display` in `font-display` now sets its letters 0.025em closer, as the display step of the reference pages does. Do: add `letter-spacing: -0.025em` to the display title.
+- **The hero title's letters are set closer, by the new token `tracking-type-display` (-0.025em).** `size-type-display` in `font-display` now carries its letter spacing as data, as the display step of the reference pages does; `tracking-` is a new kind of token, letter spacing in em. Do: set the display title's `letter-spacing` to `calc(var(--tracking-type-display) * 1em)`, or the token's value in em.
 
 ## [24.0.1] - 2026-12-14
 

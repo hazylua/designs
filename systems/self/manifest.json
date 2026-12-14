@@ -164,6 +164,13 @@
         "in": ["tokens/light.json","tokens/dark.json"]
       }
     },
+    "other": {
+      "tracking-type-display": {
+        "type": "number",
+        "description": "Letter spacing of size-type-display, in em: the hero title's letters set closer.",
+        "in": ["tokens.json"]
+      }
+    },
     "shadow": {"shadow-pop":{"type":"shadow","description":"Under a floating layer, 3 down, no blur.","in":["tokens.json"]}},
     "size": {
       "size-control-h": {"type":"dimension","description":"The height of every button and control.","in":["tokens.json"]},
