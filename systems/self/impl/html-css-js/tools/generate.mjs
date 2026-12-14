@@ -11,15 +11,18 @@
 //                    context of each modifier in tokens.resolver.json, as a data attribute (data-mode="dark",
 //                    data-density="roomy"), and data-mode="system" following the reader's setting
 //   base.css         the page's text and ground, set again in each scope that changes the tokens they use
+//   components.css   every component, from its file: its parts by data-scope and data-part, its axis values, states,
+//                    grounds and conditions, in the order a look resolves in
 //   utilities.css    spacing and layout classes from the space rule: only the multiples it lists between components
 //   fonts.css        @font-face for each family and weight the components use, served from fonts/, font-display optional
-//   mirror.css       the layer order and the four files above in it
+//   mirror.css       the layer order and the five files above in it
 //   DESIGN_SYSTEM_VERSION  the SELF version these files implement
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { spaceRule } from "../../../tools/space.mjs";
+import { componentsCss } from "./components.mjs";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const systemRoot = resolve(here, "..", "..");
@@ -133,6 +136,10 @@ function tokensCss(root, version) {
  */
 const BASE = [
   ["background-color", "color-bg"],
+  // The ground components lie on (STYLES.md: the page is color-bg): its token's name, which a component's look on a
+  // ground is chosen by, and its color, which a mix with the ground reads.
+  ["--self-ground", "color-bg", "name"],
+  ["--self-ground-fill", "color-bg"],
   ["color", "color-text"],
   ["font-family", "font-sans"],
   ["font-size", "size-type-base"],
@@ -148,7 +155,7 @@ const BASE = [
 function baseCss(root, version) {
   const { all, modifiers } = resolved(root);
   for (const [, token] of BASE) if (!all[token]) throw new Error(`base.css draws with ${token}, which the definition no longer has`);
-  const decls = (list) => list.map(([p, t]) => `${p}: var(--${t});`).join(" ");
+  const decls = (list) => list.map(([p, t, how]) => `${p}: ${how === "name" ? t : `var(--${t})`};`).join(" ");
   const lines = [`  body { ${decls(BASE)} }`];
   for (const m of modifiers) {
     const scoped = BASE.filter(([, t]) => m.changes.has(t));
@@ -240,9 +247,15 @@ function fontsCss(root, version) {
   return `${header("the faces its font tokens name", version)}/* font-display: optional skips a face that is not ready by first paint for that visit, so text is never drawn twice. */\n\n${faces}\n`;
 }
 
+/** components.css: every component the definition has, core first, then each extension. */
+function componentsFile(root, version) {
+  const defs = definitionFiles(root, "components").map((d) => read(root, d.file));
+  return componentsCss(defs, header("its components", version));
+}
+
 /** mirror.css: the one file a page links. */
 function mirrorCss(version) {
-  return `${header("tokens, fonts, base and utilities in their layers", version)}/* Link this file. An app's own styles, outside any layer, come after SELF's. */\n@layer ${LAYERS.join(", ")};\n\n@import url("fonts.css");\n@import url("tokens.css");\n@import url("base.css");\n@import url("utilities.css");\n`;
+  return `${header("tokens, fonts, base, components and utilities in their layers", version)}/* Link this file. An app's own styles, outside any layer, come after SELF's. */\n@layer ${LAYERS.join(", ")};\n\n@import url("fonts.css");\n@import url("tokens.css");\n@import url("base.css");\n@import url("components.css");\n@import url("utilities.css");\n`;
 }
 
 /** Every file this writes, as { path relative to the package: text }. */
@@ -251,6 +264,7 @@ export function generatedFiles(root = systemRoot) {
   return {
     "tokens.css": tokensCss(root, version),
     "base.css": baseCss(root, version),
+    "components.css": componentsFile(root, version),
     "utilities.css": utilitiesCss(root, version),
     "fonts.css": fontsCss(root, version),
     "mirror.css": mirrorCss(version),

@@ -2,7 +2,7 @@
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 
 @layer self.base {
-  body { background-color: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--size-type-base); line-height: var(--line-height-type-base); }
-  [data-mode] { background-color: var(--color-bg); color: var(--color-text); }
+  body { background-color: var(--color-bg); --self-ground: color-bg; --self-ground-fill: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--size-type-base); line-height: var(--line-height-type-base); }
+  [data-mode] { background-color: var(--color-bg); --self-ground: color-bg; --self-ground-fill: var(--color-bg); color: var(--color-text); }
   [data-density] { font-size: var(--size-type-base); line-height: var(--line-height-type-base); }
 }

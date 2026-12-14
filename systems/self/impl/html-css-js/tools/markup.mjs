@@ -1,0 +1,132 @@
+// The HTML Mirror's components.css styles, written for one use of a component: its parts as elements, its axis values
+// and states as attributes, its words, icons and held components. Tooling, not part of the definition: plain Node 20
+// or later, no dependencies. The generator writes the component page with it, and the tests the pages they compare.
+//
+// An app writes the same markup by hand or from a template; this is the reference for its shape.
+import { lookOf } from "../../../tools/resolve.mjs";
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const attrs = (a) =>
+  Object.entries(a)
+    .filter(([, v]) => v !== undefined && v !== false && v !== null)
+    .map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`))
+    .join("");
+
+/** Words a part says when nothing gives it its own, as the preview's samples. */
+const SAMPLE = { label: "Save", iconLabel: "Close", text: "Saved three values.", word: "Live", title: "Could not refresh", message: "The last good values stay on screen.", detail: "metrics.internal:443" };
+const fillIn = (template, inputs) => template.replace(/\{([a-z][a-z0-9-]*)\}/g, (_, k) => (inputs[k] === undefined ? k : String(inputs[k])));
+
+/**
+ * The HTML of one use of a component.
+ *   defs     every component definition by name
+ *   icons    the icon catalog (icons/catalog.json), for each glyph's shape
+ *   use      { picks, state, states, show, text, fill, inputs, glyph, held, per, override, ground }:
+ *            what an example gives, plus `states` (several at once), `per` (a value for an axis that repeats per item,
+ *            for every item), `held` (the holder's part this use is placed as) and `override` (a holder's words)
+ */
+export function markup(name, use, env) {
+  const def = env.defs.get(name);
+  if (!def) throw new Error(`no component ${name}`);
+  const { anatomy } = def;
+  const axes = def.axes ?? [];
+  const defaults = Object.fromEntries(axes.map((ax) => [ax.axis, ax.default]));
+  const picks = { ...defaults, ...(use.picks ?? {}) };
+  const inputDefaults = Object.fromEntries(Object.entries(def.inputs ?? {}).filter(([, i]) => i.default !== undefined).map(([k, i]) => [k, i.default]));
+  const inputs = { ...inputDefaults, ...(use.inputs ?? {}) };
+  const states = [...(use.states ?? []), ...(use.state ? [use.state] : [])];
+  const look = lookOf(def, { picks, states, ground: use.ground });
+  const required = new Set([...axes.flatMap((ax) => ax.values[picks[ax.axis]]?.requires ?? []), ...(use.show ?? [])]);
+  const present = (p) => !p.optional || required.has(p.part);
+  const iconOnly = axes.some((ax) => (ax.values[picks[ax.axis]]?.requires ?? []).some((r) => anatomy.find((p) => p.part === r)?.type === "icon"));
+  const named = def["name-from"] === "context" ? anatomy.find((p) => p.type === "text")?.part : def["name-from"];
+  const statesOn = (part) => Object.fromEntries(states.filter((s) => (def.states.find((x) => x.state === s)?.on ?? null) === (part === root ? null : part)).map((s) => [`data-${s}`, true]));
+  const root = anatomy.find((p) => !p.in).part;
+  const semantic = Object.values(def.semantics ?? {})[0];
+  const inButton = semantic?.role === "button" || semantic?.role === "link";
+
+  const words = (p, s) => {
+    if (use.override !== undefined && p.part === named) return use.override;
+    if (use.text?.[p.part] !== undefined) return use.text[p.part];
+    const content = s.content ?? p.content;
+    if (content?.startsWith("message:")) return fillIn(def.messages?.[content.slice(8)] ?? content.slice(8), inputs);
+    if (content !== undefined) return fillIn(content, inputs);
+    if (SAMPLE[p.part] !== undefined) return SAMPLE[p.part];
+    if (p.part === def["name-from"]) return iconOnly ? SAMPLE.iconLabel : SAMPLE.label;
+    return SAMPLE.text;
+  };
+
+  const own = (p, extra = {}) => ({ "data-scope": name, "data-part": p.part, ...extra });
+  const draw = (p, said, perValues) => {
+    const s = look[p.part] ?? {};
+    if (p.type === "box") {
+      const children = anatomy.filter((x) => x.in === p.part && present(x));
+      const inside = children
+        .flatMap((x) => {
+          if (!x.repeat) return [draw(x, x.type === "text" ? said : undefined)];
+          const list = Array.isArray(inputs[x.repeat]) ? inputs[x.repeat] : null;
+          return list && ["text", "component", "box"].includes(x.type) ? list.map((item) => draw(x, typeof item === "object" ? undefined : String(item))) : [draw(x), draw(x), draw(x)];
+        })
+        .join("");
+      const isRoot = p.part === root;
+      const tag = isRoot ? (semantic?.role === "button" ? "button" : semantic?.role === "link" ? "a" : "div") : inButton ? "span" : "div";
+      const a = own(p, {
+        ...(isRoot ? Object.fromEntries(Object.entries(use.picks ?? {}).filter(([k]) => !axes.find((ax) => ax.axis === k)?.per).map(([k, v]) => [`data-${k}`, v])) : {}),
+        ...(isRoot && use.held ? { "data-held": use.held } : {}),
+        ...(isRoot && tag === "button" ? { type: "button" } : {}),
+        ...(isRoot && tag === "a" ? { href: "#" } : {}),
+        ...(isRoot && semantic?.role && !["button", "link", "none"].includes(semantic.role) ? { role: semantic.role } : {}),
+        ...(p.surface ? { "data-surface": p.surface } : {}),
+        ...statesOn(p.part),
+        ...Object.fromEntries(Object.entries(use.per ?? {}).filter(([k]) => axes.find((ax) => ax.axis === k)?.per === p.part).map(([k, v]) => [`data-${k}`, v])),
+      });
+      return `<${tag}${attrs(a)}>${inside}</${tag}>`;
+    }
+    if (p.type === "slot") {
+      const items = use.fill?.[p.part];
+      const inside = (items ?? []).map((item) => (typeof item === "string" ? esc(item) : item.component ? markup(item.component, item, env) : "")).join("");
+      return `<div${attrs(own(p))}>${inside}</div>`;
+    }
+    if (p.type === "text") return `<span${attrs(own(p, { dir: s.direction === "ltr" ? "ltr" : undefined, ...statesOn(p.part) }))}>${esc(said ?? words(p, s))}</span>`;
+    if (p.type === "icon") return iconSvg(env.icons, (p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph, own(p));
+    if (p.type === "line") return lineSvg(s, inputs, own(p));
+    if (p.type === "component") {
+      const content = s.content ?? p.content;
+      const said2 = said ?? use.text?.[p.part] ?? (content === undefined ? undefined : content.startsWith("message:") ? fillIn(def.messages?.[content.slice(8)] ?? content.slice(8), inputs) : fillIn(content, inputs));
+      return markup(p.component, { picks: { ...(p.picks ?? {}), ...(s.picks ?? {}) }, state: s.state, show: s.show, glyph: s.glyph, override: said2, held: `${name}.${p.part}` }, env);
+    }
+    return "";
+  };
+  return draw(anatomy.find((p) => p.part === root));
+}
+
+/** One glyph from the catalog, drawn as the preview draws it: a fixed stroke whatever its size. */
+export function iconSvg(icons, glyph, a) {
+  const g = icons.glyphs[glyph] ?? icons.glyphs.x;
+  const grid = icons.grid ?? 24;
+  // The stroke is a token, so it is set as a style: an SVG attribute cannot read a custom property.
+  const paint = g?.fill ? `fill="currentColor" stroke="none"` : `fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width: var(--size-icon-stroke)"`;
+  const body = (g?.nodes ?? []).map(([tag, at]) => `<${tag}${attrs(at)} ${paint}/>`).join("");
+  return `<svg${attrs(a)} viewBox="0 0 ${grid} ${grid}" aria-hidden="true">${body}</svg>`;
+}
+
+/** A line part over its values, scaled to their own range; a missing value breaks it. */
+function lineSvg(s, inputs, a) {
+  const values = Array.isArray(inputs.values) ? inputs.values : [4, 5, 4, 6, 5, 7, 8];
+  const nums = values.filter((v) => typeof v === "number");
+  const [min, max] = [Math.min(...nums), Math.max(...nums)];
+  const span = max - min || 1;
+  const x = (i) => (values.length > 1 ? (i / (values.length - 1)) * 100 : 50);
+  const y = (v) => 8 + (1 - (v - min) / span) * 84;
+  const runs = [];
+  values.forEach((v, i) => {
+    if (typeof v !== "number") return runs.push(null);
+    if (!runs.length || runs.at(-1) === null) runs.push([]);
+    runs.at(-1).push([x(i), y(v)]);
+  });
+  const paths = runs.filter(Boolean);
+  const pts = (r) => r.map(([px, py]) => `${px} ${py}`).join("L");
+  const wash = s.wash ? paths.map((r) => `<path d="M${r[0][0]} 100L${pts(r)}L${r.at(-1)[0]} 100z" fill="currentColor" fill-opacity="${s.wash}" stroke="none"/>`).join("") : "";
+  const width = typeof s["stroke-width"] === "number" ? s["stroke-width"] : 2;
+  const strokes = paths.map((r) => `<path d="M${pts(r)}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linejoin="${s.join ?? "round"}" stroke-linecap="${s.cap ?? "round"}"${s.dash === "dashed" ? ' stroke-dasharray="4 3"' : ""} vector-effect="non-scaling-stroke"/>`).join("");
+  return `<svg${attrs(a)} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${wash}${strokes}</svg>`;
+}
