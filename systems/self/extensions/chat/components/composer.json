@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/components.schema.json",
   "name": "composer",
-  "description": "Where a message is written and sent: a band at the foot of the conversation with one field, whose end cap is the send button, and a one-sentence footnote. It sends at the baseline and is never disabled in the first render. Empty or sending, the cap drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
+  "description": "Where a message is written and sent: a band at the foot of the conversation with one field and a one-sentence footnote. The field holds the message on top, growing to eight lines and then scrolling, and a toolbar row under it: optional tools such as attach at the inline-start, the send button at the inline-end. It sends at the baseline and is never disabled in the first render. Empty or sending, the send button drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
   "semantics": {
     "action": {
       "role": "textbox",
@@ -16,25 +16,26 @@
   ],
   "messages": {
     "composer.send": "Send",
-    "composer.sending": "Sending"
+    "composer.sending": "Sending",
+    "composer.attach": "Attach"
   },
   "anatomy": [
     {
       "part": "container",
       "type": "box",
-      "description": "The band, a hairline above it and a shadow cast upward."
+      "description": "The band, a hairline above it."
     },
     {
       "part": "field",
       "type": "box",
       "in": "container",
-      "description": "The field and its end cap, sharing corners."
+      "description": "The field: the message above, the toolbar below, in one bordered box."
     },
     {
       "part": "input",
       "type": "box",
       "in": "field",
-      "description": "Where the message is written."
+      "description": "Where the message is written; it grows to eight lines, then scrolls."
     },
     {
       "part": "text",
@@ -43,10 +44,33 @@
       "description": "The message, or a muted placeholder when empty."
     },
     {
-      "part": "send",
+      "part": "toolbar",
       "type": "box",
       "in": "field",
-      "description": "The send button: the field's end cap, full height, one divider."
+      "description": "A row under the message: tools at the inline-start, send at the inline-end."
+    },
+    {
+      "part": "tools",
+      "type": "box",
+      "in": "toolbar",
+      "description": "The tools, taking the row's free width so send stays at the end."
+    },
+    {
+      "part": "attach",
+      "type": "component",
+      "component": "button",
+      "in": "tools",
+      "picks": {
+        "variant": "icon"
+      },
+      "optional": true,
+      "description": "Adds a file or other context to the message."
+    },
+    {
+      "part": "send",
+      "type": "box",
+      "in": "toolbar",
+      "description": "The send button, a square at the toolbar's inline-end."
     },
     {
       "part": "arrow",
@@ -98,7 +122,7 @@
       "border-block-start-width": 1
     },
     "field": {
-      "direction": "row",
+      "direction": "column",
       "align": "stretch",
       "justify": "start",
       "width": "fill",
@@ -129,7 +153,10 @@
       "border-style": "none",
       "border-color": "transparent",
       "cursor": "text",
-      "grow": true
+      "max-height": {
+        "lines": 8
+      },
+      "scroll": "block"
     },
     "text": {
       "font": "{font-sans}",
@@ -141,19 +168,54 @@
       "overflow": "grow",
       "direction": "auto"
     },
+    "toolbar": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 8,
+      "padding-block-start": 0,
+      "padding-block-end": 8,
+      "padding-inline": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "tools": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "gap": 4,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "attach": {
+      "content": "message:composer.attach",
+      "glyph": "plus"
+    },
     "send": {
       "direction": "row",
       "align": "center",
       "justify": "center",
-      "width": 40,
-      "height": "fill",
-      "radius": 0,
+      "width": "{size-control-h}",
+      "height": "{size-control-h}",
+      "radius": "{size-radius-ctl}",
       "fill": "{color-accent}",
       "foreground": "{color-accent-contrast}",
       "border-width": 0,
       "border-style": "solid",
       "border-color": "{color-border-strong}",
-      "border-inline-start-width": 1,
       "cursor": "pointer",
       "transition": "{duration-fast}"
     },
@@ -300,6 +362,9 @@
   "examples": [
     {
       "example": "Written",
+      "show": [
+        "attach"
+      ],
       "text": {
         "text": "How many requests did the gateway answer at its peak?",
         "footnote": "Answers can be wrong. Check what matters."
@@ -307,13 +372,26 @@
     },
     {
       "example": "Written, wrapping",
+      "show": [
+        "attach"
+      ],
       "text": {
         "text": "How many requests did the gateway answer at its peak, which route took most of them, and how did the error rate change in the hour after the cache was cleared?",
         "footnote": "Answers can be wrong. Check what matters."
       }
     },
     {
+      "example": "Without tools",
+      "text": {
+        "text": "How many requests did the gateway answer at its peak?",
+        "footnote": "Answers can be wrong. Check what matters."
+      }
+    },
+    {
       "example": "Empty",
+      "show": [
+        "attach"
+      ],
       "picks": {
         "content": "empty"
       },
@@ -324,6 +402,9 @@
     },
     {
       "example": "Sending",
+      "show": [
+        "attach"
+      ],
       "state": "sending",
       "text": {
         "text": "How many requests did the gateway answer at its peak?",

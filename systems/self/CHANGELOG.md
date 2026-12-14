@@ -10,6 +10,14 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [25.0.0] - 2026-12-14
+
+The Composer is laid out as one box: the message on top and a toolbar row under it, with tools at the start and send at the end.
+
+### Breaking
+
+- **Composer: the send button moves into a toolbar row under the message.** The field is now a column: `input` (the message, growing to eight lines, then scrolling inside the field), then the new `toolbar` row holding the new `tools` box at the inline-start and `send` at the inline-end. `send` is no longer the field's full-height end cap with a divider but a `size-control-h` square with `size-radius-ctl` corners; its fills and states are unchanged. The optional `attach` part is an icon button (`plus`, named by the new message `composer.attach`) in `tools`. The input's padding is 8 by 12 and the toolbar's 0/8 by 8. The container's anatomy no longer mentions a shadow. Do: draw the field as a column of the message and a toolbar row, put send at the toolbar's end as a square button, cap the message at eight lines with its own scroll, and add an attach button in the toolbar where the app takes files.
+
 ## [24.0.1] - 2026-12-14
 
 A fix to how a full-height part is drawn, found on the Composer's send button.
