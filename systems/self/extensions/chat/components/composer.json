@@ -306,6 +306,13 @@
       }
     },
     {
+      "example": "Written, wrapping",
+      "text": {
+        "text": "How many requests did the gateway answer at its peak, which route took most of them, and how did the error rate change in the hour after the cache was cleared?",
+        "footnote": "Answers can be wrong. Check what matters."
+      }
+    },
+    {
       "example": "Empty",
       "picks": {
         "content": "empty"
