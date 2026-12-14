@@ -136,11 +136,11 @@ function tokensCss(root, version) {
  */
 const BASE = [
   ["background-color", "color-bg"],
+  ["color", "color-text"],
   // The ground components lie on (STYLES.md: the page is color-bg): its token's name, which a component's look on a
   // ground is chosen by, and its color, which a mix with the ground reads.
   ["--self-ground", "color-bg", "name"],
   ["--self-ground-fill", "color-bg"],
-  ["color", "color-text"],
   ["font-family", "font-sans"],
   ["font-size", "size-type-base"],
   ["line-height", "line-height-type-base"],

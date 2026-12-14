@@ -18,7 +18,7 @@ test("spacing classes exist for the between multiples only", () => {
 
 test("each scope sets again the inherited text values its tokens change", () => {
   const css = files["base.css"];
-  assert.match(css, /\[data-mode\] \{ background-color: var\(--color-bg\); color: var\(--color-text\); \}/);
+  assert.match(css, /\[data-mode\] \{ background-color: var\(--color-bg\); color: var\(--color-text\); --self-ground: color-bg; --self-ground-fill: var\(--color-bg\); \}/);
   assert.match(css, /\[data-density\] \{ font-size: var\(--size-type-base\); line-height: var\(--line-height-type-base\); \}/);
 });
 
@@ -29,4 +29,19 @@ test("dark mode, a system mode and roomy density are scopes, each with its own v
   // color-room follows color-bg, so a dark scope declares it again instead of keeping the light value from :root.
   const dark = css.slice(css.indexOf('[data-mode="dark"] {'));
   assert.match(dark.slice(0, dark.indexOf("}")), /--color-room: var\(--color-bg\);/);
+});
+
+test("every component rule has no specificity, so the later of two looks wins as it does in the resolver", () => {
+  const css = files["components.css"];
+  const layer = css.slice(css.indexOf("@layer self.components {"));
+  const selectors = [...layer.matchAll(/^ *([^@\s{}/][^{}\n]*?) *\{$/gm)].map((m) => m[1]);
+  assert.ok(selectors.length > 300);
+  for (const s of selectors) assert.match(s, /^:where\(.*\)(::after)?$/, s);
+  assert.doesNotMatch(layer, /margin[a-z-]*: (?!0;)/);
+});
+
+test("a side's own border width wins over the border's, whichever look gives which", () => {
+  const css = files["components.css"];
+  assert.match(css, /border-block-start-width: var\(--panel-container-border-block-start-width, var\(--panel-container-border-width\)\);/);
+  assert.match(css, /--panel-container-border-block-start-width: initial;/);
 });

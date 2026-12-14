@@ -16,7 +16,7 @@ import { chromium } from "playwright";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { lookOf } from "../../../tools/resolve.mjs";
 import { componentRules, RESET } from "../tools/components.mjs";
-import { INITIAL } from "../tools/look-css.mjs";
+import { INITIAL, isTerm } from "../tools/look-css.mjs";
 import { markup } from "../tools/markup.mjs";
 
 const pkg = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -68,8 +68,8 @@ test("components.css draws every component as its resolved look", { timeout: 900
           const bare = drawn.replace(new RegExp(`data-scope="${name}" data-part="([a-z0-9-]+)"`, "g"), (_, part) => {
             const css = built.cssOf(look, part);
             // A value that follows another longhand of the part reads it here as it is.
-            const own = (v) => v.replace(/@\{([a-z-]+)\}/g, (_, p) => css.get(p)?.value ?? INITIAL[p]);
-            return `data-ref="${name}" data-part="${part}" style="${escAttr([...css].map(([k, v]) => `${k}: ${own(v.value)}`).join("; "))}"`;
+            const own = (v) => v.replace(/@\{([a-z-]+)\}/g, (_, p) => own(css.get(p)?.value ?? INITIAL[p]));
+            return `data-ref="${name}" data-part="${part}" style="${escAttr([...css].filter(([k]) => !isTerm(k)).map(([k, v]) => `${k}: ${own(v.value)}`).join("; "))}"`;
           });
           return `<div class="case" data-case="${i}"${wrap}><div class="a">${drawn}</div><div class="b">${bare}</div></div>`;
         })

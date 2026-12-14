@@ -6,6 +6,14 @@
 // an axis value can change one property without restating the others, and each longhand records the look properties
 // it came from, so a rule writes only what its own look changes.
 //
+// A value one look property gives where another, narrower one does not (a border's width where a side has none of its
+// own, a type step's line height where the text is a paragraph) is a term: a custom property named --<name>, which the
+// part never carries, read by its longhands as @{--<name>}. The generator writes a term where it changes and a
+// longhand where its own property does, so a later change to the broad property never undoes an earlier change to the
+// narrow one. A longhand that only reads a term is written at rest alone (its `from` is empty); at rest `ctx.has`
+// also counts the properties any of the component's looks give the part, so the longhand is there to read the term
+// when a later look gives it.
+//
 // Two kinds of placeholder reach here from the generator, written as token references so the resolver leaves them be:
 // {self-var-<name>}, a component's var (a value its axis values set), and {self-ground-fill}, the color of the ground
 // under the part. Both become custom properties.
@@ -134,6 +142,11 @@ export const INITIAL = {
   "text-align": "start",
   direction: "inherit",
   "unicode-bidi": "normal",
+  "--border-width": "0",
+  "--border-color": "currentColor",
+  "--padding-block": "0",
+  "--padding-inline": "0",
+  "--size-tracking": "normal",
   "--fx-color": "transparent",
   "--fx-spread": "6px",
   "--fx-duration": "2.4s",
@@ -150,6 +163,12 @@ export const INITIAL = {
  * cannot pass along.
  */
 export const DIRECT = new Set(["--self-ground", "--self-ground-fill"]);
+
+/** Custom properties a part carries for what reads them on it: its ground, the keyframes, the reset's mirroring. */
+const CARRIED = new Set([...DIRECT, "--fx-color", "--fx-spread", "--fx-duration", "--self-mirror"]);
+
+/** A term: a value of the part's look that its longhands read with @{--name}, never a property the part carries. */
+export const isTerm = (prop) => prop.startsWith("--") && !CARRIED.has(prop);
 
 /** The look properties the generator reads for a part, by kind, so it can tell a change it does not draw yet. */
 export const DRAWN = {
@@ -178,10 +197,12 @@ export const DRAWN = {
  *   inputs     the component's inputs with their defaults, for extents that follow one
  *   lines      (n) => CSS for the height of n lines of the paragraph the box holds
  *   corners    true where the part's radius is ever per corner, so it is always written per corner
+ *   anywhere   at rest only: the properties, and property=value pairs, any of the component's looks give the part
  */
-export function lookCss(s, ctx) {
+export function lookCss(s, look) {
   const out = new Map();
   const put = (prop, value, ...from) => out.set(prop, { value, from: new Set(from) });
+  const ctx = { ...look, has: (k, v) => (v === undefined ? s[k] !== undefined || look.anywhere?.has(k) : s[k] === v || look.anywhere?.has(`${k}=${v}`)) };
   const { scope } = ctx;
   if (ctx.type === "box") boxCss(s, ctx, put);
   else if (ctx.type === "text" || ctx.type === "slot") textCss(s, ctx, put);
@@ -267,11 +288,12 @@ function boxCss(s, ctx, put) {
   if (s["text-size"]) put("font-size", refCss(s["text-size"], scope), "text-size");
   if (s.gap !== undefined) put("gap", lenCss(s.gap, scope), "gap");
   for (const axis of ["block", "inline"]) {
+    const both = `padding-${axis}`;
+    if (s[both] !== undefined) put(`--${both}`, lenCss(s[both], scope), both);
     for (const end of ["start", "end"]) {
-      const own = s[`padding-${axis}-${end}`];
-      const both = s[`padding-${axis}`];
-      if (own !== undefined) put(`padding-${axis}-${end}`, lenCss(own, scope), `padding-${axis}-${end}`, `padding-${axis}`);
-      else if (both !== undefined) put(`padding-${axis}-${end}`, lenCss(both, scope), `padding-${axis}`, `padding-${axis}-${end}`);
+      const own = `padding-${axis}-${end}`;
+      if (s[own] !== undefined) put(own, lenCss(s[own], scope), own);
+      else if (ctx.has(both)) put(own, `@{--${both}}`);
     }
   }
   if (s["min-width"] !== undefined) put("min-inline-size", lenCss(s["min-width"], scope), "min-width");
@@ -319,15 +341,18 @@ function boxCss(s, ctx, put) {
     }
   }
   if (s.foreground !== undefined) put("color", s.foreground === "current" ? "inherit" : colorCss(s.foreground, scope), "foreground");
-  const bw = s["border-width"];
+  // A side's own width or color wins over the border's, whichever look gave which.
+  if (s["border-width"] !== undefined) put("--border-width", lenCss(s["border-width"], scope), "border-width");
+  if (s["border-color"] !== undefined) put("--border-color", colorCss(s["border-color"], scope), "border-color");
   for (const side of SIDES) {
-    const w = s[`border-${side}-width`] ?? bw;
-    if (w !== undefined) put(`border-${side}-width`, lenCss(w, scope), `border-${side}-width`, "border-width");
-    const style = s["border-style"] ?? (w !== undefined ? "solid" : undefined);
-    // A dotted edge is round dots drawn over the frame (STYLES.md, Dots), never the platform's square dots.
-    if (style !== undefined) put(`border-${side}-style`, style === "dotted" ? "dotted" : style, "border-style", `border-${side}-width`, "border-width");
-    const c = s[`border-${side}-color`] ?? s["border-color"];
-    if (c !== undefined) put(`border-${side}-color`, colorCss(c, scope), `border-${side}-color`, "border-color");
+    const width = `border-${side}-width`;
+    const color = `border-${side}-color`;
+    if (s[width] !== undefined) put(width, lenCss(s[width], scope), width);
+    else if (ctx.has("border-width")) put(width, "@{--border-width}");
+    if (s["border-style"] !== undefined) put(`border-${side}-style`, s["border-style"], "border-style");
+    else if (s[width] !== undefined || s["border-width"] !== undefined) put(`border-${side}-style`, "solid", width, "border-width");
+    if (s[color] !== undefined) put(color, colorCss(s[color], scope), color);
+    else if (ctx.has("border-color")) put(color, "@{--border-color}");
   }
   if (s["ring-width"] !== undefined) {
     put("outline-width", lenCss(s["ring-width"], scope), "ring-width");
@@ -340,7 +365,8 @@ function boxCss(s, ctx, put) {
   if (s.shadow !== undefined) put("--self-shadow", s.shadow === "none" ? "0 0 #0000" : refCss(s.shadow, scope), "shadow");
   if (s["inset-ring-width"] !== undefined || s["inset-ring-color"] !== undefined)
     put("--self-inset-ring", `inset 0 0 0 ${lenCss(s["inset-ring-width"] ?? 0, scope)} ${colorCss(s["inset-ring-color"] ?? "current", scope)}`, "inset-ring-width", "inset-ring-color");
-  if (s.shadow !== undefined || s["inset-ring-width"] !== undefined) put("box-shadow", "var(--self-shadow), var(--self-inset-ring)", "shadow", "inset-ring-width");
+  if (ctx.has("shadow") || ctx.has("inset-ring-width") || ctx.has("inset-ring-color") || ctx.has("effect", "glow"))
+    put("box-shadow", "@{--self-shadow}, @{--self-inset-ring}", "shadow", "inset-ring-width", "inset-ring-color", "effect");
   if (s.cursor) put("cursor", s.cursor, "cursor");
   if (s.scroll === "inline") put("overflow-x", "auto", "scroll");
   if (s.scroll === "block") put("overflow-y", "auto", "scroll");
@@ -365,7 +391,7 @@ function effectCss(s, ctx, put, kind) {
     if (e === "wave") {
       // A loading box: its border becomes a band of light sweeping along it, under its own fill, or the ground where
       // it has none. The fill is read from the part's background color, so it follows whatever sets that.
-      for (const side of SIDES) put(`border-${side}-color`, "transparent", "effect", `border-${side}-color`, "border-color");
+      for (const side of SIDES) put(`border-${side}-color`, "transparent", "effect");
       put(
         "background-image",
         "linear-gradient(@{background-color}, @{background-color}), linear-gradient(var(--self-ground-fill), var(--self-ground-fill)), linear-gradient(90deg, var(--color-border-strong) 30%, var(--color-accent) 50%, var(--color-border-strong) 70%)",
@@ -380,8 +406,7 @@ function effectCss(s, ctx, put, kind) {
     else if (e === "spin") put("animation", "self-spin 1s linear infinite", "effect");
     else put("animation", "none", "effect");
     if (e === "glow")
-      put("--self-shadow", "0 0 0 1px color-mix(in srgb, var(--fx-color) 50%, transparent), 0 0 2px 1px color-mix(in srgb, var(--fx-color) 30%, transparent)", "effect", "shadow");
-    if (e === "glow") put("box-shadow", "var(--self-shadow), var(--self-inset-ring)", "effect", "shadow");
+      put("--self-shadow", "0 0 0 1px color-mix(in srgb, @{--fx-color} 50%, transparent), 0 0 2px 1px color-mix(in srgb, @{--fx-color} 30%, transparent)", "effect", "shadow");
   } else {
     if (e === "wave") {
       put("color", "transparent", "effect", "color");
@@ -389,7 +414,7 @@ function effectCss(s, ctx, put, kind) {
       put("background-size", "300% 100%", "effect");
       put("background-clip", "text", "effect");
       put("--fx-line", s.color === undefined || s.color === "current" ? "currentColor" : colorCss(s.color, scope), "effect", "color");
-      put("text-decoration-color", "var(--fx-line)", "effect");
+      put("text-decoration-color", "@{--fx-line}", "effect");
       put("animation", "self-wave-text 2s linear infinite", "effect");
     } else put("animation", "none", "effect");
   }
@@ -402,9 +427,14 @@ function textCss(s, ctx, put) {
   if (s.size !== undefined && s.size !== "inherit") put("font-size", refCss(s.size, scope), "size");
   if (s.weight !== undefined && s.weight !== "inherit") put("font-weight", String(s.weight), "weight");
   if (s.color !== undefined) put("color", s.color === "current" ? "inherit" : colorCss(s.color, scope), "color");
-  // A line has no line height (Axiom 2); a paragraph takes its type step's.
-  if (s.flow !== undefined || s.size !== undefined)
-    put("line-height", s.flow === "paragraph" ? (typeof s.size === "string" && s.size.startsWith("{size-") ? `var(--line-height-${s.size.slice(6, -1)})` : "inherit") : "1", "flow", "size");
+  // A line has no line height (Axiom 2); a paragraph takes its type step's, whichever look gave the step.
+  const step = typeof s.size === "string" && s.size.startsWith("{size-") ? s.size.slice(6, -1) : null;
+  if (step) put("--leading", `var(--line-height-${step})`, "size");
+  if (s.flow === "paragraph") {
+    if (step) put("line-height", "@{--leading}", "flow");
+    else if (ctx.has("size") && s.size === undefined) throw new Error(`${scope}: a paragraph whose type step only a later look gives, which Mirror does not draw yet`);
+    else put("line-height", "inherit", "flow", "size");
+  } else if (s.flow !== undefined || s.size !== undefined) put("line-height", "1", "flow");
   if (s.wrap !== undefined) put("white-space", s.wrap === false ? "nowrap" : "normal", "wrap");
   if (s.overflow !== undefined) {
     put("overflow", s.overflow === "truncate" ? "hidden" : s.overflow === "scroll" ? "auto" : "visible", "overflow");
@@ -419,8 +449,9 @@ function textCss(s, ctx, put) {
     }
   }
   // A look's own tracking wins; otherwise text at a type step takes the step's, from the system's tracking rule.
+  if (step?.startsWith("type-")) put("--size-tracking", `calc(var(--tracking-${step}) * 1em)`, "size");
   if (s.tracking !== undefined) put("letter-spacing", `${s.tracking}em`, "tracking");
-  else if (typeof s.size === "string" && s.size.startsWith("{size-type-")) put("letter-spacing", `calc(var(--tracking-type-${s.size.slice(11, -1)}) * 1em)`, "size", "tracking");
+  else if (step?.startsWith("type-") || (s.size === undefined && ctx.has("size"))) put("letter-spacing", "@{--size-tracking}");
   if (s.case !== undefined) put("text-transform", s.case === "upper" ? "uppercase" : "none", "case");
   if (s.font !== undefined) put("font-variant-ligatures", s.font === "{font-mono}" ? "none" : "normal", "font");
   if (s.numeric !== undefined) put("font-variant-numeric", s.numeric === "tabular" ? "tabular-nums" : "normal", "numeric");

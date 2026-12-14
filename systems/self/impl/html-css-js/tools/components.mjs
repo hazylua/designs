@@ -21,7 +21,7 @@
 // again where the change is real; each part reads it, so a component nested in another of its kind (a submenu) is
 // drawn from its own values, never its outer one's.
 import { lookOf } from "../../../tools/resolve.mjs";
-import { DIRECT, INITIAL, lookCss } from "./look-css.mjs";
+import { DIRECT, INITIAL, isTerm, lookCss } from "./look-css.mjs";
 
 const isRef = (v) => typeof v === "string" && /^\{[^{}]+\}$/.test(v);
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -121,6 +121,16 @@ export function componentRules(source, { grounds }) {
   // A box that holds a slot or a component is the ground of what it holds.
   const groundBoxes = new Set(def.anatomy.filter((p) => p.type === "box" && def.anatomy.some((q) => (q.type === "slot" || q.type === "component") && holds(p.part, q.part))).map((p) => p.part));
 
+  // What any look gives each part, so the part's longhands at rest read every term a later look sets.
+  const anywhere = new Map(def.anatomy.map((p) => [p.part, new Set()]));
+  eachLook(def, (look) => {
+    for (const [part, s] of Object.entries(look))
+      for (const [k, v] of Object.entries(s)) {
+        anywhere.get(part)?.add(k);
+        if (typeof v === "string") anywhere.get(part)?.add(`${k}=${v}`);
+      }
+  });
+
   const all = changes(def);
   // The base is the base look alone: each axis value, the default's too, is a rule of its own, so choosing another
   // value never keeps what the default set.
@@ -132,7 +142,7 @@ export function componentRules(source, { grounds }) {
   const looks = all.map(resolved);
   for (const look of looks) for (const [part, s] of Object.entries(look)) if (s.radius && typeof s.radius === "object") corners.add(part);
 
-  const cssOf = (look, part) => {
+  const cssOf = (look, part, atRest = false) => {
     const p = parts.get(part);
     // The lines a box's paragraph text takes, with the block padding and border around them.
     const lines = (n) => {
@@ -153,6 +163,7 @@ export function componentRules(source, { grounds }) {
       lines,
       corners: corners.has(part),
       grounds: groundBoxes.has(part) ? grounds : new Set(),
+      anywhere: atRest ? anywhere.get(part) : undefined,
     });
   };
 
@@ -168,7 +179,7 @@ export function componentRules(source, { grounds }) {
     const element = per ?? on ?? root;
     for (const [part, style] of Object.entries(ch.kind === "base" ? Object.fromEntries(def.anatomy.map((p) => [p.part, look[p.part] ?? {}])) : ch.look)) {
       if (!parts.has(part)) throw new Error(`${scope}: a look names ${part}, which its anatomy does not list`);
-      const css = cssOf(look, part);
+      const css = cssOf(look, part, ch.kind === "base");
       const touched = new Set(Object.keys(style));
       const decls = new Map();
       for (const [prop, v] of css) if (ch.kind === "base" || [...v.from].some((f) => touched.has(f))) decls.set(prop, v.value);
@@ -233,44 +244,78 @@ export function componentCss(def, built) {
   const states = new Map((def.states ?? []).map((s) => [s.state, s]));
   const axisValue = (ax, v) => (v === ax.default ? `:is(${attr(`data-${ax.axis}`, v)}, :not([data-${ax.axis}]))` : attr(`data-${ax.axis}`, v));
 
-  // Which longhands of which part change: those are custom properties.
+  // Which longhands of which part change: those are custom properties. One every rule sets as it is at rest does not.
   const base = rules.filter((r) => r.change.kind === "base");
   const later = rules.filter((r) => r.change.kind !== "base" && !r.vars);
-  const varies = new Set(later.flatMap((r) => [...r.decls.keys()].filter((k) => !DIRECT.has(k)).map((k) => `${r.part}|${k}`)));
   const baseOf = new Map(base.map((r) => [r.part, r.decls]));
+  const valuesOf = new Map();
+  for (const r of [...base, ...later])
+    for (const [k, v] of r.decls) {
+      const key = `${r.part}|${k}`;
+      if (!valuesOf.has(key)) valuesOf.set(key, new Set());
+      valuesOf.get(key).add(v);
+    }
+  // A term no value of its part reads (a type step's line height on a line of text) changes nothing.
+  const read = (part, prop) => [...valuesOf].some(([k, vs]) => k.startsWith(`${part}|`) && [...vs].some((v) => String(v).includes(`@{${prop}}`)));
+  const varies = new Set(
+    later.flatMap((r) => [...r.decls.keys()].filter((k) => !DIRECT.has(k)).map((k) => `${r.part}|${k}`)).filter((key) => {
+      const [part, prop] = key.split("|");
+      if (isTerm(prop) && !read(part, prop)) return false;
+      return !(valuesOf.get(key).size === 1 && baseOf.get(part).has(prop));
+    }),
+  );
   for (const key of varies) {
     const [part, prop] = key.split("|");
     if (!baseOf.get(part).has(prop) && INITIAL[prop] === undefined) throw new Error(`${scope}: ${part} changes ${prop}, which has no value at rest`);
   }
 
-  // A value that follows another longhand of its part, @{longhand}, reads that longhand's custom property where it
-  // changes, or its value at rest where it does not.
-  const deref = (part, value) => String(value).replace(/@\{([a-z-]+)\}/g, (_, prop) => (varies.has(`${part}|${prop}`) ? `var(${varName(scope, part, prop)})` : (baseOf.get(part).get(prop) ?? INITIAL[prop])));
-  for (const r of rules) for (const [k, v] of r.decls) r.decls.set(k, deref(r.part, v));
+  // A longhand some rules set to a term alone (a side to the border's width) falls back to that term where it is
+  // read, on the part, so the term's own changes reach it there; those rules set its custom property to initial.
+  const pure = (v) => /^@\{([a-z-]+)\}$/.exec(String(v))?.[1];
+  const fallbackOf = new Map();
+  for (const key of varies) {
+    const targets = new Set([...valuesOf.get(key)].map(pure).filter(Boolean));
+    if (targets.size > 1) throw new Error(`${scope}: ${key.replace("|", "'s ")} reads more than one term`);
+    if (targets.size) fallbackOf.set(key, [...targets][0]);
+  }
+  // A longhand or term as the part reads it: its custom property where it changes, its value at rest where not.
+  const ref = (part, prop, seen = []) => {
+    const key = `${part}|${prop}`;
+    if (seen.includes(key)) throw new Error(`${scope}: ${part}'s ${prop} reads itself`);
+    if (varies.has(key)) return fallbackOf.has(key) ? `var(${varName(scope, part, prop)}, ${ref(part, fallbackOf.get(key), [...seen, key])})` : `var(${varName(scope, part, prop)})`;
+    const v = baseOf.get(part).get(prop) ?? INITIAL[prop];
+    if (v === undefined) throw new Error(`${scope}: ${part} reads ${prop}, which has no value at rest`);
+    return deref(part, v, [...seen, key]);
+  };
+  const deref = (part, value, seen = []) => String(value).replace(/@\{([a-z-]+)\}/g, (_, prop) => ref(part, prop, seen));
+  // A value as its custom property holds it.
+  const held = (part, prop, value) => (fallbackOf.has(`${part}|${prop}`) && pure(value) === fallbackOf.get(`${part}|${prop}`) ? "initial" : deref(part, value));
+
   const out = [];
-  const held = [];
+  const heldOut = [];
   // Every custom property the component's parts read, at rest, on its outermost part.
   const rest = [];
   for (const key of [...varies].sort()) {
     const [part, prop] = key.split("|");
-    rest.push([varName(scope, part, prop), baseOf.get(part).get(prop) ?? INITIAL[prop]]);
+    rest.push([varName(scope, part, prop), held(part, prop, baseOf.get(part).get(prop) ?? INITIAL[prop])]);
   }
   const vars = rules.filter((r) => r.vars && r.change.value === r.change.axis.default && !r.change.axis.per);
   for (const r of vars) for (const [k, v] of r.decls) rest.push([k, v]);
   const containerQuery = (def.conditions ?? []).some((c) => c.when["container-below"] !== undefined);
-  // A part's own longhands: what never changes, as it is; what changes, from its custom property.
+  // A part's own longhands: what never changes, as it is; what changes, from its custom property. Terms only reach
+  // the part through the longhands that read them.
   for (const r of base) {
-    const decls = [...r.decls].map(([k, v]) => [k, varies.has(`${r.part}|${k}`) ? `var(${varName(scope, r.part, k)})` : v]);
+    const decls = [...r.decls].filter(([k]) => !isTerm(k)).map(([k, v]) => [k, varies.has(`${r.part}|${k}`) ? ref(r.part, k) : deref(r.part, v)]);
     for (const key of varies) {
       const [part, prop] = key.split("|");
-      if (part === r.part && !r.decls.has(prop)) decls.push([prop, `var(${varName(scope, part, prop)})`]);
+      if (part === r.part && !r.decls.has(prop) && !isTerm(prop)) decls.push([prop, ref(part, prop)]);
     }
     if (r.part === root) {
       decls.unshift(...rest);
       if (containerQuery) decls.push(["container", `self-${scope} / inline-size`]);
     }
     if (!decls.length) continue;
-    (parts.get(r.part).type === "component" ? held : out).push(block(`:where(${sel(r.part)})`, decls));
+    (parts.get(r.part).type === "component" ? heldOut : out).push(block(`:where(${sel(r.part)})`, decls));
     // The smallest hit area on a coarse pointer, extended invisibly around the part.
     const hit = def.base?.[r.part]?.["hit-min"];
     if (hit !== undefined) {
@@ -332,8 +377,8 @@ export function componentCss(def, built) {
       target = root;
       targetSel = `${rootSel}:has(${sel(element)}${conds.element.join("")})`;
     }
-    const direct = r.vars ? [] : [...r.decls].filter(([k]) => DIRECT.has(k));
-    const decls = [...r.decls].filter(([k]) => r.vars || !DIRECT.has(k)).map(([k, v]) => [r.vars ? k : varName(scope, r.part, k), v]);
+    const direct = r.vars ? [] : [...r.decls].filter(([k]) => DIRECT.has(k)).map(([k, v]) => [k, deref(r.part, v)]);
+    const decls = r.vars ? [...r.decls] : [...r.decls].filter(([k]) => varies.has(`${r.part}|${k}`)).map(([k, v]) => [varName(scope, r.part, k), held(r.part, k, v)]);
     const blocks = [targetSel];
     // A value set earlier on an element inside the target is set there again, so this later value wins there too.
     for (const [k] of decls) {
@@ -360,8 +405,8 @@ export function componentCss(def, built) {
     return text;
   };
   out.push(...stateRules.map(write));
-  held.push(...heldRules.map(write));
-  return { css: out.join("\n"), held: held.join("\n") };
+  heldOut.push(...heldRules.map(write));
+  return { css: out.join("\n"), held: heldOut.join("\n") };
 }
 
 /* ---------------------------------------------------------------- the whole file */
@@ -378,10 +423,10 @@ export const RESET = `  :where([data-scope]) {
     text-align: inherit;
     appearance: none;
   }
-  :where(svg[data-scope]):dir(rtl) {
+  :where(svg[data-scope]:dir(rtl)) {
     transform: var(--self-mirror, none);
   }
-  :where([data-scope][data-part]):focus-visible {
+  :where([data-scope][data-part]:focus-visible) {
     outline-style: solid;
   }`;
 
