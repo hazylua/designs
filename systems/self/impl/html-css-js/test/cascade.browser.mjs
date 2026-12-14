@@ -1,7 +1,7 @@
-// Checks in a browser that components.css draws what SELF's resolver resolves: for every axis value, every state and
-// every pair of states, and every ground a component has a look on, each part's computed style under Mirror's rules
-// equals the style its resolved look translates to, written inline on a copy of the same markup that Mirror's rules
-// do not reach.
+// Checks in a browser that components.css draws what SELF's resolver resolves: for every axis value and pair of values,
+// every state and pair of states, every condition, and every ground a component has a look on, each part's computed
+// style under Mirror's rules, and where it places each component it holds, equals the style its resolved look
+// translates to, written inline on a copy of the same markup that Mirror's rules do not reach.
 //
 //   pnpm test:browser          (CHROMIUM_PATH=<executable> to use a Chromium already installed)
 //
@@ -65,12 +65,16 @@ test("components.css draws every component as its resolved look", { timeout: 900
           const drawn = markup(name, u, env);
           // The same markup, its own parts out of Mirror's reach, each with its resolved look written inline.
           const look = lookOf(def, { picks: { ...defaults, ...(u.picks ?? {}), ...(u.per ?? {}) }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null });
-          const bare = drawn.replace(new RegExp(`data-scope="${name}" data-part="([a-z0-9-]+)"`, "g"), (_, part) => {
+          const inline = (part) => {
             const css = built.cssOf(look, part);
             // A value that follows another longhand of the part reads it here as it is.
             const own = (v) => v.replace(/@\{([a-z-]+)\}/g, (_, p) => own(css.get(p)?.value ?? INITIAL[p]));
-            return `data-ref="${name}" data-part="${part}" style="${escAttr([...css].filter(([k]) => !isTerm(k)).map(([k, v]) => `${k}: ${own(v.value)}`).join("; "))}"`;
-          });
+            return `style="${escAttr([...css].filter(([k]) => !isTerm(k)).map(([k, v]) => `${k}: ${own(v.value)}`).join("; "))}"`;
+          };
+          // A held component keeps its own rules; only where its holder places it is written inline.
+          const bare = drawn
+            .replace(new RegExp(`data-scope="${name}" data-part="([a-z0-9-]+)"`, "g"), (_, part) => `data-ref="${name}" data-part="${part}" ${inline(part)}`)
+            .replace(new RegExp(`data-held="${name}\\.([a-z0-9-]+)"`, "g"), (_, part) => `data-ref-held="${part}" ${inline(part)}`);
           return `<div class="case" data-case="${i}"${wrap}><div class="a">${drawn}</div><div class="b">${bare}</div></div>`;
         })
         .join("\n");
@@ -89,8 +93,8 @@ test("components.css draws every component as its resolved look", { timeout: 900
           return Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)]));
         };
         return [...document.querySelectorAll(".case")].map((c) => ({
-          a: [...c.querySelectorAll(`.a [data-scope="${scope}"][data-part]`)].map((el) => ({ part: el.dataset.part, style: read(el) })),
-          b: [...c.querySelectorAll(`.b [data-ref="${scope}"][data-part]`)].map((el) => ({ part: el.dataset.part, style: read(el) })),
+          a: [...c.querySelectorAll(`.a :is([data-scope="${scope}"][data-part], [data-held^="${scope}."])`)].map((el) => ({ part: el.dataset.held?.startsWith(`${scope}.`) ? el.dataset.held.slice(scope.length + 1) : el.dataset.part, style: read(el) })),
+          b: [...c.querySelectorAll(`.b :is([data-ref="${scope}"][data-part], [data-ref-held])`)].map((el) => ({ part: el.dataset.refHeld ?? el.dataset.part, style: read(el) })),
         }));
       }, name);
       found.forEach(({ a, b }, i) => {

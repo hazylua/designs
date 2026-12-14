@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { spaceRule } from "../../../tools/space.mjs";
 import { componentsCss } from "./components.mjs";
+import { galleryHtml } from "./gallery.mjs";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const systemRoot = resolve(here, "..", "..");
@@ -159,7 +160,10 @@ function baseCss(root, version) {
   const lines = [`  body { ${decls(BASE)} }`];
   for (const m of modifiers) {
     const scoped = BASE.filter(([, t]) => m.changes.has(t));
-    if (scoped.length) lines.push(`  [data-${m.name}] { ${decls(scoped)} }`);
+    // The root's font size is what rem is measured from: a size token in rem set there would depend on itself, and
+    // every such token would fall back to its initial value. On the root, body sets the size instead.
+    const selector = scoped.some(([p]) => p === "font-size") ? `[data-${m.name}]:not(:root)` : `[data-${m.name}]`;
+    if (scoped.length) lines.push(`  ${selector} { ${decls(scoped)} }`);
   }
   return `${header("the page's text and ground", version)}\n@layer self.base {\n${lines.join("\n")}\n}\n`;
 }
@@ -269,6 +273,7 @@ export function generatedFiles(root = systemRoot) {
     "fonts.css": fontsCss(root, version),
     "mirror.css": mirrorCss(version),
     DESIGN_SYSTEM_VERSION: `${version}\n`,
+    "examples/components.html": galleryHtml(root, version),
   };
 }
 

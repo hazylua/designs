@@ -42,7 +42,11 @@ export function markup(name, use, env) {
   const statesOn = (part) => Object.fromEntries(states.filter((s) => (def.states.find((x) => x.state === s)?.on ?? null) === (part === root ? null : part)).map((s) => [`data-${s}`, true]));
   const root = anatomy.find((p) => !p.in).part;
   const semantic = Object.values(def.semantics ?? {})[0];
-  const inButton = semantic?.role === "button" || semantic?.role === "link";
+  // Inside a button or a link only phrasing content is allowed, and nothing interactive: every part there is a span,
+  // a held button too, and CSS gives each its display.
+  const phrasing = Boolean(env.phrasing);
+  const inButton = phrasing || semantic?.role === "button" || semantic?.role === "link";
+  const inner = { ...env, phrasing: inButton };
 
   const words = (p, s) => {
     if (use.override !== undefined && p.part === named) return use.override;
@@ -68,7 +72,7 @@ export function markup(name, use, env) {
         })
         .join("");
       const isRoot = p.part === root;
-      const tag = isRoot ? (semantic?.role === "button" ? "button" : semantic?.role === "link" ? "a" : "div") : inButton ? "span" : "div";
+      const tag = phrasing ? "span" : isRoot ? (semantic?.role === "button" ? "button" : semantic?.role === "link" ? "a" : "div") : inButton ? "span" : "div";
       const a = own(p, {
         ...(isRoot ? Object.fromEntries(Object.entries(use.picks ?? {}).filter(([k]) => !axes.find((ax) => ax.axis === k)?.per).map(([k, v]) => [`data-${k}`, v])) : {}),
         ...(isRoot && use.held ? { "data-held": use.held } : {}),
@@ -83,8 +87,9 @@ export function markup(name, use, env) {
     }
     if (p.type === "slot") {
       const items = use.fill?.[p.part];
-      const inside = (items ?? []).map((item) => (typeof item === "string" ? esc(item) : item.component ? markup(item.component, item, env) : "")).join("");
-      return `<div${attrs(own(p))}>${inside}</div>`;
+      const inside = (items ?? []).map((item) => (typeof item === "string" ? esc(item) : item.component ? markup(item.component, item, inner) : "")).join("");
+      const tag = inButton ? "span" : "div";
+      return `<${tag}${attrs(own(p))}>${inside}</${tag}>`;
     }
     if (p.type === "text") return `<span${attrs(own(p, { dir: s.direction === "ltr" ? "ltr" : undefined, ...statesOn(p.part) }))}>${esc(said ?? words(p, s))}</span>`;
     if (p.type === "icon") return iconSvg(env.icons, (p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph, own(p));
@@ -92,7 +97,7 @@ export function markup(name, use, env) {
     if (p.type === "component") {
       const content = s.content ?? p.content;
       const said2 = said ?? use.text?.[p.part] ?? (content === undefined ? undefined : content.startsWith("message:") ? fillIn(def.messages?.[content.slice(8)] ?? content.slice(8), inputs) : fillIn(content, inputs));
-      return markup(p.component, { picks: { ...(p.picks ?? {}), ...(s.picks ?? {}) }, state: s.state, show: s.show, glyph: s.glyph, override: said2, held: `${name}.${p.part}` }, env);
+      return markup(p.component, { picks: { ...(p.picks ?? {}), ...(s.picks ?? {}) }, state: s.state, show: s.show, glyph: s.glyph, override: said2, held: `${name}.${p.part}` }, inner);
     }
     return "";
   };

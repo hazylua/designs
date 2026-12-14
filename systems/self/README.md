@@ -27,7 +27,7 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
 | [tools/space.mjs](tools/space.mjs) | Reads the space rule in `tokens.json` (the multiples of `size-space` allowed between components and inside one) for the check and the implementations. Tooling, not part of the definition |
 | [tools/test/](tools/test) | Tests of the resolver, the manifest and the queries, `node --test systems/self/tools/test/*.test.mjs` |
-| [impl/html-css-js/](impl/html-css-js) | Mirror, Self in plain HTML, CSS and JavaScript: its tokens as custom properties, fonts, the page's text and ground, and spacing and layout classes, written from the definition by its `tools/generate.mjs`. An implementation, not part of the definition |
+| [impl/html-css-js/](impl/html-css-js) | Mirror, Self in plain HTML, CSS and JavaScript: its tokens as custom properties, fonts, the page's text and ground, spacing and layout classes, and every component, written from the definition by its `tools/generate.mjs`. An implementation, not part of the definition |
 
 ## Tokens
 

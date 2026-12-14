@@ -10,6 +10,20 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [25.2.0] - 2026-12-14
+
+Mirror draws every component: `components.css` is written from the component files, and a page shows each one.
+
+### Added
+
+- **Mirror's `components.css`:** every component in `components/` and in each extension, drawn from its file. Each part is an element with `data-scope` and `data-part`; axis values are `data-<axis>` on the outermost part; a held component is its own outermost part with `data-held="<holder>.<part>"`. A state is real when its trigger is (`:hover`, `:active`, `:focus-visible`, or the WAI-ARIA state it exposes) or when the element has `data-<state>`. A look on a ground is a container style query on `--self-ground`, which body, each mode scope and each component box whose fill is a ground set. Conditions are media queries, a container query on the component's own width, and `:dir()`. Every rule has no specificity and follows the resolution order, so the later look wins as it does in the resolver; what changes is a custom property declared on the outermost part, so a component inside another of its kind draws from its own values. `tools/markup.mjs` writes the markup for one use.
+- **`examples/components.html`,** generated with the stylesheets: every component's examples, each value of each axis and each state, in both modes and densities.
+- **`pnpm test:browser` in Mirror,** run by the new Mirror workflow: for every component, every axis value and pair of values, every state and pair of states, every condition and every ground, each part's computed style in Chromium, and where it places what it holds, equals its resolved look written inline on the same markup. Mirror's generator stops at a look property it does not draw; `enter`, `reserve` and `derive` rules are left for a later release, and nothing behaves yet.
+
+### Changed
+
+- **Mirror: `data-density` on the root element no longer sets its font size.** rem is measured from the root's font size, so `font-size: var(--size-type-base)` there made every size token in rem depend on itself, and each fell back to 0px. Body takes the base size on the root; every other density scope sets it as before. Do: nothing, unless an app set the root's font size from a size token itself; then move it to body.
+
 ## [25.1.0] - 2026-12-14
 
 The space rule is data, with named spaces for blocks and sections, and Self has its first kept implementation: Mirror, plain HTML and CSS written from the definition.

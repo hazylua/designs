@@ -1,6 +1,6 @@
 {
   "name": "@hazylua/self-mirror",
-  "version": "25.1.0",
+  "version": "25.2.0",
   "description": "Mirror: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",

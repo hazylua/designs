@@ -1,4 +1,4 @@
-/* SELF 25.1.0: its components
+/* SELF 25.2.0: its components
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -750,12 +750,12 @@
   :where([data-scope="checkbox"][data-part="container"][data-checked="on"]) {
     --checkbox-box-background-color: var(--color-accent);
     --checkbox-box-border-color: var(--color-accent);
-    --checkbox-mark-visibility: visible;
+    --checkbox-mark-visibility: inherit;
   }
   :where([data-scope="checkbox"][data-part="container"][data-checked="mixed"]) {
     --checkbox-box-background-color: var(--color-accent);
     --checkbox-box-border-color: var(--color-accent);
-    --checkbox-mark-visibility: visible;
+    --checkbox-mark-visibility: inherit;
   }
   :where([data-scope="checkbox"][data-part="container"]:is(:hover, [data-hover])) {
     --checkbox-box-border-color: var(--color-text-muted);
@@ -856,7 +856,7 @@
 
   /* delta */
   :where([data-scope="delta"][data-part="container"]) {
-    --delta-mark-visibility: visible;
+    --delta-mark-visibility: inherit;
     --delta-tone: var(--color-success);
     display: inline-flex;
     position: relative;
@@ -1806,7 +1806,7 @@
     --menu-container-display: inline-flex;
     --menu-container-inline-size: fit-content;
     --menu-layer-display: none;
-    --menu-layer-visibility: visible;
+    --menu-layer-visibility: inherit;
     display: var(--menu-container-display);
     position: relative;
     flex-direction: column;
@@ -1862,7 +1862,7 @@
     padding-inline-start: 4px;
     padding-inline-end: 4px;
     min-inline-size: 160px;
-    max-inline-size: 100%;
+    max-inline-size: 100vw;
     inline-size: fit-content;
     block-size: auto;
     border-radius: var(--size-radius-card);
@@ -2009,7 +2009,7 @@
   }
   :where([data-scope="menu"][data-part="container"]:is([data-open], [aria-expanded="true"], :has(:is([data-scope="menu"], [data-held^="menu."]):is([aria-expanded="true"])))) {
     --menu-layer-display: flex;
-    --menu-layer-visibility: visible;
+    --menu-layer-visibility: inherit;
   }
 
   /* meter */
@@ -2849,7 +2849,7 @@
     --popover-button-color: var(--color-text-muted);
     --popover-button-outline-width: 0;
     --popover-layer-display: none;
-    --popover-layer-visibility: visible;
+    --popover-layer-visibility: inherit;
     display: inline-flex;
     position: relative;
     flex-direction: column;
@@ -2937,7 +2937,7 @@
     padding-block-end: 8px;
     padding-inline-start: 12px;
     padding-inline-end: 12px;
-    max-inline-size: 100%;
+    max-inline-size: 100vw;
     inline-size: 36ch;
     block-size: auto;
     border-radius: var(--size-radius-card);
@@ -2979,7 +2979,7 @@
   }
   :where([data-scope="popover"][data-part="container"]:is([data-open], [aria-expanded="true"], :has(:is([data-scope="popover"], [data-held^="popover."]):is([aria-expanded="true"])))) {
     --popover-layer-display: flex;
-    --popover-layer-visibility: visible;
+    --popover-layer-visibility: inherit;
   }
 
   /* radio-group */
@@ -3139,7 +3139,7 @@
   :where([data-scope="radio"][data-part="container"][data-checked="on"]) {
     --radio-ring-background-color: var(--color-accent);
     --radio-ring-border-color: var(--color-accent);
-    --radio-dot-visibility: visible;
+    --radio-dot-visibility: inherit;
   }
   :where([data-scope="radio"][data-part="container"]:is(:hover, [data-hover])) {
     --radio-ring-border-color: var(--color-text-muted);
@@ -3644,9 +3644,9 @@
   /* statusarea */
   :where([data-scope="statusarea"][data-part="area"]) {
     --statusarea-area-block-size: calc(1 * var(--size-type-small) * var(--line-height-type-small) + 14px);
-    --statusarea-close-visibility: visible;
+    --statusarea-close-visibility: inherit;
     --statusarea-message-background-color: color-mix(in srgb, var(--color-surface), var(--statusarea-tone) 12%);
-    --statusarea-message-visibility: visible;
+    --statusarea-message-visibility: inherit;
     --statusarea-tone: var(--color-text);
     --statusarea-rail: var(--color-border-strong);
     display: flex;
@@ -4541,7 +4541,7 @@
   /* text-control */
   :where([data-scope="text-control"][data-part="container"]) {
     --text-control-chevron-color: var(--color-text-muted);
-    --text-control-chevron-visibility: visible;
+    --text-control-chevron-visibility: inherit;
     --text-control-container-border-color: var(--color-border-strong);
     --text-control-container-padding-block: 0;
     --text-control-container-align-items: center;
@@ -5522,7 +5522,7 @@
 
   /* composer */
   :where([data-scope="composer"][data-part="container"]) {
-    --composer-arrow-visibility: visible;
+    --composer-arrow-visibility: inherit;
     --composer-field-outline-width: 0;
     --composer-indicator-visibility: hidden;
     --composer-send-background-color: var(--color-accent);
@@ -5836,7 +5836,7 @@
   }
   :where([data-scope="composer"][data-part="container"]:is([data-sending], [aria-busy="true"], :has(:is([data-scope="composer"], [data-held^="composer."]):is([aria-busy="true"])))) {
     --composer-arrow-visibility: hidden;
-    --composer-indicator-visibility: visible;
+    --composer-indicator-visibility: inherit;
   }
 
   /* conversation */

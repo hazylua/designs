@@ -1,0 +1,32 @@
+# Checks Mirror, SELF's HTML and CSS implementation, on every pull request and push that touches SELF: its generated
+# files are what its generator writes now, then in a browser components.css draws every component as SELF's resolver
+# resolves it (pnpm test, pnpm test:browser).
+name: Mirror
+
+on:
+  pull_request:
+    paths: ["systems/self/**", ".github/workflows/mirror.yml"]
+  push:
+    branches: [main]
+    paths: ["systems/self/**", ".github/workflows/mirror.yml"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: systems/self/impl/html-css-js
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: systems/self/impl/html-css-js/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: systems/self/impl/html-css-js/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:browser

@@ -19,7 +19,7 @@ test("spacing classes exist for the between multiples only", () => {
 test("each scope sets again the inherited text values its tokens change", () => {
   const css = files["base.css"];
   assert.match(css, /\[data-mode\] \{ background-color: var\(--color-bg\); color: var\(--color-text\); --self-ground: color-bg; --self-ground-fill: var\(--color-bg\); \}/);
-  assert.match(css, /\[data-density\] \{ font-size: var\(--size-type-base\); line-height: var\(--line-height-type-base\); \}/);
+  assert.match(css, /\[data-density\]:not\(:root\) \{ font-size: var\(--size-type-base\); line-height: var\(--line-height-type-base\); \}/);
 });
 
 test("dark mode, a system mode and roomy density are scopes, each with its own values", () => {

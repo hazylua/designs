@@ -122,7 +122,7 @@ export const INITIAL = {
   "transition-property": "none",
   "transition-duration": "0s",
   animation: "none",
-  visibility: "visible",
+  visibility: "inherit",
   "clip-path": "none",
   "grid-template-columns": "none",
   "container-type": "normal",
@@ -170,7 +170,11 @@ const CARRIED = new Set([...DIRECT, "--fx-color", "--fx-spread", "--fx-duration"
 /** A term: a value of the part's look that its longhands read with @{--name}, never a property the part carries. */
 export const isTerm = (prop) => prop.startsWith("--") && !CARRIED.has(prop);
 
-/** The look properties the generator reads for a part, by kind, so it can tell a change it does not draw yet. */
+/**
+ * The look properties Mirror draws for a part, by kind: in CSS, or in the markup (a part's words, its glyph, a held
+ * component's picks, a line's shape). The generator stops at any other, so a property SELF adds is never dropped
+ * without a word.
+ */
 export const DRAWN = {
   box: new Set([
     "direction", "align", "justify", "gap", "columns", "rule-width", "rule-color", "padding-block", "padding-inline", "padding-block-start", "padding-block-end",
@@ -179,13 +183,16 @@ export const DRAWN = {
     "border-block-start-color", "border-block-end-color", "border-inline-start-color", "border-inline-end-color", "ring-width", "ring-offset", "ring-color",
     "inset-ring-width", "inset-ring-color", "opacity", "shadow", "cursor", "hit-min", "transition", "effect", "effect-color", "effect-duration", "effect-spread",
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "align-self",
-    "text-size", "clip", "grow", "offset", "enter",
+    "text-size", "clip", "grow", "offset",
   ]),
-  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content", "reserve"]),
+  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
   icon: new Set(["size", "color", "visible", "glyph", "mirror"]),
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
   component: new Set(["position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "visible", "align-self", "content", "picks", "state", "glyph", "show"]),
 };
+
+/** Look properties read and left for a later release: how a box arrives (enter), and the room text keeps for its longest value (reserve). */
+export const LATER = new Set(["enter", "reserve"]);
 
 /**
  * A look property's value in CSS, as an ordered map of longhand → { value, from }, where `from` is the set of look
@@ -277,7 +284,8 @@ function boxCss(s, ctx, put) {
     );
   }
   if (s.visible === false && s.position !== "anchored") put("visibility", "hidden", "visible");
-  else if (s.visible === true) put("visibility", "visible", "visible");
+  // Shown is shown where what holds it is: visibility: visible would show a part inside a hidden one.
+  else if (s.visible === true) put("visibility", "inherit", "visible");
   if (s.direction) put("flex-direction", s.direction, "direction");
   if (s.align) put("align-items", FLEX[s.align], "align");
   if (s.justify) put("justify-content", FLEX[s.justify], "justify");
@@ -298,7 +306,8 @@ function boxCss(s, ctx, put) {
   }
   if (s["min-width"] !== undefined) put("min-inline-size", lenCss(s["min-width"], scope), "min-width");
   if (s["min-height"] !== undefined) put("min-block-size", lenCss(s["min-height"], scope), "min-height");
-  if (s["max-width"] !== undefined) put("max-inline-size", s["max-width"] === "fill" ? "100%" : extentCss(s["max-width"], ctx, "inline"), "max-width");
+  // A layer against its anchor may fill the page's width, not its anchor's.
+  if (s["max-width"] !== undefined) put("max-inline-size", s["max-width"] === "fill" ? (s.position === "anchored" ? "100vw" : "100%") : extentCss(s["max-width"], ctx, "inline"), "max-width", "position");
   if (s["max-height"] !== undefined) put("max-block-size", s["max-height"] === "fill" ? "100%" : extentCss(s["max-height"], ctx, "block"), "max-height");
   // An overlay held between two insets takes its size from them.
   const heldInline = overlay && s["inset-inline-start"] !== undefined && s["inset-inline-end"] !== undefined;
@@ -484,7 +493,7 @@ function iconCss(s, ctx, put) {
     put("block-size", lenCss(s.size, scope), "size");
   }
   if (s.color !== undefined) put("color", s.color === "current" ? "inherit" : colorCss(s.color, scope), "color");
-  if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "visible", "visible");
+  if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "inherit", "visible");
   // Directional glyphs turn over in right-to-left text.
   if (s.mirror !== undefined) put("--self-mirror", s.mirror ? "scaleX(-1)" : "none", "mirror");
 }
@@ -495,7 +504,7 @@ function lineCss(s, ctx, put) {
   put("flex", "none");
   put("overflow", "visible");
   if (s.stroke !== undefined) put("color", colorCss(s.stroke, scope), "stroke");
-  if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "visible", "visible");
+  if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "inherit", "visible");
   placement(s, ctx, put);
   if (s.position !== "overlay") {
     if (s.width !== undefined) put("inline-size", extentCss(s.width, ctx, "inline"), "width");
@@ -511,5 +520,5 @@ function placeCss(s, ctx, put) {
     if (s["align-self"]) put("align-self", FLEX[s["align-self"]], "align-self");
     for (const side of SIDES) if (s[`inset-${side}`] !== undefined) put(`inset-${side}`, lenCss(s[`inset-${side}`], ctx.scope), `inset-${side}`);
   }
-  if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "visible", "visible");
+  if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "inherit", "visible");
 }

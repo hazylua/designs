@@ -21,7 +21,7 @@
 // again where the change is real; each part reads it, so a component nested in another of its kind (a submenu) is
 // drawn from its own values, never its outer one's.
 import { lookOf } from "../../../tools/resolve.mjs";
-import { DIRECT, INITIAL, isTerm, lookCss } from "./look-css.mjs";
+import { DIRECT, DRAWN, INITIAL, isTerm, LATER, lookCss } from "./look-css.mjs";
 
 const isRef = (v) => typeof v === "string" && /^\{[^{}]+\}$/.test(v);
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -119,6 +119,12 @@ export function componentRules(source, { grounds }) {
     return false;
   };
   // A box that holds a slot or a component is the ground of what it holds.
+  eachLook(def, (look) => {
+    for (const [part, s] of Object.entries(look)) {
+      const kind = parts.get(part)?.type === "slot" ? "text" : parts.get(part)?.type;
+      for (const k of Object.keys(s)) if (DRAWN[kind] && !DRAWN[kind].has(k) && !LATER.has(k)) throw new Error(`${scope}: ${part} has ${k}, which Mirror does not draw yet`);
+    }
+  });
   const groundBoxes = new Set(def.anatomy.filter((p) => p.type === "box" && def.anatomy.some((q) => (q.type === "slot" || q.type === "component") && holds(p.part, q.part))).map((p) => p.part));
 
   // What any look gives each part, so the part's longhands at rest read every term a later look sets.
