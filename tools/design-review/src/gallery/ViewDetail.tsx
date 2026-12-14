@@ -49,8 +49,9 @@ export function ViewDetail({ view, leaving, onClose, onLeft }: { view: GalleryVi
         <ChatToggle view={view} />
       </header>
       <div className="detail-body">
-        {view.description ? <p className="note">{view.description}</p> : null}
-        <p className="note code">{view.file}</p>
+        {/* A component's drawing carries its own title, words and file; a screen has only its name above. */}
+        {view.kind === "screen" && view.description ? <p className="note">{view.description}</p> : null}
+        {view.kind === "screen" ? <p className="note code">{view.file}</p> : null}
         <Status query={drawing} />
         {drawing.data ? (
           <iframe

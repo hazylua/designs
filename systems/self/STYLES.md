@@ -122,7 +122,7 @@ Line height applies to paragraphs only; everywhere else a line is the glyph heig
 
 - **Families.** `font-sans`: IBM Plex Sans, then the platform's sans. `font-mono`: Lilex, IBM Plex Mono, then the platform's mono, with ligatures off. `font-display`: IBM Plex Serif, for the display step only. `font-brand`: Ubuntu, for the wordmark only. The families are served with the tool, never fetched from a third party, and a web font never replaces another after first paint: one that is not ready in time is skipped for that visit.
 - **Weights.** 400 everywhere; 500 only in the wordmark. No seventh size.
-- **Roles.** Screen and section titles: `size-type-body`, or `size-type-title` for a section that leads, with a real heading outline whose top heading is the screen title. A hero title: `size-type-display`, `font-display`, at most one on a screen. Label (stat label, table header, group label in a side list, a Room's navigation heading): `font-mono`, `size-type-meta`, muted, in capitals with 0.06em tracking. Key value: mono, `size-type-title`, in its tone when it carries state.
+- **Roles.** Screen and section titles: `size-type-body`, or `size-type-title` for a section that leads, with a real heading outline whose top heading is the screen title. A hero title: `size-type-display`, `font-display`, tracked -0.025em, at most one on a screen. Label (stat label, table header, group label in a side list, a Room's navigation heading): `font-mono`, `size-type-meta`, muted, in capitals with 0.06em tracking. Key value: mono, `size-type-title`, in its tone when it carries state.
 - **Case and style.** Capitals only for labels in `font-mono`, only in scripts that have case, and never for meaning. Decorative italics SHOULD NOT be used.
 
 ### Space and shape
