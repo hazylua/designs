@@ -267,8 +267,8 @@
     {
       "name": "description-list",
       "file": "components/description-list.json",
-      "description": "Labels and their values, one pair to a row: the label muted in the sans face at the start, the value mono at the end, an optional total row. A dotted leader joins each pair by default; without leaders the value sits right after the label's column.",
-      "axes": {"leader":{"default":"dotted","values":["dotted","none"]}},
+      "description": "Labels and their values, one pair to a row, as a details pane, an order summary or a file's metadata shows them: the label muted at the start, the value in the text color beside it, every value starting on one edge. A value that is data is set as data by its caller.",
+      "axes": {},
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []

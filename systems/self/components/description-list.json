@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "description-list",
-  "description": "Labels and their values, one pair to a row: the label muted in the sans face at the start, the value mono at the end, an optional total row. A dotted leader joins each pair by default; without leaders the value sits right after the label's column.",
+  "description": "Labels and their values, one pair to a row, as a details pane, an order summary or a file's metadata shows them: the label muted at the start, the value in the text color beside it, every value starting on one edge. A value that is data is set as data by its caller.",
   "semantics": { "display": { "role": "list" } },
   "name-from": "context",
   "grounds": ["{color-bg}", "{color-surface}"],
@@ -9,44 +9,20 @@
     "rows": { "type": "list", "description": "The rows, each a label and a value." }
   },
   "anatomy": [
-    { "part": "container", "type": "box", "description": "The list." },
-    { "part": "row", "type": "box", "in": "container", "repeat": "rows", "description": "One row." },
-    { "part": "lead", "type": "box", "in": "row", "description": "The label and its leader, on the label's center." },
-    { "part": "label", "type": "text", "in": "lead", "description": "What the value is." },
-    { "part": "leader", "type": "box", "in": "lead", "description": "The dotted leader, from the label to the value." },
-    { "part": "value", "type": "text", "in": "row", "description": "The value." },
-    { "part": "total", "type": "box", "in": "container", "optional": true, "description": "The total row." },
-    { "part": "total-lead", "type": "box", "in": "total", "description": "The total's label and leader." },
-    { "part": "total-label", "type": "text", "in": "total-lead", "description": "Total." },
-    { "part": "total-leader", "type": "box", "in": "total-lead", "description": "Its leader." },
-    { "part": "total-value", "type": "text", "in": "total", "description": "The total." }
+    { "part": "container", "type": "box", "description": "The list, its rows 8 apart." },
+    { "part": "row", "type": "box", "in": "container", "repeat": "rows", "description": "One label and its value, on one baseline, 16 apart." },
+    { "part": "term", "type": "box", "in": "row", "description": "The label's column, as wide as the longest label, so every value starts on one edge." },
+    { "part": "label", "type": "text", "in": "term", "description": "What the value is." },
+    { "part": "value", "type": "text", "in": "row", "description": "The value." }
   ],
-  "messages": {
-    "description-list.total": "Total"
-  },
   "base": {
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 6, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "row": { "direction": "row", "align": "end", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "lead": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "grow": true },
-    "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" },
-    "leader": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": 1.5, "min-width": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "pattern": { "kind": "dots", "color": "{color-border-strong}", "gap": 4 }, "grow": true },
-    "value": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr" },
-    "total": { "direction": "row", "align": "end", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block-start": 4, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "total-lead": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "grow": true },
-    "total-label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "content": "message:description-list.total" },
-    "total-leader": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": 1.5, "min-width": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "pattern": { "kind": "dots", "color": "{color-border-strong}", "gap": 4 }, "grow": true },
-    "total-value": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr" }
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "row": { "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "gap": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "term": { "direction": "row", "align": "start", "justify": "start", "width": "hug", "height": "hug", "min-width": 128, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },
+    "value": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }
   },
-  "axes": [
-    {
-      "axis": "leader",
-      "default": "dotted",
-      "values": {
-        "dotted": { "description": "A dotted leader from each label to its value, for figures read across." },
-        "none": { "description": "No leader: label and value with plain space between them, for short pairs.", "look": { "leader": { "visible": false }, "total-leader": { "visible": false } } }
-      }
-    }
-  ],
+  "axes": [],
   "states": [],
-  "examples": [{ "example": "Rows and a total", "show": ["total"], "text": { "label": "Tokens in", "value": "12,480", "total-value": "37,440" } }, { "example": "Without leaders", "picks": { "leader": "none" }, "text": { "label": "Region", "value": "sa-east-1" } }]
+  "examples": [{ "example": "A file's details", "text": { "label": "Region", "value": "sa-east-1" } }]
 }

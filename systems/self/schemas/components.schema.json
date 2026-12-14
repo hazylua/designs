@@ -939,7 +939,7 @@
             "dashed",
             "none"
           ],
-          "description": "`dotted` is the round dots STYLES.md draws; `dashed` only for a ledger's separator."
+          "description": "`dotted` is the round dots STYLES.md draws; `dashed` only for a chart's projected line."
         },
         "border-color": {
           "$ref": "#/$defs/color"
