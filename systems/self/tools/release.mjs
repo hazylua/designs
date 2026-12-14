@@ -6,8 +6,9 @@
 // The entry is the release's text without its heading, in the CHANGELOG's entry format: a summary, then `### Breaking`
 // (each item ending "Do: …"), `### Added`, `### Changed` or `### Removed`. This writes VERSION, the version in
 // tokens.json, the version each interface is written against (examples/ and the test fixtures), the entry under
-// `## [<version>] - <today>` at the top of CHANGELOG.md, the values STYLES.md states, the resolved interfaces and the
-// manifest; then runs the check and exits with its code. It never commits.
+// `## [<version>] - <today>` at the top of CHANGELOG.md, the values STYLES.md states, the resolved interfaces, the
+// manifest, and each implementation in impl/ (its package.json version and the files its generator writes); then runs
+// the check and exits with its code. It never commits.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -62,5 +63,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   run("stated-values.mjs", ["--write"]);
   run("resolve.mjs", ["--write"]);
   run("manifest.mjs", ["--write"]);
+  // Each implementation kept in impl/ takes the version and is written again from the definition.
+  const impl = join(root, "impl");
+  if (existsSync(impl))
+    for (const d of readdirSync(impl, { withFileTypes: true }).filter((e) => e.isDirectory())) {
+      const pkg = join(impl, d.name, "package.json");
+      if (existsSync(pkg)) write(pkg);
+      const generator = join(impl, d.name, "tools", "generate.mjs");
+      if (existsSync(generator)) spawnSync(process.execPath, [generator, "--write"], { encoding: "utf8", stdio: "inherit" });
+    }
   process.exitCode = run("check.mjs").status ?? 1;
 }

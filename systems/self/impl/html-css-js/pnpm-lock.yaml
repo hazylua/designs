@@ -1,0 +1,46 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@fontsource/ibm-plex-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/ibm-plex-serif':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/lilex':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/ubuntu':
+        specifier: 5.3.1
+        version: 5.3.1
+
+packages:
+
+  '@fontsource/ibm-plex-sans@5.3.1':
+    resolution: {integrity: sha512-hoPG0UApEs3Ih291ylTaf0nRsX8XJOC6xixDJrjyycEUtsNaEG7u4d2YSljBtxfeMtyBJYITGZXq2ssa1J4nQA==}
+
+  '@fontsource/ibm-plex-serif@5.3.1':
+    resolution: {integrity: sha512-UGev7zFbdSDtfmpi0AVDU4xFxPe1Z6UU5rwBqJzQ7LA5HyZmz7VAFez+AH0Vo7497cgzmXQlW4OCtHmhxyxJPA==}
+
+  '@fontsource/lilex@5.3.1':
+    resolution: {integrity: sha512-xM4g0pYP/Qrr7ayZ6RedSRHHw0jlfmscc016QfeiWN4Fk9pG2JOWuMZH3Lx+AO3vJ2y3rG69Hlb3XqJFl/9y4w==}
+
+  '@fontsource/ubuntu@5.3.1':
+    resolution: {integrity: sha512-AZ5H+B8rfUn9to13UsIG5olX+PX4f6kEMXqcHdL37n4cQqui8eL5aFvv/DnpLjJkpmZU4vK90yuUuGkUISlANQ==}
+
+snapshots:
+
+  '@fontsource/ibm-plex-sans@5.3.1': {}
+
+  '@fontsource/ibm-plex-serif@5.3.1': {}
+
+  '@fontsource/lilex@5.3.1': {}
+
+  '@fontsource/ubuntu@5.3.1': {}

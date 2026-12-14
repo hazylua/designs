@@ -1,0 +1,34 @@
+{
+  "name": "@hazylua/self-mirror",
+  "version": "25.1.0",
+  "description": "Mirror: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "files": [
+    "*.css",
+    "fonts",
+    "DESIGN_SYSTEM_VERSION"
+  ],
+  "exports": {
+    ".": "./mirror.css",
+    "./mirror.css": "./mirror.css",
+    "./tokens.css": "./tokens.css",
+    "./base.css": "./base.css",
+    "./utilities.css": "./utilities.css",
+    "./fonts.css": "./fonts.css"
+  },
+  "scripts": {
+    "generate": "node tools/generate.mjs --write",
+    "fonts": "node tools/fonts.mjs",
+    "check": "node tools/generate.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@fontsource/ibm-plex-serif": "5.3.1",
+    "@fontsource/lilex": "5.3.1",
+    "@fontsource/ubuntu": "5.3.1"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

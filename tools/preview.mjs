@@ -1582,7 +1582,22 @@ function saveChanges(dir, body) {
   for (const [file, tokens] of files) writeFileSync(join(dir, file), JSON.stringify(tokens, null, 2) + "\n");
   // A system with a resolver keeps resolved interfaces beside its examples; they follow the values, so write them again.
   if (existsSync(join(dir, "tools", "resolve.mjs"))) spawnSync(process.execPath, [join(dir, "tools", "resolve.mjs"), "--write"], { encoding: "utf8" });
+  writeImplementations(dir);
   return body.changes.length;
+}
+
+/**
+ * Writes again each implementation a system keeps in impl/<platform>/, with that implementation's own
+ * tools/generate.mjs: its files follow the definition as the resolved interfaces do, and the check fails while one is
+ * stale.
+ */
+function writeImplementations(dir) {
+  const impl = join(dir, "impl");
+  if (!existsSync(impl)) return;
+  for (const d of readdirSync(impl, { withFileTypes: true })) {
+    const generator = join(impl, d.name, "tools", "generate.mjs");
+    if (d.isDirectory() && existsSync(generator)) spawnSync(process.execPath, [generator, "--write"], { encoding: "utf8" });
+  }
 }
 
 /* ---------------------------------------------------------------- committing */
@@ -1801,7 +1816,7 @@ function serve(dirs, port) {
 
 /* ---------------------------------------------------------------- run */
 // Imported (by tools/design-review), it only lends what it defines; run, it builds, serves or writes a site.
-export { ROOM_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, commitStatus, commitChanges, boxCss, textCss, glyph, cssColor };
+export { ROOM_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, writeImplementations, commitStatus, commitChanges, boxCss, textCss, glyph, cssColor };
 const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (main) {
   const args = process.argv.slice(2);

@@ -1,6 +1,6 @@
 # Self
 
-hazylua's design system for their own tools, one of the systems in the `designs` repository ([its README](../../README.md)), kept as plain text so any platform can use it: the rules in markdown, the values and components in JSON. Nothing here depends on a framework or a programming language.
+hazylua's design system for their own tools, one of the systems in the `designs` repository ([its README](../../README.md)), kept as plain text so any platform can use it: the rules in markdown, the values and components in JSON. Nothing in the definition depends on a framework or a programming language; the implementations in [impl/](impl) are generated from it.
 
 ## Files
 
@@ -25,7 +25,9 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [tools/manifest.mjs](tools/manifest.mjs) | Writes `manifest.json` from the definitions, `node systems/self/tools/manifest.mjs --write`. Tooling, not part of the definition |
 | [tools/query.mjs](tools/query.mjs) | The questions an agent asks before and while writing an interface, `node systems/self/tools/query.mjs <operation> [<json>]`; see "For agents" below. Tooling, not part of the definition |
 | [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
+| [tools/space.mjs](tools/space.mjs) | Reads the space rule in `tokens.json` (the multiples of `size-space` allowed between components and inside one) for the check and the implementations. Tooling, not part of the definition |
 | [tools/test/](tools/test) | Tests of the resolver, the manifest and the queries, `node --test systems/self/tools/test/*.test.mjs` |
+| [impl/html-css-js/](impl/html-css-js) | Mirror, Self in plain HTML, CSS and JavaScript: its tokens as custom properties, fonts, the page's text and ground, and spacing and layout classes, written from the definition by its `tools/generate.mjs`. An implementation, not part of the definition |
 
 ## Tokens
 
@@ -82,7 +84,13 @@ Two lists record what the tree could not do, so a writer, person or agent, never
 
 ## Implementations
 
-An implementation lives in the app or library that uses the system, translates `STYLES.md` and these tokens, and may not change them. The reference implementation in CSS, React and plain HTML that this repository held up to version 8.0.0 is still in its history, from before the files were in `systems/self/`: `git show v8.0.0:styles/components.css`, or `git switch --detach v8.0.0`.
+An implementation translates `STYLES.md` and these tokens, and may not change them. One that belongs to an app lives in that app; one any app can use lives in [impl/](impl), a package per platform:
+
+- **[impl/html-css-js/](impl/html-css-js), Mirror:** plain HTML and CSS, with JavaScript for the components that need behavior. Its stylesheets are written from the definition by `impl/html-css-js/tools/generate.mjs`, never by hand; see [its README](impl/html-css-js/README.md).
+
+An implementation in `impl/` keeps Self's version in its `package.json` and its `DESIGN_SYSTEM_VERSION`, and has a `tools/generate.mjs` that exports `generatedProblems(root, dir)`: the check calls it, and fails on any file that differs from what the generator writes now. The definition never imports from `impl/`.
+
+The reference implementation in CSS, React and plain HTML that this repository held up to version 8.0.0 is still in its history, from before the files were in `systems/self/`: `git show v8.0.0:styles/components.css`, or `git switch --detach v8.0.0`.
 
 ## Rules
 
@@ -90,10 +98,10 @@ An implementation lives in the app or library that uses the system, translates `
 
 ## Checking
 
-`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, every component (its shape, the tokens and components it names, every look resolved, what an axis keeps, spacing on the scale, that a part sharing a row grows rather than fills, that layers are placed where they can be, and the contrast of every text, icon and line), that the values `STYLES.md` states equal the tokens, that `palettes.json` has the shape `schemas/palettes.schema.json` gives and every color role points at the palette tone it names, that `rules.json` gives every axiom, principle, SHOULD and MAY in `STYLES.md` a level, a scope and a way to verify it, naming only checks it runs, that every pattern and interface has its schema's shape and places in each slot only what the slot accepts, that each pattern's colors pass on each of its grounds and the components it holds lie on grounds they list, that every interface resolves in every mode and density with every item on a ground it lists and every color passing, that each committed resolved file is what the resolver writes now, that each interface's deviations name SHOULD rules and its unsupported requirements give reasons, that `manifest.json` is what `tools/manifest.mjs` writes now, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.
+`node systems/self/tools/check.mjs`, run from the repository's root (Node 20 or later, no dependencies), checks the token files against the format and each other, the contrast pairs and color-blind separation `STYLES.md` asks for in each mode, every component (its shape, the tokens and components it names, every look resolved, what an axis keeps, spacing on the scale, that a part sharing a row grows rather than fills, that layers are placed where they can be, and the contrast of every text, icon and line), that the values `STYLES.md` states equal the tokens, that `palettes.json` has the shape `schemas/palettes.schema.json` gives and every color role points at the palette tone it names, that `rules.json` gives every axiom, principle, SHOULD and MAY in `STYLES.md` a level, a scope and a way to verify it, naming only checks it runs, that every pattern and interface has its schema's shape and places in each slot only what the slot accepts, that each pattern's colors pass on each of its grounds and the components it holds lie on grounds they list, that every interface resolves in every mode and density with every item on a ground it lists and every color passing, that each committed resolved file is what the resolver writes now, that each interface's deviations name SHOULD rules and its unsupported requirements give reasons, that `manifest.json` is what `tools/manifest.mjs` writes now, that the space rule lists multiples a component and a pattern can use and each named space (`size-space-block`, `size-space-section`) is one of them, that each implementation in `impl/` is what its generator writes now with every font file it names, and that the version agrees everywhere. With an app's folder, `node systems/self/tools/check.mjs <app-folder>`, it also prints every release newer than the one the app follows. With `--json` it prints the resolved tokens, the contrast pairs and the results as JSON, which `tools/preview.mjs` at the repository's root draws as a page.
 
 ## Releasing
 
 `node systems/self/tools/stated-values.mjs --write` writes the tokens' values where `STYLES.md` states them (the color table, the type table, the named sizes, durations and opacities, and the card radius per density), so a changed value takes its prose along; without `--write` it lists the statements that differ. The check's parity section finds the statements the same way.
 
-`node systems/self/tools/release.mjs <version> < entry.md` writes a release: the version in `VERSION`, in `tokens.json` and in every interface, the entry under `## [<version>] - <date>` at the top of `CHANGELOG.md`, the stated values, the resolved interfaces and the manifest; then it runs the check and exits with its code. It never commits. The design-review app finishes a session with it.
+`node systems/self/tools/release.mjs <version> < entry.md` writes a release: the version in `VERSION`, in `tokens.json` and in every interface, the entry under `## [<version>] - <date>` at the top of `CHANGELOG.md`, the stated values, the resolved interfaces, the manifest, and each implementation's version and generated files; then it runs the check and exits with its code. It never commits. The design-review app finishes a session with it.
