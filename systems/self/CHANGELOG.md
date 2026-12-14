@@ -10,6 +10,17 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [25.1.0] - 2026-12-14
+
+The space rule is data, with named spaces for blocks and sections, and Self has its first kept implementation: Mirror, plain HTML and CSS written from the definition.
+
+### Added
+
+- **The space rule is data in tokens.json,** under `$extensions` → `hazylua.self` → `space`: `between` lists the multiples of `size-space` allowed anywhere (1, 2, 3, 4, 6, 8), `inside` those allowed only within a component (0.5, 1.5). The check reads the scale from it instead of its own list, checks that the two lists are well formed, and compares STYLES.md's sentence with it. `tools/space.mjs` reads it for the check and for implementations.
+- **`size-space-block` (16px) and `size-space-section` (24px),** the space between blocks and between sections, which STYLES.md stated in words only. The check fails when a named space is not a `between` multiple.
+- **Mirror, in `impl/html-css-js/`:** Self in plain HTML and CSS. `tokens.css` declares every token as a custom property, typed with `@property` where CSS has a type, with `data-mode` (`light`, `dark`, `system`) and `data-density` (`compact`, `roomy`) as scopes on any element; `fonts.css` serves the faces the components use from self-hosted files with `font-display: optional`; `base.css` sets the page's text and ground again in each scope; `utilities.css` has spacing classes for the `between` multiples only (`gap-N`, `p-N`, `px-N`, `py-N` and others on logical properties, `gap-block`, `gap-section`) and a few layout classes (`stack`, `row`, `grid`, `cols-N`). Every file is written by its `tools/generate.mjs` from the definition; it takes Self's version.
+- **The check's `implementations` section** fails when a package in `impl/` differs from what its generator writes now, or a font file it names is missing. `tools/release.mjs` writes each implementation's version and files with the release; the preview's Save and the design-review app write them again after a change, as they do the resolved interfaces.
+
 ## [25.0.0] - 2026-12-14
 
 The Composer is laid out as one box: the message on top and a toolbar row under it, with tools at the start and send at the end. Letter spacing follows type size by a stated rule.

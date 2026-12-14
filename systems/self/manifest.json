@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "25.0.0",
+  "version": "25.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -210,9 +210,11 @@
       },
       "size-space": {
         "type": "dimension",
-        "description": "4px, the one spacing unit, used at multiples 1, 2, 3, 4, 6 and 8; 0.5 and 1.5 only inside a component.",
+        "description": "4px, the one spacing unit, used only at the multiples $extensions → hazylua.self → space states.",
         "in": ["tokens.json"]
       },
+      "size-space-block": {"type":"dimension","description":"16px, four units: the space between blocks.","in":["tokens.json"]},
+      "size-space-section": {"type":"dimension","description":"24px, six units: the space between sections.","in":["tokens.json"]},
       "size-target-min": {"type":"dimension","description":"The minimum hit area on a coarse pointer.","in":["tokens.json"]},
       "size-type-base": {"type":"dimension","description":"Body text size at this density.","in":["tokens/compact.json","tokens/roomy.json"]},
       "size-type-body": {"type":"dimension","description":"14px. Compact body.","in":["tokens.json"]},

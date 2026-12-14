@@ -20,6 +20,8 @@ const CARDS = /Compact: [^.]*?(\d+)px cards\. Roomy: [^.]*?(\d+)px cards/d;
 /** Each named value STYLES.md states once in its prose, and how it writes it. */
 const NAMED = [
   ["size-space", /`size-space`, of (\d+)px/d, "px"],
+  ["size-space-block", /`size-space-block`, (\d+)px/d, "px"],
+  ["size-space-section", /`size-space-section`, (\d+)px/d, "px"],
   ["size-radius-ctl", /`size-radius-ctl` (\d+)/d, "px"],
   ["size-radius-bubble", /`size-radius-bubble` (\d+)/d, "px"],
   ["size-control-h", /`size-control-h`, (\d+)px/d, "px"],

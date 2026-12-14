@@ -1,0 +1,9 @@
+/* SELF 25.1.0: tokens, fonts, base and utilities in their layers
+   Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
+/* Link this file. An app's own styles, outside any layer, come after SELF's. */
+@layer self.tokens, self.base, self.components, self.utilities;
+
+@import url("fonts.css");
+@import url("tokens.css");
+@import url("base.css");
+@import url("utilities.css");

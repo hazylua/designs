@@ -10,7 +10,8 @@
 //                                                     tools/preview.mjs at the repository's root draws as a page
 //
 //   tokens     tokens.resolver.json and every file it names: W3C Design Tokens format 2025.10, each value the right shape for its
-//              $type, every alias resolving in every mode and density, and the mode and density files declaring the same tokens
+//              $type, every alias resolving in every mode and density, and the mode and density files declaring the same tokens;
+//              the space rule in tokens.json readable, and every size-space-<role> token a step of it
 //   contrast   the contrast pairs and series separation STYLES.md asks for, in each mode
 //   components each file in components/ against components.schema.json; every token it names exists with the right type;
 //              an axis chosen per repeated part styles only that part;
@@ -34,17 +35,20 @@
 //              ground it lists, every token resolving, every color it draws meeting its minimum on what lies under it;
 //              and examples/<name>.resolved.json, against resolved.schema.json, equal to what the resolver writes now
 //   manifest   manifest.json against manifest.schema.json, and equal to what tools/manifest.mjs writes now
+//   implementations  each folder in impl/ is what its tools/generate.mjs writes from the definition now, with every
+//              font file it names
 //   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
 //              warns when the release tag, v<version>, does not exist yet
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { definitionFiles } from "./definitions.mjs";
 import { catalogProblems, loadCatalog } from "./icons.mjs";
 import { manifestText } from "./manifest.mjs";
 import { format, groundOf, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
+import { namedSpaceProblems, spaceRule, spaceScale } from "./space.mjs";
 import { trackingSteps } from "./tracking.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,6 +58,7 @@ const CHECKS = {
   "tokens.resolve": "the resolver's files combine, every alias resolves in every mode and density, and a modifier's contexts declare the same tokens",
   "tokens.shadows": "no shadow token has a blur",
   "tokens.type-minimum": "no type step is under 12px",
+  "tokens.space": "the space rule in tokens.json lists multiples of size-space, and each size-space-<role> token is one of those used between components",
   "contrast.pairs": "the contrast pairs STYLES.md asks for, in each mode",
   "contrast.series": "neighboring chart series stay apart, also for color-blind readers",
   "contrast.room": "opacity-room is at least the floor that keeps color-text and color-text-muted at 4.5:1 on the Room's glass over any content beneath",
@@ -79,6 +84,7 @@ const CHECKS = {
   "resolution.contrast": "every text, icon and line a resolved interface draws, and each slot of plain text, meets its minimum on what lies under it, in every mode and density",
   "resolution.current": "each interface's committed resolved specification has the shape resolved.schema.json gives and is what the resolver writes now",
   "manifest.current": "manifest.json has the shape manifest.schema.json gives and is what tools/manifest.mjs writes now",
+  "impl.current": "each implementation in impl/ is what its generator writes from the definition now, with every font file it names",
   "version.agree": "VERSION, tokens.json and the top CHANGELOG entry agree, and every Breaking item says what to do",
 };
 // Imported (by tools/resolve.mjs), it only loads and checks; run, it reports and exits.
@@ -227,6 +233,14 @@ for (const [label, { tokens, defs }] of Object.entries(resolved)) {
     if (def.$type === "shadow" && tokens[name]?.blur && tokens[name].blur.value !== 0) fail(`${label}: ${name} has a blur of ${tokens[name].blur.value}${tokens[name].blur.unit}; shadows have none`);
     if (/^size-type-/.test(name) && tokens[name] && (tokens[name].unit === "rem" ? tokens[name].value * 16 : tokens[name].value) < 12) fail(`${label}: ${name} is under 12px, the minimum`);
   }
+}
+
+// STYLES.md, Space and shape: the space rule is readable, and a named space is a step of the scale.
+{
+  const tokens = JSON.parse(read("tokens.json"));
+  const rule = spaceRule(tokens);
+  for (const p of rule.problems) fail(p);
+  if (!rule.problems.length) for (const p of namedSpaceProblems(tokens, rule)) fail(p);
 }
 
 /* ---------------------------------------------------------------- contrast */
@@ -409,11 +423,9 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
   return errs;
 }
 
-const toPx = (d) => (d ? (d.unit === "rem" ? d.value * 16 : d.value) : NaN);
 const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
-// STYLES.md, Space and shape: multiples 1, 2, 3, 4, 6 and 8 of size-space, and 0.5 and 1.5 inside a component.
-const spaceUnit = toPx(atRest?.tokens["size-space"]);
-const SPACE = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 8].map((m) => m * spaceUnit);
+// STYLES.md, Space and shape: the multiples of size-space the space rule in tokens.json lists, `inside` included.
+const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 // A relation joins two parts, or a part and the whole (`self`) or what opened it (`opener`); returns-focus-to has a
@@ -791,6 +803,17 @@ for (const s of stated.found) {
   if (!rule) fail("tokens.json states no tracking rule under $extensions → hazylua.self → tracking");
   else if (![rule.a, rule.b, rule.c].every((n) => typeof n === "number" && Number.isFinite(n))) fail("the tracking rule's a, b and c are numbers");
   else for (const s of steps) if (s.has !== s.wanted) fail(`tracking-type-${s.step} is ${s.has ?? "missing"}, the tracking rule gives ${s.wanted} for ${s.px}px: run node systems/self/tools/tracking.mjs --write`);
+}
+// The multiples Space and shape states are the space rule's in tokens.json.
+{
+  const rule = spaceRule(JSON.parse(read("tokens.json")));
+  const m = spec.match(/used at multiples ([\d., and]+?)\. Multiples ([\d., and]+?) are allowed only inside a component/);
+  const nums = (text) => (text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+  if (!m) fail("STYLES.md, Space and shape, does not state the multiples of size-space (\"used at multiples …. Multiples … are allowed only inside a component\")");
+  else if (!rule.problems.length) {
+    if (nums(m[1]).join() !== rule.between.join()) fail(`STYLES.md states the multiples ${nums(m[1]).join(", ")}, the space rule in tokens.json lists ${rule.between.join(", ")} between components`);
+    if (nums(m[2]).join() !== rule.inside.join()) fail(`STYLES.md states ${nums(m[2]).join(", ")} inside a component, the space rule in tokens.json lists ${rule.inside.join(", ")}`);
+  }
 }
 // Components and Patterns name a type token, never a bare size beside a weight.
 const components = spec.search(/^## \d+\. Components$/m);
@@ -1175,6 +1198,29 @@ else {
   else for (const e of validate(schemas["manifest.schema.json"], manifest, "manifest.json", [], false, schemas["manifest.schema.json"])) fail(e);
   if (read("manifest.json") !== manifestText(root)) fail("manifest.json is not what tools/manifest.mjs writes now: run node systems/self/tools/manifest.mjs --write");
   current.ok = 1;
+}
+
+/* ---------------------------------------------------------------- implementations */
+// An implementation kept in impl/<platform>/ is written from the definition by its tools/generate.mjs, so it must be
+// what that writes now: a release that changes a value cannot ship with the old one drawn.
+section("implementations");
+{
+  const implDir = join(root, "impl");
+  const kept = existsSync(implDir) ? readdirSync(implDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : [];
+  for (const name of kept) {
+    const generator = join(implDir, name, "tools", "generate.mjs");
+    if (!existsSync(generator)) {
+      fail(`impl/${name} has no tools/generate.mjs: every implementation kept here is written from the definition`);
+      continue;
+    }
+    try {
+      const { generatedProblems } = await import(pathToFileURL(generator).href);
+      for (const p of generatedProblems(root, join(implDir, name))) fail(`impl/${name}: ${p}`);
+    } catch (e) {
+      fail(`impl/${name}: tools/generate.mjs failed: ${e.message}`);
+    }
+  }
+  current.ok = kept.length;
 }
 
 /* ---------------------------------------------------------------- version */

@@ -1,0 +1,285 @@
+// Writes Mirror's stylesheets from SELF's definition. Tooling, not part of the definition: plain Node 20 or later, no
+// dependencies, so SELF's check can run it.
+//
+//   node systems/self/impl/html-css-js/tools/generate.mjs           lists every file that differs from what this writes
+//   node systems/self/impl/html-css-js/tools/generate.mjs --write   writes them
+//
+// Every file it names is written from the definition and never by hand: change SELF, then write them again. SELF's
+// check fails when one differs from what this writes now, or when a font file fonts.css names is missing.
+//
+//   tokens.css       every token as a custom property, typed with @property where CSS has a type for it; one scope per
+//                    context of each modifier in tokens.resolver.json, as a data attribute (data-mode="dark",
+//                    data-density="roomy"), and data-mode="system" following the reader's setting
+//   base.css         the page's text and ground, set again in each scope that changes the tokens they use
+//   utilities.css    spacing and layout classes from the space rule: only the multiples it lists between components
+//   fonts.css        @font-face for each family and weight the components use, served from fonts/, font-display optional
+//   mirror.css       the layer order and the four files above in it
+//   DESIGN_SYSTEM_VERSION  the SELF version these files implement
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { definitionFiles } from "../../../tools/definitions.mjs";
+import { spaceRule } from "../../../tools/space.mjs";
+
+const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const systemRoot = resolve(here, "..", "..");
+
+/** The cascade layers, first to last: an app's own styles, outside any layer, come after all of them. */
+export const LAYERS = ["self.tokens", "self.base", "self.components", "self.utilities"];
+
+const GENERIC_FAMILIES = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji"]);
+const isAlias = (v) => typeof v === "string" && /^\{[^{}.]+\}$/.test(v);
+const aliasName = (v) => v.slice(1, -1);
+const hex2 = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
+
+/** A token's value as CSS: an alias becomes var() of the token it names, so it follows that token in every scope. */
+function cssValue(type, v) {
+  if (isAlias(v)) return `var(--${aliasName(v)})`;
+  switch (type) {
+    case "color":
+      return v.alpha === undefined ? `#${v.components.map(hex2).join("")}` : `rgb(${v.components.map((c) => Math.round(c * 255)).join(" ")} / ${v.alpha})`;
+    case "dimension":
+    case "duration":
+      return `${v.value}${v.unit}`;
+    case "cubicBezier":
+      return `cubic-bezier(${v.join(", ")})`;
+    case "fontFamily":
+      return [v].flat().map((f) => (GENERIC_FAMILIES.has(f) ? f : `"${f}"`)).join(", ");
+    case "shadow":
+      return [v.offsetX, v.offsetY, v.blur, v.spread].map((d) => cssValue("dimension", d)).join(" ") + " " + cssValue("color", v.color);
+    default:
+      return String(v);
+  }
+}
+
+/** The tokens a definition points to: its alias, or a shadow's color. */
+const refsOf = (def) => [def.$value, def.$value?.color].filter(isAlias).map(aliasName);
+
+/**
+ * The CSS type @property gives a token, with an initial value CSS accepts for it, or null where CSS has no type for
+ * it (a font list, an easing curve, a shadow). A registered token that ends up with a value of the wrong kind is
+ * invalid where it is used, and takes the initial value, instead of drawing something else.
+ */
+const REGISTERED = {
+  color: ["<color>", "transparent"],
+  dimension: ["<length>", "0px"],
+  duration: ["<time>", "0s"],
+  number: ["<number>", "0"],
+  fontWeight: ["<number>", "400"],
+};
+
+const read = (root, file) => JSON.parse(readFileSync(join(root, file), "utf8"));
+const tokensIn = (json) => Object.fromEntries(Object.entries(json).filter(([n]) => !n.startsWith("$")));
+const header = (what, version) => `/* SELF ${version}: ${what}\n   Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */\n`;
+
+/**
+ * The resolver's sets and modifiers read into tokens: `all` holds every token at the default contexts, and each
+ * modifier its contexts and `dependents`, the foundation tokens that follow one of its own and so change with it.
+ */
+function resolved(root) {
+  const resolver = read(root, "tokens.resolver.json");
+  const refs = (sources) => (sources ?? []).map((s) => s.$ref).filter((r) => r && !r.startsWith("#"));
+  const foundation = Object.assign({}, ...Object.values(resolver.sets).flatMap((s) => refs(s.sources)).map((f) => tokensIn(read(root, f))));
+  const modifiers = Object.entries(resolver.modifiers).map(([name, m]) => ({
+    name,
+    default: m.default,
+    contexts: Object.fromEntries(Object.entries(m.contexts).map(([ctx, sources]) => [ctx, Object.assign({}, ...refs(sources).map((f) => tokensIn(read(root, f))))])),
+  }));
+  const all = Object.assign({}, foundation, ...modifiers.map((m) => m.contexts[m.default]));
+
+  // A scope that changes a modifier's tokens declares again every foundation token that follows one of them, so a
+  // token such as color-room, an alias to color-bg, takes the scope's value and not the one inherited from :root.
+  const reaches = (name, targets, seen = new Set()) => {
+    if (seen.has(name)) return false;
+    seen.add(name);
+    return refsOf(all[name] ?? {}).some((r) => targets.has(r) || reaches(r, targets, seen));
+  };
+  for (const m of modifiers) {
+    const own = new Set(Object.keys(m.contexts[m.default]));
+    for (const other of modifiers.filter((o) => o !== m))
+      for (const name of Object.keys(other.contexts[other.default]))
+        if (reaches(name, own)) throw new Error(`${name}, a ${other.name} token, follows a ${m.name} token: a scope for one modifier would leave it stale in the other's`);
+    m.dependents = Object.keys(foundation).filter((n) => reaches(n, own));
+    m.changes = new Set([...own, ...m.dependents]);
+  }
+  return { all, modifiers, modeLike: modifiers.find((m) => "light" in m.contexts && "dark" in m.contexts) };
+}
+
+/** tokens.css: every token, the default contexts at :root, and one scope per context of each modifier. */
+function tokensCss(root, version) {
+  const { all, modifiers, modeLike } = resolved(root);
+  const decl = (defs, names = Object.keys(defs)) => names.map((n) => `    --${n}: ${cssValue(defs[n].$type, defs[n].$value)};`).join("\n");
+  const scheme = (m, ctx) => (["light", "dark"].includes(ctx) && "light" in m.contexts && "dark" in m.contexts ? `    color-scheme: ${ctx};\n` : "");
+  const block = (selector, m, ctx) => `  ${selector} {\n${scheme(m, ctx)}${decl(m.contexts[ctx])}\n${decl(all, m.dependents)}\n  }`;
+  const rules = [];
+  rules.push(`  :root {\n${modeLike ? `    color-scheme: ${modeLike.default};\n` : ""}${decl(all)}\n  }`);
+  for (const m of modifiers) for (const ctx of Object.keys(m.contexts)) rules.push(block(`[data-${m.name}="${ctx}"]`, m, ctx));
+  if (modeLike) {
+    rules.push(block(`[data-${modeLike.name}="system"]`, modeLike, "light"));
+    rules.push(`  @media (prefers-color-scheme: dark) {\n${block(`[data-${modeLike.name}="system"]`, modeLike, "dark").replace(/^/gm, "  ")}\n  }`);
+  }
+
+  const properties = Object.entries(all)
+    .filter(([, def]) => REGISTERED[def.$type])
+    .map(([name, def]) => `@property --${name} {\n  syntax: "${REGISTERED[def.$type][0]}";\n  inherits: true;\n  initial-value: ${REGISTERED[def.$type][1]};\n}`);
+
+  const usage = `/* Set a context on any element, and everything inside follows it:\n   ${modifiers.map((m) => `data-${m.name}="${Object.keys(m.contexts).join(`" | "`)}${m === modeLike ? `" | "system` : ""}" (default ${m.default})`).join("\n   ")} */\n`;
+  return `${header("its tokens as custom properties", version)}${usage}\n${properties.join("\n")}\n\n@layer self.tokens {\n${rules.join("\n\n")}\n}\n`;
+}
+
+/**
+ * What a page's text and ground are drawn with, by property, from STYLES: text in color-text on color-bg, in
+ * font-sans at the density's base size. Set on body, not :root, so rem keeps the reader's own size.
+ */
+const BASE = [
+  ["background-color", "color-bg"],
+  ["color", "color-text"],
+  ["font-family", "font-sans"],
+  ["font-size", "size-type-base"],
+  ["line-height", "line-height-type-base"],
+];
+
+/**
+ * base.css: the page's text and ground. An inherited property is computed where it is set, so text inside a
+ * data-mode="dark" region would keep the light text color it inherits from body: every scope that changes a token
+ * these use sets the property again. A mode scope also paints its own ground, so its text never sits on the other
+ * mode's. In a layer below components and utilities, so anything an app or a component sets wins.
+ */
+function baseCss(root, version) {
+  const { all, modifiers } = resolved(root);
+  for (const [, token] of BASE) if (!all[token]) throw new Error(`base.css draws with ${token}, which the definition no longer has`);
+  const decls = (list) => list.map(([p, t]) => `${p}: var(--${t});`).join(" ");
+  const lines = [`  body { ${decls(BASE)} }`];
+  for (const m of modifiers) {
+    const scoped = BASE.filter(([, t]) => m.changes.has(t));
+    if (scoped.length) lines.push(`  [data-${m.name}] { ${decls(scoped)} }`);
+  }
+  return `${header("the page's text and ground", version)}\n@layer self.base {\n${lines.join("\n")}\n}\n`;
+}
+
+/** utilities.css: spacing on the scale, by multiple, and the few layout classes a screen places things with. */
+function utilitiesCss(root, version) {
+  const rule = spaceRule(read(root, "tokens.json"));
+  if (rule.problems.length) throw new Error(rule.problems.join("; "));
+  const tokens = read(root, "tokens.json");
+  const steps = [0, ...rule.between];
+  const space = (m) => (m === 0 ? "0" : `calc(var(--size-space) * ${m})`);
+  const SPACING = [
+    ["gap", ["gap"]],
+    ["gap-x", ["column-gap"]],
+    ["gap-y", ["row-gap"]],
+    ["p", ["padding"]],
+    ["px", ["padding-inline"]],
+    ["py", ["padding-block"]],
+    ["ps", ["padding-inline-start"]],
+    ["pe", ["padding-inline-end"]],
+  ];
+  const lines = [];
+  for (const [prefix, props] of SPACING) {
+    lines.push(`  /* ${props.join(", ")} */`);
+    for (const m of steps) lines.push(`  .${prefix}-${m} { ${props.map((p) => `${p}: ${space(m)};`).join(" ")} }`);
+  }
+  // A named space is a role on the scale: size-space-block between blocks, size-space-section between sections.
+  const named = Object.keys(tokens).filter((n) => n.startsWith("size-space-")).map((n) => n.slice("size-space-".length));
+  if (named.length) {
+    lines.push("  /* gap by role */");
+    for (const role of named) lines.push(`  .gap-${role} { gap: var(--size-space-${role}); }`);
+  }
+  lines.push(
+    "  /* layout: a column, a row whose items share a center, wrapping, a grid of equal columns, an item that grows */",
+    "  .stack { display: flex; flex-direction: column; }",
+    "  .row { display: flex; flex-direction: row; align-items: center; }",
+    "  .wrap { flex-wrap: wrap; }",
+    "  .grid { display: grid; }",
+    ...[1, 2, 3, 4, 5, 6].map((n) => `  .cols-${n} { grid-template-columns: repeat(${n}, minmax(0, 1fr)); }`),
+    "  .grow { flex: 1 1 0; min-inline-size: 0; }",
+  );
+  const note = `/* Spacing comes only in the multiples of size-space the space rule in tokens.json lists between components\n   (${rule.between.join(", ")}): .gap-4 is 4 × size-space. The multiples only a component uses inside itself\n   (${rule.inside.join(", ")}) have no class. Padding and gaps follow the writing direction; there are no margins,\n   because a parent spaces its children. */\n`;
+  return `${header("spacing and layout classes", version)}${note}\n@layer self.utilities {\n${lines.join("\n")}\n}\n`;
+}
+
+// The Latin subsets, as Fontsource splits them.
+const SUBSETS = {
+  latin: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "latin-ext": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF",
+};
+
+/**
+ * Each face Mirror serves: the first family of each font token, at each weight a component or pattern sets it in
+ * (400 where it sets none), and at 400 for a font token none of them uses. `file` is under fonts/, named as
+ * Fontsource names it, `package` the Fontsource package it comes from.
+ */
+export function fontFaces(root = systemRoot) {
+  const tokens = read(root, "tokens.json");
+  const fonts = Object.entries(tokens).filter(([, t]) => t.$type === "fontFamily");
+  const used = new Map(fonts.map(([name]) => [name, new Set()]));
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (!v || typeof v !== "object") return;
+    // A weight that inherits takes one its parent sets, which is counted there.
+    if (isAlias(v.font) && used.has(aliasName(v.font)) && v.weight !== "inherit") used.get(aliasName(v.font)).add(v.weight ?? 400);
+    Object.values(v).forEach(walk);
+  };
+  for (const kind of ["components", "patterns"]) for (const d of definitionFiles(root, kind)) walk(read(root, d.file));
+  const faces = [];
+  for (const [name, t] of fonts) {
+    const family = [t.$value].flat()[0];
+    const pkg = family.toLowerCase().replace(/\s+/g, "-");
+    const weights = used.get(name).size ? [...used.get(name)].sort() : [400];
+    for (const weight of weights) for (const subset of Object.keys(SUBSETS)) faces.push({ token: name, family, weight, subset, package: `@fontsource/${pkg}`, file: `${pkg}-${subset}-${weight}-normal.woff2` });
+  }
+  // One family can lead two tokens; it is served once.
+  return faces.filter((f, i) => faces.findIndex((g) => g.file === f.file) === i);
+}
+
+/** fonts.css: one @font-face per face, served with the app, never swapped in after first paint (Axiom 1). */
+function fontsCss(root, version) {
+  const faces = fontFaces(root)
+    .map((f) => `@font-face {\n  font-family: "${f.family}";\n  font-style: normal;\n  font-weight: ${f.weight};\n  font-display: optional;\n  src: url("fonts/${f.file}") format("woff2");\n  unicode-range: ${SUBSETS[f.subset]};\n}`)
+    .join("\n");
+  return `${header("the faces its font tokens name", version)}/* font-display: optional skips a face that is not ready by first paint for that visit, so text is never drawn twice. */\n\n${faces}\n`;
+}
+
+/** mirror.css: the one file a page links. */
+function mirrorCss(version) {
+  return `${header("tokens, fonts, base and utilities in their layers", version)}/* Link this file. An app's own styles, outside any layer, come after SELF's. */\n@layer ${LAYERS.join(", ")};\n\n@import url("fonts.css");\n@import url("tokens.css");\n@import url("base.css");\n@import url("utilities.css");\n`;
+}
+
+/** Every file this writes, as { path relative to the package: text }. */
+export function generatedFiles(root = systemRoot) {
+  const version = readFileSync(join(root, "VERSION"), "utf8").trim();
+  return {
+    "tokens.css": tokensCss(root, version),
+    "base.css": baseCss(root, version),
+    "utilities.css": utilitiesCss(root, version),
+    "fonts.css": fontsCss(root, version),
+    "mirror.css": mirrorCss(version),
+    DESIGN_SYSTEM_VERSION: `${version}\n`,
+  };
+}
+
+/** Each problem with the package at `dir` against the definition at `root`: a file that differs, a font file missing. */
+export function generatedProblems(root = systemRoot, dir = here) {
+  const out = [];
+  for (const [file, text] of Object.entries(generatedFiles(root))) {
+    const path = join(dir, file);
+    if (!existsSync(path) || readFileSync(path, "utf8") !== text) out.push(`${file} is not what tools/generate.mjs writes now: run node systems/self/impl/html-css-js/tools/generate.mjs --write`);
+  }
+  for (const f of fontFaces(root)) if (!existsSync(join(dir, "fonts", f.file))) out.push(`fonts/${f.file} is missing: run pnpm fonts in systems/self/impl/html-css-js`);
+  const version = readFileSync(join(root, "VERSION"), "utf8").trim();
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  if (pkg.version !== version) out.push(`package.json says ${pkg.version}, SELF is ${version}: its version is the SELF version it implements`);
+  return out;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const files = generatedFiles();
+  if (process.argv.includes("--write")) {
+    for (const [file, text] of Object.entries(files)) writeFileSync(join(here, file), text);
+    console.log(`wrote ${Object.keys(files).join(", ")}`);
+  } else {
+    const problems = generatedProblems();
+    for (const p of problems) console.log(p);
+    process.exitCode = problems.length ? 1 : 0;
+  }
+}

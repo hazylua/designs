@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-mode="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror: spacing and layout</title>
+<link rel="stylesheet" href="../mirror.css">
+<style>
+  /* This page's own look, outside SELF's layers: plain surfaces drawn with SELF's tokens, to show the spacing classes.
+     The components themselves come in a later release of Mirror. */
+  body { margin: 0; }
+  .sheet { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--size-radius-card); }
+  .band { background: var(--color-surface-2); }
+  .label { margin: 0; font-family: var(--font-mono); font-size: var(--size-type-meta); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+  .title { margin: 0; font-family: var(--font-display); font-size: var(--size-type-display); line-height: 1; font-weight: 400; letter-spacing: calc(var(--tracking-type-display) * 1em); }
+  .value { margin: 0; font-family: var(--font-mono); font-size: var(--size-type-title); line-height: 1; font-variant-numeric: tabular-nums; }
+  p { margin: 0; }
+</style>
+</head>
+<body>
+  <main class="stack gap-section p-8">
+    <header class="stack gap-2">
+      <p class="label">SELF · Mirror</p>
+      <h1 class="title">Spacing and layout</h1>
+      <p style="color: var(--color-text-muted); line-height: var(--line-height-type-body)">Every gap and padding on this page is a class from utilities.css, on the multiples of size-space SELF allows between components.</p>
+    </header>
+
+    <section class="stack gap-block">
+      <p class="label">A row of figures: grid, cols-4, gap-4</p>
+      <div class="grid cols-4 gap-4">
+        <div class="sheet stack gap-3 p-4"><p class="label">Requests</p><p class="value">12,480</p></div>
+        <div class="sheet stack gap-3 p-4"><p class="label">Errors</p><p class="value">0.4%</p></div>
+        <div class="sheet stack gap-3 p-4"><p class="label">Latency</p><p class="value">182 ms</p></div>
+        <div class="sheet stack gap-3 p-4"><p class="label">Cache</p><p class="value">91%</p></div>
+      </div>
+    </section>
+
+    <section class="stack gap-block">
+      <p class="label">A panel: a title band in a row, a body in a stack</p>
+      <div class="sheet stack">
+        <div class="band row gap-2 px-3 py-2"><p class="grow">Gateway</p><p class="label">Live</p></div>
+        <div class="stack gap-3 p-4">
+          <p style="line-height: var(--line-height-type-body)">The band is a row, so its items share a center; the name grows and the state sits at the end.</p>
+          <div class="row wrap gap-2"><span class="sheet px-2 py-1">gap-2</span><span class="sheet px-2 py-1">px-2</span><span class="sheet px-2 py-1">py-1</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack gap-block p-4" data-mode="dark">
+      <p class="label">A dark region: data-mode="dark" on any element, which paints its own ground</p>
+      <div class="grid cols-2 gap-4">
+        <div class="sheet stack gap-3 p-4"><p class="label">Mode</p><p class="value">dark</p></div>
+        <div class="sheet stack gap-3 p-4" data-density="roomy"><p class="label">Density</p><p class="value">roomy</p></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

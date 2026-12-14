@@ -5,7 +5,7 @@
 import { execFile, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Changes, TokenChange } from "../candidates/index.ts";
 import { relayout } from "../shared/json-layout.ts";
@@ -17,6 +17,7 @@ type Preview = {
   resolveSystem(dir: string): Resolution;
   render(dir: string, options: { focus: Focus; data: Resolution; examplesFrom: string }): Promise<{ html: string }>;
   saveChanges(dir: string, body: { version: string; changes: TokenChange[] }): number;
+  writeImplementations(dir: string): void;
   S: { css(type: string, value: unknown): string };
 };
 type Adapter = { resolvedToHtml(spec: unknown, systemDir: string): { html: string; skipped: string[] } };
@@ -148,8 +149,9 @@ export const tryChanges = (system: string, changes: Changes): Trial =>
 export const writeChanges = (system: string, changes: Changes): Trial => applyChanges(system, changes, systemDir(system), false);
 
 function applyChanges(system: string, changes: Changes, dir: string, isCopy: boolean): Trial {
-  // A plain copy, no links: Windows refuses symlinks without admin rights or Developer Mode.
-  if (isCopy) cpSync(systemDir(system), dir, { recursive: true });
+  // A plain copy, no links: Windows refuses symlinks without admin rights or Developer Mode. An implementation's
+  // installed packages are left out: they are links under pnpm, and its generator needs none of them.
+  if (isCopy) cpSync(systemDir(system), dir, { recursive: true, filter: (from) => basename(from) !== "node_modules" });
   const problems: string[] = [];
   const hasPalettes = existsSync(join(dir, "palettes.json"));
   for (const [path, content] of Object.entries(changes.files)) writeJson(join(dir, path), content);
@@ -172,6 +174,8 @@ function applyChanges(system: string, changes: Changes, dir: string, isCopy: boo
   // changed component file changes it too.
   runTool(dir, "resolve.mjs");
   runTool(dir, "manifest.mjs");
+  // An implementation kept in impl/ follows the definitions the same way.
+  preview.writeImplementations(dir);
   // A system that states values in its prose writes them from the tokens too, so a changed value takes its words along.
   runTool(dir, "stated-values.mjs");
   const data = resolveSystem(dir);

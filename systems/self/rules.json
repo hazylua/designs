@@ -263,6 +263,7 @@
       "quote": "**Space** is one unit",
       "verified": {
         "checks": [
+          "tokens.space",
           "components.spacing"
         ]
       }
