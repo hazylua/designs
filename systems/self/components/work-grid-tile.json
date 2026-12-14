@@ -7,7 +7,7 @@
   "grounds": ["{color-bg}", "{color-surface}"],
   "anatomy": [
     { "part": "container", "type": "box", "description": "The tile, filling its cell." },
-    { "part": "content", "type": "slot", "in": "container", "optional": true, "accepts": { "components": ["button", "chart", "chip", "counter", "delta", "dot", "field", "fieldset", "ledger", "meter", "notice", "output", "segmented", "slider", "spark", "stat", "statusarea", "switch", "table", "text-control", "timeline", "upload", "work-area"], "text": "paragraph" }, "description": "What the tile holds. Left empty, the tile still fills its cell, so the grid keeps every cell drawn." }
+    { "part": "content", "type": "slot", "in": "container", "optional": true, "accepts": { "components": ["button", "chart", "checkbox", "chip", "delta", "dot", "field", "fieldset", "description-list", "meter", "notice", "output", "radio-group", "segmented", "slider", "spark", "stat", "statusarea", "switch", "table", "text-control", "timeline", "upload", "work-area"], "text": "paragraph" }, "description": "What the tile holds. Left empty, the tile still fills its cell, so the grid keeps every cell drawn." }
   ],
   "base": {
     "container": { "direction": "column", "align": "start", "justify": "start", "width": "fill", "height": "fill", "gap": 8, "padding-block": 12, "padding-inline": 12, "radius": 0, "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
@@ -15,7 +15,7 @@
   },
   "axes": [
     {
-      "axis": "surface",
+      "axis": "fill",
       "default": "card",
       "values": {
         "card": { "description": "A card's fill: what would have been a card of its own." },
@@ -35,6 +35,6 @@
   "states": [],
   "examples": [
     { "example": "A card's fill", "show": ["content"], "fill": { "content": ["Saved three values."] } },
-    { "example": "A header", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Variant"] } }
+    { "example": "A header", "show": ["content"], "picks": { "fill": "band" }, "fill": { "content": ["Variant"] } }
   ]
 }

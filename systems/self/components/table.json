@@ -77,7 +77,7 @@
       "type": "box",
       "in": "container",
       "optional": true,
-      "description": "A group's row: its name at 600, a count chip and a rollup chip at the end, so the table reads closed."
+      "description": "A group's row: its name, a count chip and a rollup chip at the end, so the table reads closed."
     },
     {
       "part": "group-name",
@@ -158,6 +158,7 @@
           "delta",
           "meter",
           "spark",
+          "checkbox",
           "switch",
           "button"
         ]
@@ -169,7 +170,7 @@
       "type": "box",
       "in": "container",
       "optional": true,
-      "description": "The total row: 600, muted, with a top hairline."
+      "description": "The total row: muted, with a top hairline."
     },
     {
       "part": "total-name",
@@ -256,16 +257,18 @@
       "grow": true
     },
     "head-name-text": {
-      "font": "{font-sans}",
+      "font": "{font-mono}",
       "size": "{size-type-meta}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,
-      "overflow": "grow"
+      "overflow": "grow",
+      "case": "upper",
+      "tracking": 0.06
     },
     "sort": {
-      "size": 10,
+      "size": 12,
       "glyph": "arrow-up",
       "color": "current",
       "mirror": false
@@ -286,14 +289,16 @@
       "border-color": "transparent"
     },
     "head-number-text": {
-      "font": "{font-sans}",
+      "font": "{font-mono}",
       "size": "{size-type-meta}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,
       "overflow": "grow",
-      "align": "end"
+      "align": "end",
+      "case": "upper",
+      "tracking": 0.06
     },
     "group": {
       "direction": "row",
@@ -316,7 +321,7 @@
     "group-name": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": true,
@@ -460,7 +465,7 @@
     "total-name-text": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,
@@ -485,7 +490,7 @@
     "total-number-text": {
       "font": "{font-mono}",
       "size": "{size-type-small}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,

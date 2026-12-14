@@ -94,7 +94,7 @@
                     "components": [
                       "table",
                       "chart",
-                      "ledger",
+                      "description-list",
                       "stat",
                       "meter",
                       "spark",
@@ -110,16 +110,13 @@
                       "button",
                       "work-area",
                       "veil",
-                      "ledger-card",
                       "conversation"
                     ],
                     "patterns": [
                       "verdict-table",
                       "threshold",
                       "ranges-and-filters",
-                      "what-if",
-                      "form",
-                      "trust-figures"
+                      "form"
                     ],
                     "text": "paragraph"
                   },
@@ -166,7 +163,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -215,7 +212,7 @@
                 },
                 "close": {
                   "content": "message:panel.close",
-                  "glyph": "close"
+                  "glyph": "x"
                 }
               },
               "axes": [
@@ -509,7 +506,7 @@
                     "components": [
                       "table",
                       "chart",
-                      "ledger",
+                      "description-list",
                       "stat",
                       "meter",
                       "spark",
@@ -525,16 +522,13 @@
                       "button",
                       "work-area",
                       "veil",
-                      "ledger-card",
                       "conversation"
                     ],
                     "patterns": [
                       "verdict-table",
                       "threshold",
                       "ranges-and-filters",
-                      "what-if",
-                      "form",
-                      "trust-figures"
+                      "form"
                     ],
                     "text": "paragraph"
                   },
@@ -581,7 +575,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -630,7 +624,7 @@
                 },
                 "close": {
                   "content": "message:panel.close",
-                  "glyph": "close"
+                  "glyph": "x"
                 }
               },
               "axes": [
@@ -1021,14 +1015,14 @@
                 },
                 "back-glyph": {
                   "size": 16,
-                  "glyph": "chevron-start",
+                  "glyph": "chevron-left",
                   "color": "current",
                   "mirror": true
                 },
                 "back-text": {
                   "font": "{font-sans}",
                   "size": "{size-type-small}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -1490,14 +1484,14 @@
                 },
                 "back-glyph": {
                   "size": 16,
-                  "glyph": "chevron-start",
+                  "glyph": "chevron-left",
                   "color": "current",
                   "mirror": true
                 },
                 "back-text": {
                   "font": "{font-sans}",
                   "size": "{size-type-small}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -2622,7 +2616,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": true,
@@ -2939,7 +2933,7 @@
                 "title": {
                   "font": "{font-sans}",
                   "size": "{size-type-body}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": true,
@@ -3219,7 +3213,7 @@
                 "value": {
                   "font": "{font-mono}",
                   "size": "{size-type-title}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": false,
@@ -3477,7 +3471,7 @@
                 "value": {
                   "font": "{font-mono}",
                   "size": "{size-type-title}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "var:tone",
                   "flow": "line",
                   "wrap": false,

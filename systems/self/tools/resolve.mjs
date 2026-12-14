@@ -22,6 +22,8 @@ const lum = (h) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 /** WCAG 2 contrast ratio of two opaque colors written #rrggbb. */
+/** The ground a fill counts as for "lies on": the Room's tint is its opaque baseline, color-bg (STYLES.md, Desk and Room). */
+export const groundOf = (token) => (token === "color-room" ? "color-bg" : token);
 export const ratio = (a, b) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
@@ -208,7 +210,7 @@ export function resolveInterface(system, iface, context = iface.context ?? {}) {
     const name = item[kind];
     const def = kind === "component" ? system.components.get(name) : system.patterns.get(name)?.p;
     if (!def) return problems.push(`${path}: ${name} is not a ${kind}`), { [kind]: name };
-    const file = `${kind}s/${name}.json`;
+    const file = system.files?.[`${kind}s`]?.[name] ?? `${kind}s/${name}.json`;
     const perAxes = (def.axes ?? []).filter((ax) => ax.per);
     const { picks, derived } = picksOf(def, item.picks, item.inputs);
     const at = { ...picks };
@@ -313,7 +315,7 @@ export function resolveInterface(system, iface, context = iface.context ?? {}) {
         const f = resolvedParts[box]?.fill;
         if (!f || f.value === "transparent") continue;
         fills.unshift(f.value);
-        if (!groundToken && f.value.length === 7) groundToken = f.token ?? (f.mix ? "a mix" : null);
+        if (!groundToken && f.value.length === 7) groundToken = f.token ? groundOf(f.token) : f.mix ? "a mix" : null;
       }
       let fg = null;
       for (let box = parts[part].in; box && !fg; box = parts[box].in) fg = resolvedParts[box]?.foreground ?? null;

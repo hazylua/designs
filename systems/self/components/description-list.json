@@ -1,0 +1,28 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "description-list",
+  "description": "Labels and their values, one pair to a row, as a details pane, an order summary or a file's metadata shows them: the label muted at the start, the value in the text color beside it, every value starting on one edge. A value that is data is set as data by its caller.",
+  "semantics": { "display": { "role": "list" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "inputs": {
+    "rows": { "type": "list", "description": "The rows, each a label and a value." }
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The list, its rows 8 apart." },
+    { "part": "row", "type": "box", "in": "container", "repeat": "rows", "description": "One label and its value, on one baseline, 16 apart." },
+    { "part": "term", "type": "box", "in": "row", "description": "The label's column, as wide as the longest label, so every value starts on one edge." },
+    { "part": "label", "type": "text", "in": "term", "description": "What the value is." },
+    { "part": "value", "type": "text", "in": "row", "description": "The value." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "row": { "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "gap": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "term": { "direction": "row", "align": "start", "justify": "start", "width": "hug", "height": "hug", "min-width": 128, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },
+    "value": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [{ "example": "A file's details", "text": { "label": "Region", "value": "sa-east-1" } }]
+}

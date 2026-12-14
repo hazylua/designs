@@ -59,7 +59,7 @@
       "part": "message",
       "type": "text",
       "in": "container",
-      "description": "The message in clear language. In conversation it starts with a keyword at 600 and ends with a fact."
+      "description": "The message in clear language. In conversation it starts with a keyword and ends with a fact."
     },
     {
       "part": "detail",
@@ -160,7 +160,7 @@
     "title": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 600,
+      "weight": 400,
       "color": "var:tone",
       "flow": "line",
       "wrap": true,

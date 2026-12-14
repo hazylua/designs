@@ -17,7 +17,7 @@
   "states": [
     { "state": "hover", "trigger": "pointer-over", "look": { "container": { "foreground": "{color-text}", "border-block-end-color": "{color-border-strong}" } } },
     { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } },
-    { "state": "current", "trigger": "declared", "look": { "container": { "foreground": "{color-text}", "border-block-end-color": "{color-accent}" }, "label": { "weight": 600 } }, "exposes": "aria-current" }
+    { "state": "current", "trigger": "declared", "look": { "container": { "foreground": "{color-text}", "border-block-end-color": "{color-accent}" }, "label": { "weight": 400 } }, "exposes": "aria-current" }
   ],
   "examples": [
     { "example": "Current", "state": "current", "text": { "label": "Requests" } }

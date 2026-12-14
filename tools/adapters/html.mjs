@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { S, boxCss, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
+import { ROOM_CSS, S, boxCss, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
 
 /** A part's resolved properties in the form a look has: a token as {token}, anything else as its value. */
 const lookOf = (props = {}) => Object.fromEntries(Object.entries(props).filter(([k]) => k !== "text").map(([k, p]) => [k, p.token ? `{${p.token}}` : p.current ? "current" : p.value]));
@@ -43,7 +43,8 @@ export function resolvedToHtml(spec, systemDir) {
   };
   const skipped = new Set();
 
-  function drawNode(node) {
+  // `held` is the holder's look for the part this node fills: a glyph there names the held component's icon.
+  function drawNode(node, held = {}) {
     if (node.text !== undefined && !node.component && !node.pattern) return esc(node.text);
     const { anatomy } = definition(node.file);
     const name = node.component ?? node.pattern;
@@ -56,7 +57,7 @@ export function resolvedToHtml(spec, systemDir) {
       const look = lookOf(node.parts?.[p.part]);
       if (p.type === "box") {
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).map(draw).join("");
-        return `<span data-part="${esc(name)}.${esc(p.part)}" style="${esc(boxCss(look, ground, inputs, undefined))}">${inside}</span>`;
+        return `<span data-part="${esc(name)}.${esc(p.part)}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(look, ground, inputs, undefined))}">${inside}</span>`;
       }
       if (p.type === "text") {
         if (look.visible === false) return "";
@@ -67,16 +68,17 @@ export function resolvedToHtml(spec, systemDir) {
         const items = node.fill?.[p.part] ?? [];
         return items.map((item) => (item.component || item.pattern ? drawNode(item) : `<span style="${esc(textCss(look))}">${esc(item.text ?? "")}</span>`)).join("");
       }
-      if (p.type === "component") return node.holds?.[p.part] ? drawNode(node.holds[p.part]) : "";
-      if (p.type === "icon") return look.visible === false ? "" : glyph(look);
+      if (p.type === "component") return node.holds?.[p.part] ? drawNode(node.holds[p.part], look) : "";
+      if (p.type === "icon") return look.visible === false ? "" : glyph(held.glyph ? { ...look, glyph: held.glyph } : look);
       skipped.add(`${name}.${p.part}: ${p.type} parts are not drawn`);
       return "";
     };
     return draw(anatomy.find((p) => !p.in));
   }
 
-  const body = drawNode(spec.root);
+  // The system's data first: it carries the icon catalog the glyphs are drawn from.
   const data = resolveSystem(systemDir);
+  const body = drawNode(spec.root);
   const set = data.combinations.find((c) => Object.entries(spec.context).every(([k, v]) => c.combo[k] === v));
   const vars = set ? Object.entries(set.tokens).map(([n, tk]) => `--${n}:${S.css(tk.type, tk.value)}`).join(";") : "";
   const notes = [...skipped].sort();
@@ -87,7 +89,7 @@ export function resolvedToHtml(spec, systemDir) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(spec.name)}</title>
 ${notes.length ? `<!-- Not drawn:\n${notes.map((n) => `  ${esc(n)}`).join("\n")}\n-->` : ""}
-<style>:root{${vars}}body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--size-type-body)}body>span{min-block-size:100vh}</style>
+<style>:root{${vars}}body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--size-type-body)}body>span{min-block-size:100vh}${ROOM_CSS}</style>
 </head>
 <body>${body}</body>
 </html>

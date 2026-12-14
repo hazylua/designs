@@ -24,20 +24,32 @@ const namesIn = (dir: string, suffix: string): string[] =>
         .toSorted()
     : [];
 
+/** The extension (folder under the system's extensions/) a component lives in, or undefined for a core one. */
+export function extensionOf(ref: ViewRef): string | undefined {
+  if (ref.kind !== "component") return undefined;
+  const extensions = join(systemDir(ref.system), "extensions");
+  if (!existsSync(extensions)) return undefined;
+  return readdirSync(extensions).find((e) => existsSync(join(extensions, e, "components", `${ref.name}.json`)));
+}
+
+/** A system's component names, core then each extension's. */
+const componentNames = (dir: string): string[] => {
+  const extensions = join(dir, "extensions");
+  const extra = existsSync(extensions) ? readdirSync(extensions).flatMap((e) => namesIn(join(extensions, e, "components"), ".json")) : [];
+  return [...namesIn(join(dir, "components"), ".json"), ...extra].toSorted();
+};
+
 function viewsOf(system: string): GalleryView[] {
   const dir = systemDir(system);
   const of = (kind: ViewKind, names: string[]) =>
     names.map((name) => {
       const ref = { system, kind, name };
-      return {
-        ...ref,
-        file: fileOf(ref),
-        description: descriptionOf(join(repoDir, fileOf(ref))),
-      };
+      const file = fileOf(ref, extensionOf(ref));
+      return { ...ref, file, description: descriptionOf(join(repoDir, file)) };
     });
   // A screen is drawn from its resolved file, so only interfaces that have one are listed.
   const screens = namesIn(join(dir, "examples"), ".interface.json").filter((n) => existsSync(join(dir, "examples", `${n}.resolved.json`)));
-  return [...of("component", namesIn(join(dir, "components"), ".json")), ...of("screen", screens)];
+  return [...of("component", componentNames(dir)), ...of("screen", screens)];
 }
 
 /** Every view of a system: its components, then its example screens. */

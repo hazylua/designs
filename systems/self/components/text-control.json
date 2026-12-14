@@ -81,7 +81,7 @@
       "overflow": "scroll"
     },
     "chevron": {
-      "size": 8,
+      "size": 12,
       "glyph": "chevron-down",
       "color": "{color-text-muted}",
       "mirror": false

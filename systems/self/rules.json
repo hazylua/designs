@@ -169,17 +169,18 @@
       }
     },
     {
-      "id": "depth-is-a-step",
-      "title": "Depth is a step, not a blur",
+      "id": "desk-and-room",
+      "title": "Desk and Room",
       "section": "principles",
       "idea": "exact",
       "level": "must",
       "scope": "self",
-      "quote": "**Depth is a step, not a blur.**",
+      "quote": "**Desk and Room.**",
       "verified": {
         "checks": [
           "tokens.shadows",
-          "contrast.pairs"
+          "contrast.pairs",
+          "composition.surfaces"
         ],
         "review": true
       }
@@ -301,6 +302,33 @@
       "verified": {
         "review": true
       }
+    },
+    {
+      "id": "icons-from-catalog",
+      "title": "Icons come from the catalog",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "Icons are Lucide's, drawn from [icons/catalog.json](icons/catalog.json)",
+      "verified": { "checks": ["components.icons"] }
+    },
+    {
+      "id": "layer-surface",
+      "title": "A layer takes the surface of what it holds",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "A layer takes the surface of what it holds:",
+      "verified": { "checks": ["composition.surfaces"], "review": true }
+    },
+    {
+      "id": "room-fallback",
+      "title": "The Room is opaque wherever glass is not drawn",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "The Room is opaque `color-room` wherever glass is not drawn",
+      "verified": { "checks": ["contrast.room"], "review": true }
     },
     {
       "id": "decorative-italics",

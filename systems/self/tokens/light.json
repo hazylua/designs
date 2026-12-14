@@ -67,8 +67,13 @@
   },
   "color-brand-haze": {
     "$type": "color",
-    "$value": "{color-palette-primary-41}",
+    "$value": "{color-palette-primary-43}",
     "$description": "\"hazy\" and \"://\" in the wordmark."
+  },
+  "color-brand": {
+    "$type": "color",
+    "$value": "{color-palette-brand-50}",
+    "$description": "The brand's one warm hue, on about one percent of a screen: the wordmark's mark, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
   },
   "color-series-1": {
     "$type": "color",
@@ -100,20 +105,6 @@
     "$value": "{color-palette-series-6-54}",
     "$description": "Chart identity 6 of 6, in this fixed order. Identity, never state."
   },
-  "color-shadow-edge": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [
-        0,
-        0,
-        0
-      ],
-      "alpha": 0.1,
-      "hex": "#000000"
-    },
-    "$description": "The color of shadow-edge and shadow-edge-up. A dark band on a light page keeps the light value."
-  },
   "color-shadow-pop": {
     "$type": "color",
     "$value": {
@@ -127,5 +118,10 @@
       "hex": "#000000"
     },
     "$description": "The color of shadow-pop, under a floating layer."
+  },
+  "opacity-room": {
+    "$type": "number",
+    "$value": 0.92,
+    "$description": "How opaque the Room's glass is: enough that text on it keeps its contrast over any content beneath (the check derives the floor)."
   }
 }

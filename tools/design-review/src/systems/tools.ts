@@ -192,6 +192,12 @@ export function comparableFiles(trial: Trial): Map<string, unknown> {
   };
   if (existsSync(join(trial.dir, "palettes.json"))) read("palettes.json");
   for (const f of readdirSync(join(trial.dir, "components"))) if (f.endsWith(".json")) read(`components/${f}`);
+  const extensions = join(trial.dir, "extensions");
+  if (existsSync(extensions))
+    for (const e of readdirSync(extensions)) {
+      const folder = join(extensions, e, "components");
+      if (existsSync(folder)) for (const f of readdirSync(folder)) if (f.endsWith(".json")) read(`extensions/${e}/components/${f}`);
+    }
   return files;
 }
 

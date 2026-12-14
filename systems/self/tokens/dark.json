@@ -2,22 +2,22 @@
   "$description": "The dark mode of the neutral theme: every color, each an alias to a palette tone in tokens.json, written from palettes.json. tokens.resolver.json applies it over tokens.json.",
   "color-bg": {
     "$type": "color",
-    "$value": "{color-palette-neutral-3}",
+    "$value": "{color-palette-neutral-2}",
     "$description": "Ground: what the page rests on."
   },
   "color-surface": {
     "$type": "color",
-    "$value": "{color-palette-neutral-8}",
+    "$value": "{color-palette-neutral-6}",
     "$description": "Sheet: where content is read."
   },
   "color-surface-2": {
     "$type": "color",
-    "$value": "{color-palette-neutral-16}",
+    "$value": "{color-palette-neutral-14}",
     "$description": "Fill within a sheet: title bands, hover, tracks, neutral chips."
   },
   "color-border": {
     "$type": "color",
-    "$value": "{color-palette-neutral-23}",
+    "$value": "{color-palette-neutral-15}",
     "$description": "Hairline that separates."
   },
   "color-border-strong": {
@@ -27,12 +27,12 @@
   },
   "color-text": {
     "$type": "color",
-    "$value": "{color-palette-neutral-94}",
+    "$value": "{color-palette-neutral-89}",
     "$description": "Main text."
   },
   "color-text-muted": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-67}",
+    "$value": "{color-palette-neutral-variant-68}",
     "$description": "Secondary text; nothing lighter exists."
   },
   "color-accent": {
@@ -70,6 +70,11 @@
     "$value": "{color-palette-primary-85}",
     "$description": "\"hazy\" and \"://\" in the wordmark."
   },
+  "color-brand": {
+    "$type": "color",
+    "$value": "{color-palette-brand-58}",
+    "$description": "The brand's one warm hue, on about one percent of a screen: the wordmark's mark, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
+  },
   "color-series-1": {
     "$type": "color",
     "$value": "{color-palette-series-1-56}",
@@ -100,20 +105,6 @@
     "$value": "{color-palette-series-6-62}",
     "$description": "Chart identity 6 of 6, in this fixed order. Identity, never state."
   },
-  "color-shadow-edge": {
-    "$type": "color",
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [
-        0,
-        0,
-        0
-      ],
-      "alpha": 0.6,
-      "hex": "#000000"
-    },
-    "$description": "The color of shadow-edge and shadow-edge-up. A dark band on a light page keeps the light value."
-  },
   "color-shadow-pop": {
     "$type": "color",
     "$value": {
@@ -127,5 +118,10 @@
       "hex": "#000000"
     },
     "$description": "The color of shadow-pop, under a floating layer."
+  },
+  "opacity-room": {
+    "$type": "number",
+    "$value": 0.85,
+    "$description": "How opaque the Room's glass is: enough that text on it keeps its contrast over any content beneath (the check derives the floor)."
   }
 }

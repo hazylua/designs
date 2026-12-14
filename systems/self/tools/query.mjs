@@ -12,6 +12,7 @@
 // Every answer is read from the files as they are when the command runs, so a running server that spawns it per
 // question never answers from a stale copy. tools/design-review's MCP server offers each operation as a tool.
 import { spawnSync } from "node:child_process";
+import { definitionFiles } from "./definitions.mjs";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, normalize, resolve, sep } from "node:path";
@@ -34,8 +35,8 @@ const need = (ok, message) => {
 
 function definition(folder, name) {
   need(typeof name === "string" && /^[a-z][a-z0-9-]*$/.test(name), "name is a lowercase name, such as button");
-  const file = `${folder}/${name}.json`;
-  need(existsSync(join(root, file)), `${name} is not in ${folder}/; get_manifest lists every name`);
+  const file = definitionFiles(root, folder).find((d) => d.name === name)?.file;
+  need(file, `${name} is not in ${folder}/ or an extension; get_manifest lists every name`);
   return { file, definition: json(file) };
 }
 
@@ -82,16 +83,14 @@ const stem = (w) => w.slice(0, 5);
 function findPatterns({ words } = {}) {
   need(typeof words === "string" && words.trim(), "words is the requirement in plain words");
   const asked = [...new Set(wordsOf(words).map(stem))];
-  const found = readdirSync(join(root, "patterns"))
-    .filter((f) => f.endsWith(".json"))
-    .sort()
-    .map((f) => {
-      const p = json(`patterns/${f}`);
+  const found = definitionFiles(root, "patterns")
+    .map(({ file: f }) => {
+      const p = json(f);
       const rest = [...(p.anatomy ?? []).flatMap((x) => [x.part, x.description, x.component, ...(x.accepts?.components ?? []), ...(x.accepts?.patterns ?? [])]), ...(p.states ?? []).map((s) => s.state)];
       const weights = new Map();
       for (const [text, weight] of [[rest.filter(Boolean).join(" "), 1], [p.description, 2], [p.name.replace(/-/g, " "), 3]]) for (const w of wordsOf(text).map(stem)) weights.set(w, weight);
       const score = asked.reduce((sum, w) => sum + (weights.get(w) ?? 0), 0);
-      return { name: p.name, kind: p.kind, description: p.description, file: `patterns/${f}`, score };
+      return { name: p.name, kind: p.kind, description: p.description, file: f, score };
     })
     .filter((p) => p.score)
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));

@@ -1,0 +1,41 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "checkbox",
+  "description": "A choice that is on or off, or mixed for a group partly chosen, with its label beside it. The label is part of the target. It takes effect when the form is sent; a Switch is for what applies at once.",
+  "semantics": { "action": { "role": "checkbox", "keys": { "Space": "toggle" } } },
+  "name-from": "label",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The box and its label, on one center, 8 apart." },
+    { "part": "box", "type": "box", "in": "container", "description": "The square, 16 across." },
+    { "part": "mark", "type": "icon", "in": "box", "description": "The check, or a dash when mixed; hidden when off." },
+    { "part": "label", "type": "text", "in": "container", "description": "What is chosen." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "opacity": 1, "cursor": "pointer", "hit-min": "{size-target-min}" },
+    "box": { "direction": "row", "align": "center", "justify": "center", "width": 16, "height": 16, "radius": "{size-radius-ctl}", "fill": "{color-surface}", "foreground": "{color-accent-contrast}", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "transition": "{duration-fast}" },
+    "mark": { "size": 12, "glyph": "check", "color": "current", "mirror": false, "visible": false },
+    "label": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" }
+  },
+  "axes": [
+    {
+      "axis": "checked",
+      "default": "off",
+      "values": {
+        "off": { "description": "Not chosen: an empty square." },
+        "on": { "description": "Chosen: the square in color-accent with a check.", "look": { "box": { "fill": "{color-accent}", "border-color": "{color-accent}" }, "mark": { "visible": true } } },
+        "mixed": { "description": "Some of a group chosen: the square in color-accent with a dash.", "look": { "box": { "fill": "{color-accent}", "border-color": "{color-accent}" }, "mark": { "visible": true, "glyph": "minus" } } }
+      }
+    }
+  ],
+  "states": [
+    { "state": "hover", "trigger": "pointer-over", "look": { "box": { "border-color": "{color-text-muted}" } } },
+    { "state": "focus", "trigger": "focus-visible", "look": { "box": { "ring-width": 2 } } },
+    { "state": "disabled", "trigger": "declared", "exposes": "aria-disabled", "blocks": ["toggle"], "contrast": "exempt", "look": { "container": { "opacity": "{opacity-disabled}", "cursor": "not-allowed" } } }
+  ],
+  "examples": [
+    { "example": "Chosen", "picks": { "checked": "on" }, "text": { "label": "Email me when it fails" } },
+    { "example": "Not chosen", "text": { "label": "Include archived" } },
+    { "example": "Part of a group", "picks": { "checked": "mixed" }, "text": { "label": "All regions" } }
+  ]
+}

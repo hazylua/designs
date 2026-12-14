@@ -18,7 +18,7 @@ function SessionItem({ session: s }: { session: SessionSummary }) {
   const outcome = s.outcome?.result === "finished" ? s.outcome : null;
   return (
     <li>
-      <a className="side-item" href={`/sessions/${s.id}`}>
+      <a className="nav-item" href={`/sessions/${s.id}`}>
         <span className="name">{s.title ?? s.prompt}</span>
         <span className="meta">
           {[

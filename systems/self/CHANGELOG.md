@@ -10,6 +10,54 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [24.0.0] - 2026-12-13
+
+Desk and Room, and a new look closer to a quiet product page than an instrument panel: every region is the Desk, opaque, where the work is, or the Room around it, drawn as frosted glass; one weight, IBM Plex and Lilex, mono labels in capitals, a serif display step, blue-tinted greys and one warm brand hue.
+
+### Breaking
+
+- **Desk and Room replace the band rule and the edge shadows.** Parts may declare `surface: "desk"` or `"room"`: the Workbench frame's header, sidebar and footer and the Reading frame's header and aside are Room, their main regions Desk; a Menu's and a Popover's layer are Room, a Dialog, a Drawer and the Inner navigation detail layer Desk. A Room's fill is the new `color-room`; where the platform can blur, it is drawn as glass, `color-room` at `opacity-room` (0.92 light, 0.85 dark; the check derives the floor, now 0.91 and 0.76) blurring by `size-room-blur` (16). `shadow-edge`, `shadow-edge-up` and `color-shadow-edge` are removed; `shadow-pop` stays. Do: read `surface` from the manifest or the files and draw each Room as `background: color-mix(in srgb, var(--color-room) calc(var(--opacity-room) * 100%), transparent); backdrop-filter: blur(var(--size-room-blur))` inside `@supports (backdrop-filter: blur(1px))`, opaque `var(--color-room)` under `prefers-reduced-transparency: reduce`, `prefers-contrast: more` and print, and `Canvas` under forced colors; drop every `shadow-edge*` shadow and keep the hairline facing the content; let only the Desk scroll under a glass top bar.
+- **One weight.** Every `weight: 600` is now 400 (the schema no longer allows 600); hierarchy comes from tone, size, face and case. Do: draw all text at 400, the wordmark's 500 aside.
+- **New families.** `font-sans` is IBM Plex Sans, `font-mono` Lilex then IBM Plex Mono with ligatures off, and the new `font-display` IBM Plex Serif. Do: serve these faces with the app (for example from @fontsource) with `font-display: optional`, never from a font service, and turn ligatures off for `font-mono`.
+- **Labels in mono capitals.** A text look may set `case: "upper"`; Stat labels and table headers are now `font-mono`, `size-type-meta`, in capitals with 0.06em tracking. Do: apply `text-transform: uppercase` where a look says `case: "upper"`.
+- **New colors.** The primary moves to a blue hue (HCT 240), the neutrals carry chroma 4 and 8, dark mode is deeper (bg tone 2, surface 6, surface-2 14, border 15, text 89, muted 68), the danger band narrows to hues 0–20, and `color-brand-haze` darkens in light mode to keep apart from success. Do: nothing where the app takes colors from the tokens; replace any copy of the old values.
+- **Rounder no more.** `size-radius-card` roomy is 4 (was 6) and `size-radius-bubble` 4 (was 6). Do: nothing where the app takes these from the tokens; replace any copy.
+- **Work grid tile's `surface` axis is renamed `fill`.** Same values (`card`, `ground`, `band`); `surface` now means Desk or Room. Do: rename the pick in interfaces.
+- **StatusArea's "Room" rule is now "Size"**, and the principle "Depth is a step, not a blur" is now "Desk and Room" (rule `desk-and-room`, was `depth-is-a-step`). Do: update any reference to the rule id.
+
+### Added
+
+- **`color-brand`.** The brand's warm hue from its own palette (source #d0660f), on about one percent of a screen, kept apart from danger and warning by the palette generator's distinct check.
+- **`size-type-display`** (40, line height 1.2) in `font-display`: at most one hero title on a screen.
+- **Declared decorations.** Work grid `gutter: hatched` (tiles 16 apart over hatched gutters) and Panel `stripe: brand` (a 2px `color-brand` top edge). Principle 1 now allows a decoration a component or pattern declares.
+- **Condition `reduced-transparency`**, and the checks `contrast.room` and `composition.surfaces`, under the new rules `layer-surface` and `room-fallback`.
+- **Axiom 1:** a web font never replaces another after first paint.
+
+## [23.0.0] - 2026-12-13
+
+A library of common building blocks: one-off pieces copied from a style example are gone, chat pieces move to an extension, names follow what people call them, the form choices it lacked are added, and icons come from Lucide.
+
+### Breaking
+
+- **Ledger card and Running total are removed.** `components/ledger-card.json` and `components/running-total.json`. They copied one style example rather than a common block. Do: show the same facts as a Panel or a Work grid tile holding a Description list, and a running total as a Table's total row.
+- **The chat pieces move to an extension.** Conversation, Message, Message meta and Composer are now in `extensions/chat/components/`, and the Reading frame pattern in `extensions/chat/patterns/`, with their names unchanged; the Conversation has no `total` part. Do: read them from their new paths; tools that list `components/` or `patterns/` also list `extensions/<name>/components/` and `extensions/<name>/patterns/` (the manifest gives each file, with `extension` set).
+- **Ledger is replaced by Description list.** `components/description-list.json`: a plain list of labels and values, like HTML's `<dl>`. The dotted leaders and the total row are gone (parts `lead`, `leader`, `total`, `total-lead`, `total-label`, `total-leader`, `total-value` and the message `ledger.total`); labels sit in a column as wide as the longest (part `term`), muted, and values in the sans face beside them. Do: rename `ledger` to `description-list`, drop any total or leader you placed, and set a value that is data in mono yourself, or use a Table where the figures need a total.
+- **Side item is renamed Nav item.** `components/nav-item.json`, same parts and states. Do: rename `side-item` to `nav-item`.
+- **Counter is folded into Field.** A Field with a limit shows its count itself: inputs `count`, `limit`, `excess`, a `countline` and `count` part, and the axis `counted` (`no`, `within`, `past`); message `field.count-past`. Do: replace a Counter beside a field with the field's own count; set `counted` and pass the inputs.
+- **The What-if, Trust figures and Release notes patterns are removed.** They described one tool's screens. The estimate and data-health rule now opens the Data section of STYLES.md, and release notes are an example of the Drawer. Do: drop any `what-if`, `trust-figures` or `release-notes` pattern from interfaces; keep applying the estimate rule as text.
+- **Icons are Lucide's, from `icons/catalog.json`.** Every glyph is drawn on a 24 grid from the catalog, with a fixed stroke of the new `size-icon-stroke` (1.25px) at every size, and glyph names follow Lucide: `close` is `x`, `chevron-end` is `chevron-right` and `chevron-start` is `chevron-left`, both mirrored. Icon sizes are 12, 16 and 20 (8 and 10 are now 12). Do: draw icons from the catalog's nodes (or the Lucide package of the version it pins) with `stroke-width: var(--size-icon-stroke)` and `vector-effect: non-scaling-stroke`, rename the three glyphs, and draw 8 and 10 icons at 12.
+
+### Added
+
+- **Checkbox.** `components/checkbox.json`: on, off or mixed (`checked`), its label part of the target, applied when the form is sent.
+- **Radio and Radio group.** `components/radio.json`, `components/radio-group.json`: one choice among a few under a legend, arrow keys moving the choice.
+- **Extensions.** `extensions/<name>/components/` and `extensions/<name>/patterns/` hold pieces only one kind of tool needs; names stay unique across the core and every extension. The check, manifest, query and resolver read them.
+- **Icon catalog.** `icons/catalog.json` with its own `LICENSE` (ISC, MIT for Feather-derived icons), `tools/icons.mjs` to write the Lucide glyphs again from the pinned `lucide-static` version, and the check `components.icons` under the new rule `icons-from-catalog`.
+
+### Changed
+
+- **STYLES.md states the card radius the tokens hold:** 2 compact, 6 roomy (it said 4 and 8).
+
 ## [22.1.0] - 2026-12-09
 
 Work grid and Work grid tile: tiles on an explicit grid with soft lines between them, for setting things side by side without stacking frames.

@@ -18,6 +18,14 @@
   },
   "axes": [
     {
+      "axis": "gutter",
+      "default": "lines",
+      "values": {
+        "lines": { "description": "Tiles share soft lines, with no space between them." },
+        "hatched": { "description": "Tiles 16 apart, each framed, with the gutters hatched in a shade of the ground: for panels set side by side on a page, a declared decoration.", "look": { "container": { "gap": 16, "rule-width": 0, "border-width": 0, "radius": 0, "clip": false, "pattern": { "kind": "hatch", "color": { "mix": ["{color-bg}", "{color-text}", 0.06] }, "gap": 6 } } } }
+      }
+    },
+    {
       "axis": "flow",
       "default": "fixed",
       "values": {
@@ -32,10 +40,10 @@
       "example": "Three columns",
       "inputs": { "columns": 3 },
       "fill": { "tiles": [
-        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Variant"] } },
-        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["At rest"] } },
-        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Hover"] } },
-        { "component": "work-grid-tile", "show": ["content"], "picks": { "surface": "band" }, "fill": { "content": ["Primary"] } },
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "fill": "band" }, "fill": { "content": ["Variant"] } },
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "fill": "band" }, "fill": { "content": ["At rest"] } },
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "fill": "band" }, "fill": { "content": ["Hover"] } },
+        { "component": "work-grid-tile", "show": ["content"], "picks": { "fill": "band" }, "fill": { "content": ["Primary"] } },
         { "component": "work-grid-tile", "show": ["content"], "fill": { "content": [{ "component": "button", "picks": { "variant": "primary" }, "text": { "label": "Save" } }] } },
         { "component": "work-grid-tile", "show": ["content"], "fill": { "content": [{ "component": "button", "picks": { "variant": "primary" }, "text": { "label": "Save" } }] } }
       ] }

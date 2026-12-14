@@ -1,8 +1,9 @@
 import type { ViewKind, ViewRef } from "./types.ts";
 
-/** The view's file, from the repository's root. */
-export const fileOf = (ref: ViewRef): string =>
-  `systems/${ref.system}/${ref.kind === "component" ? `components/${ref.name}.json` : `examples/${ref.name}.interface.json`}`;
+/** The view's file, from the repository's root. A component of one of the system's extensions (`extension`, the
+ *  folder name under extensions/) lives in that extension's components/ folder. */
+export const fileOf = (ref: ViewRef, extension?: string): string =>
+  `systems/${ref.system}/${ref.kind === "component" ? `${extension ? `extensions/${extension}/` : ""}components/${ref.name}.json` : `examples/${ref.name}.interface.json`}`;
 
 export const sameView = (x: ViewRef, y: ViewRef): boolean => x.system === y.system && x.kind === y.kind && x.name === y.name;
 
@@ -22,9 +23,9 @@ const KIND_WORDS: Record<ViewKind, string> = {
 
 /** The request's words with the references after them, each with its file, so an agent reads what the person
  *  pointed at before anything else. The words alone when there are none. */
-export function requestWithReferences(text: string, refs: readonly ViewRef[]): string {
+export function requestWithReferences(text: string, refs: readonly ViewRef[], extensionOf: (ref: ViewRef) => string | undefined = () => undefined): string {
   if (!refs.length) return text;
-  const lines = refs.map((r) => `- ${KIND_WORDS[r.kind]} ${r.name} (${fileOf(r)})`);
+  const lines = refs.map((r) => `- ${KIND_WORDS[r.kind]} ${r.name} (${fileOf(r, extensionOf(r))})`);
   return `${text}\n\nThe person picked these views in the gallery as references; the request is about them:\n${lines.join("\n")}`;
 }
 

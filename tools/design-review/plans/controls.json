@@ -54,7 +54,11 @@
                 }
               },
               "name-from": "label",
-              "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}",
+                "{color-surface-2}"
+              ],
               "anatomy": [
                 {
                   "part": "container",
@@ -79,7 +83,11 @@
                   "padding-inline": 12,
                   "radius": "full",
                   "fill": {
-                    "mix": ["ground", "var:tone", 0.12]
+                    "mix": [
+                      "ground",
+                      "var:tone",
+                      0.12
+                    ]
                   },
                   "foreground": "var:tone",
                   "border-width": 0,
@@ -89,7 +97,7 @@
                 "label": {
                   "font": "{font-sans}",
                   "size": "{size-type-meta}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -127,7 +135,11 @@
                           "look": {
                             "container": {
                               "fill": {
-                                "mix": ["{color-surface}", "var:tone", 0.12]
+                                "mix": [
+                                  "{color-surface}",
+                                  "var:tone",
+                                  0.12
+                                ]
                               }
                             }
                           }
@@ -139,7 +151,11 @@
                       "look": {
                         "container": {
                           "fill": {
-                            "mix": ["{color-surface}", "var:tone", 0.12]
+                            "mix": [
+                              "{color-surface}",
+                              "var:tone",
+                              0.12
+                            ]
                           }
                         }
                       }
@@ -215,7 +231,11 @@
                 }
               },
               "name-from": "label",
-              "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+              "grounds": [
+                "{color-bg}",
+                "{color-surface}",
+                "{color-surface-2}"
+              ],
               "anatomy": [
                 {
                   "part": "container",
@@ -240,7 +260,11 @@
                   "padding-inline": 8,
                   "radius": 0,
                   "fill": {
-                    "mix": ["ground", "var:tone", 0.12]
+                    "mix": [
+                      "ground",
+                      "var:tone",
+                      0.12
+                    ]
                   },
                   "foreground": "var:tone",
                   "border-width": 0,
@@ -250,7 +274,7 @@
                 "label": {
                   "font": "{font-sans}",
                   "size": "{size-type-meta}",
-                  "weight": 600,
+                  "weight": 400,
                   "color": "current",
                   "flow": "line",
                   "wrap": false,
@@ -288,7 +312,11 @@
                           "look": {
                             "container": {
                               "fill": {
-                                "mix": ["{color-surface}", "var:tone", 0.12]
+                                "mix": [
+                                  "{color-surface}",
+                                  "var:tone",
+                                  0.12
+                                ]
                               }
                             }
                           }
@@ -300,7 +328,11 @@
                       "look": {
                         "container": {
                           "fill": {
-                            "mix": ["{color-surface}", "var:tone", 0.12]
+                            "mix": [
+                              "{color-surface}",
+                              "var:tone",
+                              0.12
+                            ]
                           }
                         }
                       }
@@ -376,34 +408,43 @@
               "$description": "Where Self's colors come from: the palette generator's config (tools/palette-generator). Each palette is made from a source color or derived from another; each role is a palette and a tone per mode, and names the color token it fills. tokens.json holds the generated tones as color-palette-<palette>-<tone>, and the mode files point each role at one. Nothing here depends on the generator's defaults: every palette, role and setting is stated.",
               "palettes": {
                 "primary": {
-                  "source": "#5b6270"
+                  "source": "#606c76"
                 },
                 "neutral": {
                   "from": "primary",
                   "hueShift": 0,
-                  "chroma": 2,
+                  "chroma": 4,
                   "chromaFactor": 1
                 },
                 "neutral-variant": {
                   "from": "primary",
                   "hueShift": 0,
-                  "chroma": 6,
+                  "chroma": 8,
                   "chromaFactor": 1
                 },
                 "danger": {
                   "source": "#b3261e",
                   "harmonize": true,
-                  "hueBand": [10, 40]
+                  "hueBand": [
+                    0,
+                    20
+                  ]
                 },
                 "warning": {
                   "source": "#835a00",
                   "harmonize": true,
-                  "hueBand": [60, 95]
+                  "hueBand": [
+                    60,
+                    95
+                  ]
                 },
                 "success": {
                   "source": "#25683f",
                   "harmonize": true,
-                  "hueBand": [130, 170]
+                  "hueBand": [
+                    130,
+                    170
+                  ]
                 },
                 "series-1": {
                   "source": "#2a78d6"
@@ -425,6 +466,9 @@
                 },
                 "lua": {
                   "source": "#6d28d9"
+                },
+                "brand": {
+                  "source": "#d0660f"
                 }
               },
               "harmonize": {
@@ -433,106 +477,289 @@
                 "maxRotation": 15,
                 "minChroma": 8
               },
-              "tones": [0, 3, 5, 8, 16, 23, 24, 37, 39, 40, 41, 43, 47, 50, 51, 54, 56, 57, 59, 60, 62, 66, 67, 73, 75, 85, 91, 94, 95, 97, 100],
+              "tones": [
+                0,
+                2,
+                5,
+                6,
+                14,
+                15,
+                24,
+                37,
+                39,
+                40,
+                41,
+                43,
+                47,
+                50,
+                51,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                62,
+                66,
+                68,
+                73,
+                75,
+                85,
+                89,
+                91,
+                95,
+                97,
+                100
+              ],
               "roles": {
                 "color-bg": {
-                  "light": ["neutral", 95],
-                  "dark": ["neutral", 3]
+                  "light": [
+                    "neutral",
+                    95
+                  ],
+                  "dark": [
+                    "neutral",
+                    2
+                  ]
                 },
                 "color-surface": {
-                  "light": ["neutral", 100],
-                  "dark": ["neutral", 8]
+                  "light": [
+                    "neutral",
+                    100
+                  ],
+                  "dark": [
+                    "neutral",
+                    6
+                  ]
                 },
                 "color-surface-2": {
-                  "light": ["neutral", 91],
-                  "dark": ["neutral", 16]
+                  "light": [
+                    "neutral",
+                    91
+                  ],
+                  "dark": [
+                    "neutral",
+                    14
+                  ]
                 },
                 "color-border": {
-                  "light": ["neutral", 85],
-                  "dark": ["neutral", 23]
+                  "light": [
+                    "neutral",
+                    85
+                  ],
+                  "dark": [
+                    "neutral",
+                    15
+                  ]
                 },
                 "color-border-strong": {
-                  "light": ["neutral-variant", 56],
-                  "dark": ["neutral-variant", 51]
+                  "light": [
+                    "neutral-variant",
+                    56
+                  ],
+                  "dark": [
+                    "neutral-variant",
+                    51
+                  ]
                 },
                 "color-text": {
-                  "light": ["neutral", 5],
-                  "dark": ["neutral", 94]
+                  "light": [
+                    "neutral",
+                    5
+                  ],
+                  "dark": [
+                    "neutral",
+                    89
+                  ]
                 },
                 "color-text-muted": {
-                  "light": ["neutral-variant", 41],
-                  "dark": ["neutral-variant", 67]
+                  "light": [
+                    "neutral-variant",
+                    41
+                  ],
+                  "dark": [
+                    "neutral-variant",
+                    68
+                  ]
                 },
                 "color-accent": {
-                  "light": ["primary", 5],
-                  "dark": ["primary", 97]
+                  "light": [
+                    "primary",
+                    5
+                  ],
+                  "dark": [
+                    "primary",
+                    97
+                  ]
                 },
                 "color-accent-hover": {
-                  "light": ["primary", 24],
-                  "dark": ["primary", 100]
+                  "light": [
+                    "primary",
+                    24
+                  ],
+                  "dark": [
+                    "primary",
+                    100
+                  ]
                 },
                 "color-accent-contrast": {
-                  "light": ["primary", 100],
-                  "dark": ["primary", 5]
+                  "light": [
+                    "primary",
+                    100
+                  ],
+                  "dark": [
+                    "primary",
+                    5
+                  ]
                 },
                 "color-success": {
-                  "light": ["success", 39],
-                  "dark": ["success", 73]
+                  "light": [
+                    "success",
+                    39
+                  ],
+                  "dark": [
+                    "success",
+                    73
+                  ]
                 },
                 "color-warning": {
-                  "light": ["warning", 41],
-                  "dark": ["warning", 75]
+                  "light": [
+                    "warning",
+                    41
+                  ],
+                  "dark": [
+                    "warning",
+                    75
+                  ]
                 },
                 "color-danger": {
-                  "light": ["danger", 37],
-                  "dark": ["danger", 73]
+                  "light": [
+                    "danger",
+                    37
+                  ],
+                  "dark": [
+                    "danger",
+                    73
+                  ]
                 },
                 "color-brand-haze": {
-                  "light": ["primary", 41],
-                  "dark": ["primary", 85]
+                  "light": [
+                    "primary",
+                    43
+                  ],
+                  "dark": [
+                    "primary",
+                    85
+                  ]
                 },
                 "color-series-1": {
-                  "light": ["series-1", 50],
-                  "dark": ["series-1", 56]
+                  "light": [
+                    "series-1",
+                    50
+                  ],
+                  "dark": [
+                    "series-1",
+                    56
+                  ]
                 },
                 "color-series-2": {
-                  "light": ["series-2", 47],
-                  "dark": ["series-2", 57]
+                  "light": [
+                    "series-2",
+                    47
+                  ],
+                  "dark": [
+                    "series-2",
+                    57
+                  ]
                 },
                 "color-series-3": {
-                  "light": ["series-3", 50],
-                  "dark": ["series-3", 62]
+                  "light": [
+                    "series-3",
+                    50
+                  ],
+                  "dark": [
+                    "series-3",
+                    62
+                  ]
                 },
                 "color-series-4": {
-                  "light": ["series-4", 43],
-                  "dark": ["series-4", 60]
+                  "light": [
+                    "series-4",
+                    43
+                  ],
+                  "dark": [
+                    "series-4",
+                    60
+                  ]
                 },
                 "color-series-5": {
-                  "light": ["series-5", 50],
-                  "dark": ["series-5", 59]
+                  "light": [
+                    "series-5",
+                    50
+                  ],
+                  "dark": [
+                    "series-5",
+                    59
+                  ]
                 },
                 "color-series-6": {
-                  "light": ["series-6", 54],
-                  "dark": ["series-6", 62]
+                  "light": [
+                    "series-6",
+                    54
+                  ],
+                  "dark": [
+                    "series-6",
+                    62
+                  ]
                 },
                 "color-brand-lua-fallback": {
-                  "light": ["lua", 37],
-                  "dark": ["lua", 37]
+                  "light": [
+                    "lua",
+                    37
+                  ],
+                  "dark": [
+                    "lua",
+                    37
+                  ]
+                },
+                "color-brand": {
+                  "light": [
+                    "brand",
+                    50
+                  ],
+                  "dark": [
+                    "brand",
+                    58
+                  ]
                 }
               },
               "checks": {
                 "contrast": [],
                 "separation": [],
                 "distinct": {
-                  "roles": ["color-brand-haze", "color-danger", "color-warning", "color-success"],
+                  "roles": [
+                    "color-brand-haze",
+                    "color-brand",
+                    "color-danger",
+                    "color-warning",
+                    "color-success"
+                  ],
                   "min": 10,
                   "level": "error",
-                  "cvd": ["protanopia", "deuteranopia", "tritanopia"],
+                  "cvd": [
+                    "protanopia",
+                    "deuteranopia",
+                    "tritanopia"
+                  ],
                   "minCvd": 5,
                   "levelCvd": "warning"
                 },
                 "semantic": {
-                  "roles": ["color-danger", "color-warning", "color-success"],
+                  "roles": [
+                    "color-danger",
+                    "color-warning",
+                    "color-success"
+                  ],
                   "hueTolerance": 5,
                   "minChroma": 5
                 }
@@ -549,34 +776,43 @@
               "$description": "Where Self's colors come from: the palette generator's config (tools/palette-generator). Each palette is made from a source color or derived from another; each role is a palette and a tone per mode, and names the color token it fills. tokens.json holds the generated tones as color-palette-<palette>-<tone>, and the mode files point each role at one. Nothing here depends on the generator's defaults: every palette, role and setting is stated.",
               "palettes": {
                 "primary": {
-                  "source": "#5b6270"
+                  "source": "#606c76"
                 },
                 "neutral": {
                   "from": "primary",
                   "hueShift": 0,
-                  "chroma": 2,
+                  "chroma": 4,
                   "chromaFactor": 1
                 },
                 "neutral-variant": {
                   "from": "primary",
                   "hueShift": 0,
-                  "chroma": 6,
+                  "chroma": 8,
                   "chromaFactor": 1
                 },
                 "danger": {
                   "source": "#c0392b",
                   "harmonize": true,
-                  "hueBand": [10, 40]
+                  "hueBand": [
+                    0,
+                    20
+                  ]
                 },
                 "warning": {
                   "source": "#835a00",
                   "harmonize": true,
-                  "hueBand": [60, 95]
+                  "hueBand": [
+                    60,
+                    95
+                  ]
                 },
                 "success": {
                   "source": "#25683f",
                   "harmonize": true,
-                  "hueBand": [130, 170]
+                  "hueBand": [
+                    130,
+                    170
+                  ]
                 },
                 "series-1": {
                   "source": "#2a78d6"
@@ -598,6 +834,9 @@
                 },
                 "lua": {
                   "source": "#6d28d9"
+                },
+                "brand": {
+                  "source": "#d0660f"
                 }
               },
               "harmonize": {
@@ -606,106 +845,289 @@
                 "maxRotation": 15,
                 "minChroma": 8
               },
-              "tones": [0, 3, 5, 8, 16, 23, 24, 37, 39, 40, 41, 43, 47, 50, 51, 54, 56, 57, 59, 60, 62, 66, 67, 73, 75, 85, 91, 94, 95, 97, 100],
+              "tones": [
+                0,
+                2,
+                5,
+                6,
+                14,
+                15,
+                24,
+                37,
+                39,
+                40,
+                41,
+                43,
+                47,
+                50,
+                51,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                62,
+                66,
+                68,
+                73,
+                75,
+                85,
+                89,
+                91,
+                95,
+                97,
+                100
+              ],
               "roles": {
                 "color-bg": {
-                  "light": ["neutral", 95],
-                  "dark": ["neutral", 3]
+                  "light": [
+                    "neutral",
+                    95
+                  ],
+                  "dark": [
+                    "neutral",
+                    2
+                  ]
                 },
                 "color-surface": {
-                  "light": ["neutral", 100],
-                  "dark": ["neutral", 8]
+                  "light": [
+                    "neutral",
+                    100
+                  ],
+                  "dark": [
+                    "neutral",
+                    6
+                  ]
                 },
                 "color-surface-2": {
-                  "light": ["neutral", 91],
-                  "dark": ["neutral", 16]
+                  "light": [
+                    "neutral",
+                    91
+                  ],
+                  "dark": [
+                    "neutral",
+                    14
+                  ]
                 },
                 "color-border": {
-                  "light": ["neutral", 85],
-                  "dark": ["neutral", 23]
+                  "light": [
+                    "neutral",
+                    85
+                  ],
+                  "dark": [
+                    "neutral",
+                    15
+                  ]
                 },
                 "color-border-strong": {
-                  "light": ["neutral-variant", 56],
-                  "dark": ["neutral-variant", 51]
+                  "light": [
+                    "neutral-variant",
+                    56
+                  ],
+                  "dark": [
+                    "neutral-variant",
+                    51
+                  ]
                 },
                 "color-text": {
-                  "light": ["neutral", 5],
-                  "dark": ["neutral", 94]
+                  "light": [
+                    "neutral",
+                    5
+                  ],
+                  "dark": [
+                    "neutral",
+                    89
+                  ]
                 },
                 "color-text-muted": {
-                  "light": ["neutral-variant", 41],
-                  "dark": ["neutral-variant", 67]
+                  "light": [
+                    "neutral-variant",
+                    41
+                  ],
+                  "dark": [
+                    "neutral-variant",
+                    68
+                  ]
                 },
                 "color-accent": {
-                  "light": ["primary", 5],
-                  "dark": ["primary", 97]
+                  "light": [
+                    "primary",
+                    5
+                  ],
+                  "dark": [
+                    "primary",
+                    97
+                  ]
                 },
                 "color-accent-hover": {
-                  "light": ["primary", 24],
-                  "dark": ["primary", 100]
+                  "light": [
+                    "primary",
+                    24
+                  ],
+                  "dark": [
+                    "primary",
+                    100
+                  ]
                 },
                 "color-accent-contrast": {
-                  "light": ["primary", 100],
-                  "dark": ["primary", 5]
+                  "light": [
+                    "primary",
+                    100
+                  ],
+                  "dark": [
+                    "primary",
+                    5
+                  ]
                 },
                 "color-success": {
-                  "light": ["success", 39],
-                  "dark": ["success", 73]
+                  "light": [
+                    "success",
+                    39
+                  ],
+                  "dark": [
+                    "success",
+                    73
+                  ]
                 },
                 "color-warning": {
-                  "light": ["warning", 41],
-                  "dark": ["warning", 75]
+                  "light": [
+                    "warning",
+                    41
+                  ],
+                  "dark": [
+                    "warning",
+                    75
+                  ]
                 },
                 "color-danger": {
-                  "light": ["danger", 40],
-                  "dark": ["danger", 66]
+                  "light": [
+                    "danger",
+                    40
+                  ],
+                  "dark": [
+                    "danger",
+                    66
+                  ]
                 },
                 "color-brand-haze": {
-                  "light": ["primary", 41],
-                  "dark": ["primary", 85]
+                  "light": [
+                    "primary",
+                    43
+                  ],
+                  "dark": [
+                    "primary",
+                    85
+                  ]
                 },
                 "color-series-1": {
-                  "light": ["series-1", 50],
-                  "dark": ["series-1", 56]
+                  "light": [
+                    "series-1",
+                    50
+                  ],
+                  "dark": [
+                    "series-1",
+                    56
+                  ]
                 },
                 "color-series-2": {
-                  "light": ["series-2", 47],
-                  "dark": ["series-2", 57]
+                  "light": [
+                    "series-2",
+                    47
+                  ],
+                  "dark": [
+                    "series-2",
+                    57
+                  ]
                 },
                 "color-series-3": {
-                  "light": ["series-3", 50],
-                  "dark": ["series-3", 62]
+                  "light": [
+                    "series-3",
+                    50
+                  ],
+                  "dark": [
+                    "series-3",
+                    62
+                  ]
                 },
                 "color-series-4": {
-                  "light": ["series-4", 43],
-                  "dark": ["series-4", 60]
+                  "light": [
+                    "series-4",
+                    43
+                  ],
+                  "dark": [
+                    "series-4",
+                    60
+                  ]
                 },
                 "color-series-5": {
-                  "light": ["series-5", 50],
-                  "dark": ["series-5", 59]
+                  "light": [
+                    "series-5",
+                    50
+                  ],
+                  "dark": [
+                    "series-5",
+                    59
+                  ]
                 },
                 "color-series-6": {
-                  "light": ["series-6", 54],
-                  "dark": ["series-6", 62]
+                  "light": [
+                    "series-6",
+                    54
+                  ],
+                  "dark": [
+                    "series-6",
+                    62
+                  ]
                 },
                 "color-brand-lua-fallback": {
-                  "light": ["lua", 37],
-                  "dark": ["lua", 37]
+                  "light": [
+                    "lua",
+                    37
+                  ],
+                  "dark": [
+                    "lua",
+                    37
+                  ]
+                },
+                "color-brand": {
+                  "light": [
+                    "brand",
+                    50
+                  ],
+                  "dark": [
+                    "brand",
+                    58
+                  ]
                 }
               },
               "checks": {
                 "contrast": [],
                 "separation": [],
                 "distinct": {
-                  "roles": ["color-brand-haze", "color-danger", "color-warning", "color-success"],
+                  "roles": [
+                    "color-brand-haze",
+                    "color-brand",
+                    "color-danger",
+                    "color-warning",
+                    "color-success"
+                  ],
                   "min": 10,
                   "level": "error",
-                  "cvd": ["protanopia", "deuteranopia", "tritanopia"],
+                  "cvd": [
+                    "protanopia",
+                    "deuteranopia",
+                    "tritanopia"
+                  ],
                   "minCvd": 5,
                   "levelCvd": "warning"
                 },
                 "semantic": {
-                  "roles": ["color-danger", "color-warning", "color-success"],
+                  "roles": [
+                    "color-danger",
+                    "color-warning",
+                    "color-success"
+                  ],
                   "hueTolerance": 5,
                   "minChroma": 5
                 }

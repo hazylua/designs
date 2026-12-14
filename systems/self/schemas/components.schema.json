@@ -292,6 +292,13 @@
           "type": "boolean",
           "description": "Present only when the caller supplies it, or when an axis value requires it."
         },
+        "surface": {
+          "enum": [
+            "desk",
+            "room"
+          ],
+          "description": "Which of the two surfaces this region is (STYLES.md, Desk and Room). Desk: where the work is read and changed, opaque, on the sheet or the ground. Room: the frame around the work (top bar, sidebar, footer, a menu), drawn as glass of color-room at opacity-room with a size-room-blur blur where the platform can, and as color-room, opaque, where it cannot or the reader asks for less transparency. Declared only on a pattern's box or slot and on a floating layer's root; everything inside takes the surface of what holds it."
+        },
         "description": {
           "type": "string"
         },
@@ -932,7 +939,7 @@
             "dashed",
             "none"
           ],
-          "description": "`dotted` is the round dots STYLES.md draws; `dashed` only for a ledger's separator."
+          "description": "`dotted` is the round dots STYLES.md draws; `dashed` only for a chart's projected line."
         },
         "border-color": {
           "$ref": "#/$defs/color"
@@ -1167,10 +1174,9 @@
           "enum": [
             400,
             500,
-            600,
             "inherit"
           ],
-          "description": "500 belongs to the wordmark alone, so only with `{font-brand}`; `inherit` takes the surrounding text's."
+          "description": "400 everywhere: hierarchy comes from size, tone, face and case, not weight. 500 belongs to the wordmark alone, so only with `{font-brand}`; `inherit` takes the surrounding text's."
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1215,6 +1221,12 @@
             "wave"
           ],
           "description": "The wave across a value, while the state that sets it is real."
+        },
+        "case": {
+          "enum": [
+            "upper"
+          ],
+          "description": "Set in capitals, in scripts that have case: only for a label in font-mono, never for meaning."
         },
         "tracking": {
           "type": "number",
@@ -1273,12 +1285,11 @@
       "properties": {
         "size": {
           "enum": [
-            8,
-            10,
+            12,
             16,
             20
           ],
-          "description": "10 beside small data, 16 in controls, 20 for a primary glyph; 8 is a select's chevron alone."
+          "description": "12 beside small data and for a select's chevron, 16 in controls, 20 for a primary glyph. The stroke stays size-icon-stroke at every size."
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1289,7 +1300,7 @@
         "glyph": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$",
-          "description": "The glyph's name in the icon catalog."
+          "description": "The glyph's name in icons/catalog.json."
         },
         "mirror": {
           "type": "boolean",
@@ -1419,6 +1430,10 @@
             },
             "reduced-motion": {
               "type": "boolean"
+            },
+            "reduced-transparency": {
+              "type": "boolean",
+              "description": "The reader asked for less transparency: a Room is drawn opaque, in color-room, with no blur."
             },
             "forced-colors": {
               "type": "boolean"

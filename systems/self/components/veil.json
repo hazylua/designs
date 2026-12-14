@@ -29,20 +29,18 @@
         "components": [
           "table",
           "chart",
-          "ledger",
+          "description-list",
           "stat",
           "meter",
           "spark",
           "notice",
           "statusarea",
           "output",
-          "ledger-card",
           "conversation",
           "work-area"
         ],
         "patterns": [
-          "verdict-table",
-          "what-if"
+          "verdict-table"
         ],
         "text": "paragraph"
       },

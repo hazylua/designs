@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/patterns.schema.json",
+  "$schema": "../../../schemas/patterns.schema.json",
   "name": "reading-frame",
   "description": "The frame of a tool people read in, such as a conversation: one column at a comfortable measure, a centered title, and on a large screen an aside repeating the facts the stream tells.",
   "kind": "frame",
@@ -14,7 +14,7 @@
     },
     {
       "part": "header",
-      "type": "box",
+      "type": "box", "surface": "room",
       "in": "frame",
       "description": "The header: menu, centered titles, context and a new item."
     },
@@ -79,7 +79,7 @@
     },
     {
       "part": "stream",
-      "type": "slot",
+      "type": "slot", "surface": "desk",
       "in": "body",
       "accepts": {
         "components": [
@@ -95,13 +95,12 @@
     },
     {
       "part": "aside",
-      "type": "slot",
+      "type": "slot", "surface": "room",
       "in": "body",
       "optional": true,
       "accepts": {
         "components": [
-          "ledger-card",
-          "ledger",
+          "description-list",
           "stat",
           "notice"
         ]
@@ -134,7 +133,7 @@
       "width": "fill",
       "height": 56,
       "radius": 0,
-      "fill": "transparent",
+      "fill": "{color-room}",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
@@ -159,7 +158,7 @@
     "title": {
       "font": "{font-sans}",
       "size": "{size-type-title}",
-      "weight": 600,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,

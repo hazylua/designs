@@ -133,7 +133,7 @@
               "foreground": "{color-accent-contrast}"
             },
             "label": {
-              "weight": 600
+              "weight": 400
             }
           },
           "states": {
@@ -180,7 +180,7 @@
               "foreground": "{color-surface}"
             },
             "label": {
-              "weight": 600
+              "weight": 400
             }
           },
           "states": {
@@ -339,7 +339,7 @@
           "border-color": "{color-accent}"
         },
         "label": {
-          "weight": 600
+          "weight": 400
         }
       }
     },

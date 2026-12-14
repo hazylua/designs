@@ -61,7 +61,6 @@ export const rules = [
   { match: ["color-brand-*", "font-brand"], html: () => wordmark("color-accent") },
   { match: "color-series-*", html: () => `<span class="ex-bars">${[55, 80, 40, 95, 65, 30].map((h, i) => `<span style="block-size:${h}%;background:var(--color-series-${i + 1})"></span>`).join("")}</span>` },
   { match: "color-scrim", html: ({ t }) => `<span class="ex-scrimmed"><span class="ex-sheet">${t("example.sentence")}</span><span class="ex-scrim"></span><span class="ex-dialog">${t("example.confirm")}</span></span>` },
-  { match: "color-shadow-edge", html: ({ t }) => band(t, "shadow-edge") + footer(t, "shadow-edge-up") },
   { match: "color-shadow-pop", html: ({ t }) => menu(t, "shadow-pop") },
 
   // Shadows

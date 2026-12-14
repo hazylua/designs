@@ -3,7 +3,7 @@
 // its retried rounds. Each flow reads the history file, decides with rules and writes the file back; flows that write
 // wait their turn, so two drawings asked for at once, or an agent's rounds arriving during one, never write the same
 // file over each other.
-import { chatReferences, referencesFor, requestWithReferences } from "../gallery/index.ts";
+import { chatReferences, extensionOf, referencesFor, requestWithReferences } from "../gallery/index.ts";
 import {
   merge,
   panelValues,
@@ -161,7 +161,7 @@ export const startFromPrompt = (system: string, text: string, agent: string | nu
       plan: null,
       follows: null,
       references,
-      request: requestWithReferences(prompt, references),
+      request: requestWithReferences(prompt, references, extensionOf),
     };
     writeHistory(id, newHistory(start, true, now));
     return ok({ id });

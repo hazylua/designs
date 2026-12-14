@@ -2,6 +2,7 @@
 // Every page: the Self design system as the screen's styling adapter (its tokens as custom properties, and self.css),
 // a band with the tool's wordmark and its views as tabs, and the page's content.
 import { resolveSystem, systemDir, systemNames, themeCss, tokenCss } from "../systems/index.ts";
+import { fontFaces } from "./fonts.ts";
 import { createI18n, DEFAULT_LOCALE } from "./i18n.ts";
 import "./self.css";
 
@@ -18,10 +19,11 @@ const theme = first ? themeCss(resolveSystem(systemDir(first)), tokenCss) : "";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t("app.title")}</title>
+    <style is:inline set:html={fontFaces} />
     <style is:inline data-adapter set:html={theme} />
   </head>
   <body>
-    <header class="band">
+    <header class="band" data-surface="room">
       <div class="band-row">
         <h1>
           {/* The wordmark is data, never translated: the brand, then the tool's own name. */}

@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/components.schema.json",
-  "name": "side-item",
+  "name": "nav-item",
   "description": "One item in a side list, full width: its name and a line of metadata, a rail at the start. Hover and selection change its fill and rail, never its size.",
   "semantics": {
     "action": { "role": "button", "keys": { "Enter": "activate", "Space": "activate" } },
@@ -15,7 +15,7 @@
   ],
   "base": {
     "container": { "direction": "column", "align": "start", "justify": "start", "width": "fill", "height": "hug", "gap": 2, "padding-block": 6, "padding-inline-start": 8, "padding-inline-end": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "solid", "border-color": "transparent", "border-inline-start-width": "{size-rail}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
-    "name": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
+    "name": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
     "meta": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow" }
   },
   "axes": [],
