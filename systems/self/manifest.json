@@ -165,11 +165,16 @@
       }
     },
     "other": {
+      "tracking-type-body": {"type":"number","description":"Letter spacing of size-type-body, in em, from the tracking rule.","in":["tokens.json"]},
       "tracking-type-display": {
         "type": "number",
-        "description": "Letter spacing of size-type-display, in em: the hero title's letters set closer.",
+        "description": "Letter spacing of size-type-display, in em, from the tracking rule: the hero title's letters set closer.",
         "in": ["tokens.json"]
-      }
+      },
+      "tracking-type-meta": {"type":"number","description":"Letter spacing of size-type-meta, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-prose": {"type":"number","description":"Letter spacing of size-type-prose, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-small": {"type":"number","description":"Letter spacing of size-type-small, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-title": {"type":"number","description":"Letter spacing of size-type-title, in em, from the tracking rule.","in":["tokens.json"]}
     },
     "shadow": {"shadow-pop":{"type":"shadow","description":"Under a floating layer, 3 down, no blur.","in":["tokens.json"]}},
     "size": {

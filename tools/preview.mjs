@@ -716,7 +716,9 @@ function textCss(s) {
   if (s.overflow === "truncate") d.push("overflow:hidden", "text-overflow:ellipsis", "min-inline-size:0");
   if (s.overflow === "scroll") d.push("overflow:auto", "min-inline-size:0");
   if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
+  // A look's own tracking wins; otherwise text at a type step takes the step's, from the system's tracking rule.
   if (s.tracking !== undefined) d.push(`letter-spacing:${s.tracking}em`);
+  else if (typeof s.size === "string" && s.size.startsWith("{size-type-")) d.push(`letter-spacing:calc(var(--tracking-type-${s.size.slice(11, -1)},0) * 1em)`);
   if (s.case === "upper") d.push("text-transform:uppercase");
   if (s.font === "{font-mono}") d.push("font-variant-ligatures:none");
   if (s.numeric === "tabular") d.push("font-variant-numeric:tabular-nums");
