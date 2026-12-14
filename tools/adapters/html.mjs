@@ -57,7 +57,7 @@ export function resolvedToHtml(spec, systemDir) {
       const look = lookOf(node.parts?.[p.part]);
       if (p.type === "box") {
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).map(draw).join("");
-        return `<span data-part="${esc(name)}.${esc(p.part)}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(look, ground, inputs, undefined))}">${inside}</span>`;
+        return `<span data-part="${esc(name)}.${esc(p.part)}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(look, ground, inputs, undefined, p.in ? lookOf(node.parts?.[p.in]) : undefined))}">${inside}</span>`;
       }
       if (p.type === "text") {
         if (look.visible === false) return "";

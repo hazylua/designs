@@ -10,6 +10,15 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [24.0.1] - 2026-12-14
+
+A fix to how a full-height part is drawn, found on the Composer's send button.
+
+### Changed
+
+- **A part whose height is `fill` inside a row stretches to the row's height.** The preview and the HTML adapter drew it as 100% of a row that hugs its content, which resolves to its own content's height: when a Composer's message wrapped, its send button stayed one line tall at the field's top corner instead of being the field's full-height end cap. They now stretch it across the row, as the Composer's anatomy says. Do: draw a part that fills a row's height by stretching it (in CSS, `align-self: stretch` with no block size), not as a percentage.
+- **The Composer has a "Written, wrapping" example,** a message long enough to take two lines, so the preview shows the send button beside wrapped text. The preview now draws the examples of a component that fills its width in a column as wide as the page, so their paragraphs wrap as in an app instead of widening the column.
+
 ## [24.0.0] - 2026-12-13
 
 Desk and Room, and a new look closer to a quiet product page than an instrument panel: every region is the Desk, opaque, where the work is, or the Room around it, drawn as frosted glass; one weight, IBM Plex and Lilex, mono labels in capitals, a serif display step, blue-tinted greys and one warm brand hue.

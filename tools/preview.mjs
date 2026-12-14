@@ -610,7 +610,7 @@ const cssExtent = (v, inputs = {}, lines) => {
   }
   return cssLen(v);
 };
-function boxCss(s, ground, inputs, lines) {
+function boxCss(s, ground, inputs, lines, parent) {
   const overlay = s.position === "overlay";
   // A drawing has no layers of its own: an anchored part is drawn after its anchor, at its offset, and a page part
   // as a stretch of page tall enough to show what it places.
@@ -643,7 +643,11 @@ function boxCss(s, ground, inputs, lines) {
   const heldBlock = overlay && s["inset-block-start"] !== undefined && s["inset-block-end"] !== undefined;
   if (s.columns !== undefined && s.width === "fill") d.push("min-inline-size:100%");
   else if (s.width !== undefined && !(heldInline && s.width === "fill")) d.push(`inline-size:${cssExtent(s.width, inputs, lines)}`);
-  if (s.height !== undefined && !(heldBlock && s.height === "fill") && !(page && s.height === "fill")) d.push(`block-size:${cssExtent(s.height, inputs, lines)}`);
+  // Filling a row's height is stretching across it: 100% of a row that hugs its content resolves to auto, so a part
+  // that fills a row which grows (a field whose text wraps) would keep its own content's height.
+  const stretched = s.height === "fill" && parent?.direction === "row" && !overlay;
+  if (stretched && !s["align-self"]) d.push("align-self:stretch");
+  if (s.height !== undefined && !stretched && !(heldBlock && s.height === "fill") && !(page && s.height === "fill")) d.push(`block-size:${cssExtent(s.height, inputs, lines)}`);
   for (const side of SIDES) {
     const v = s[`inset-${side}`];
     if (v === undefined) continue;
@@ -968,7 +972,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => draw(x, String(item))) : [draw(x), draw(x), draw(x)]);
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
-        return `<span class="cmp-box${fx}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part)))}">${inside}</span>`;
+        return `<span class="cmp-box${fx}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part), p.in ? cell.parts[p.in] : undefined))}">${inside}</span>`;
       }
       // A slot an example fills draws what it places: words as text in the slot's look, and each component on the
       // ground under it, with its own choices, words and fill.
@@ -1022,11 +1026,13 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const tileDef = components.find((x) => x.name === "work-grid-tile");
   const restOf = (def, picks) => def?.cells.find((x) => !x.condition && x.state === null && x.ground === def.data.grounds[0] && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
   const SURFACE = { "{color-bg}": "ground", "{color-surface}": "card", "{color-surface-2}": "band" };
-  function workGrid(count, inside, { role, label, scope }) {
+  // `fills`: the drawings are of a component that fills its width, so the one column is the place's width rather than
+  // its widest drawing's, and a paragraph in it wraps there as it would in an app.
+  function workGrid(count, inside, { role, label, scope, fills = false }) {
     const cell = restOf(gridDef, { flow: count === "fit" ? "fit" : "fixed" });
-    const style = cell
+    const style = (cell
       ? boxCss(cell.parts.container, cell.ground, { columns: count === "fit" ? 1 : count })
-      : `display:inline-grid;min-inline-size:100%;gap:1px;grid-template-columns:${count === "fit" ? "repeat(auto-fill,minmax(192px,1fr))" : `repeat(${count},minmax(max-content,1fr))`}`;
+      : `display:inline-grid;min-inline-size:100%;gap:1px;grid-template-columns:${count === "fit" ? "repeat(auto-fill,minmax(192px,1fr))" : `repeat(${count},minmax(max-content,1fr))`}`) + (fills ? ";grid-template-columns:minmax(0,1fr)" : "");
     return `<span class="cmp-grid ${scope}" role="${role}" aria-label="${esc(label)}" style="${esc(style)}">${inside}</span>`;
   }
   const gridRow = (tiles) => `<span role="row" style="display:contents">${tiles.join("")}</span>`;
@@ -1089,7 +1095,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
           })
           .join("");
         const examples = (c.examples ?? []).length
-          ? `<div class="cmp-table"><p class="cmp-caption mono">${caption(t("component.examples"))}</p>${workGrid(stretches ? 1 : "fit", c.examples.map((ex) => tile(`<span class="cmp-drawing">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill })}</span><span class="cmp-figcaption">${esc(ex.example)}</span>`, ex.ground, "listitem")).join(""), { role: "list", label: t("component.examples"), scope })}</div>`
+          ? `<div class="cmp-table"><p class="cmp-caption mono">${caption(t("component.examples"))}</p>${workGrid(stretches ? 1 : "fit", c.examples.map((ex) => tile(`<span class="cmp-drawing">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill })}</span><span class="cmp-figcaption">${esc(ex.example)}</span>`, ex.ground, "listitem")).join(""), { role: "list", label: t("component.examples"), scope, fills: stretches })}</div>`
           : "";
         return `<div class="cmp-context">${inner}${onGrounds}${examples}</div>`;
       })
