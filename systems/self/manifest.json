@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "24.0.1",
+  "version": "25.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -163,6 +163,18 @@
         "description": "How opaque the Room's glass is: enough that text on it keeps its contrast over any content beneath (the check derives the floor).",
         "in": ["tokens/light.json","tokens/dark.json"]
       }
+    },
+    "other": {
+      "tracking-type-body": {"type":"number","description":"Letter spacing of size-type-body, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-display": {
+        "type": "number",
+        "description": "Letter spacing of size-type-display, in em, from the tracking rule: the hero title's letters set closer.",
+        "in": ["tokens.json"]
+      },
+      "tracking-type-meta": {"type":"number","description":"Letter spacing of size-type-meta, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-prose": {"type":"number","description":"Letter spacing of size-type-prose, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-small": {"type":"number","description":"Letter spacing of size-type-small, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-title": {"type":"number","description":"Letter spacing of size-type-title, in em, from the tracking rule.","in":["tokens.json"]}
     },
     "shadow": {"shadow-pop":{"type":"shadow","description":"Under a floating layer, 3 down, no blur.","in":["tokens.json"]}},
     "size": {
@@ -607,7 +619,7 @@
       "name": "composer",
       "file": "extensions/chat/components/composer.json",
       "extension": "chat",
-      "description": "Where a message is written and sent: a band at the foot of the conversation with one field, whose end cap is the send button, and a one-sentence footnote. It sends at the baseline and is never disabled in the first render. Empty or sending, the cap drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
+      "description": "Where a message is written and sent: a band at the foot of the conversation with one field and a one-sentence footnote. The field holds the message on top, growing to eight lines and then scrolling, and a toolbar row under it: optional tools such as attach at the inline-start, the send button at the inline-end. It sends at the baseline and is never disabled in the first render. Empty or sending, the send button drops to color-surface-2 with a muted icon rather than fading. While sending: an indicator, a changed name, no duplicates, and the text stays until sending succeeds.",
       "axes": {"content":{"default":"written","values":["written","empty"]}},
       "states": ["hover","focus","sending"],
       "grounds": ["color-bg"],

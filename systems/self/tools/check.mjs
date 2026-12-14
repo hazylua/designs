@@ -45,6 +45,7 @@ import { catalogProblems, loadCatalog } from "./icons.mjs";
 import { manifestText } from "./manifest.mjs";
 import { format, groundOf, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
+import { trackingSteps } from "./tracking.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // The checks this file runs, by the names rules.json gives in `verified.checks`.
@@ -783,6 +784,13 @@ const statedSets = contexts(Object.values(resolved));
 for (const s of stated.found) {
   const wanted = asStated(statedSets[s.context]?.[s.token], s.kind);
   if (!agrees(s, wanted)) fail(`STYLES.md:${spec.slice(0, s.start).split("\n").length} ${s.token}${s.context === "light" ? "" : ` (${s.context})`} is ${s.stated}, the tokens have ${wanted ?? "nothing"}`);
+}
+// Each type step's letter spacing is what the tracking rule in tokens.json gives its size (tools/tracking.mjs writes it).
+{
+  const { rule, steps } = trackingSteps(JSON.parse(read("tokens.json")));
+  if (!rule) fail("tokens.json states no tracking rule under $extensions → hazylua.self → tracking");
+  else if (![rule.a, rule.b, rule.c].every((n) => typeof n === "number" && Number.isFinite(n))) fail("the tracking rule's a, b and c are numbers");
+  else for (const s of steps) if (s.has !== s.wanted) fail(`tracking-type-${s.step} is ${s.has ?? "missing"}, the tracking rule gives ${s.wanted} for ${s.px}px: run node systems/self/tools/tracking.mjs --write`);
 }
 // Components and Patterns name a type token, never a bare size beside a weight.
 const components = spec.search(/^## \d+\. Components$/m);

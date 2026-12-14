@@ -29,6 +29,7 @@ const NAMED = [
   ["duration-enter", /`duration-enter`, (\d+)ms/d, "ms"],
   ["opacity-disabled", /`opacity-disabled`, (\d+)%/d, "percent"],
   ["opacity-faded", /`opacity-faded`, (\d+)%/d, "percent"],
+  ["tracking-type-display", /`tracking-type-display`, (-?[\d.]+)em/d, "number"],
 ];
 
 /**

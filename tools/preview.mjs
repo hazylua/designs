@@ -92,6 +92,12 @@ const MESSAGES = {
   "sample.message": "The last good values stay on screen.",
   "sample.detail": "metrics.internal:443",
   "component.examples": "Examples",
+  "component.anatomy": "Anatomy",
+  "component.every": "Every variant and state",
+  "component.eyebrow": "{system} {version} · {place}",
+  "component.core": "component",
+  "component.extension": "{name} extension",
+  "component.optional": "optional",
   "contrast.intro": "Every pair the check measures, drawn in its two colors. A pair below its minimum fails the check.",
   "contrast.ratio": "{ratio}:1",
   "contrast.minimum": "minimum {ratio}:1",
@@ -710,7 +716,9 @@ function textCss(s) {
   if (s.overflow === "truncate") d.push("overflow:hidden", "text-overflow:ellipsis", "min-inline-size:0");
   if (s.overflow === "scroll") d.push("overflow:auto", "min-inline-size:0");
   if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
+  // A look's own tracking wins; otherwise text at a type step takes the step's, from the system's tracking rule.
   if (s.tracking !== undefined) d.push(`letter-spacing:${s.tracking}em`);
+  else if (typeof s.size === "string" && s.size.startsWith("{size-type-")) d.push(`letter-spacing:calc(var(--tracking-type-${s.size.slice(11, -1)},0) * 1em)`);
   if (s.case === "upper") d.push("text-transform:uppercase");
   if (s.font === "{font-mono}") d.push("font-variant-ligatures:none");
   if (s.numeric === "tabular") d.push("font-variant-numeric:tabular-nums");
@@ -972,7 +980,8 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => draw(x, String(item))) : [draw(x), draw(x), draw(x)]);
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
-        return `<span class="cmp-box${fx}"${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part), p.in ? cell.parts[p.in] : undefined))}">${inside}</span>`;
+        const n = ctx.numbered?.get(p.part);
+        return `<span class="cmp-box${fx}"${n ? ` data-n="${n.n}" data-depth="${n.depth}"` : ""}${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part), p.in ? cell.parts[p.in] : undefined))}">${inside}</span>`;
       }
       // A slot an example fills draws what it places: words as text in the slot's look, and each component on the
       // ground under it, with its own choices, words and fill.
@@ -1102,6 +1111,61 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       .join("");
     return tables;
   }
+  /** One part's look in words: its layout, spacing, size, corners, fill, edge and type, a token by its name. */
+  function measures(look = {}) {
+    const v = (x) => (x === undefined ? undefined : typeof x === "string" ? (x.startsWith("{") ? x.slice(1, -1) : x) : typeof x === "number" ? String(x) : x.lines !== undefined ? `${x.lines} lines` : x.fraction !== undefined ? pct(x.fraction) : JSON.stringify(x));
+    const out = [];
+    // A text part's direction is its writing direction, not a layout.
+    if (look.direction && look.font === undefined) out.push(look.direction);
+    if (look.gap) out.push(`gap ${v(look.gap)}`);
+    const pad = (side, axis) => look[`padding-${side}`] ?? look[`padding-${axis}`];
+    const [bs, be, is, ie] = [pad("block-start", "block"), pad("block-end", "block"), pad("inline-start", "inline"), pad("inline-end", "inline")];
+    if ([bs, be, is, ie].some((x) => x !== undefined)) {
+      const [b0, b1, i0, i1] = [bs, be, is, ie].map((x) => v(x ?? 0));
+      if ([b0, b1, i0, i1].some((x) => x !== "0")) out.push(b0 === b1 && i0 === i1 ? `padding ${b0} × ${i0}` : `padding ${b0} ${i1} ${b1} ${i0}`);
+    }
+    if (look.width !== undefined && look.width !== "hug") out.push(`width ${v(look.width)}`);
+    if (look.height !== undefined && look.height !== "hug") out.push(`height ${v(look.height)}`);
+    if (look["max-height"] !== undefined) out.push(`at most ${v(look["max-height"])}`);
+    if (look.scroll && look.scroll !== "none") out.push(`scrolls`);
+    if (look.grow) out.push("takes the free space");
+    if (look.radius) out.push(`radius ${v(look.radius)}`);
+    if (look.fill && look.fill !== "transparent") out.push(`fill ${v(look.fill)}`);
+    if (look["border-width"]) out.push(`border ${v(look["border-width"])} ${v(look["border-color"])}`);
+    for (const side of ["block-start", "block-end", "inline-start", "inline-end"]) if (look[`border-${side}-width`]) out.push(`${side} edge ${v(look[`border-${side}-width`])} ${v(look["border-color"])}`);
+    if (look.size !== undefined) out.push(look.glyph ? `${v(look.glyph)} at ${v(look.size)}` : look.font ? `${v(look.font)} ${v(look.size)}` : `size ${v(look.size)}`);
+    if (look.color && !["current", "{color-text}"].includes(look.color)) out.push(v(look.color));
+    if (look.case) out.push("capitals");
+    return out.join(" · ");
+  }
+  /** A component on its own page, as the gallery shows one: its name as the screen's title over its words, its first
+   *  example large, every example with its name, its anatomy (its boxes numbered on a drawing, every part listed with
+   *  its look in words), then every variant and state in every context. */
+  function presentation(c, e) {
+    const ext = c.file.match(/^extensions\/([^/]+)\//)?.[1];
+    const place = ext ? message("component.extension", { name: ext }) : message("component.core");
+    const root = c.data.anatomy.find((p) => !p.in)?.part;
+    const stretches = c.data.base?.[root]?.width === "fill";
+    const examples = c.examples ?? [];
+    const draw = (ex, extra = {}) => drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, ...extra });
+    const first = examples[0] ?? c.cells.find((x) => !x.condition && x.state === null && x.ground === c.data.grounds[0] && c.data.axes.every((ax) => x.picks[ax.axis] === ax.default));
+    // Boxes are numbered in anatomy order, an optional one too, so the anatomy drawing shows every part it can.
+    const boxes = c.data.anatomy.filter((p) => p.type === "box");
+    const depth = (part) => { const p = c.data.anatomy.find((x) => x.part === part); return p?.in ? 1 + depth(p.in) : 0; };
+    const numbered = new Map(boxes.map((p, i) => [p.part, { n: i + 1, depth: Math.min(depth(p.part), 5) }]));
+    const showAll = c.data.anatomy.filter((p) => p.optional).map((p) => p.part);
+    const byBox = (box) => c.data.anatomy.filter((p) => p.in === box && p.type !== "box");
+    const partItem = (p, n) =>
+      `<li class="show-part${n ? "" : " show-part--inner"}"><span class="show-n mono">${n ?? ""}</span><span><span class="show-part-name">${esc(p.part)}</span>${p.optional ? ` <span class="show-opt mono">${t("component.optional")}</span>` : ""} <span class="show-muted">${esc(p.description ?? "")}</span>${measures(c.data.base?.[p.part]) ? `<span class="show-measure mono">${esc(measures(c.data.base[p.part]))}</span>` : ""}</span></li>`;
+    const parts = boxes.map((b) => partItem(b, numbered.get(b.part).n) + byBox(b.part).map((p) => partItem(p)).join("")).join("");
+    const grid = examples.length
+      ? `<section class="show-section"><h3 class="show-label mono">${t("component.examples")}</h3><ul class="show-examples${stretches ? " show-examples--wide" : ""}">${examples.map((ex) => `<li class="show-example"><p class="show-label mono">${esc(ex.example)}</p><span class="cmp-drawing">${draw(ex)}</span></li>`).join("")}</ul></section>`
+      : "";
+    const anatomy = first
+      ? `<section class="show-section"><h3 class="show-label mono">${t("component.anatomy")}</h3><div class="show-anatomy"><div class="show-anatomy-drawing cmp-drawing">${draw(first, { show: [...new Set([...(first.show ?? []), ...showAll])], numbered })}</div><ol class="show-parts">${parts}</ol></div></section>`
+      : "";
+    return `<article class="cmp show${stretches ? " show--fills" : ""}" id="component-${esc(e.slug)}"><header class="show-head"><p class="show-label mono">${t("component.eyebrow", { system: data.name, version: data.version, place })}</p><h1 class="show-title">${esc(e.name.charAt(0).toUpperCase() + e.name.slice(1).replace(/-/g, " "))}</h1><div class="show-words">${markdown(e.md, specOptions).html}</div><p class="show-label mono"><a href="${esc(systemFile(c.file))}">${esc(c.file)}</a></p></header>${first ? `<div class="show-hero cmp-drawing">${draw(first)}</div>` : ""}${grid}${anatomy}<section class="show-section"><h3 class="show-label mono">${t("component.every")}</h3><div class="cmp-drawn">${drawn(c)}</div></section></article>`;
+  }
   // Every component the specification's Components section names, under its group and in its order: its own words, and
   // its drawing where it is defined as data. A component defined as data that the section does not name comes last.
   const catalogue = componentCatalogue(specText);
@@ -1123,6 +1187,8 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const status = c
       ? `<p class="cmp-status cmp-status--data">${rich("component.data", { file: `<a href="${esc(systemFile(c.file))}"><code>${esc(c.file)}</code></a>` })}</p>`
       : `<p class="cmp-status">${t("component.prose")}</p>`;
+    // One component in focus is the gallery's own screen for it.
+    if (c && focus && focus.components?.length === 1) return presentation(c, e);
     return `<article class="cmp" id="component-${esc(e.slug)}"><h4 class="cmp-name">${esc(e.name)}</h4><div class="cmp-words">${markdown(e.md, specOptions).html}${status}</div>${c ? `<div class="cmp-drawn">${drawn(c)}</div>` : ""}</article>`;
   };
   if (catalogue.length) {
@@ -1352,6 +1418,35 @@ footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:v
 .cmp-figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText);line-height:1}
 .cmp-groups--focus .cmp-list{background:none;border:0}
 .cmp-groups--focus .cmp{padding:0}
+/* A component's own screen: a mono label over a serif title, its words, its first example large, then sections. */
+.cmp-groups--focus:has(.show) .cmp-group>h3,#components:has(.show)>h2{display:none}
+.show{display:flex;flex-direction:column;gap:32px;grid-template-columns:none}
+.show-head{display:flex;flex-direction:column;gap:8px}
+.show .show-label,.show-label{margin:0;font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--size-type-meta,.75rem);line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted,GrayText);font-weight:400}
+.show-label a{color:inherit}
+.show-title{margin:0;font-family:var(--font-display,Georgia,serif);font-size:var(--size-type-display,2.5rem);line-height:var(--line-height-type-display,1.2);letter-spacing:calc(var(--tracking-type-display,0) * 1em);font-weight:400;color:var(--color-text,CanvasText)}
+.show-words{display:grid;gap:8px;max-inline-size:72ch;font-size:var(--size-type-body,.875rem);color:var(--color-text-muted,GrayText)}
+.show-section{display:flex;flex-direction:column;gap:12px;min-inline-size:0}
+.show-examples{list-style:none;margin:0;padding:0;display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.show-examples--wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.show-example{display:flex;flex-direction:column;gap:8px;min-inline-size:0}
+.show--fills .show-hero,.show--fills .show-example .cmp-drawing,.show--fills .show-anatomy-drawing{align-items:stretch}
+.show-anatomy{display:grid;gap:24px 48px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:56rem){.show-anatomy{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+.show-anatomy [data-n]{outline:1px dashed var(--color-border-strong,GrayText);outline-offset:-1px}
+.show-anatomy-drawing{padding:20px}
+/* A still drawing: nothing clips, so each box's number sits just outside its corner, nested ones stepped inward. */
+.show-anatomy [data-n]{overflow:visible!important}
+.show-anatomy [data-depth="1"]{--d:1}.show-anatomy [data-depth="2"]{--d:2}.show-anatomy [data-depth="3"]{--d:3}.show-anatomy [data-depth="4"]{--d:4}.show-anatomy [data-depth="5"]{--d:5}
+.show-anatomy [data-n]::before{content:attr(data-n);position:absolute;inset-block-start:-8px;inset-inline-start:calc(var(--d,0) * 18px - 8px);z-index:1;min-inline-size:16px;block-size:16px;padding-inline:3px;box-sizing:border-box;border-radius:8px;background:var(--color-border-strong,GrayText);color:var(--color-surface,Canvas);font:var(--size-type-meta,.75rem)/16px var(--font-mono,ui-monospace,monospace);text-align:center}
+.show-parts{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:var(--size-type-small,.8125rem);line-height:1.45}
+.show-part{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.show-part--inner{padding-inline-start:16px}
+.show-n{color:var(--color-text-muted,GrayText)}
+.show-part-name{color:var(--color-text,CanvasText)}
+.show-muted{color:var(--color-text-muted,GrayText)}
+.show-opt{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText);text-transform:uppercase;letter-spacing:.06em}
+.show-measure{display:block;margin-block-start:2px;font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
 body.sample{min-block-size:100vh;box-sizing:border-box;padding:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 ${ROOM_CSS}.cmp-icon{flex:none;display:block}[dir=rtl] .cmp-icon--mirror{transform:scaleX(-1)}
 .cmp-line{flex:none}
