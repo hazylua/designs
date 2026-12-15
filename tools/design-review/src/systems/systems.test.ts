@@ -14,7 +14,9 @@ const tried = (system: string, changes: Parameters<typeof tryChanges>[1]) => {
 };
 
 describe("trying changes", () => {
-  test("both candidates of every round of every plan in plans/ pass the check", () => {
+  // It copies the system and runs the check, implementations included, twice for every round of every plan, so its
+  // time grows with plans/ and with what the check covers: it gets more than the one-check tests' default.
+  test("both candidates of every round of every plan in plans/ pass the check", { timeout: 180_000 }, () => {
     for (const name of planNames()) {
       const read = readPlan(name);
       if (!read.ok) throw new Error(read.error);
