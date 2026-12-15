@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Every commit and tag: Mirror's earlier releases are built from their tags.
+          # Every commit and tag: SELF Web's earlier releases are built from their tags.
           fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:

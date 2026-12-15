@@ -1,14 +1,14 @@
-# Publishes Mirror, SELF's HTML and CSS implementation, to GitHub's npm registry as @hazylua/self-mirror, once for
+# Publishes SELF Web, SELF's HTML and CSS implementation, to GitHub's npm registry as @hazylua/self-web, once for
 # each SELF release. It runs on the push to main that changes SELF's version, not on the release tag: the Tag release
 # workflow pushes that tag with GITHUB_TOKEN, and a push made with that token starts no other workflow. A version
 # already in the registry is left alone, so running it again by hand is safe. The package takes the repository's
 # visibility and access; publishing needs no secret beyond the workflow's own token.
-name: Publish Mirror
+name: Publish SELF Web
 
 on:
   push:
     branches: [main]
-    paths: ["systems/self/VERSION", ".github/workflows/publish-mirror.yml"]
+    paths: ["systems/self/VERSION", ".github/workflows/publish-self-web.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: publish-mirror
+  group: publish-self-web
   cancel-in-progress: false
 
 jobs:

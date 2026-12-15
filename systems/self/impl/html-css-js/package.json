@@ -1,7 +1,7 @@
 {
-  "name": "@hazylua/self-mirror",
+  "name": "@hazylua/self-web",
   "version": "25.2.0",
-  "description": "Mirror: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
+  "description": "SELF Web: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
     "type": "git",
@@ -20,14 +20,14 @@
     "LICENSE-CONTENT"
   ],
   "exports": {
-    ".": "./mirror.css",
-    "./mirror.css": "./mirror.css",
+    ".": "./self-web.css",
+    "./self-web.css": "./self-web.css",
     "./tokens.css": "./tokens.css",
     "./base.css": "./base.css",
     "./components.css": "./components.css",
     "./utilities.css": "./utilities.css",
     "./fonts.css": "./fonts.css",
-    "./mirror.min.css": "./dist/mirror.min.css"
+    "./self-web.min.css": "./dist/self-web.min.css"
   },
   "scripts": {
     "generate": "node tools/generate.mjs --write",

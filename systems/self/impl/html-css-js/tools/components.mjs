@@ -1,4 +1,4 @@
-// SELF's components as CSS rules, for Mirror's components.css. Tooling, not part of the definition: plain Node 20 or
+// SELF's components as CSS rules, for SELF Web's components.css. Tooling, not part of the definition: plain Node 20 or
 // later, no dependencies.
 //
 // Each component is drawn from its file in the order a look resolves in (components.schema.json): the base, each axis
@@ -122,7 +122,7 @@ export function componentRules(source, { grounds }) {
   eachLook(def, (look) => {
     for (const [part, s] of Object.entries(look)) {
       const kind = parts.get(part)?.type === "slot" ? "text" : parts.get(part)?.type;
-      for (const k of Object.keys(s)) if (DRAWN[kind] && !DRAWN[kind].has(k) && !LATER.has(k)) throw new Error(`${scope}: ${part} has ${k}, which Mirror does not draw yet`);
+      for (const k of Object.keys(s)) if (DRAWN[kind] && !DRAWN[kind].has(k) && !LATER.has(k)) throw new Error(`${scope}: ${part} has ${k}, which SELF Web does not draw yet`);
     }
   });
   const groundBoxes = new Set(def.anatomy.filter((p) => p.type === "box" && def.anatomy.some((q) => (q.type === "slot" || q.type === "component") && holds(p.part, q.part))).map((p) => p.part));
@@ -230,7 +230,7 @@ function conditionWrap(scope, c) {
     else if (k === "forced-colors") queries.push(v ? "(forced-colors: active)" : "(forced-colors: none)");
     else if (k === "container-below") container = `self-${scope} (inline-size < ${v}px)`;
     else if (k === "direction") selector = `:dir(${v})`;
-    else throw new Error(`${scope}: condition ${c.condition} has ${k}, which Mirror does not draw yet`);
+    else throw new Error(`${scope}: condition ${c.condition} has ${k}, which SELF Web does not draw yet`);
   }
   return { media: queries.length ? queries.join(" and ") : null, container, selector };
 }

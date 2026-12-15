@@ -1,14 +1,14 @@
-# Checks Mirror, SELF's HTML and CSS implementation, on every pull request and push that touches SELF: its generated
+# Checks SELF Web, SELF's HTML and CSS implementation, on every pull request and push that touches SELF: its generated
 # files are what its generator writes now, then in a browser components.css draws every component as SELF's resolver
 # resolves it (pnpm test, pnpm test:browser), and the package packs with what it should carry.
-name: Mirror
+name: SELF Web
 
 on:
   pull_request:
-    paths: ["systems/self/**", ".github/workflows/mirror.yml"]
+    paths: ["systems/self/**", ".github/workflows/self-web.yml"]
   push:
     branches: [main]
-    paths: ["systems/self/**", ".github/workflows/mirror.yml"]
+    paths: ["systems/self/**", ".github/workflows/self-web.yml"]
 
 jobs:
   verify:

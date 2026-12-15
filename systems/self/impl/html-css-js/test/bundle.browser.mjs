@@ -1,4 +1,4 @@
-// Checks in a browser that the bundle tools/build.mjs writes draws exactly what mirror.css does: the component page,
+// Checks in a browser that the bundle tools/build.mjs writes draws exactly what self-web.css does: the component page,
 // linked to each in turn, has the same computed style on every element.
 //
 //   pnpm test:browser          (CHROMIUM_PATH=<executable> to use a Chromium already installed)
@@ -16,14 +16,14 @@ const pkg = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // for that load (font-display: optional), not on the rules.
 const LAYOUT = /^(display|inline-size|block-size|width|height|inset-|top|bottom|left|right|min-|max-|perspective-origin|transform-origin|grid-template-(rows|columns))/;
 
-test("mirror.min.css draws every component as mirror.css does", { timeout: 300_000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "mirror-bundle-"));
+test("self-web.min.css draws every component as self-web.css does", { timeout: 300_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), "self-web-bundle-"));
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
     execFileSync(process.execPath, [join(pkg, "tools", "build.mjs"), join(dir, "dist")]);
     const page = readFileSync(join(pkg, "examples", "components.html"), "utf8");
     mkdirSync(join(dir, "examples"));
-    writeFileSync(join(dir, "examples", "bundled.html"), page.replace('href="../mirror.css"', 'href="../dist/mirror.min.css"'));
+    writeFileSync(join(dir, "examples", "bundled.html"), page.replace('href="../self-web.css"', 'href="../dist/self-web.min.css"'));
     const styles = async (url) => {
       const tab = await browser.newPage();
       await tab.goto(url);

@@ -1,7 +1,7 @@
 // Checks in a browser that components.css draws what SELF's resolver resolves: for every axis value and pair of values,
 // every state and pair of states, every condition, and every ground a component has a look on, each part's computed
-// style under Mirror's rules, and where it places each component it holds, equals the style its resolved look
-// translates to, written inline on a copy of the same markup that Mirror's rules do not reach.
+// style under SELF Web's rules, and where it places each component it holds, equals the style its resolved look
+// translates to, written inline on a copy of the same markup that SELF Web's rules do not reach.
 //
 //   pnpm test:browser          (CHROMIUM_PATH=<executable> to use a Chromium already installed)
 //
@@ -50,7 +50,7 @@ function uses(def) {
 const escAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 test("components.css draws every component as its resolved look", { timeout: 900_000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "mirror-cascade-"));
+  const dir = mkdtempSync(join(tmpdir(), "self-web-cascade-"));
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const problems = [];
   try {
@@ -63,7 +63,7 @@ test("components.css draws every component as its resolved look", { timeout: 900
         .map((u, i) => {
           const wrap = u.ground ? ` style="--self-ground: ${u.ground.slice(1, -1)}; --self-ground-fill: var(--${u.ground.slice(1, -1)})"` : "";
           const drawn = markup(name, u, env);
-          // The same markup, its own parts out of Mirror's reach, each with its resolved look written inline.
+          // The same markup, its own parts out of SELF Web's reach, each with its resolved look written inline.
           const look = lookOf(def, { picks: { ...defaults, ...(u.picks ?? {}), ...(u.per ?? {}) }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null });
           const inline = (part) => {
             const css = built.cssOf(look, part);
@@ -82,7 +82,7 @@ test("components.css draws every component as its resolved look", { timeout: 900
       const reset = RESET.replaceAll("[data-scope]", `[data-ref]`);
       // A condition on the container's width is met in a narrower one.
       const width = when["container-below"] !== undefined ? when["container-below"] - 100 : 600;
-      writeFileSync(page, `<!doctype html><html lang="en"><head><link rel="stylesheet" href="${pathToFileURL(join(pkg, "mirror.css")).href}"><style>@layer self.components {${reset}} .case{display:grid;gap:8px;inline-size:${width}px}</style></head><body>${html}</body></html>`);
+      writeFileSync(page, `<!doctype html><html lang="en"><head><link rel="stylesheet" href="${pathToFileURL(join(pkg, "self-web.css")).href}"><style>@layer self.components {${reset}} .case{display:grid;gap:8px;inline-size:${width}px}</style></head><body>${html}</body></html>`);
       const context = await browser.newContext(when.pointer === "coarse" ? { hasTouch: true, isMobile: true } : {});
       const tab = await context.newPage();
       await tab.emulateMedia({ reducedMotion: when["reduced-motion"] ? "reduce" : "no-preference", forcedColors: when["forced-colors"] ? "active" : "none" });

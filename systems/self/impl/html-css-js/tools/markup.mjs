@@ -1,4 +1,4 @@
-// The HTML Mirror's components.css styles, written for one use of a component: its parts as elements, its axis values
+// The HTML SELF Web's components.css styles, written for one use of a component: its parts as elements, its axis values
 // and states as attributes, its words, icons and held components. Tooling, not part of the definition: plain Node 20
 // or later, no dependencies. The generator writes the component page with it, and the tests the pages they compare.
 //

@@ -1,4 +1,4 @@
-// Writes Mirror's stylesheets from SELF's definition. Tooling, not part of the definition: plain Node 20 or later, no
+// Writes SELF Web's stylesheets from SELF's definition. Tooling, not part of the definition: plain Node 20 or later, no
 // dependencies, so SELF's check can run it.
 //
 //   node systems/self/impl/html-css-js/tools/generate.mjs           lists every file that differs from what this writes
@@ -15,7 +15,7 @@
 //                    grounds and conditions, in the order a look resolves in
 //   utilities.css    spacing and layout classes from the space rule: only the multiples it lists between components
 //   fonts.css        @font-face for each family and weight the components use, served from fonts/, font-display optional
-//   mirror.css       the layer order and the five files above in it
+//   self-web.css       the layer order and the five files above in it
 //   DESIGN_SYSTEM_VERSION  the SELF version these files implement
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -216,7 +216,7 @@ const SUBSETS = {
 };
 
 /**
- * Each face Mirror serves: the first family of each font token, at each weight a component or pattern sets it in
+ * Each face SELF Web serves: the first family of each font token, at each weight a component or pattern sets it in
  * (400 where it sets none), and at 400 for a font token none of them uses. `file` is under fonts/, named as
  * Fontsource names it, `package` the Fontsource package it comes from.
  */
@@ -257,8 +257,8 @@ function componentsFile(root, version) {
   return componentsCss(defs, header("its components", version));
 }
 
-/** mirror.css: the one file a page links. */
-function mirrorCss(version) {
+/** self-web.css: the one file a page links. */
+function selfWebCss(version) {
   return `${header("tokens, fonts, base, components and utilities in their layers", version)}/* Link this file. An app's own styles, outside any layer, come after SELF's. */\n@layer ${LAYERS.join(", ")};\n\n@import url("fonts.css");\n@import url("tokens.css");\n@import url("base.css");\n@import url("components.css");\n@import url("utilities.css");\n`;
 }
 
@@ -271,7 +271,7 @@ export function generatedFiles(root = systemRoot) {
     "components.css": componentsFile(root, version),
     "utilities.css": utilitiesCss(root, version),
     "fonts.css": fontsCss(root, version),
-    "mirror.css": mirrorCss(version),
+    "self-web.css": selfWebCss(version),
     DESIGN_SYSTEM_VERSION: `${version}\n`,
     "examples/components.html": galleryHtml(root, version),
   };

@@ -1,4 +1,4 @@
-// examples/components.html: every component Mirror draws, in the groups and order of SELF's specification (STYLES.md,
+// examples/components.html: every component SELF Web draws, in the groups and order of SELF's specification (STYLES.md,
 // Components), each with its examples, each value of each axis and each state, drawn by components.css on the markup
 // tools/markup.mjs writes. Tooling, not part of the definition: plain Node 20 or later, no dependencies.
 //
@@ -12,7 +12,7 @@ import { markup } from "./markup.mjs";
 // The page's own text, by identifier.
 const LOCALE = "en";
 const MESSAGES = {
-  title: "Mirror: components",
+  title: "SELF Web: components",
   heading: "Components",
   intro: "Every component in SELF, drawn by components.css from its definition: its examples, each value of each axis, and each state. A state is shown by its data-<state> attribute; nothing here behaves yet.",
   mode: "Mode",
@@ -120,14 +120,14 @@ export function galleryHtml(root, version) {
   const index = groups.map((g) => `<li class="stack gap-1"><p class="label">${esc(g.title)}</p><p>${g.names.map((n) => `<a href="#${n}">${esc(n)}</a>`).join(", ")}</p></li>`).join("\n        ");
   const body = groups.map((g) => `  <div class="group stack gap-section">\n${g.names.map((n) => component(n, g.title)).join("\n")}\n  </div>`).join("\n");
   return `<!doctype html>
-<!-- SELF ${version}: every component, drawn by Mirror's components.css.
+<!-- SELF ${version}: every component, drawn by SELF Web's components.css.
      Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. -->
 <html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(message("title"))}</title>
-<link rel="stylesheet" href="../mirror.css">
+<link rel="stylesheet" href="../self-web.css">
 <style>
 ${STYLE}
 </style>
@@ -136,7 +136,7 @@ ${STYLE}
 <main class="stack gap-section p-8">
   <header class="stack gap-block">
     <div class="stack gap-2">
-      <p class="label">SELF ${esc(version)} · Mirror</p>
+      <p class="label">SELF ${esc(version)} · SELF Web</p>
       <h1 class="title">${esc(message("heading"))}</h1>
       <p class="words">${esc(message("intro"))}</p>
     </div>

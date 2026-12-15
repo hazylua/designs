@@ -12,7 +12,7 @@ node_modules/
 # Built by tools/preview.mjs
 preview/
 
-# Built by Mirror's tools/build.mjs, and the licenses its tools/prepack.mjs copies in for the package
+# Built by SELF Web's tools/build.mjs, and the licenses its tools/prepack.mjs copies in for the package
 systems/self/impl/html-css-js/dist/
 systems/self/impl/html-css-js/LICENSE
 systems/self/impl/html-css-js/LICENSE-CONTENT

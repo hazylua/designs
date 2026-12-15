@@ -27,7 +27,7 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
 | [tools/space.mjs](tools/space.mjs) | Reads the space rule in `tokens.json` (the multiples of `size-space` allowed between components and inside one) for the check and the implementations. Tooling, not part of the definition |
 | [tools/test/](tools/test) | Tests of the resolver, the manifest and the queries, `node --test systems/self/tools/test/*.test.mjs` |
-| [impl/html-css-js/](impl/html-css-js) | Mirror, Self in plain HTML, CSS and JavaScript: its tokens as custom properties, fonts, the page's text and ground, spacing and layout classes, and every component, written from the definition by its `tools/generate.mjs`. An implementation, not part of the definition |
+| [impl/html-css-js/](impl/html-css-js) | SELF Web, Self in plain HTML, CSS and JavaScript: its tokens as custom properties, fonts, the page's text and ground, spacing and layout classes, and every component, written from the definition by its `tools/generate.mjs`. An implementation, not part of the definition |
 
 ## Tokens
 
@@ -86,7 +86,7 @@ Two lists record what the tree could not do, so a writer, person or agent, never
 
 An implementation translates `STYLES.md` and these tokens, and may not change them. One that belongs to an app lives in that app; one any app can use lives in [impl/](impl), a package per platform:
 
-- **[impl/html-css-js/](impl/html-css-js), Mirror:** plain HTML and CSS, with JavaScript for the components that need behavior. Its stylesheets are written from the definition by `impl/html-css-js/tools/generate.mjs`, never by hand. Each release is served on hazylua.dev at `/designs/systems/self/impl/html-css-js/` and published to GitHub's npm registry as `@hazylua/self-mirror`; see [its README](impl/html-css-js/README.md).
+- **[impl/html-css-js/](impl/html-css-js), SELF Web:** plain HTML and CSS, with JavaScript for the components that need behavior. Its stylesheets are written from the definition by `impl/html-css-js/tools/generate.mjs`, never by hand. Each release is served on hazylua.dev at `/designs/systems/self/impl/html-css-js/` and published to GitHub's npm registry as `@hazylua/self-web`; see [its README](impl/html-css-js/README.md).
 
 An implementation in `impl/` keeps Self's version in its `package.json` and its `DESIGN_SYSTEM_VERSION`, and has a `tools/generate.mjs` that exports `generatedProblems(root, dir)`: the check calls it, and fails on any file that differs from what the generator writes now. The definition never imports from `impl/`.
 

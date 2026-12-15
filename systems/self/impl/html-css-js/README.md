@@ -1,4 +1,4 @@
-# Mirror
+# SELF Web
 
 SELF in plain HTML, CSS and JavaScript. Its stylesheets are written from SELF's definition in [../../](../../README.md) by [tools/generate.mjs](tools/generate.mjs), never by hand, so a value changes in SELF and nowhere else. Its version is the SELF version it implements, in [package.json](package.json) and [DESIGN_SYSTEM_VERSION](DESIGN_SYSTEM_VERSION).
 
@@ -10,18 +10,18 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 
 ```html
 <html lang="en" data-mode="system">
-<link rel="stylesheet" href="mirror.css">
+<link rel="stylesheet" href="self-web.css">
 ```
 
-`mirror.css` loads the other five files with `@import`. `pnpm build` writes them as one minified file, `dist/mirror.min.css`, with `dist/fonts/` beside it, for a page to link instead. An app gets the files one of three ways:
+`self-web.css` loads the other five files with `@import`. `pnpm build` writes them as one minified file, `dist/self-web.min.css`, with `dist/fonts/` beside it, for a page to link instead. An app gets the files one of three ways:
 
-- **Link them from hazylua.dev.** [hazylua.dev/designs/systems/self/impl/html-css-js/](https://hazylua.dev/designs/systems/self/impl/html-css-js/) lists them. `…/html-css-js/mirror.min.css` is the current release and changes with each one; `…/html-css-js/<version>/mirror.min.css` holds one release, never changes, and is cached for good. Any site may load the fonts beside them, which a browser fetches with CORS. The site's deploy builds each release from its tag ([tools/cloudflare/mirror.mjs](../../../../tools/cloudflare/mirror.mjs)), so the files go live when a release reaches main.
-- **Install the package** `@hazylua/self-mirror` from GitHub's npm registry, below.
+- **Link them from hazylua.dev.** [hazylua.dev/designs/systems/self/impl/html-css-js/](https://hazylua.dev/designs/systems/self/impl/html-css-js/) lists them. `…/html-css-js/self-web.min.css` is the current release and changes with each one; `…/html-css-js/<version>/self-web.min.css` holds one release, never changes, and is cached for good. Any site may load the fonts beside them, which a browser fetches with CORS. The site's deploy builds each release from its tag ([tools/cloudflare/self-web.mjs](../../../../tools/cloudflare/self-web.mjs)), so the files go live when a release reaches main.
+- **Install the package** `@hazylua/self-web` from GitHub's npm registry, below.
 - **Copy them,** `*.css` and `fonts/` or `dist/`, or depend on this folder by path.
 
 ### The package
 
-Each release is published to GitHub's npm registry as `@hazylua/self-mirror`, at SELF's version, by the Publish Mirror workflow ([.github/workflows/publish-mirror.yml](../../../../.github/workflows/publish-mirror.yml)) when the version reaches main. It carries `mirror.css` and the five files it loads, `fonts/`, `dist/mirror.min.css` with its fonts, and the repository's two licenses. `@hazylua/self-mirror` is `mirror.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-mirror/mirror.min.css` is the bundle.
+Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the five files it loads, `fonts/`, `dist/self-web.min.css` with its fonts, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
 
 The package takes this repository's visibility, so it is private, and GitHub's registry asks for a token even to install a public package. In the app, an `.npmrc` sends the scope to GitHub with a token from the environment:
 
@@ -30,13 +30,13 @@ The package takes this repository's visibility, so it is private, and GitHub's r
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:packages`, from an account that can read this repository; then `pnpm add @hazylua/self-mirror`. In another repository's GitHub Actions, the workflow's own `GITHUB_TOKEN` reads it once that repository is added under Manage Actions access in the package's settings and the job has `permissions: packages: read`.
+On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:packages`, from an account that can read this repository; then `pnpm add @hazylua/self-web`. In another repository's GitHub Actions, the workflow's own `GITHUB_TOKEN` reads it once that repository is added under Manage Actions access in the package's settings and the job has `permissions: packages: read`.
 
 `pnpm pack` and `pnpm publish` run [tools/prepack.mjs](tools/prepack.mjs) first: it builds `dist/` and copies `LICENSE` and `LICENSE-CONTENT` in from the repository's root.
 
 | File | Holds |
 |---|---|
-| [mirror.css](mirror.css) | The layer order, then the five files below |
+| [self-web.css](self-web.css) | The layer order, then the five files below |
 | [tokens.css](tokens.css) | Every token as a custom property with its SELF name (`color-bg` is `--color-bg`), typed with `@property` where CSS has a type for it, so a value of the wrong kind is dropped instead of drawn |
 | [fonts.css](fonts.css) | `@font-face` for each family and weight SELF's components use, served from [fonts/](fonts), `font-display: optional` |
 | [base.css](base.css) | The page's text and ground: `color-text` on `color-bg` in `font-sans` at the density's base size |
@@ -142,7 +142,7 @@ The rules follow the order a look resolves in: the base, each axis value, each l
 ### Not drawn yet
 
 - Behavior. Nothing opens, closes or moves by itself: menus, the popover, the dialog, the drawer, tabs and the slider need a script, and an app sets the states and ARIA attributes itself.
-- A submenu beside its menu. SELF states where it goes only in words, so Mirror draws it below its opener, inside its menu's layer, which clips it.
+- A submenu beside its menu. SELF states where it goes only in words, so SELF Web draws it below its opener, inside its menu's layer, which clips it.
 - `enter` (how a box arrives) and `reserve` (the room text keeps for its longest value). The generator stops at any other look property it does not draw.
 - `derive` rules, which choose an axis value from a component's inputs (a meter's tone from its value): the app chooses the value and writes the attribute.
 - Lines in charts and sparks are SVG drawn by the markup from the values it is given, so an axis value that changes a line's stroke does not change a line already drawn.
@@ -157,8 +157,8 @@ pnpm generate       # node tools/generate.mjs --write
 pnpm fonts          # node tools/fonts.mjs, when a family or weight is added
 pnpm check          # lists every file that differs from what the generator writes now
 pnpm test           # the generator's tests
-pnpm test:browser   # components.css against SELF's resolver, and the bundle against mirror.css, in Chromium (pnpm exec playwright install chromium once)
-pnpm build          # node tools/build.mjs: dist/mirror.min.css and dist/fonts/, from the committed files
+pnpm test:browser   # components.css against SELF's resolver, and the bundle against self-web.css, in Chromium (pnpm exec playwright install chromium once)
+pnpm build          # node tools/build.mjs: dist/self-web.min.css and dist/fonts/, from the committed files
 ```
 
 SELF's check, `node systems/self/tools/check.mjs` from the repository's root, runs the same comparison with no install, and fails while a file here is stale or a font file is missing. SELF's `tools/release.mjs` writes this package's version and its generated files with every release.

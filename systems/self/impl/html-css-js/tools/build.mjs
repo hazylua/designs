@@ -1,8 +1,8 @@
-// Builds what a page links instead of mirror.css: one file holding the five mirror.css imports, in its order, with
+// Builds what a page links instead of self-web.css: one file holding the five self-web.css imports, in its order, with
 // comments and spare whitespace taken out, and the font files beside it. Tooling, not part of the definition: plain
 // Node 20 or later, no dependencies.
 //
-//   node tools/build.mjs [folder]     writes <folder>/mirror.min.css and <folder>/fonts/ (default: dist/)
+//   node tools/build.mjs [folder]     writes <folder>/self-web.min.css and <folder>/fonts/ (default: dist/)
 //
 // It builds from the committed files, and stops if any differs from what the generator writes now, so a bundle is
 // never older than the definition.
@@ -27,21 +27,21 @@ export function minify(css) {
     .trim();
 }
 
-/** The files mirror.css imports, in its order, and its layer statement. */
+/** The files self-web.css imports, in its order, and its layer statement. */
 export function bundleParts(dir = here) {
-  const entry = readFileSync(join(dir, "mirror.css"), "utf8");
+  const entry = readFileSync(join(dir, "self-web.css"), "utf8");
   const layers = entry.match(/^@layer [^;]+;/m)?.[0];
-  if (!layers) throw new Error("mirror.css has no @layer statement");
+  if (!layers) throw new Error("self-web.css has no @layer statement");
   const imports = [...entry.matchAll(/^@import url\("([^"]+)"\);/gm)].map((m) => m[1]);
   return { layers, imports };
 }
 
-/** mirror.min.css: the layer statement, then each imported file, minified, under one line naming the version. */
+/** self-web.min.css: the layer statement, then each imported file, minified, under one line naming the version. */
 export function bundle(dir = here) {
   const { layers, imports } = bundleParts(dir);
   const version = readFileSync(join(dir, "DESIGN_SYSTEM_VERSION"), "utf8").trim();
   const body = minify([layers, ...imports.map((f) => readFileSync(join(dir, f), "utf8"))].join("\n"));
-  return `/* SELF ${version}, Mirror: mirror.css in one file. Written by tools/build.mjs. */\n${body}\n`;
+  return `/* SELF ${version}, SELF Web: self-web.css in one file. Written by tools/build.mjs. */\n${body}\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -53,8 +53,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const out = resolve(process.argv[2] ?? join(here, "dist"));
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, "fonts"), { recursive: true });
-  writeFileSync(join(out, "mirror.min.css"), bundle());
+  writeFileSync(join(out, "self-web.min.css"), bundle());
   // The fonts, with each family's license.
   for (const f of readdirSync(join(here, "fonts"))) copyFileSync(join(here, "fonts", f), join(out, "fonts", f));
-  console.log(`wrote ${out}/mirror.min.css and its fonts`);
+  console.log(`wrote ${out}/self-web.min.css and its fonts`);
 }

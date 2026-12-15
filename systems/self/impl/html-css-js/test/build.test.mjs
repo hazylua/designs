@@ -7,7 +7,7 @@ test("minifying keeps every space that can change a rule's meaning", () => {
   assert.equal(minify("@media (pointer: coarse) {\n  :where(.a)::after { content: \"\"; }\n}"), '@media (pointer: coarse){:where(.a)::after{content: ""}}');
 });
 
-test("the bundle takes mirror.css's layer order and its five files in order", () => {
+test("the bundle takes self-web.css's layer order and its five files in order", () => {
   const { layers, imports } = bundleParts();
   assert.equal(layers, "@layer self.tokens, self.base, self.components, self.utilities;");
   assert.deepEqual(imports, ["fonts.css", "tokens.css", "base.css", "components.css", "utilities.css"]);

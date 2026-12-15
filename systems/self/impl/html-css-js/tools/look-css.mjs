@@ -1,4 +1,4 @@
-// One resolved part look in CSS, as longhand declarations, for Mirror's components.css. Tooling, not part of the
+// One resolved part look in CSS, as longhand declarations, for SELF Web's components.css. Tooling, not part of the
 // definition: plain Node 20 or later, no dependencies.
 //
 // The translation follows the preview's (tools/preview.mjs, boxCss and textCss at the repository's root), which draws
@@ -171,7 +171,7 @@ const CARRIED = new Set([...DIRECT, "--fx-color", "--fx-spread", "--fx-duration"
 export const isTerm = (prop) => prop.startsWith("--") && !CARRIED.has(prop);
 
 /**
- * The look properties Mirror draws for a part, by kind: in CSS, or in the markup (a part's words, its glyph, a held
+ * The look properties SELF Web draws for a part, by kind: in CSS, or in the markup (a part's words, its glyph, a held
  * component's picks, a line's shape). The generator stops at any other, so a property SELF adds is never dropped
  * without a word.
  */
@@ -441,7 +441,7 @@ function textCss(s, ctx, put) {
   if (step) put("--leading", `var(--line-height-${step})`, "size");
   if (s.flow === "paragraph") {
     if (step) put("line-height", "@{--leading}", "flow");
-    else if (ctx.has("size") && s.size === undefined) throw new Error(`${scope}: a paragraph whose type step only a later look gives, which Mirror does not draw yet`);
+    else if (ctx.has("size") && s.size === undefined) throw new Error(`${scope}: a paragraph whose type step only a later look gives, which SELF Web does not draw yet`);
     else put("line-height", "inherit", "flow", "size");
   } else if (s.flow !== undefined || s.size !== undefined) put("line-height", "1", "flow");
   if (s.wrap !== undefined) put("white-space", s.wrap === false ? "nowrap" : "normal", "wrap");
