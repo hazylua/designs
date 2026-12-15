@@ -21,6 +21,9 @@ jobs:
         working-directory: tools/cloudflare
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Every commit and tag: Mirror's earlier releases are built from their tags.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: tools/palette-generator/package.json

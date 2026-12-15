@@ -3,7 +3,7 @@
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
-  "description": "Serves hazylua.dev/designs/*: the design systems' site at /designs/systems/ (tools/preview.mjs --site) and the palette generator at /designs/tools/palette-generator/ (its Astro build, plus its API and MCP routes in worker.ts).",
+  "description": "Serves hazylua.dev/designs/*: the design systems' site at /designs/systems/ (tools/preview.mjs --site), Mirror's bundle for each release at /designs/systems/self/impl/html-css-js/ (mirror.mjs), and the palette generator at /designs/tools/palette-generator/ (its Astro build, plus its API and MCP routes in worker.ts).",
   "scripts": {
     "build": "node build.mjs",
     "deploy": "node build.mjs && wrangler deploy"
