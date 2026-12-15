@@ -12,8 +12,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const pkg = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-// Longhands whose computed value is a used size, which depends on when a font arrives, not on the rules.
-const LAYOUT = /^(display|inline-size|block-size|width|height|inset-|top|bottom|left|right|min-|max-|perspective-origin|transform-origin)/;
+// Longhands whose computed value is a used size (a grid's tracks too), which depends on whether a font arrived in time
+// for that load (font-display: optional), not on the rules.
+const LAYOUT = /^(display|inline-size|block-size|width|height|inset-|top|bottom|left|right|min-|max-|perspective-origin|transform-origin|grid-template-(rows|columns))/;
 
 test("mirror.min.css draws every component as mirror.css does", { timeout: 300_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), "mirror-bundle-"));
