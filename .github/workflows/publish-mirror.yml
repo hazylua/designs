@@ -1,0 +1,47 @@
+# Publishes Mirror, SELF's HTML and CSS implementation, to GitHub's npm registry as @hazylua/self-mirror, once for
+# each SELF release. It runs on the push to main that changes SELF's version, not on the release tag: the Tag release
+# workflow pushes that tag with GITHUB_TOKEN, and a push made with that token starts no other workflow. A version
+# already in the registry is left alone, so running it again by hand is safe. The package takes the repository's
+# visibility and access; publishing needs no secret beyond the workflow's own token.
+name: Publish Mirror
+
+on:
+  push:
+    branches: [main]
+    paths: ["systems/self/VERSION", ".github/workflows/publish-mirror.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-mirror
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: systems/self/impl/html-css-js
+    steps:
+      - uses: actions/checkout@v5
+      # Writes an .npmrc that sends @hazylua to npm.pkg.github.com with NODE_AUTH_TOKEN.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: "@hazylua"
+      - name: Publish this version unless the registry has it
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          # npm view prints nothing for a version the registry lacks, and fails for a package it has never seen.
+          if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+            echo "$name@$version is already published"
+          else
+            npm publish
+          fi

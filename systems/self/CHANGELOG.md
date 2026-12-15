@@ -12,13 +12,15 @@ Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends 
 
 ## [25.2.0] - 2026-12-14
 
-Mirror draws every component: `components.css` is written from the component files, and a page shows each one.
+Mirror draws every component: `components.css` is written from the component files, and a page shows each one. Mirror is also served on hazylua.dev and published as an npm package.
 
 ### Added
 
 - **Mirror's `components.css`:** every component in `components/` and in each extension, drawn from its file. Each part is an element with `data-scope` and `data-part`; axis values are `data-<axis>` on the outermost part; a held component is its own outermost part with `data-held="<holder>.<part>"`. A state is real when its trigger is (`:hover`, `:active`, `:focus-visible`, or the WAI-ARIA state it exposes) or when the element has `data-<state>`. A look on a ground is a container style query on `--self-ground`, which body, each mode scope and each component box whose fill is a ground set. Conditions are media queries, a container query on the component's own width, and `:dir()`. Every rule has no specificity and follows the resolution order, so the later look wins as it does in the resolver; what changes is a custom property declared on the outermost part, so a component inside another of its kind draws from its own values. `tools/markup.mjs` writes the markup for one use.
 - **`examples/components.html`,** generated with the stylesheets: every component's examples, each value of each axis and each state, in both modes and densities.
 - **`pnpm build` in Mirror** writes `dist/mirror.min.css`, the five files `mirror.css` imports in one minified file, with its fonts beside it, for a page to link with one request. It builds only from files that match the definition.
+- **Mirror on hazylua.dev:** the site's deploy serves the bundle and its fonts at `/designs/systems/self/impl/html-css-js/mirror.min.css` for the current release and at `…/html-css-js/<version>/mirror.min.css` for each release from this one, built from its tag, with a page listing them and the component page. The fonts may be loaded from any site.
+- **Mirror as an npm package:** each release is published to GitHub's npm registry as `@hazylua/self-mirror` by the new Publish Mirror workflow, carrying the stylesheets, the fonts, the bundle and both licenses. It is private like the repository: installing needs a token with `read:packages` and an `.npmrc` that sends `@hazylua` to `npm.pkg.github.com` (Mirror's README).
 - **`pnpm test:browser` in Mirror,** run by the new Mirror workflow. It checks that the bundle draws the component page exactly as `mirror.css` does, and, for every component, every axis value and pair of values, every state and pair of states, every condition and every ground, each part's computed style in Chromium, and where it places what it holds, equals its resolved look written inline on the same markup. Mirror's generator stops at a look property it does not draw; `enter`, `reserve` and `derive` rules are left for a later release, and nothing behaves yet.
 
 ### Changed

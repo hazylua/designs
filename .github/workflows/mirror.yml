@@ -1,6 +1,6 @@
 # Checks Mirror, SELF's HTML and CSS implementation, on every pull request and push that touches SELF: its generated
 # files are what its generator writes now, then in a browser components.css draws every component as SELF's resolver
-# resolves it (pnpm test, pnpm test:browser).
+# resolves it (pnpm test, pnpm test:browser), and the package packs with what it should carry.
 name: Mirror
 
 on:
@@ -30,3 +30,5 @@ jobs:
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser
+      # What `npm publish` would send, built by the prepack script, without sending it.
+      - run: npm pack --dry-run

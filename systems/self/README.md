@@ -86,7 +86,7 @@ Two lists record what the tree could not do, so a writer, person or agent, never
 
 An implementation translates `STYLES.md` and these tokens, and may not change them. One that belongs to an app lives in that app; one any app can use lives in [impl/](impl), a package per platform:
 
-- **[impl/html-css-js/](impl/html-css-js), Mirror:** plain HTML and CSS, with JavaScript for the components that need behavior. Its stylesheets are written from the definition by `impl/html-css-js/tools/generate.mjs`, never by hand; see [its README](impl/html-css-js/README.md).
+- **[impl/html-css-js/](impl/html-css-js), Mirror:** plain HTML and CSS, with JavaScript for the components that need behavior. Its stylesheets are written from the definition by `impl/html-css-js/tools/generate.mjs`, never by hand. Each release is served on hazylua.dev at `/designs/systems/self/impl/html-css-js/` and published to GitHub's npm registry as `@hazylua/self-mirror`; see [its README](impl/html-css-js/README.md).
 
 An implementation in `impl/` keeps Self's version in its `package.json` and its `DESIGN_SYSTEM_VERSION`, and has a `tools/generate.mjs` that exports `generatedProblems(root, dir)`: the check calls it, and fails on any file that differs from what the generator writes now. The definition never imports from `impl/`.
 

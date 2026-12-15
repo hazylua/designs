@@ -2,13 +2,22 @@
   "name": "@hazylua/self-mirror",
   "version": "25.2.0",
   "description": "Mirror: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
-  "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hazylua/designs.git",
+    "directory": "systems/self/impl/html-css-js"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "files": [
     "*.css",
     "fonts",
-    "DESIGN_SYSTEM_VERSION"
+    "dist",
+    "DESIGN_SYSTEM_VERSION",
+    "LICENSE-CONTENT"
   ],
   "exports": {
     ".": "./mirror.css",
@@ -17,7 +26,8 @@
     "./base.css": "./base.css",
     "./components.css": "./components.css",
     "./utilities.css": "./utilities.css",
-    "./fonts.css": "./fonts.css"
+    "./fonts.css": "./fonts.css",
+    "./mirror.min.css": "./dist/mirror.min.css"
   },
   "scripts": {
     "generate": "node tools/generate.mjs --write",
@@ -25,7 +35,8 @@
     "fonts": "node tools/fonts.mjs",
     "check": "node tools/generate.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:browser": "node --test test/*.browser.mjs"
+    "test:browser": "node --test test/*.browser.mjs",
+    "prepack": "node tools/prepack.mjs"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "5.3.1",

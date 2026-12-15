@@ -13,7 +13,26 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 <link rel="stylesheet" href="mirror.css">
 ```
 
-The package is not published to a registry. An app copies `*.css` and `fonts/`, or depends on this folder by path. `mirror.css` loads the other five files with `@import`; `pnpm build` writes them as one minified file, `dist/mirror.min.css`, with `dist/fonts/` beside it, for a page to link instead.
+`mirror.css` loads the other five files with `@import`. `pnpm build` writes them as one minified file, `dist/mirror.min.css`, with `dist/fonts/` beside it, for a page to link instead. An app gets the files one of three ways:
+
+- **Link them from hazylua.dev.** [hazylua.dev/designs/systems/self/impl/html-css-js/](https://hazylua.dev/designs/systems/self/impl/html-css-js/) lists them. `…/html-css-js/mirror.min.css` is the current release and changes with each one; `…/html-css-js/<version>/mirror.min.css` holds one release, never changes, and is cached for good. Any site may load the fonts beside them, which a browser fetches with CORS. The site's deploy builds each release from its tag ([tools/cloudflare/mirror.mjs](../../../../tools/cloudflare/mirror.mjs)), so the files go live when a release reaches main.
+- **Install the package** `@hazylua/self-mirror` from GitHub's npm registry, below.
+- **Copy them,** `*.css` and `fonts/` or `dist/`, or depend on this folder by path.
+
+### The package
+
+Each release is published to GitHub's npm registry as `@hazylua/self-mirror`, at SELF's version, by the Publish Mirror workflow ([.github/workflows/publish-mirror.yml](../../../../.github/workflows/publish-mirror.yml)) when the version reaches main. It carries `mirror.css` and the five files it loads, `fonts/`, `dist/mirror.min.css` with its fonts, and the repository's two licenses. `@hazylua/self-mirror` is `mirror.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-mirror/mirror.min.css` is the bundle.
+
+The package takes this repository's visibility, so it is private, and GitHub's registry asks for a token even to install a public package. In the app, an `.npmrc` sends the scope to GitHub with a token from the environment:
+
+```ini
+@hazylua:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:packages`, from an account that can read this repository; then `pnpm add @hazylua/self-mirror`. In another repository's GitHub Actions, the workflow's own `GITHUB_TOKEN` reads it once that repository is added under Manage Actions access in the package's settings and the job has `permissions: packages: read`.
+
+`pnpm pack` and `pnpm publish` run [tools/prepack.mjs](tools/prepack.mjs) first: it builds `dist/` and copies `LICENSE` and `LICENSE-CONTENT` in from the repository's root.
 
 | File | Holds |
 |---|---|
