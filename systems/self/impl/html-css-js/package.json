@@ -1,34 +1,49 @@
 {
-  "name": "@hazylua/self-mirror",
-  "version": "25.1.0",
-  "description": "Mirror: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
-  "private": true,
+  "name": "@hazylua/self-web",
+  "version": "25.2.0",
+  "description": "SELF Web: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
   "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hazylua/designs.git",
+    "directory": "systems/self/impl/html-css-js"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "files": [
     "*.css",
     "fonts",
-    "DESIGN_SYSTEM_VERSION"
+    "dist",
+    "DESIGN_SYSTEM_VERSION",
+    "LICENSE-CONTENT"
   ],
   "exports": {
-    ".": "./mirror.css",
-    "./mirror.css": "./mirror.css",
+    ".": "./self-web.css",
+    "./self-web.css": "./self-web.css",
     "./tokens.css": "./tokens.css",
     "./base.css": "./base.css",
+    "./components.css": "./components.css",
     "./utilities.css": "./utilities.css",
-    "./fonts.css": "./fonts.css"
+    "./fonts.css": "./fonts.css",
+    "./self-web.min.css": "./dist/self-web.min.css"
   },
   "scripts": {
     "generate": "node tools/generate.mjs --write",
+    "build": "node tools/build.mjs",
     "fonts": "node tools/fonts.mjs",
     "check": "node tools/generate.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node --test test/*.browser.mjs",
+    "prepack": "node tools/prepack.mjs"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@fontsource/ibm-plex-serif": "5.3.1",
     "@fontsource/lilex": "5.3.1",
-    "@fontsource/ubuntu": "5.3.1"
+    "@fontsource/ubuntu": "5.3.1",
+    "playwright": "1.65.2"
   },
   "packageManager": "pnpm@10.28.0"
 }

@@ -1,8 +1,8 @@
-# Mirror
+# SELF Web
 
 SELF in plain HTML, CSS and JavaScript. Its stylesheets are written from SELF's definition in [../../](../../README.md) by [tools/generate.mjs](tools/generate.mjs), never by hand, so a value changes in SELF and nowhere else. Its version is the SELF version it implements, in [package.json](package.json) and [DESIGN_SYSTEM_VERSION](DESIGN_SYSTEM_VERSION).
 
-This release has the foundation: tokens, fonts, the page's text and ground, and spacing and layout classes. Components come next.
+It draws SELF's tokens, fonts, the page's text and ground, spacing and layout classes, and every component, as still looks: nothing behaves yet (see [Not drawn yet](#not-drawn-yet)).
 
 ## Use
 
@@ -10,17 +10,37 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 
 ```html
 <html lang="en" data-mode="system">
-<link rel="stylesheet" href="mirror.css">
+<link rel="stylesheet" href="self-web.css">
 ```
 
-The package is not published to a registry. An app copies `*.css` and `fonts/`, or depends on this folder by path.
+`self-web.css` loads the other five files with `@import`. `pnpm build` writes them as one minified file, `dist/self-web.min.css`, with `dist/fonts/` beside it, for a page to link instead. An app gets the files one of three ways:
+
+- **Link them from hazylua.dev.** [hazylua.dev/designs/systems/self/impl/html-css-js/](https://hazylua.dev/designs/systems/self/impl/html-css-js/) lists them. `…/html-css-js/self-web.min.css` is the current release and changes with each one; `…/html-css-js/<version>/self-web.min.css` holds one release, never changes, and is cached for good. Any site may load the fonts beside them, which a browser fetches with CORS. The site's deploy builds each release from its tag ([tools/cloudflare/self-web.mjs](../../../../tools/cloudflare/self-web.mjs)), so the files go live when a release reaches main.
+- **Install the package** `@hazylua/self-web` from GitHub's npm registry, below.
+- **Copy them,** `*.css` and `fonts/` or `dist/`, or depend on this folder by path.
+
+### The package
+
+Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the five files it loads, `fonts/`, `dist/self-web.min.css` with its fonts, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
+
+The package takes this repository's visibility, so it is private, and GitHub's registry asks for a token even to install a public package. In the app, an `.npmrc` sends the scope to GitHub with a token from the environment:
+
+```ini
+@hazylua:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:packages`, from an account that can read this repository; then `pnpm add @hazylua/self-web`. In another repository's GitHub Actions, the workflow's own `GITHUB_TOKEN` reads it once that repository is added under Manage Actions access in the package's settings and the job has `permissions: packages: read`.
+
+`pnpm pack` and `pnpm publish` run [tools/prepack.mjs](tools/prepack.mjs) first: it builds `dist/` and copies `LICENSE` and `LICENSE-CONTENT` in from the repository's root.
 
 | File | Holds |
 |---|---|
-| [mirror.css](mirror.css) | The layer order, then the four files below |
+| [self-web.css](self-web.css) | The layer order, then the five files below |
 | [tokens.css](tokens.css) | Every token as a custom property with its SELF name (`color-bg` is `--color-bg`), typed with `@property` where CSS has a type for it, so a value of the wrong kind is dropped instead of drawn |
 | [fonts.css](fonts.css) | `@font-face` for each family and weight SELF's components use, served from [fonts/](fonts), `font-display: optional` |
 | [base.css](base.css) | The page's text and ground: `color-text` on `color-bg` in `font-sans` at the density's base size |
+| [components.css](components.css) | Every component in SELF, core and extensions, on the markup below |
 | [utilities.css](utilities.css) | Spacing and layout classes |
 
 ### Mode and density
@@ -30,7 +50,7 @@ Mode and density are scopes. Set either on any element and everything inside fol
 - `data-mode="light"`, `"dark"`, or `"system"`, which follows the reader's setting. Light by default.
 - `data-density="compact"` or `"roomy"`. Compact by default.
 
-A mode scope paints its own ground and sets its text color again, because an inherited color is computed where it is set: without that, text in a dark region would keep the light text color of the page around it. A density scope sets the base size and line height again for the same reason. These are in the lowest layer after the tokens, so any component or app style wins.
+A mode scope paints its own ground and sets its text color again, because an inherited color is computed where it is set: without that, text in a dark region would keep the light text color of the page around it. A density scope sets the base size and line height again for the same reason, except on the root element: rem is measured from the root's font size, so a size in rem set there would depend on itself. On `<html>`, body takes the size. These are in the lowest layer after the tokens, so any component or app style wins.
 
 ### Layers
 
@@ -61,9 +81,75 @@ Every class is a multiple of `size-space`, 4px, from the space rule in SELF's `t
 
 [examples/layout.html](examples/layout.html) lays out a page with these classes, in both modes and densities. Serve this folder and open it.
 
+## Components
+
+[examples/components.html](examples/components.html) shows every component with its examples, each value of each axis and each state, in both modes and densities. Serve this folder and open it.
+
+### Markup
+
+Each component is a tree of elements, one per part of its anatomy in SELF's file. [tools/markup.mjs](tools/markup.mjs) writes it for one use and is the reference for its shape; an app writes the same by hand or from a template.
+
+```html
+<div data-scope="panel" data-part="container" data-tone="accent" role="region">
+  <div data-scope="panel" data-part="head">
+    <span data-scope="panel" data-part="title">Requests</span>
+    <div data-scope="panel" data-part="actions">
+      <div data-scope="chip" data-part="container" data-tone="accent" data-held="panel.state">
+        <span data-scope="chip" data-part="label">Live</span>
+      </div>
+      <button data-scope="button" data-part="container" data-variant="secondary" data-size="sm" data-held="panel.action" type="button">
+        <span data-scope="button" data-part="label">Export</span>
+      </button>
+    </div>
+  </div>
+  <div data-scope="panel" data-part="body">
+    <div data-scope="panel" data-part="content">…</div>
+  </div>
+</div>
+```
+
+- Every part has `data-scope="<component>"` and `data-part="<part>"`.
+- The outermost part has each axis value as `data-<axis>="<value>"`. A value left out is the axis's default.
+- A part that repeats with an axis of its own, such as a table's row and its `tone`, has that value itself.
+- A held component, a part whose type is `component`, is that component's own outermost part with `data-held="<holder>.<part>"`, which places it in its holder.
+- Inside a button or a link every part is a `span`, a held button too: only phrasing content is allowed there.
+
+### States
+
+A state is real when its trigger is. `data-<state>` on the same element makes any state real, for a still page like the gallery.
+
+| Trigger | Real while |
+|---|---|
+| pointer over | `:hover` |
+| pointer down | `:active` |
+| focus shown | `:focus-visible`, on the part or on an element inside it |
+| declared | the WAI-ARIA state it exposes: `aria-pressed`, `aria-current`, `aria-busy`, `aria-disabled` or `:disabled`, `aria-expanded`, `aria-invalid`, on the part or on its own part inside it |
+
+A state that turns another off (`suppresses`) is checked first, so a disabled button shows no hover.
+
+### Grounds and conditions
+
+A component whose look changes with what it lies on reads the ground from `--self-ground`. Body and every mode scope set it to `color-bg`; a component's box whose fill is a ground sets it for what it holds. The look on a ground is a container style query, so a component changes where it is placed, with no attribute.
+
+Conditions are media queries (pointer, reduced motion and transparency, forced colors, window width), a container query on the component's outermost part for its own width, and `:dir()` for the writing direction. Under reduced motion nothing loops.
+
+### How the rules are written
+
+The rules follow the order a look resolves in: the base, each axis value, each look on a ground, each condition, then each state. Every rule has no specificity (`:where()`), so the later look wins, as it does in SELF's resolver, and any app style outside the layers wins over all of them. A property that an axis value, state, ground or condition changes is a custom property, `--<component>-<part>-<property>`, declared on the outermost part, so a component inside another of its kind, a submenu, draws from its own values. A side's own border or padding is read before the border's or the padding's, whichever look gives which.
+
+`pnpm test:browser` checks all of it in Chromium: for every component, every axis value and pair of values, every state and pair of states, every condition and every ground, each part's computed style, and where it places what it holds, equals its resolved look written inline on the same markup.
+
+### Not drawn yet
+
+- Behavior. Nothing opens, closes or moves by itself: menus, the popover, the dialog, the drawer, tabs and the slider need a script, and an app sets the states and ARIA attributes itself.
+- A submenu beside its menu. SELF states where it goes only in words, so SELF Web draws it below its opener, inside its menu's layer, which clips it.
+- `enter` (how a box arrives) and `reserve` (the room text keeps for its longest value). The generator stops at any other look property it does not draw.
+- `derive` rules, which choose an axis value from a component's inputs (a meter's tone from its value): the app chooses the value and writes the attribute.
+- Lines in charts and sparks are SVG drawn by the markup from the values it is given, so an axis value that changes a line's stroke does not change a line already drawn.
+
 ## Change
 
-Every CSS file here and `DESIGN_SYSTEM_VERSION` are generated. Change SELF, then write them again:
+Every CSS file here, `examples/components.html` and `DESIGN_SYSTEM_VERSION` are generated. Change SELF, then write them again:
 
 ```sh
 pnpm install        # once: the Fontsource packages the font files come from
@@ -71,6 +157,8 @@ pnpm generate       # node tools/generate.mjs --write
 pnpm fonts          # node tools/fonts.mjs, when a family or weight is added
 pnpm check          # lists every file that differs from what the generator writes now
 pnpm test           # the generator's tests
+pnpm test:browser   # components.css against SELF's resolver, and the bundle against self-web.css, in Chromium (pnpm exec playwright install chromium once)
+pnpm build          # node tools/build.mjs: dist/self-web.min.css and dist/fonts/, from the committed files
 ```
 
 SELF's check, `node systems/self/tools/check.mjs` from the repository's root, runs the same comparison with no install, and fails while a file here is stale or a font file is missing. SELF's `tools/release.mjs` writes this package's version and its generated files with every release.
@@ -79,6 +167,5 @@ The font files are copied from Fontsource, each family with its license beside i
 
 ## Next
 
-- `components.css`, generated from SELF's component files: each component's resolved looks per variant, size, state and ground, on `[data-scope][data-part]` selectors.
-- Behavior with native HTML first (`dialog`, `popover`, checkboxes, radios), and [Zag](https://zagjs.com)'s vanilla adapter for tabs, combobox, menu and slider.
+- Behavior with native HTML first (`dialog`, `popover`, checkboxes, radios), and [Zag](https://zagjs.com)'s vanilla adapter for tabs, combobox, menu and slider, with layers placed by CSS anchor positioning.
 - A Stylelint configuration for app CSS that allows only SELF's tokens for color, type and space.

@@ -10,15 +10,32 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [25.2.0] - 2026-12-14
+
+SELF Web draws every component: `components.css` is written from the component files, and a page shows each one. SELF Web is also served on hazylua.dev and published as an npm package.
+
+### Added
+
+- **SELF Web's `components.css`:** every component in `components/` and in each extension, drawn from its file. Each part is an element with `data-scope` and `data-part`; axis values are `data-<axis>` on the outermost part; a held component is its own outermost part with `data-held="<holder>.<part>"`. A state is real when its trigger is (`:hover`, `:active`, `:focus-visible`, or the WAI-ARIA state it exposes) or when the element has `data-<state>`. A look on a ground is a container style query on `--self-ground`, which body, each mode scope and each component box whose fill is a ground set. Conditions are media queries, a container query on the component's own width, and `:dir()`. Every rule has no specificity and follows the resolution order, so the later look wins as it does in the resolver; what changes is a custom property declared on the outermost part, so a component inside another of its kind draws from its own values. `tools/markup.mjs` writes the markup for one use.
+- **`examples/components.html`,** generated with the stylesheets: every component's examples, each value of each axis and each state, in both modes and densities.
+- **`pnpm build` in SELF Web** writes `dist/self-web.min.css`, the five files `self-web.css` imports in one minified file, with its fonts beside it, for a page to link with one request. It builds only from files that match the definition.
+- **SELF Web on hazylua.dev:** the site's deploy serves the bundle and its fonts at `/designs/systems/self/impl/html-css-js/self-web.min.css` for the current release and at `…/html-css-js/<version>/self-web.min.css` for each release from this one, built from its tag, with a page listing them and the component page. The fonts may be loaded from any site.
+- **SELF Web as an npm package:** each release is published to GitHub's npm registry as `@hazylua/self-web` by the new Publish SELF Web workflow, carrying the stylesheets, the fonts, the bundle and both licenses. It is private like the repository: installing needs a token with `read:packages` and an `.npmrc` that sends `@hazylua` to `npm.pkg.github.com` (SELF Web's README).
+- **`pnpm test:browser` in SELF Web,** run by the new SELF Web workflow. It checks that the bundle draws the component page exactly as `self-web.css` does, and, for every component, every axis value and pair of values, every state and pair of states, every condition and every ground, each part's computed style in Chromium, and where it places what it holds, equals its resolved look written inline on the same markup. SELF Web's generator stops at a look property it does not draw; `enter`, `reserve` and `derive` rules are left for a later release, and nothing behaves yet.
+
+### Changed
+
+- **SELF Web: `data-density` on the root element no longer sets its font size.** rem is measured from the root's font size, so `font-size: var(--size-type-base)` there made every size token in rem depend on itself, and each fell back to 0px. Body takes the base size on the root; every other density scope sets it as before. Do: nothing, unless an app set the root's font size from a size token itself; then move it to body.
+
 ## [25.1.0] - 2026-12-14
 
-The space rule is data, with named spaces for blocks and sections, and Self has its first kept implementation: Mirror, plain HTML and CSS written from the definition.
+The space rule is data, with named spaces for blocks and sections, and Self has its first kept implementation: SELF Web, plain HTML and CSS written from the definition.
 
 ### Added
 
 - **The space rule is data in tokens.json,** under `$extensions` → `hazylua.self` → `space`: `between` lists the multiples of `size-space` allowed anywhere (1, 2, 3, 4, 6, 8), `inside` those allowed only within a component (0.5, 1.5). The check reads the scale from it instead of its own list, checks that the two lists are well formed, and compares STYLES.md's sentence with it. `tools/space.mjs` reads it for the check and for implementations.
 - **`size-space-block` (16px) and `size-space-section` (24px),** the space between blocks and between sections, which STYLES.md stated in words only. The check fails when a named space is not a `between` multiple.
-- **Mirror, in `impl/html-css-js/`:** Self in plain HTML and CSS. `tokens.css` declares every token as a custom property, typed with `@property` where CSS has a type, with `data-mode` (`light`, `dark`, `system`) and `data-density` (`compact`, `roomy`) as scopes on any element; `fonts.css` serves the faces the components use from self-hosted files with `font-display: optional`; `base.css` sets the page's text and ground again in each scope; `utilities.css` has spacing classes for the `between` multiples only (`gap-N`, `p-N`, `px-N`, `py-N` and others on logical properties, `gap-block`, `gap-section`) and a few layout classes (`stack`, `row`, `grid`, `cols-N`). Every file is written by its `tools/generate.mjs` from the definition; it takes Self's version.
+- **SELF Web, in `impl/html-css-js/`:** Self in plain HTML and CSS. `tokens.css` declares every token as a custom property, typed with `@property` where CSS has a type, with `data-mode` (`light`, `dark`, `system`) and `data-density` (`compact`, `roomy`) as scopes on any element; `fonts.css` serves the faces the components use from self-hosted files with `font-display: optional`; `base.css` sets the page's text and ground again in each scope; `utilities.css` has spacing classes for the `between` multiples only (`gap-N`, `p-N`, `px-N`, `py-N` and others on logical properties, `gap-block`, `gap-section`) and a few layout classes (`stack`, `row`, `grid`, `cols-N`). Every file is written by its `tools/generate.mjs` from the definition; it takes Self's version.
 - **The check's `implementations` section** fails when a package in `impl/` differs from what its generator writes now, or a font file it names is missing. `tools/release.mjs` writes each implementation's version and files with the release; the preview's Save and the design-review app write them again after a change, as they do the resolved interfaces.
 
 ## [25.0.0] - 2026-12-14
