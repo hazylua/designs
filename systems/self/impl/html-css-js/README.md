@@ -13,7 +13,7 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 <link rel="stylesheet" href="mirror.css">
 ```
 
-The package is not published to a registry. An app copies `*.css` and `fonts/`, or depends on this folder by path.
+The package is not published to a registry. An app copies `*.css` and `fonts/`, or depends on this folder by path. `mirror.css` loads the other five files with `@import`; `pnpm build` writes them as one minified file, `dist/mirror.min.css`, with `dist/fonts/` beside it, for a page to link instead.
 
 | File | Holds |
 |---|---|
@@ -138,7 +138,8 @@ pnpm generate       # node tools/generate.mjs --write
 pnpm fonts          # node tools/fonts.mjs, when a family or weight is added
 pnpm check          # lists every file that differs from what the generator writes now
 pnpm test           # the generator's tests
-pnpm test:browser   # components.css against SELF's resolver, in Chromium (pnpm exec playwright install chromium once)
+pnpm test:browser   # components.css against SELF's resolver, and the bundle against mirror.css, in Chromium (pnpm exec playwright install chromium once)
+pnpm build          # node tools/build.mjs: dist/mirror.min.css and dist/fonts/, from the committed files
 ```
 
 SELF's check, `node systems/self/tools/check.mjs` from the repository's root, runs the same comparison with no install, and fails while a file here is stale or a font file is missing. SELF's `tools/release.mjs` writes this package's version and its generated files with every release.

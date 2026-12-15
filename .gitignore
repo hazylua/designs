@@ -12,6 +12,9 @@ node_modules/
 # Built by tools/preview.mjs
 preview/
 
+# Built by Mirror's tools/build.mjs
+systems/self/impl/html-css-js/dist/
+
 # Claude Code per-user state
 .claude/
 

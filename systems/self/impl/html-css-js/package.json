@@ -21,6 +21,7 @@
   },
   "scripts": {
     "generate": "node tools/generate.mjs --write",
+    "build": "node tools/build.mjs",
     "fonts": "node tools/fonts.mjs",
     "check": "node tools/generate.mjs",
     "test": "node --test test/*.test.mjs",
