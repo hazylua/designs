@@ -427,6 +427,7 @@ export const RESET = `  :where([data-scope]) {
     font: inherit;
     color: inherit;
     text-align: inherit;
+    text-decoration: none;
     appearance: none;
   }
   :where(svg[data-scope]:dir(rtl)) {
