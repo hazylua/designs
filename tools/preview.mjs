@@ -627,9 +627,14 @@ function boxCss(s, ground, inputs, lines, parent) {
   // place around it scrolls instead of cutting a column.
   if (s.columns !== undefined) {
     d[0] = "display:inline-grid";
-    const count = typeof s.columns === "number" ? s.columns : s.columns.input !== undefined ? Math.max(1, Math.round(Number(inputs?.[s.columns.input]) || 1)) : null;
-    d.push(count ? `grid-template-columns:repeat(${count},minmax(max-content,1fr))` : `grid-template-columns:repeat(auto-fill,minmax(min(100%,${cssLen(s.columns.min)}),1fr))`);
+    const c = s.columns;
+    const count = typeof c === "number" ? c : c.input !== undefined ? Math.max(1, Math.round(Number(inputs?.[c.input]) || 1)) : null;
+    // A row of its holder's grid lays its cells in the holder's columns, so a table's columns line up.
+    if (c === "parent") d.push("display:grid", "grid-column:1/-1", "grid-template-columns:subgrid");
+    else if (c.tracks) d.push(`grid-template-columns:${c.tracks.map((t) => (t === "fill" ? "minmax(min-content,1fr)" : t === "hug" ? "max-content" : `repeat(${Array.isArray(inputs?.[t.repeat]) ? inputs[t.repeat].length || 1 : 3},max-content)`)).join(" ")}`);
+    else d.push(count ? `grid-template-columns:repeat(${count},minmax(max-content,1fr))` : `grid-template-columns:repeat(auto-fill,minmax(min(100%,${cssLen(c.min)}),1fr))`);
   }
+  if (s.span === "all") d.push("grid-column:1/-1");
   if (s.visible === false) d.push(anchored ? "display:none" : "visibility:hidden");
   if (anchored && s.offset !== undefined) d.push(`margin-block-start:${cssLen(s.offset)}`);
   if (page) d.push("min-block-size:240px", "z-index:0");

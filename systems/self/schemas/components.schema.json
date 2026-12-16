@@ -844,7 +844,7 @@
           "$ref": "#/$defs/length"
         },
         "columns": {
-          "description": "Lays the box's children out in a grid of explicit cells instead of a row or a column, one child to a cell, in reading order. A number is that many columns of equal share; `min` is as many columns as fit, none narrower than the length; `input` takes the count from an integer input.",
+          "description": "Lays the box's children out in a grid of explicit cells instead of a row or a column, one child to a cell, in reading order. A number is that many columns of equal share; `min` is as many columns as fit, none narrower than the length; `input` takes the count from an integer input. `tracks` names each column in order, as a table's: `fill` takes the width left over and wraps its text before the others give way, `hug` is as wide as its widest cell, and `{ \"repeat\": <list input> }` is a `hug` column for each item of that list. `parent` makes the box one row of the grid that holds it: it spans every column and lays its own children in those columns, so cells in different rows line up.",
           "anyOf": [
             {
               "type": "integer",
@@ -873,8 +873,50 @@
                   "$ref": "#/$defs/inputName"
                 }
               }
+            },
+            {
+              "type": "object",
+              "required": [
+                "tracks"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "tracks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "fill",
+                          "hug"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "repeat"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "repeat": {
+                            "$ref": "#/$defs/inputName"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "const": "parent"
             }
           ]
+        },
+        "span": {
+          "const": "all",
+          "description": "In a box whose columns are tracks, takes a whole row across every column, as a caption or a group's heading does."
         },
         "rule-width": {
           "$ref": "#/$defs/length",

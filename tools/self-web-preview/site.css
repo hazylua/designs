@@ -37,22 +37,23 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .display { font-family: var(--font-display); font-size: var(--size-type-display); line-height: var(--line-height-type-display); font-weight: 400; letter-spacing: calc(var(--tracking-type-display) * 1em); }
 .lead { max-inline-size: 72ch; font-size: var(--size-type-prose); line-height: var(--line-height-type-prose); color: var(--color-text-muted); }
 .words { max-inline-size: 72ch; color: var(--color-text-muted); line-height: var(--line-height-type-body); }
-/* A component's name in the index: a section title's role (STYLES, Type roles), in the text color, underlined only
-   under the pointer, so twelve names in a section do not outrank its title. */
-.card-name { font-size: var(--size-type-body); line-height: var(--line-height-type-body); font-weight: 400; }
-.card-link { color: var(--color-text); text-decoration: none; }
-.card-link:hover, .card-link:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+/* The components index: a list per group, each name over its one line, a hairline between items. A name has a
+   section title's role (STYLES, Type roles), in the text color, underlined only under the pointer. Wide windows set
+   the name beside its line, every name in one column. */
+.index-list { list-style: none; margin: 0; padding: 0; }
+.index-item { display: grid; gap: calc(var(--size-space) * 1); padding: calc(var(--size-space) * 3) calc(var(--size-space) * 4); }
+.index-item + .index-item { border-block-start: 1px solid var(--color-border); }
+.index-name { color: var(--color-text); text-decoration: none; justify-self: start; }
+.index-name:hover, .index-name:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+.index-item .words { margin: 0; }
+@media (width >= 800px) {
+  .index-item { grid-template-columns: 14rem minmax(0, 1fr); gap: calc(var(--size-space) * 4); align-items: baseline; }
+}
 
 /* The panel's title is an h2 here, for the page's outline; the browser's own heading size and weight give way to
    the panel's. */
 h2[data-scope="panel"] { font-size: inherit; font-weight: inherit; }
 
-/* A table's value columns share one width. SELF Web does not draw `reserve` (the room text keeps for its longest
-   value) yet, so a value column is as wide as its own text, and rows would not line up without this. */
-.values [data-part="number"], .values [data-part="head-number"] { min-inline-size: 15rem; }
-/* Where the window is narrower than a row, the table scrolls inside itself (its container does) instead of breaking
-   token names letter by letter. */
-.values [data-part="head"], .values [data-part="row"] { min-inline-size: max-content; }
 
 /* Samples. */
 .swatch { inline-size: 16px; block-size: 16px; flex: none; border-radius: var(--size-radius-ctl); box-shadow: inset 0 0 0 1px var(--color-border); }
@@ -73,21 +74,3 @@ h2[data-scope="panel"] { font-size: inherit; font-weight: inherit; }
 /* A drawing holds what it draws: a layer placed against the page or its anchor stays inside it. */
 .drawing { contain: layout; display: flex; align-items: flex-start; inline-size: 100%; min-block-size: 48px; }
 .drawing--layer { min-block-size: 280px; }
-.drawing--index.drawing--layer { min-block-size: 240px; }
-/* A drawing in the index is no wider than its tile: what does not fit wraps or scrolls inside itself, as it would in
-   any narrow place. */
-.card { inline-size: 100%; }
-.card, .drawing--index { min-inline-size: 0; }
-.drawing--index > * { max-inline-size: 100%; }
-
-/* The index's columns share the width equally. A Work grid's column grows to its widest content (STYLES, Work grid),
-   so one paragraph left on one line, such as the text under a Veil, would take the whole row. */
-.index-grid { --work-grid-container-grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
-.index-grid [data-scope="work-grid-tile"][data-part="container"] { min-inline-size: 0; }
-
-/* The index's three columns become one below the window cut, and the empty tiles that filled its last row go. The
-   column count is the grid's inline style, so only !important overrides it. */
-@media (width < 1100px) {
-  .index-grid { --columns: 1 !important; }
-  .index-grid [data-scope="work-grid-tile"][data-part="container"]:has(> [data-part="content"]:empty) { display: none; }
-}

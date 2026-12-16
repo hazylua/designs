@@ -7,7 +7,7 @@
       "role": "table"
     }
   },
-  "name-from": "caption",
+  "name-from": "caption-text",
   "grounds": [
     "{color-bg}",
     "{color-surface}"
@@ -26,19 +26,25 @@
     {
       "part": "container",
       "type": "box",
-      "description": "The frame, on color-surface; it scrolls inside itself, never the page."
+      "description": "The frame, on color-surface; it scrolls inside itself, never the page. Its columns are the first, which takes the width left over, one per number column, and the marks; every row lays its cells in them, so a column's header, values and total line up."
     },
     {
       "part": "caption",
-      "type": "text",
+      "type": "box",
       "in": "container",
-      "description": "What the table shows; a sorted table says its order here, in words."
+      "description": "A row across every column above the header, for what the table shows."
+    },
+    {
+      "part": "caption-text",
+      "type": "text",
+      "in": "caption",
+      "description": "Its words; a sorted table says its order here, in words."
     },
     {
       "part": "head",
       "type": "box",
       "in": "container",
-      "description": "The header row."
+      "description": "The header row, its cells in the table's columns."
     },
     {
       "part": "head-name",
@@ -56,8 +62,7 @@
       "part": "sort",
       "type": "icon",
       "in": "head-name",
-      "optional": true,
-      "description": "A 10px arrow showing the sort."
+      "description": "A 12px arrow after the first header's words while the table is sorted by it: up for ascending, down for descending. Unsorted it is hidden and keeps its place."
     },
     {
       "part": "head-number",
@@ -65,6 +70,12 @@
       "in": "head",
       "repeat": "columns",
       "description": "A number column's header, at the end."
+    },
+    {
+      "part": "head-sort",
+      "type": "icon",
+      "in": "head-number",
+      "description": "A 12px arrow before a number header's words while the table is sorted by that column. Unsorted it is hidden and keeps its place, so the words stay over their numbers and nothing moves when the sort changes."
     },
     {
       "part": "head-number-text",
@@ -77,7 +88,7 @@
       "type": "box",
       "in": "container",
       "optional": true,
-      "description": "A group's row: its name, a count chip and a rollup chip at the end, so the table reads closed."
+      "description": "A group's heading, a row across every column: its name, then a count chip and a rollup chip beside it."
     },
     {
       "part": "group-name",
@@ -113,7 +124,7 @@
       "type": "box",
       "in": "container",
       "repeat": "rows",
-      "description": "A row, a hairline above it."
+      "description": "A row, a hairline above it, its cells in the table's columns."
     },
     {
       "part": "name",
@@ -170,7 +181,7 @@
       "type": "box",
       "in": "container",
       "optional": true,
-      "description": "The total row: muted, with a top hairline."
+      "description": "The total row, its cells in the table's columns: its word muted, its numbers in the text color, a stronger hairline above."
     },
     {
       "part": "total-name",
@@ -215,9 +226,34 @@
       "border-style": "solid",
       "border-color": "{color-border}",
       "scroll": "inline",
-      "clip": true
+      "clip": true,
+      "columns": {
+        "tracks": [
+          "fill",
+          {
+            "repeat": "columns"
+          },
+          "hug"
+        ]
+      }
     },
     "caption": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "padding-block": 8,
+      "padding-inline": 12,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "span": "all"
+    },
+    "caption-text": {
       "font": "{font-sans}",
       "size": "{size-type-small}",
       "weight": 400,
@@ -237,7 +273,8 @@
       "foreground": "{color-text-muted}",
       "border-width": 0,
       "border-style": "none",
-      "border-color": "transparent"
+      "border-color": "transparent",
+      "columns": "parent"
     },
     "head-name": {
       "direction": "row",
@@ -271,13 +308,14 @@
       "size": 12,
       "glyph": "arrow-up",
       "color": "current",
-      "mirror": false
+      "mirror": false,
+      "visible": false
     },
     "head-number": {
       "direction": "row",
       "align": "center",
       "justify": "end",
-      "width": "hug",
+      "width": "fill",
       "height": "hug",
       "padding-block": 8,
       "padding-inline": 12,
@@ -286,7 +324,15 @@
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
-      "border-color": "transparent"
+      "border-color": "transparent",
+      "gap": 4
+    },
+    "head-sort": {
+      "size": 12,
+      "glyph": "arrow-down",
+      "color": "current",
+      "mirror": false,
+      "visible": false
     },
     "head-number-text": {
       "font": "{font-mono}",
@@ -303,19 +349,20 @@
     "group": {
       "direction": "row",
       "align": "center",
-      "justify": "space-between",
+      "justify": "start",
       "width": "fill",
       "height": "hug",
       "gap": 12,
       "padding-block": 8,
       "padding-inline": 12,
       "radius": 0,
-      "fill": "{color-surface-2}",
+      "fill": "transparent",
       "foreground": "{color-text}",
       "border-width": 0,
       "border-style": "solid",
       "border-color": "{color-border}",
       "border-block-start-width": 1,
+      "span": "all",
       "wrap": true
     },
     "group-name": {
@@ -353,7 +400,8 @@
       "border-width": 0,
       "border-style": "solid",
       "border-color": "{color-border}",
-      "border-block-start-width": 1
+      "border-block-start-width": 1,
+      "columns": "parent"
     },
     "name": {
       "direction": "row",
@@ -384,7 +432,7 @@
       "direction": "row",
       "align": "center",
       "justify": "end",
-      "width": "hug",
+      "width": "fill",
       "height": "hug",
       "padding-block": 8,
       "padding-inline": 12,
@@ -440,11 +488,12 @@
       "height": "hug",
       "radius": 0,
       "fill": "transparent",
-      "foreground": "{color-text-muted}",
+      "foreground": "{color-text}",
       "border-width": 0,
       "border-style": "solid",
-      "border-color": "{color-border}",
-      "border-block-start-width": 1
+      "border-color": "{color-border-strong}",
+      "border-block-start-width": 1,
+      "columns": "parent"
     },
     "total-name": {
       "direction": "row",
@@ -466,7 +515,7 @@
       "font": "{font-sans}",
       "size": "{size-type-body}",
       "weight": 400,
-      "color": "current",
+      "color": "{color-text-muted}",
       "flow": "line",
       "wrap": false,
       "overflow": "grow",
@@ -476,7 +525,7 @@
       "direction": "row",
       "align": "center",
       "justify": "end",
-      "width": "hug",
+      "width": "fill",
       "height": "hug",
       "padding-block": 8,
       "padding-inline": 12,
@@ -627,6 +676,61 @@
           }
         }
       }
+    },
+    {
+      "axis": "name-sort",
+      "default": "none",
+      "values": {
+        "none": {
+          "description": "Not sorted by the first column: the arrow hidden, keeping its place."
+        },
+        "ascending": {
+          "description": "Sorted by the first column, least first: the arrow points up.",
+          "look": {
+            "sort": {
+              "visible": true,
+              "glyph": "arrow-up"
+            }
+          }
+        },
+        "descending": {
+          "description": "Sorted by the first column, most first: the arrow points down.",
+          "look": {
+            "sort": {
+              "visible": true,
+              "glyph": "arrow-down"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "column-sort",
+      "default": "none",
+      "per": "head-number",
+      "values": {
+        "none": {
+          "description": "Not sorted by this column: the arrow hidden, keeping its place."
+        },
+        "ascending": {
+          "description": "Sorted by this column, least first: the arrow points up.",
+          "look": {
+            "head-sort": {
+              "visible": true,
+              "glyph": "arrow-up"
+            }
+          }
+        },
+        "descending": {
+          "description": "Sorted by this column, most first: the arrow points down.",
+          "look": {
+            "head-sort": {
+              "visible": true,
+              "glyph": "arrow-down"
+            }
+          }
+        }
+      }
     }
   ],
   "states": [],
@@ -634,12 +738,11 @@
     {
       "example": "Sorted, with a group and a total",
       "show": [
-        "sort",
         "group",
         "total"
       ],
       "text": {
-        "caption": "Services, by requests, most first.",
+        "caption-text": "Services, by requests, most first.",
         "head-name-text": "Service",
         "group-name": "Edge",
         "group-count": "3",
@@ -649,7 +752,8 @@
         "columns": [
           {
             "head-number-text": "Requests",
-            "total-number-text": "2,407"
+            "total-number-text": "2,407",
+            "column-sort": "descending"
           },
           {
             "head-number-text": "Errors",

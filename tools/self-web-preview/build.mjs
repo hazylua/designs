@@ -252,21 +252,20 @@ const output = (s) => `<div ${part("output", "container")} role="region" tabinde
 const chip = (label, { technical = false, tone } = {}) =>
   `<span ${part("chip", "container")}${technical ? ' data-content="technical"' : ""}${tone ? ` data-tone="${tone}"` : ""}><span ${part("chip", "label")}${technical ? ' dir="ltr"' : ""}>${esc(label)}</span></span>`;
 
-/** A Work grid of tiles: `fit` fills the row with tiles at least 192 wide, otherwise `columns` columns. `className` names it for site.css. */
-const workGrid = (tiles, { columns, fill, className } = {}) =>
-  `<div ${part("work-grid", "container")}${className ? ` class="${className}"` : ""}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
+/** A Work grid of tiles: `fit` fills the row with tiles at least 192 wide, otherwise `columns` columns. */
+const workGrid = (tiles, { columns, fill } = {}) =>
+  `<div ${part("work-grid", "container")}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
     .map((t) => `<div ${part("work-grid-tile", "container")}${fill ? ` data-fill="${fill}"` : ""} role="group"><div ${part("work-grid-tile", "content")}>${t}</div></div>`)
     .join("")}</div></div>`;
 
 /**
- * A Table: a name column, then value columns, each value with optional swatches drawn before it. Value columns hold
- * text of varying width, which SELF Web does not reserve room for yet, so the site's `values` class gives them a
- * shared width.
+ * A Table: a name column, then value columns, each value with optional swatches drawn before it. The table's columns
+ * are counted from its head (--columns-count), so every row's cells line up under it.
  */
 const table = ({ caption, head, rows }) => {
   const [nameHead, ...valueHeads] = head;
   const cell = (c) => `<div ${part("table", "number")} class="row gap-2"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.swatch ?? ""}<span ${part("table", "number-text")} dir="ltr">${esc(c.text)}</span></div>`;
-  return `<div ${part("table", "container")} data-frame="in-panel" class="values" role="table"><span ${part("table", "caption")}>${esc(caption)}</span>
+  return `<div ${part("table", "container")} data-frame="in-panel" role="table" style="--columns-count: ${valueHeads.length}"><div ${part("table", "caption")}><span ${part("table", "caption-text")}>${esc(caption)}</span></div>
 <div ${part("table", "head")} role="row"><div ${part("table", "head-name")} role="columnheader"><span ${part("table", "head-name-text")}>${esc(nameHead)}</span></div>${valueHeads
     .map((h) => `<div ${part("table", "head-number")} role="columnheader"><span ${part("table", "head-number-text")}>${esc(h)}</span></div>`)
     .join("")}</div>
@@ -601,24 +600,16 @@ function componentPage(name) {
 }
 
 /**
- * Where a component's first example does not show it at rest at a tile's size, the cell the index draws instead, by
- * the start of its caption.
+ * The components, grouped as SELF groups them: each a name that opens its page and one line on what it is for, as
+ * design systems' indexes list them. The demos are on each component's page, at a size they fit.
  */
-const INDEX_CELL = { upload: "loaded: no", switch: "on: on", statusarea: "A message" };
-const INDEX_COLUMNS = 3;
-
 function componentsIndex() {
-  const card = (n) => {
+  const item = (n) => {
     const def = defs.get(n);
-    const cells = cellsOf(def);
-    const cell = (INDEX_CELL[n] && cells.find((c) => c.caption.startsWith(INDEX_CELL[n]))) || cells[0];
     const summary = MESSAGES[`summary.${n}`] ?? (def.description ?? "").split(/(?<=\.)\s/)[0];
-    // The drawing is a picture of the component: inert, so its parts take no focus and no clicks; the name opens it.
-    return `<div class="card stack gap-4"><div class="stack gap-2"><h3 class="card-name"><a class="card-link" href="${n}.html">${esc(titleOf(n))}</a></h3><p class="words">${words(summary)}</p></div><div class="drawing drawing--index${layered(def) ? " drawing--layer" : ""}" inert>${cell ? markup(n, cell.use, env) : ""}</div></div>`;
+    return `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words(summary)}</p></li>`;
   };
-  // SELF's Work grid draws every cell, an empty one included, so a section's last row is filled with empty tiles.
-  const tiles = (names) => [...names.map(card), ...Array((INDEX_COLUMNS - (names.length % INDEX_COLUMNS)) % INDEX_COLUMNS).fill("")];
-  const content = groups.map((g) => panel(g.title, workGrid(tiles(g.names), { columns: INDEX_COLUMNS, className: "index-grid" }), { flush: true })).join("\n");
+  const content = groups.map((g) => panel(g.title, `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
   return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), lead: text("components.lead"), content, sidebar: componentNav(null, "../") });
 }
 

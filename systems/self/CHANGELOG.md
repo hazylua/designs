@@ -10,6 +10,26 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [27.0.0] - 2026-12-16
+
+A Table's columns line up across its header, rows and total, and its sort arrow sits on the sorted column, pointing the way it runs. A box's columns can be named tracks that rows take from their holder.
+
+### Breaking
+
+- **Table's caption is a padded row** holding a new `caption-text` part, and the table is named from `caption-text`. Do: wrap the caption's words in a `caption-text` element inside the `caption` element.
+- **Table's sort arrows are chosen by axes, not shown:** `sort` is no longer optional, and the new `name-sort` axis (none, ascending, descending) shows it on the first column. A number column takes the new `head-sort` arrow, before its words, from its own `column-sort` value, given per column. Unsorted, an arrow is hidden and keeps its place, so nothing moves when the sort changes. Do: replace `show: ["sort"]` with `name-sort`, or `column-sort` on the sorted column, and write a `head-sort` arrow in each number header.
+- **Table's group row and total read apart from its rows.** The group row is no longer filled like the header, and its chips sit beside its name; the total's numbers are in the text color under a `color-border-strong` line, its word muted. Do: nothing, unless an app draws the table itself.
+
+### Added
+
+- **A box's columns can be tracks, and a row can take them from its holder:** `columns: { "tracks": [...] }` names each column (`fill`, `hug`, or `{ "repeat": <list input> }` for one per item), `columns: "parent"` makes a box one row of its holder's grid, its cells in the holder's columns, and `span: "all"` makes a part a row across every column. The Table uses them, so a column's header, values and total line up whatever each cell holds; before, each row sized its own cells. SELF Web draws them as a grid with subgrid rows, and its markup writes the list's length as `--<list>-count`. Do: an app writing a Table by hand sets `--columns-count` on its container.
+- **An item of a list may give an axis of any part that repeats over that list,** as a Table's columns item gives its header's `column-sort`.
+
+### Changed
+
+- **SELF Web shows a part an axis of what holds it shows.** `inherit` written into a custom property inherits the property, so a part shown by its holder's value (a Table header's arrow) took the hidden value from further out; the property is now left unset, and the part takes its holder's visibility, color or size as `inherit` meant.
+- **SELF Web's browser test reads one case at a time,** since the Table's hundred cases outgrew the renderer in one read.
+
 ## [26.0.0] - 2026-12-16
 
 SELF Web draws a component's values and an example's own words, control outlines are softer in dark mode, a Delta drops its triangle, and a dotted edge is drawn as round dots. Examples now give real content where they repeated sample words, and several drawing bugs are fixed.

@@ -32,7 +32,8 @@ const fillIn = (template, inputs) => template.replace(/\{([a-z][a-z0-9-]*)\}/g, 
  * give is drawn three times.
  *
  * Every number input is written as a custom property of the same name on the outermost part, which components.css
- * reads where an extent or a place follows an input (a meter's fill, a slider's thumb).
+ * reads where an extent or a place follows an input (a meter's fill, a slider's thumb). A list whose items set a count
+ * of columns is written as --<list>-count, its length.
  */
 export function markup(name, use, env) {
   const def = env.defs.get(name);
@@ -71,15 +72,20 @@ export function markup(name, use, env) {
     return SAMPLE.text;
   };
 
+  // Lists whose length sets a count of columns: a part's columns repeat one per item.
+  const counted = [...new Set(Object.values(look).flatMap((s) => (Array.isArray(s?.columns?.tracks) ? s.columns.tracks.filter((t) => typeof t === "object").map((t) => t.repeat) : [])))];
   const own = (p, extra = {}) => ({ "data-scope": name, "data-part": p.part, ...extra });
   const perAxis = (part) => axes.filter((ax) => ax.per === part);
+  // One list can repeat several parts, as a table's columns repeat its header cells and its totals: an item gives the
+  // axes of each, and each part takes its own.
+  const sharesList = (x, k) => axes.some((ax) => ax.axis === k && ax.per && anatomy.find((p) => p.part === ax.per)?.repeat === x.repeat);
   // What one item of a list says to the parts drawn for it: `text` by part, `inputs` for lists inside it, `per` for
   // its own axes. A string item is `said`, the words of the part or of the text parts directly in it.
   const scopeOf = (x, item, sc) => {
     if (typeof item !== "object" || item === null) return { ...sc, said: String(item) };
     const out = { text: { ...sc.text }, inputs: { ...sc.inputs }, per: {} };
     for (const [k, v] of Object.entries(item)) {
-      if (perAxis(x.part).some((ax) => ax.axis === k)) out.per[k] = v;
+      if (perAxis(x.part).some((ax) => ax.axis === k) || sharesList(x, k)) out.per[k] = v;
       else if (def.inputs?.[k]) out.inputs[k] = v;
       else if (anatomy.some((p) => p.part === k)) out.text[k] = v;
       else throw new Error(`${name}: an item of ${x.repeat} gives ${k}, which is no axis of ${x.part}, input or part`);
@@ -114,7 +120,12 @@ export function markup(name, use, env) {
         .join("");
       const isRoot = p.part === root;
       const tag = phrasing ? "span" : isRoot ? (semantic?.role === "button" ? "button" : semantic?.role === "link" ? "a" : "div") : inButton ? "span" : "div";
-      const numbers = isRoot ? Object.entries(inputs).filter(([k, v]) => typeof v === "number" && ["number", "integer"].includes(def.inputs?.[k]?.type)) : [];
+      const numbers = isRoot
+        ? [
+            ...Object.entries(inputs).filter(([k, v]) => typeof v === "number" && ["number", "integer"].includes(def.inputs?.[k]?.type)),
+            ...counted.filter((k) => Array.isArray(inputs[k])).map((k) => [`${k}-count`, inputs[k].length]),
+          ]
+        : [];
       const a = own(p, {
         ...(isRoot ? Object.fromEntries(Object.entries(use.picks ?? {}).filter(([k]) => !axes.find((ax) => ax.axis === k)?.per).map(([k, v]) => [`data-${k}`, v])) : {}),
         ...(isRoot && use.held ? { "data-held": use.held } : {}),

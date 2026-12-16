@@ -87,16 +87,26 @@ test("components.css draws every component as its resolved look", { timeout: 900
       const tab = await context.newPage();
       await tab.emulateMedia({ reducedMotion: when["reduced-motion"] ? "reduce" : "no-preference", forcedColors: when["forced-colors"] ? "active" : "none" });
       await tab.goto(pathToFileURL(page).href);
-      const found = await tab.evaluate((scope) => {
-        const read = (el) => {
-          const s = getComputedStyle(el);
-          return Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)]));
-        };
-        return [...document.querySelectorAll(".case")].map((c) => ({
-          a: [...c.querySelectorAll(`.a :is([data-scope="${scope}"][data-part], [data-held^="${scope}."])`)].map((el) => ({ part: el.dataset.held?.startsWith(`${scope}.`) ? el.dataset.held.slice(scope.length + 1) : el.dataset.part, style: read(el) })),
-          b: [...c.querySelectorAll(`.b :is([data-ref="${scope}"][data-part], [data-ref-held])`)].map((el) => ({ part: el.dataset.refHeld ?? el.dataset.part, style: read(el) })),
-        }));
-      }, name);
+      // Read one case at a time: every computed longhand of every part of a page of cases at once outgrew the
+      // renderer for the table, whose axes make a hundred cases.
+      const found = [];
+      for (let i = 0; i < cases.length; i++)
+        found.push(
+          await tab.evaluate(
+            ([scope, i]) => {
+              const read = (el) => {
+                const s = getComputedStyle(el);
+                return Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)]));
+              };
+              const c = document.querySelector(`.case[data-case="${i}"]`);
+              return {
+                a: [...c.querySelectorAll(`.a :is([data-scope="${scope}"][data-part], [data-held^="${scope}."])`)].map((el) => ({ part: el.dataset.held?.startsWith(`${scope}.`) ? el.dataset.held.slice(scope.length + 1) : el.dataset.part, style: read(el) })),
+                b: [...c.querySelectorAll(`.b :is([data-ref="${scope}"][data-part], [data-ref-held])`)].map((el) => ({ part: el.dataset.refHeld ?? el.dataset.part, style: read(el) })),
+              };
+            },
+            [name, i],
+          ),
+        );
       found.forEach(({ a, b }, i) => {
         assert.equal(a.length, b.length, `${name}: both copies have the same parts`);
         a.forEach((el, j) => {

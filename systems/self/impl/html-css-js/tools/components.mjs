@@ -239,6 +239,9 @@ function conditionWrap(scope, c) {
 
 /* ---------------------------------------------------------------- one component as CSS */
 
+/** Longhands that inherit when unset, so an unset custom property read by one acts as `inherit`. */
+const INHERITED = new Set(["visibility", "color", "font-family", "font-size", "font-weight", "line-height", "text-align", "direction", "letter-spacing", "text-transform", "font-variant-numeric", "white-space", "cursor"]);
+
 const varName = (scope, part, prop) => `--${scope}-${part}-${prop.replace(/^--/, "")}`;
 const block = (selector, decls, indent = "  ") => `${indent}${selector} {\n${decls.map(([k, v]) => `${indent}  ${k}: ${v};`).join("\n")}\n${indent}}`;
 
@@ -296,8 +299,14 @@ export function componentCss(def, built) {
     return deref(part, v, [...seen, key]);
   };
   const deref = (part, value, seen = []) => String(value).replace(/@\{([a-z-]+)\}/g, (_, prop) => ref(part, prop, seen));
-  // A value as its custom property holds it.
-  const held = (part, prop, value) => (fallbackOf.has(`${part}|${prop}`) && pure(value) === fallbackOf.get(`${part}|${prop}`) ? "initial" : deref(part, value));
+  // A value as its custom property holds it. `inherit` in a custom property inherits the property itself, so a part
+  // shown by an axis of what holds it took the hidden value from further out; `initial` leaves the var unset, and an
+  // inherited longhand that reads an unset var takes its holder's value, which is what `inherit` meant.
+  const held = (part, prop, value) => {
+    if (fallbackOf.has(`${part}|${prop}`) && pure(value) === fallbackOf.get(`${part}|${prop}`)) return "initial";
+    const v = deref(part, value);
+    return v === "inherit" && INHERITED.has(prop) ? "initial" : v;
+  };
 
   const out = [];
   const heldOut = [];
