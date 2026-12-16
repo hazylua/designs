@@ -31,5 +31,5 @@
     { "from": "legend", "verb": "labels", "to": "self" },
     { "from": "description", "verb": "describes", "to": "self" }
   ],
-  "examples": [{ "example": "Two fields", "show": ["description"], "text": { "legend": "Where to save", "description": "Both paths are relative to the repository." } }]
+  "examples": [{ "example": "Two fields", "show": ["description"], "inputs": { "fields": [{ "text": { "label": "Token file" }, "holds": { "control": { "picks": { "content": "technical" }, "text": { "value": "systems/self/tokens.json" } } } }, { "text": { "label": "Palette file" }, "holds": { "control": { "picks": { "content": "technical" }, "text": { "value": "systems/self/palettes.json" } } } }] }, "text": { "legend": "Where to save", "description": "Both paths are relative to the repository." } }]
 }

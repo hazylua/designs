@@ -22,7 +22,7 @@
   },
   "color-border-strong": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-51}",
+    "$value": "{color-palette-neutral-variant-43}",
     "$description": "Control outlines, dotted edges, the scrollbar thumb."
   },
   "color-text": {

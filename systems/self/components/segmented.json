@@ -55,7 +55,7 @@
     { "state": "disabled", "trigger": "declared", "exposes": "aria-disabled", "blocks": ["select", "next", "previous", "first", "last"], "suppresses": ["hover"], "contrast": "exempt", "look": { "container": { "opacity": "{opacity-disabled}" }, "option": { "cursor": "not-allowed" } } }
   ],
   "examples": [
-    { "example": "Two options", "inputs": { "options": ["Monthly", "Yearly"] }, "text": { "option-text": "Monthly" } },
-    { "example": "Three ranges", "inputs": { "options": ["24 hours", "7 days", "30 days"] }, "text": { "option-text": "7 days" } }
+    { "example": "Two options", "inputs": { "options": [{ "option-text": "Monthly", "chosen": "yes" }, "Yearly"] } },
+    { "example": "Three ranges", "inputs": { "options": ["24 hours", { "option-text": "7 days", "chosen": "yes" }, "30 days"] } }
   ]
 }

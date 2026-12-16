@@ -246,16 +246,27 @@
       ],
       "inputs": {
         "events": [
-          "Built",
-          "Deployed",
-          "Rolled back"
+          {
+            "time": "14:01:29",
+            "name": "Built",
+            "detail": "Took 42 seconds.",
+            "marker": "Done"
+          },
+          {
+            "time": "14:02:11",
+            "name": "Deployed to production",
+            "detail": "Three regions, one at a time.",
+            "marker": "Done",
+            "tone": "success"
+          },
+          {
+            "time": "14:09:40",
+            "name": "Rolled back",
+            "detail": "The error rate passed 2%.",
+            "marker": "Failed",
+            "tone": "danger"
+          }
         ]
-      },
-      "text": {
-        "time": "14:02:11",
-        "name": "Deployed to production",
-        "detail": "Took 42 seconds.",
-        "marker": "Good"
       }
     }
   ]

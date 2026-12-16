@@ -1,4 +1,4 @@
-/* SELF 25.2.1: its components
+/* SELF 26.0.0: its components
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -562,6 +562,8 @@
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
+    inline-size: 100%;
+    block-size: 100%;
     --self-mirror: scaleX(-1);
   }
   :where([data-scope="chart"][data-part="second"]) {
@@ -574,6 +576,8 @@
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
+    inline-size: 100%;
+    block-size: 100%;
     --self-mirror: scaleX(-1);
   }
   :where([data-scope="chart"][data-part="projection"]) {
@@ -586,6 +590,8 @@
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
+    inline-size: 100%;
+    block-size: 100%;
     --self-mirror: scaleX(-1);
   }
   :where([data-scope="chart"][data-part="dates"]) {
@@ -857,7 +863,6 @@
 
   /* delta */
   :where([data-scope="delta"][data-part="container"]) {
-    --delta-mark-visibility: inherit;
     --delta-tone: var(--color-success);
     display: inline-flex;
     position: relative;
@@ -884,15 +889,6 @@
     border-inline-end-style: none;
     border-inline-end-color: transparent;
   }
-  :where([data-scope="delta"][data-part="mark"]) {
-    display: block;
-    flex: none;
-    inline-size: 12px;
-    block-size: 12px;
-    color: inherit;
-    --self-mirror: none;
-    visibility: var(--delta-mark-visibility);
-  }
   :where([data-scope="delta"][data-part="value"]) {
     font-family: var(--font-mono);
     font-weight: 400;
@@ -917,9 +913,6 @@
     inline-size: 1px;
     block-size: 1px;
     clip-path: inset(50%);
-  }
-  :where([data-scope="delta"][data-part="container"][data-direction="flat"]) {
-    --delta-mark-visibility: hidden;
   }
   :where([data-scope="delta"][data-part="container"][data-outcome="bad"]) {
     --delta-tone: var(--color-danger);
@@ -1149,7 +1142,7 @@
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-inline-size: 0;
     gap: 12px;
     inline-size: 100%;
@@ -2116,7 +2109,7 @@
     overflow: hidden;
     inline-size: var(--meter-bar-inline-size);
     block-size: 8px;
-    border-radius: var(--size-radius-ctl);
+    border-radius: 4px;
     background-color: var(--color-surface-2);
     color: inherit;
     border-block-start-width: 1px;
@@ -2144,9 +2137,9 @@
     flex: none;
     inline-size: calc(var(--value, 0) * 100%);
     align-self: stretch;
-    border-radius: var(--size-radius-ctl);
+    border-radius: 4px;
     background-color: var(--meter-tone);
-    background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--meter-tone), var(--color-surface) 32%) 0 1px, transparent 1px 4px);
+    background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--meter-tone), var(--color-surface) 16%) 0 0.5px, transparent 1.5px 4px);
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -2571,17 +2564,22 @@
     background-color: transparent;
     color: var(--color-text);
     border-block-start-width: 1px;
-    border-block-start-style: dotted;
-    border-block-start-color: var(--color-border-strong);
+    border-block-start-style: solid;
+    border-block-start-color: transparent;
     border-block-end-width: 1px;
-    border-block-end-style: dotted;
-    border-block-end-color: var(--color-border-strong);
+    border-block-end-style: solid;
+    border-block-end-color: transparent;
     border-inline-start-width: 1px;
-    border-inline-start-style: dotted;
-    border-inline-start-color: var(--color-border-strong);
+    border-inline-start-style: solid;
+    border-inline-start-color: transparent;
     border-inline-end-width: 1px;
-    border-inline-end-style: dotted;
-    border-inline-end-color: var(--color-border-strong);
+    border-inline-end-style: solid;
+    border-inline-end-color: transparent;
+    background-image: radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px), radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px), radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px), radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px);
+    background-size: 4px 2px, 4px 2px, 2px 4px, 2px 4px;
+    background-position: 0 0, 0 100%, 0 0, 100% 0;
+    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+    background-origin: border-box;
     outline-width: var(--output-container-outline-width);
     outline-style: solid;
     outline-color: var(--color-accent);
@@ -3511,10 +3509,10 @@
     justify-content: flex-start;
     flex: none;
     gap: 4px;
-    padding-block-start: 8px;
-    padding-block-end: 8px;
-    padding-inline-start: 12px;
-    padding-inline-end: 12px;
+    padding-block-start: 12px;
+    padding-block-end: 12px;
+    padding-inline-start: 16px;
+    padding-inline-end: 16px;
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--size-radius-card);
@@ -3662,7 +3660,7 @@
     background-color: transparent;
     --self-ground: inherit;
     --self-ground-fill: inherit;
-    background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-text) 5%, transparent) 0 1px, transparent 1px 8px);
+    background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-text) 5%, transparent) 0 0.5px, transparent 1.5px 8px);
     color: var(--color-text);
     border-block-start-width: 1px;
     border-block-start-style: solid;
@@ -4863,10 +4861,11 @@
   :where([data-scope="upload"][data-part="container"]) {
     --upload-container-border-color: var(--color-border-strong);
     --upload-container-background-color: transparent;
-    --upload-container-border-block-end-style: dotted;
-    --upload-container-border-block-start-style: dotted;
-    --upload-container-border-inline-end-style: dotted;
-    --upload-container-border-inline-start-style: dotted;
+    --upload-container-background-image: radial-gradient(circle, var(--upload-container-border-color) 0.75px, transparent 1px), radial-gradient(circle, var(--upload-container-border-color) 0.75px, transparent 1px), radial-gradient(circle, var(--upload-container-border-color) 0.75px, transparent 1px), radial-gradient(circle, var(--upload-container-border-color) 0.75px, transparent 1px);
+    --upload-container-border-block-end-color: transparent;
+    --upload-container-border-block-start-color: transparent;
+    --upload-container-border-inline-end-color: transparent;
+    --upload-container-border-inline-start-color: transparent;
     display: flex;
     position: relative;
     flex-direction: column;
@@ -4881,17 +4880,22 @@
     --self-ground-fill: inherit;
     color: var(--color-text);
     border-block-start-width: 1px;
-    border-block-start-style: var(--upload-container-border-block-start-style);
-    border-block-start-color: var(--upload-container-border-color);
+    border-block-start-style: solid;
+    border-block-start-color: var(--upload-container-border-block-start-color, var(--upload-container-border-color));
     border-block-end-width: 1px;
-    border-block-end-style: var(--upload-container-border-block-end-style);
-    border-block-end-color: var(--upload-container-border-color);
+    border-block-end-style: solid;
+    border-block-end-color: var(--upload-container-border-block-end-color, var(--upload-container-border-color));
     border-inline-start-width: 1px;
-    border-inline-start-style: var(--upload-container-border-inline-start-style);
-    border-inline-start-color: var(--upload-container-border-color);
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--upload-container-border-inline-start-color, var(--upload-container-border-color));
     border-inline-end-width: 1px;
-    border-inline-end-style: var(--upload-container-border-inline-end-style);
-    border-inline-end-color: var(--upload-container-border-color);
+    border-inline-end-style: solid;
+    border-inline-end-color: var(--upload-container-border-inline-end-color, var(--upload-container-border-color));
+    background-image: var(--upload-container-background-image);
+    background-size: 4px 2px, 4px 2px, 2px 4px, 2px 4px;
+    background-position: 0 0, 0 100%, 0 0, 100% 0;
+    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+    background-origin: border-box;
     cursor: pointer;
     transition-property: background-color, border-color, color, outline-color, box-shadow, opacity;
     transition-duration: var(--duration-fast);
@@ -5003,26 +5007,29 @@
   :where([data-scope="upload"][data-part="container"][data-loaded="yes"]) {
     --upload-container-background-color: color-mix(in srgb, var(--self-ground-fill), var(--color-success) 12%);
     --upload-container-border-color: var(--color-success);
-    --upload-container-border-block-start-style: solid;
-    --upload-container-border-block-end-style: solid;
-    --upload-container-border-inline-start-style: solid;
-    --upload-container-border-inline-end-style: solid;
+    --upload-container-border-block-start-color: initial;
+    --upload-container-border-block-end-color: initial;
+    --upload-container-border-inline-start-color: initial;
+    --upload-container-border-inline-end-color: initial;
+    --upload-container-background-image: none;
     --self-ground: inherit;
     --self-ground-fill: inherit;
   }
   :where([data-scope="upload"][data-part="container"]:is(:hover, [data-hover])) {
     --upload-container-border-color: var(--color-accent);
-    --upload-container-border-block-start-style: solid;
-    --upload-container-border-block-end-style: solid;
-    --upload-container-border-inline-start-style: solid;
-    --upload-container-border-inline-end-style: solid;
+    --upload-container-border-block-start-color: initial;
+    --upload-container-border-block-end-color: initial;
+    --upload-container-border-inline-start-color: initial;
+    --upload-container-border-inline-end-color: initial;
+    --upload-container-background-image: none;
   }
   :where([data-scope="upload"][data-part="container"]:is(:focus-visible, :has(:focus-visible), [data-focus])) {
     --upload-container-border-color: var(--color-accent);
-    --upload-container-border-block-start-style: solid;
-    --upload-container-border-block-end-style: solid;
-    --upload-container-border-inline-start-style: solid;
-    --upload-container-border-inline-end-style: solid;
+    --upload-container-border-block-start-color: initial;
+    --upload-container-border-block-end-color: initial;
+    --upload-container-border-inline-start-color: initial;
+    --upload-container-border-inline-end-color: initial;
+    --upload-container-background-image: none;
   }
 
   /* veil */
@@ -5380,7 +5387,7 @@
     --work-area-container-justify-content: center;
     --work-area-container-padding-block: 16px;
     --work-area-container-padding-inline: 16px;
-    --work-area-container-background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-bg), var(--color-text) 12%) 0 1px, transparent 1px 8px);
+    --work-area-container-background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-bg), var(--color-text) 12%) 0 0.5px, transparent 1.5px 8px);
   }
   :where([data-scope="work-area"][data-part="container"][data-frame="in-panel"]) {
     --work-area-container-border-radius: 0;
@@ -5514,7 +5521,7 @@
     --work-grid-container-overflow: visible;
     --work-grid-container-gap: 0;
     --work-grid-container-border-radius: 0;
-    --work-grid-container-background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-bg), var(--color-text) 6%) 0 1px, transparent 1px 6px);
+    --work-grid-container-background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-bg), var(--color-text) 6%) 0 0.5px, transparent 1.5px 6px);
     --work-grid-container-border-width: 0;
   }
   :where([data-scope="work-grid"][data-part="container"][data-flow="fit"]) {

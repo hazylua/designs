@@ -10,7 +10,7 @@
 //   tokens.css       every token as a custom property, typed with @property where CSS has a type for it; one scope per
 //                    context of each modifier in tokens.resolver.json, as a data attribute (data-mode="dark",
 //                    data-density="roomy"), and data-mode="system" following the reader's setting
-//   base.css         the page's text and ground, set again in each scope that changes the tokens they use
+//   base.css         the page's text, ground and scrollbar, the text and ground set again in each scope that changes the tokens they use
 //   components.css   every component, from its file: its parts by data-scope and data-part, its axis values, states,
 //                    grounds and conditions, in the order a look resolves in
 //   utilities.css    spacing and layout classes from the space rule: only the multiples it lists between components
@@ -165,7 +165,13 @@ function baseCss(root, version) {
     const selector = scoped.some(([p]) => p === "font-size") ? `[data-${m.name}]:not(:root)` : `[data-${m.name}]`;
     if (scoped.length) lines.push(`  ${selector} { ${decls(scoped)} }`);
   }
-  return `${header("the page's text and ground", version)}\n@layer self.base {\n${lines.join("\n")}\n}\n`;
+  // STYLES.md, Scrollbar: one scrollbar everywhere, a thin thumb with no track and no arrows, in color-border-strong
+  // mixed halfway into the ground it scrolls over. CSS lets a page set only a thin bar's colors, which is the rule's
+  // fallback: the hover and drag colors and the exact 4 in 8 need the platform's own drawing. Set on every element,
+  // so each mixes with its own ground; touch platforms keep their overlay scrollbars and forced colors the system's.
+  for (const token of ["color-border-strong"]) if (!all[token]) throw new Error(`base.css draws the scrollbar with ${token}, which the definition no longer has`);
+  lines.push(`  :where(*) { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-border-strong) 50%, var(--self-ground-fill, var(--color-bg))) transparent; }`);
+  return `${header("the page's text and ground, and its scrollbar", version)}\n@layer self.base {\n${lines.join("\n")}\n}\n`;
 }
 
 /** utilities.css: spacing on the scale, by multiple, and the few layout classes a screen places things with. */

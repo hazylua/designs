@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "25.2.1",
+  "version": "26.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -33,7 +33,7 @@
         "color-palette-neutral-91",
         "color-palette-neutral-95",
         "color-palette-neutral-variant-41",
-        "color-palette-neutral-variant-51",
+        "color-palette-neutral-variant-43",
         "color-palette-neutral-variant-56",
         "color-palette-neutral-variant-68",
         "color-palette-primary-100",
@@ -272,7 +272,7 @@
     {
       "name": "delta",
       "file": "components/delta.json",
-      "description": "A change: a 10px triangle, a sign and a mono value, on one center. Its direction is carried by the triangle, the sign and a hidden word; its tone says good or bad.",
+      "description": "A change: a sign and a mono value. Its direction is carried by the sign and a hidden word; its tone says good or bad.",
       "axes": {"direction":{"default":"up","values":["up","down","flat"]},"outcome":{"default":"good","values":["good","bad","neutral"]}},
       "states": [],
       "grounds": ["color-bg","color-surface","color-surface-2"],

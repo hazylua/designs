@@ -1,8 +1,9 @@
-/* SELF 25.2.1: the page's text and ground
+/* SELF 26.0.0: the page's text and ground, and its scrollbar
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 
 @layer self.base {
   body { background-color: var(--color-bg); color: var(--color-text); --self-ground: color-bg; --self-ground-fill: var(--color-bg); font-family: var(--font-sans); font-size: var(--size-type-base); line-height: var(--line-height-type-base); }
   [data-mode] { background-color: var(--color-bg); color: var(--color-text); --self-ground: color-bg; --self-ground-fill: var(--color-bg); }
   [data-density]:not(:root) { font-size: var(--size-type-base); line-height: var(--line-height-type-base); }
+  :where(*) { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-border-strong) 50%, var(--self-ground-fill, var(--color-bg))) transparent; }
 }

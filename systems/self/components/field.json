@@ -64,8 +64,8 @@
     { "from": "error", "verb": "describes", "to": "control" }
   ],
   "examples": [
-    { "example": "With a description", "show": ["description"], "text": { "label": "Token file", "description": "Relative to the system's folder." } },
-    { "example": "Failed", "picks": { "failing": "failed" }, "text": { "label": "Token file" } },
-    { "example": "Past its limit", "picks": { "counted": "past" }, "inputs": { "count": 262, "limit": 250, "excess": 12 }, "text": { "label": "Summary" } }
+    { "example": "With a description", "show": ["description"], "text": { "label": "Token file", "description": "Relative to the system's folder." }, "holds": { "control": { "picks": { "content": "technical" }, "text": { "value": "tokens.json" } } } },
+    { "example": "Failed", "picks": { "failing": "failed" }, "text": { "label": "Token file" }, "holds": { "control": { "picks": { "content": "technical" }, "text": { "value": "token.json" } } } },
+    { "example": "Past its limit", "picks": { "counted": "past" }, "inputs": { "count": 262, "limit": 250, "excess": 12 }, "text": { "label": "Summary" }, "holds": { "control": { "picks": { "kind": "multi" }, "text": { "value": "Requests per second for each service over the last hour, with the gateway at its peak of 1,284 and the cache at 912. Each value is the mean of one minute, sampled every ten seconds; a gap means no sample arrived, and the next refresh replaces every value at once." } } } }
   ]
 }

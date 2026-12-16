@@ -22,7 +22,7 @@
     { "part": "note", "type": "text", "in": "container", "optional": true, "description": "Content below: a note, or the next step when it is empty." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "padding-block": 8, "padding-inline": 12, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "opacity": 1 },
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "padding-block": 12, "padding-inline": 16, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "opacity": 1 },
     "label": { "font": "{font-mono}", "size": "{size-type-meta}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow", "case": "upper", "tracking": 0.06 },
     "row": { "direction": "row", "align": "baseline", "justify": "start", "width": "fill", "height": "hug", "gap": 6, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "text-size": "{size-type-small}", "wrap": true },
     "value": { "font": "{font-mono}", "size": "{size-type-title}", "weight": 400, "color": "var:tone", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{value}" },
@@ -54,7 +54,7 @@
     { "state": "stale", "trigger": "declared", "contrast": "exempt", "look": { "container": { "opacity": "{opacity-faded}" } } }
   ],
   "examples": [
-    { "example": "With a unit and a Delta", "show": ["unit", "delta"], "inputs": { "value": "1,284", "unit": "req/s" }, "text": { "label": "Requests" } },
+    { "example": "With a unit and a Delta", "show": ["unit", "delta"], "inputs": { "value": "1,284", "unit": "req/s" }, "text": { "label": "Requests" }, "holds": { "delta": { "picks": { "direction": "up" }, "inputs": { "value": "4.2%" } } } },
     { "example": "Empty", "picks": { "content": "empty" }, "show": ["note"], "text": { "label": "Errors", "note": "Connect a source to count them." } }
   ]
 }

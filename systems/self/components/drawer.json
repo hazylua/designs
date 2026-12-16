@@ -105,12 +105,26 @@
       "example": "Beside the page",
       "text": {
         "panel": "Request details"
+      },
+      "holds": {
+        "panel": {
+          "text": {
+            "content": "GET /v1/requests answered in 182 ms, from the cache in São Paulo."
+          }
+        }
       }
     },
     {
       "example": "Release notes",
       "text": {
         "panel": "What changed"
+      },
+      "holds": {
+        "panel": {
+          "text": {
+            "content": "Tables keep their main column readable at any width."
+          }
+        }
       }
     }
   ]

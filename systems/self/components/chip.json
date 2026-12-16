@@ -167,5 +167,9 @@
       }
     }
   ],
-  "states": []
+  "states": [],
+  "examples": [
+    { "example": "A state", "picks": { "tone": "accent" }, "text": { "label": "Live" } },
+    { "example": "A technical value", "picks": { "content": "technical" }, "text": { "label": "sa-east-1" } }
+  ]
 }

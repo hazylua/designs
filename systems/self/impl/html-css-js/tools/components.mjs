@@ -170,6 +170,8 @@ export function componentRules(source, { grounds }) {
       corners: corners.has(part),
       grounds: groundBoxes.has(part) ? grounds : new Set(),
       anywhere: atRest ? anywhere.get(part) : undefined,
+      // Whether any look of the part draws a dotted border, so a look that turns it solid takes the dots away.
+      dotted: anywhere.get(part)?.has("border-style=dotted") ?? false,
     });
   };
 
