@@ -10,6 +10,23 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [25.3.0] - 2026-12-16
+
+SELF Web draws a component's values and an example's own words: a slider sits at its value, a meter fills to its share, and a list's items each say their own thing. Examples now give real content where they repeated sample words, and two layout bugs are fixed.
+
+### Added
+
+- **An example can give each item of a list its own words, and a held component its own use.** An item of a list a part repeats over may be an object: for a repeated held component, a use of it (`picks`, `inputs`, `show`, `state`, `text`, `holds`); for a repeated box, its keys are an axis that repeats with the box (that item's value), an input (a list for a part repeating inside it) or a part (its words in this item). The new example key `holds` gives a held component that appears once its own picks, inputs, shown parts, state and words, as a Stat's Delta its change. The check reports a key an item or `holds` gives that the component has no use for.
+- **Examples with real content** where they repeated sample words: the Description list, Timeline and Table give each row its own values (the Table two value columns and a total), the Fieldset two different fields, the Segmented control its chosen option, the Field and Fieldset paths in their controls, the Stat its Delta, the Drawer its panel's body, and Chip and Dot examples of their own.
+- **SELF Web draws a scrollbar:** every element takes a thin bar in `color-border-strong` mixed halfway into its ground, with no track, the fallback STYLES' Scrollbar rule gives where a platform allows only colors. Before, the browser drew its own, with arrows.
+
+### Changed
+
+- **SELF Web's markup writes every number input as a custom property on the outermost part** (`style="--value: 0.62"`), which `components.css` already read. A Slider drew its thumb at 0 and a Meter an empty track whatever their value. An app writes the same property. Do: nothing, unless an app writes a Slider or a Meter by hand; then set `--value` (and the slider's `--recommended`) on its outermost part.
+- **SELF Web's markup draws a list's items** from the objects above, an item's own axis value on its part and on what it holds (a Timeline event's tone colors its marker), and the words a use gives a slot that takes text, such as a Panel's or a Dialog's body.
+- **SELF Web draws a chart's line against its axis:** a line is an SVG, so its extents are written even where it is overlaid, and it is scaled to the axis's ticks where they are numbers. It took its square viewBox's ratio and drew past the plot once the plot was wider than tall, and was scaled to its values' own range, not the axis beside it.
+- **SELF Web: a part that grows down a column and scrolls there starts from its content's height** (`flex: 1 1 auto`). A Dialog's body, from 0, took no height at all in a dialog as tall as its content.
+
 ## [25.2.1] - 2026-12-16
 
 SELF Web no longer underlines a component whose outermost part is a link.

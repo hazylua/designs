@@ -54,7 +54,7 @@
     { "state": "stale", "trigger": "declared", "contrast": "exempt", "look": { "container": { "opacity": "{opacity-faded}" } } }
   ],
   "examples": [
-    { "example": "With a unit and a Delta", "show": ["unit", "delta"], "inputs": { "value": "1,284", "unit": "req/s" }, "text": { "label": "Requests" } },
+    { "example": "With a unit and a Delta", "show": ["unit", "delta"], "inputs": { "value": "1,284", "unit": "req/s" }, "text": { "label": "Requests" }, "holds": { "delta": { "picks": { "direction": "up" }, "inputs": { "value": "4.2%" } } } },
     { "example": "Empty", "picks": { "content": "empty" }, "show": ["note"], "text": { "label": "Errors", "note": "Connect a source to count them." } }
   ]
 }

@@ -641,11 +641,44 @@
       "text": {
         "caption": "Services, by requests, most first.",
         "head-name-text": "Service",
-        "head-number-text": "Requests",
         "group-name": "Edge",
-        "name-text": "gateway",
-        "number-text": "1,284",
-        "total-number-text": "3,852"
+        "group-count": "3",
+        "group-rollup": "2,407 req/s"
+      },
+      "inputs": {
+        "columns": [
+          {
+            "head-number-text": "Requests",
+            "total-number-text": "2,407"
+          },
+          {
+            "head-number-text": "Errors",
+            "total-number-text": "14"
+          }
+        ],
+        "rows": [
+          {
+            "name-text": "gateway",
+            "columns": [
+              "1,284",
+              "3"
+            ]
+          },
+          {
+            "name-text": "cache",
+            "columns": [
+              "912",
+              "0"
+            ]
+          },
+          {
+            "name-text": "search",
+            "columns": [
+              "211",
+              "11"
+            ]
+          }
+        ]
       }
     }
   ]

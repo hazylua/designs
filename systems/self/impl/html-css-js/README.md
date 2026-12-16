@@ -111,6 +111,8 @@ Each component is a tree of elements, one per part of its anatomy in SELF's file
 - Every part has `data-scope="<component>"` and `data-part="<part>"`.
 - The outermost part has each axis value as `data-<axis>="<value>"`. A value left out is the axis's default.
 - A part that repeats with an axis of its own, such as a table's row and its `tone`, has that value itself.
+- Every number input is a custom property of the same name on the outermost part: `style="--value: 0.62"` places a Slider's thumb and fills a Meter.
+- A part that repeats is one element per item, each with its own words: `tools/markup.mjs` writes them from a list input, where an item is the words of the part, or an object giving the words of each part in it, the lists of what repeats inside it and its own axis values.
 - A held component, a part whose type is `component`, is that component's own outermost part with `data-held="<holder>.<part>"`, which places it in its holder.
 - Inside a button or a link every part is a `span`, a held button too: only phrasing content is allowed there.
 

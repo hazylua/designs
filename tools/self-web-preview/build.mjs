@@ -139,6 +139,48 @@ const MESSAGES = {
   "components.repeats": ", one per {input}",
   "components.optional": ", optional",
   "components.list": "All components",
+  "summary.button": "Runs an action, or goes somewhere with the look of one.",
+  "summary.chart": "Shows how one value changed over time.",
+  "summary.checkbox": "Turns one option on or off.",
+  "summary.chip": "Tags something with a short word.",
+  "summary.delta": "Shows how much a figure rose or fell.",
+  "summary.description-list": "Lists the details of one thing, a label beside each value.",
+  "summary.dialog": "Stops the page until a decision is made.",
+  "summary.dot": "Marks a status with a colored dot and a word.",
+  "summary.drawer": "Opens details beside the page without leaving it.",
+  "summary.field": "Labels one control and says what went wrong with it.",
+  "summary.fieldset": "Groups related fields under one heading.",
+  "summary.menu-item": "One choice in a menu.",
+  "summary.menu": "Lists actions that open from a button.",
+  "summary.meter": "Shows a share of a whole, such as disk used.",
+  "summary.nav-item": "One destination in a side list.",
+  "summary.notice": "Tells the reader something that needs their attention.",
+  "summary.output": "Holds generated text to copy, such as a command.",
+  "summary.panel": "Frames one region of a tool under a title.",
+  "summary.popover": "Explains something in a few words, opened on demand.",
+  "summary.radio-group": "Picks one of a few options, all shown.",
+  "summary.radio": "One option of a radio group.",
+  "summary.segmented": "Switches between a few views or ranges.",
+  "summary.slider": "Sets a value along a range.",
+  "summary.spark": "Shows a trend beside the number it belongs to.",
+  "summary.stat": "Shows one key figure and how it changed.",
+  "summary.statusarea": "Holds at most one status message in a fixed place.",
+  "summary.switch": "Turns a setting on or off, taking effect at once.",
+  "summary.tab": "One view of a tool, with its own address.",
+  "summary.table": "Compares values across rows and columns.",
+  "summary.tabs": "Moves between the views of a tool.",
+  "summary.text-control": "Takes text: one line, several lines, or a choice from a list.",
+  "summary.timeline": "Lists events in the order they happened.",
+  "summary.upload": "Takes a file, chosen or dropped.",
+  "summary.veil": "Covers a region while its content changes.",
+  "summary.wordmark": "Names the tool and links home.",
+  "summary.work-area": "Holds a spot for something that needs JavaScript or more setup.",
+  "summary.work-grid-tile": "One cell of a work grid.",
+  "summary.work-grid": "Lays things side by side to compare them.",
+  "summary.composer": "Where a chat message is written and sent.",
+  "summary.conversation": "The column of a chat, its turns in order.",
+  "summary.message-meta": "Notes a change in a conversation, such as a new model.",
+  "summary.message": "One turn of a chat.",
   "icons.eyebrow": "icons/catalog.json",
   "icons.title": "Icons",
   "icons.lead": "{count} glyphs from {source} {version}, drawn on a {grid} grid at the stroke `size-icon-stroke` gives. A component names the glyph it shows; markup.mjs writes it as inline SVG.",
@@ -210,9 +252,9 @@ const output = (s) => `<div ${part("output", "container")} role="region" tabinde
 const chip = (label, { technical = false, tone } = {}) =>
   `<span ${part("chip", "container")}${technical ? ' data-content="technical"' : ""}${tone ? ` data-tone="${tone}"` : ""}><span ${part("chip", "label")}${technical ? ' dir="ltr"' : ""}>${esc(label)}</span></span>`;
 
-/** A Work grid of tiles: `fit` fills the row with tiles at least 192 wide, otherwise `columns` columns. */
-const workGrid = (tiles, { columns, fill } = {}) =>
-  `<div ${part("work-grid", "container")}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
+/** A Work grid of tiles: `fit` fills the row with tiles at least 192 wide, otherwise `columns` columns. `className` names it for site.css. */
+const workGrid = (tiles, { columns, fill, className } = {}) =>
+  `<div ${part("work-grid", "container")}${className ? ` class="${className}"` : ""}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
     .map((t) => `<div ${part("work-grid-tile", "container")}${fill ? ` data-fill="${fill}"` : ""} role="group"><div ${part("work-grid-tile", "content")}>${t}</div></div>`)
     .join("")}</div></div>`;
 
@@ -558,14 +600,25 @@ function componentPage(name) {
   return page({ path, view: "components", title: titleOf(name), eyebrow: groupOf.get(name), lead: def.description ?? "", content: sections.join("\n"), sidebar: componentNav(name, "../") });
 }
 
+/**
+ * Where a component's first example does not show it at rest at a tile's size, the cell the index draws instead, by
+ * the start of its caption.
+ */
+const INDEX_CELL = { upload: "loaded: no", switch: "on: on", statusarea: "A message" };
+const INDEX_COLUMNS = 3;
+
 function componentsIndex() {
   const card = (n) => {
     const def = defs.get(n);
-    const ex = cellsOf(def)[0];
-    const summary = (def.description ?? "").split(/(?<=\.)\s/)[0];
-    return `<a class="card-link" href="${n}.html">${esc(titleOf(n))}</a><div class="drawing${layered(def) ? " drawing--layer" : ""}">${ex ? markup(n, ex.use, env) : ""}</div><p class="words">${words(summary)}</p>`;
+    const cells = cellsOf(def);
+    const cell = (INDEX_CELL[n] && cells.find((c) => c.caption.startsWith(INDEX_CELL[n]))) || cells[0];
+    const summary = MESSAGES[`summary.${n}`] ?? (def.description ?? "").split(/(?<=\.)\s/)[0];
+    // The drawing is a picture of the component: inert, so its parts take no focus and no clicks; the name opens it.
+    return `<div class="card stack gap-4"><div class="stack gap-2"><h3 class="card-name"><a class="card-link" href="${n}.html">${esc(titleOf(n))}</a></h3><p class="words">${words(summary)}</p></div><div class="drawing drawing--index${layered(def) ? " drawing--layer" : ""}" inert>${cell ? markup(n, cell.use, env) : ""}</div></div>`;
   };
-  const content = groups.map((g) => panel(g.title, workGrid(g.names.map(card)), { flush: true })).join("\n");
+  // SELF's Work grid draws every cell, an empty one included, so a section's last row is filled with empty tiles.
+  const tiles = (names) => [...names.map(card), ...Array((INDEX_COLUMNS - (names.length % INDEX_COLUMNS)) % INDEX_COLUMNS).fill("")];
+  const content = groups.map((g) => panel(g.title, workGrid(tiles(g.names), { columns: INDEX_COLUMNS, className: "index-grid" }), { flush: true })).join("\n");
   return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), lead: text("components.lead"), content, sidebar: componentNav(null, "../") });
 }
 

@@ -973,11 +973,29 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       const pad = (typeof holder["padding-block"] === "number" ? holder["padding-block"] : 0) * 2 + (typeof holder["border-width"] === "number" ? holder["border-width"] : 0) * 2;
       return `calc(${n} * var(--size-${step}) * var(--line-height-${step}) + ${pad}px)`;
     };
+    const drawItem = (x, item) => {
+      const saved = ctx;
+      if (x.type === "component") ctx = { ...ctx, item };
+      else {
+        const text = { ...ctx.text };
+        const inputs = { ...ctx.inputs };
+        for (const [k, v] of Object.entries(item)) {
+          if (component.data.inputs?.[k]) inputs[k] = v;
+          else if (anatomy.some((q) => q.part === k)) text[k] = v;
+        }
+        ctx = { ...ctx, text, inputs };
+      }
+      const out = draw(x);
+      ctx = saved;
+      return out;
+    };
     const draw = (p, text) => {
       const s = cell.parts[p.part];
       if (p.type === "box") {
         // A repeated box over a list the drawing has says each item in its text, as a toggle's options do.
-        const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => draw(x, String(item))) : [draw(x), draw(x), draw(x)]);
+        // An item that is an object is a use of a repeated component, or, for a repeated box, the words of its parts and
+        // the lists of what repeats inside it; an axis it gives for itself is not drawn here, where a cell has one look.
+        const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => (typeof item === "object" && item !== null ? drawItem(x, item) : draw(x, String(item)))) : [draw(x), draw(x), draw(x)]);
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
         const n = ctx.numbered?.get(p.part);
@@ -1005,14 +1023,19 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       if (p.type === "component") {
         const held = components.find((x) => x.name === p.component);
         if (!held) return "";
-        const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(p.picks ?? {}), ...(s.picks ?? {}) };
+        // What the example gives this held component (an item of its list, or `holds`) adds to its holder's picks.
+        const given = ctx.item ?? ctx.holds?.[p.part];
+        const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(p.picks ?? {}), ...(s.picks ?? {}), ...(given?.picks ?? {}) };
         const ground = held.data.grounds.includes(cell.ground) ? cell.ground : held.data.grounds[0];
-        const heldCell = held.cells.find((x) => !x.condition && x.state === (s.state ?? null) && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
+        const heldCell = held.cells.find((x) => !x.condition && x.state === (given?.state ?? s.state ?? null) && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
         if (!heldCell) return "";
         const content = s.content ?? p.content;
         const said = text !== undefined ? text : ctx.text?.[p.part] !== undefined ? ctx.text[p.part] : content === undefined ? undefined : content.startsWith("message:") ? fill(component.data.messages?.[content.slice(8)] ?? content.slice(8), ctx.inputs) : fill(content, ctx.inputs);
-        // A held component draws with its own sample values; the holder gives it only its words.
-        const out = drawCell(held, heldCell, { inputs: held.examples?.[0]?.inputs ?? {}, override: said, show: s.show, glyph: s.glyph });
+        // A held component draws with its own sample values, unless the example gives it its own; otherwise the holder
+        // gives it only its words.
+        const out = given
+          ? drawCell(held, heldCell, { inputs: given.inputs ?? held.examples?.[0]?.inputs ?? {}, text: given.text, show: [...(s.show ?? []), ...(given.show ?? [])], holds: given.holds, fill: given.fill, glyph: s.glyph })
+          : drawCell(held, heldCell, { inputs: held.examples?.[0]?.inputs ?? {}, override: said, show: s.show, glyph: s.glyph });
         return s.visible === false ? `<span style="visibility:hidden;display:inline-flex">${out}</span>` : out;
       }
       return "";
@@ -1027,7 +1050,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(item.picks ?? {}) };
     const on = held.data.grounds.includes(ground) ? ground : held.data.grounds[0];
     const heldCell = held.cells.find((x) => !x.condition && x.state === (item.state ?? null) && x.ground === on && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
-    return heldCell ? drawCell(held, heldCell, { inputs: item.inputs ?? {}, show: item.show, text: item.text, fill: item.fill }) : "";
+    return heldCell ? drawCell(held, heldCell, { inputs: item.inputs ?? {}, show: item.show, text: item.text, fill: item.fill, holds: item.holds }) : "";
   }
   // The gallery's own tables and examples are drawn as the system's Work grid and Work grid tiles at rest, where the
   // system has them, and as a plain grid of the same shape where it does not.
@@ -1104,7 +1127,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
           })
           .join("");
         const examples = (c.examples ?? []).length
-          ? `<div class="cmp-table"><p class="cmp-caption mono">${caption(t("component.examples"))}</p>${workGrid(stretches ? 1 : "fit", c.examples.map((ex) => tile(`<span class="cmp-drawing">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill })}</span><span class="cmp-figcaption">${esc(ex.example)}</span>`, ex.ground, "listitem")).join(""), { role: "list", label: t("component.examples"), scope, fills: stretches })}</div>`
+          ? `<div class="cmp-table"><p class="cmp-caption mono">${caption(t("component.examples"))}</p>${workGrid(stretches ? 1 : "fit", c.examples.map((ex) => tile(`<span class="cmp-drawing">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, holds: ex.holds })}</span><span class="cmp-figcaption">${esc(ex.example)}</span>`, ex.ground, "listitem")).join(""), { role: "list", label: t("component.examples"), scope, fills: stretches })}</div>`
           : "";
         return `<div class="cmp-context">${inner}${onGrounds}${examples}</div>`;
       })
@@ -1147,7 +1170,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const root = c.data.anatomy.find((p) => !p.in)?.part;
     const stretches = c.data.base?.[root]?.width === "fill";
     const examples = c.examples ?? [];
-    const draw = (ex, extra = {}) => drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, ...extra });
+    const draw = (ex, extra = {}) => drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, holds: ex.holds, ...extra });
     const first = examples[0] ?? c.cells.find((x) => !x.condition && x.state === null && x.ground === c.data.grounds[0] && c.data.axes.every((ax) => x.picks[ax.axis] === ax.default));
     // Boxes are numbered in anatomy order, an optional one too, so the anatomy drawing shows every part it can.
     const boxes = c.data.anatomy.filter((p) => p.type === "box");
@@ -1180,7 +1203,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const c = bySlug.get(focus.components?.[0]);
     const ex = c?.examples?.[0];
     const cell = ex ?? c?.cells.find((x) => !x.condition && x.state === null && x.ground === c.data.grounds[0] && c.data.axes.every((ax) => x.picks[ax.axis] === ax.default));
-    if (cell) sample = { ground: cell.ground, html: drawCell(c, cell, ex ? { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill } : {}) };
+    if (cell) sample = { ground: cell.ground, html: drawCell(c, cell, ex ? { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, holds: ex.holds } : {}) };
   }
   const entry = (e) => {
     const c = bySlug.get(e.slug);

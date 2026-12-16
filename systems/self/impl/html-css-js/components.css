@@ -1,4 +1,4 @@
-/* SELF 25.2.1: its components
+/* SELF 25.3.0: its components
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -562,6 +562,8 @@
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
+    inline-size: 100%;
+    block-size: 100%;
     --self-mirror: scaleX(-1);
   }
   :where([data-scope="chart"][data-part="second"]) {
@@ -574,6 +576,8 @@
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
+    inline-size: 100%;
+    block-size: 100%;
     --self-mirror: scaleX(-1);
   }
   :where([data-scope="chart"][data-part="projection"]) {
@@ -586,6 +590,8 @@
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
+    inline-size: 100%;
+    block-size: 100%;
     --self-mirror: scaleX(-1);
   }
   :where([data-scope="chart"][data-part="dates"]) {
@@ -1149,7 +1155,7 @@
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-inline-size: 0;
     gap: 12px;
     inline-size: 100%;

@@ -20,9 +20,19 @@ const fillIn = (template, inputs) => template.replace(/\{([a-z][a-z0-9-]*)\}/g, 
  * The HTML of one use of a component.
  *   defs     every component definition by name
  *   icons    the icon catalog (icons/catalog.json), for each glyph's shape
- *   use      { picks, state, states, show, text, fill, inputs, glyph, held, per, override, ground }:
+ *   use      { picks, state, states, show, text, fill, inputs, glyph, held, holds, per, override, ground }:
  *            what an example gives, plus `states` (several at once), `per` (a value for an axis that repeats per item,
- *            for every item), `held` (the holder's part this use is placed as) and `override` (a holder's words)
+ *            for every item), `held` (the holder's part this use is placed as), `holds` (a use for each held
+ *            component, by part, as an example gives it) and `override` (a holder's words)
+ *
+ * A part that repeats over a list input is drawn once per item. An item that is a string is the words of the part, or
+ * of the text parts directly in it. An item that is an object is, for a repeated component, a use of that component;
+ * for a repeated box, its keys are an axis that repeats with that box (its value for this item), an input (a list for
+ * a part that repeats inside it) or a part (its words in this item). A part that repeats over a list the use does not
+ * give is drawn three times.
+ *
+ * Every number input is written as a custom property of the same name on the outermost part, which components.css
+ * reads where an extent or a place follows an input (a meter's fill, a slider's thumb).
  */
 export function markup(name, use, env) {
   const def = env.defs.get(name);
@@ -48,7 +58,9 @@ export function markup(name, use, env) {
   const inButton = phrasing || semantic?.role === "button" || semantic?.role === "link";
   const inner = { ...env, phrasing: inButton };
 
-  const words = (p, s) => {
+  const words = (p, s, sc) => {
+    if (sc.text?.[p.part] !== undefined) return sc.text[p.part];
+    if (sc.said !== undefined) return sc.said;
     if (use.override !== undefined && p.part === named) return use.override;
     if (use.text?.[p.part] !== undefined) return use.text[p.part];
     const content = s.content ?? p.content;
@@ -60,19 +72,49 @@ export function markup(name, use, env) {
   };
 
   const own = (p, extra = {}) => ({ "data-scope": name, "data-part": p.part, ...extra });
-  const draw = (p, said, perValues) => {
-    const s = look[p.part] ?? {};
+  const perAxis = (part) => axes.filter((ax) => ax.per === part);
+  // What one item of a list says to the parts drawn for it: `text` by part, `inputs` for lists inside it, `per` for
+  // its own axes. A string item is `said`, the words of the part or of the text parts directly in it.
+  const scopeOf = (x, item, sc) => {
+    if (typeof item !== "object" || item === null) return { ...sc, said: String(item) };
+    const out = { text: { ...sc.text }, inputs: { ...sc.inputs }, per: {} };
+    for (const [k, v] of Object.entries(item)) {
+      if (perAxis(x.part).some((ax) => ax.axis === k)) out.per[k] = v;
+      else if (def.inputs?.[k]) out.inputs[k] = v;
+      else if (anatomy.some((p) => p.part === k)) out.text[k] = v;
+      else throw new Error(`${name}: an item of ${x.repeat} gives ${k}, which is no axis of ${x.part}, input or part`);
+    }
+    return out;
+  };
+  const listOf = (key, sc) => {
+    const list = sc.inputs?.[key] ?? inputs[key];
+    return Array.isArray(list) ? list : null;
+  };
+  // An item's own value of an axis that repeats with it changes what that item holds, such as a timeline event's tone
+  // picking its marker's: those parts draw from the look with the item's values.
+  const lookFor = (sc) => {
+    const per = { ...(use.per ?? {}), ...(sc.per ?? {}) };
+    return Object.keys(per).length ? lookOf(def, { picks: { ...picks, ...per }, states, ground: use.ground }) : look;
+  };
+  const draw = (p, sc = {}) => {
+    const s = lookFor(sc)[p.part] ?? {};
+    // `said` reaches only the part it was given to and the text parts directly in it.
+    const passOn = (x) => (x.type === "text" ? sc : { ...sc, said: undefined });
     if (p.type === "box") {
       const children = anatomy.filter((x) => x.in === p.part && present(x));
       const inside = children
         .flatMap((x) => {
-          if (!x.repeat) return [draw(x, x.type === "text" ? said : undefined)];
-          const list = Array.isArray(inputs[x.repeat]) ? inputs[x.repeat] : null;
-          return list && ["text", "component", "box"].includes(x.type) ? list.map((item) => draw(x, typeof item === "object" ? undefined : String(item))) : [draw(x), draw(x), draw(x)];
+          if (!x.repeat) return [draw(x, passOn(x))];
+          const list = listOf(x.repeat, sc);
+          const base = { ...sc, said: undefined, per: undefined };
+          if (!list || !["text", "component", "box"].includes(x.type)) return [draw(x, base), draw(x, base), draw(x, base)];
+          if (x.type === "component") return list.map((item) => draw(x, typeof item === "object" && item !== null ? { ...base, item } : { ...base, said: String(item) }));
+          return list.map((item) => draw(x, scopeOf(x, item, base)));
         })
         .join("");
       const isRoot = p.part === root;
       const tag = phrasing ? "span" : isRoot ? (semantic?.role === "button" ? "button" : semantic?.role === "link" ? "a" : "div") : inButton ? "span" : "div";
+      const numbers = isRoot ? Object.entries(inputs).filter(([k, v]) => typeof v === "number" && ["number", "integer"].includes(def.inputs?.[k]?.type)) : [];
       const a = own(p, {
         ...(isRoot ? Object.fromEntries(Object.entries(use.picks ?? {}).filter(([k]) => !axes.find((ax) => ax.axis === k)?.per).map(([k, v]) => [`data-${k}`, v])) : {}),
         ...(isRoot && use.held ? { "data-held": use.held } : {}),
@@ -81,23 +123,29 @@ export function markup(name, use, env) {
         ...(isRoot && semantic?.role && !["button", "link", "none"].includes(semantic.role) ? { role: semantic.role } : {}),
         ...(p.surface ? { "data-surface": p.surface } : {}),
         ...statesOn(p.part),
-        ...Object.fromEntries(Object.entries(use.per ?? {}).filter(([k]) => axes.find((ax) => ax.axis === k)?.per === p.part).map(([k, v]) => [`data-${k}`, v])),
+        ...Object.fromEntries(Object.entries({ ...(use.per ?? {}), ...(sc.per ?? {}) }).filter(([k]) => axes.find((ax) => ax.axis === k)?.per === p.part).map(([k, v]) => [`data-${k}`, v])),
+        ...(numbers.length ? { style: numbers.map(([k, v]) => `--${k}: ${v}`).join("; ") } : {}),
       });
       return `<${tag}${attrs(a)}>${inside}</${tag}>`;
     }
     if (p.type === "slot") {
-      const items = use.fill?.[p.part];
+      // A slot that takes text says the words a use gives it, where nothing is placed in it.
+      const said = sc.text?.[p.part] ?? use.text?.[p.part];
+      const items = use.fill?.[p.part] ?? (said !== undefined && p.accepts?.text ? [said] : undefined);
       const inside = (items ?? []).map((item) => (typeof item === "string" ? esc(item) : item.component ? markup(item.component, item, inner) : "")).join("");
       const tag = inButton ? "span" : "div";
       return `<${tag}${attrs(own(p))}>${inside}</${tag}>`;
     }
-    if (p.type === "text") return `<span${attrs(own(p, { dir: s.direction === "ltr" ? "ltr" : undefined, ...statesOn(p.part) }))}>${esc(said ?? words(p, s))}</span>`;
+    if (p.type === "text") return `<span${attrs(own(p, { dir: s.direction === "ltr" ? "ltr" : undefined, ...statesOn(p.part) }))}>${esc(words(p, s, sc))}</span>`;
     if (p.type === "icon") return iconSvg(env.icons, (p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph, own(p));
     if (p.type === "line") return lineSvg(s, inputs, own(p));
     if (p.type === "component") {
       const content = s.content ?? p.content;
-      const said2 = said ?? use.text?.[p.part] ?? (content === undefined ? undefined : content.startsWith("message:") ? fillIn(def.messages?.[content.slice(8)] ?? content.slice(8), inputs) : fillIn(content, inputs));
-      return markup(p.component, { picks: { ...(p.picks ?? {}), ...(s.picks ?? {}) }, state: s.state, show: s.show, glyph: s.glyph, override: said2, held: `${name}.${p.part}` }, inner);
+      const said2 = sc.text?.[p.part] ?? sc.said ?? use.text?.[p.part] ?? (content === undefined ? undefined : content.startsWith("message:") ? fillIn(def.messages?.[content.slice(8)] ?? content.slice(8), inputs) : fillIn(content, inputs));
+      // What the use gives this held component (an item of its list, or `holds`) adds to what the holder's look picks.
+      const given = sc.item ?? use.holds?.[p.part] ?? {};
+      const picks = { ...(p.picks ?? {}), ...(s.picks ?? {}), ...(given.picks ?? {}) };
+      return markup(p.component, { ...given, picks, state: given.state ?? s.state, show: [...(s.show ?? []), ...(given.show ?? [])], glyph: given.glyph ?? s.glyph, override: sc.item ? undefined : said2, held: `${name}.${p.part}` }, inner);
     }
     return "";
   };
@@ -114,14 +162,21 @@ export function iconSvg(icons, glyph, a) {
   return `<svg${attrs(a)} viewBox="0 0 ${grid} ${grid}" aria-hidden="true">${body}</svg>`;
 }
 
-/** A line part over its values, scaled to their own range; a missing value breaks it. */
+/**
+ * A line part over its values; a missing value breaks it. Where the component gives numeric ticks, as a chart's axis
+ * does, the line is scaled to the ticks' range, so it reads against the axis drawn beside it; otherwise, as a spark,
+ * to its values' own range.
+ */
 function lineSvg(s, inputs, a) {
   const values = Array.isArray(inputs.values) ? inputs.values : [4, 5, 4, 6, 5, 7, 8];
   const nums = values.filter((v) => typeof v === "number");
-  const [min, max] = [Math.min(...nums), Math.max(...nums)];
+  const ticks = Array.isArray(inputs.ticks) ? inputs.ticks.map((t) => Number(String(t).replace(/[^\d.-]/g, ""))) : [];
+  const range = ticks.length > 1 && ticks.every(Number.isFinite) ? ticks : nums;
+  const [min, max] = [Math.min(...range), Math.max(...range)];
   const span = max - min || 1;
   const x = (i) => (values.length > 1 ? (i / (values.length - 1)) * 100 : 50);
-  const y = (v) => 8 + (1 - (v - min) / span) * 84;
+  // Against an axis the ticks span the plot edge to edge; on its own the line keeps 8% clear of each edge.
+  const y = range === ticks ? (v) => (1 - (v - min) / span) * 100 : (v) => 8 + (1 - (v - min) / span) * 84;
   const runs = [];
   values.forEach((v, i) => {
     if (typeof v !== "number") return runs.push(null);

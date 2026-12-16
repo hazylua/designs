@@ -47,5 +47,9 @@
     }
   ],
   "conditions": [{ "condition": "still", "when": { "reduced-motion": true }, "look": { "mark": { "effect": "none" } } }],
-  "states": []
+  "states": [],
+  "examples": [
+    { "example": "Healthy", "picks": { "tone": "success" }, "text": { "label": "Healthy" } },
+    { "example": "Live", "picks": { "tone": "accent", "pulse": "live" }, "text": { "label": "Live" } }
+  ]
 }

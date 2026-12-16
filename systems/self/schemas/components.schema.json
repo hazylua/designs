@@ -1469,7 +1469,8 @@
           }
         },
         "inputs": {
-          "type": "object"
+          "type": "object",
+          "description": "Values for its inputs. An item of a list a part repeats over is a string, the words of that part or of the text parts directly in it, or an object: for a repeated held component, a use of it (picks, inputs, show, state, text, holds); for a repeated box, keys that are an axis repeating with the box, an input (a list for a part repeating inside it) or a part (its words in this item)."
         },
         "state": {
           "type": "string"
@@ -1503,6 +1504,17 @@
             }
           },
           "description": "What the example places in its slots."
+        },
+        "holds": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/partName"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "description": "A use of the held component: its picks, inputs, show, state, text and holds."
+          },
+          "description": "For a held component that appears once, what it is drawn with beyond what its holder's look picks: its own choices, inputs, shown parts, state and words."
         }
       }
     },

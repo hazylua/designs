@@ -596,6 +596,15 @@ for (const { name, where, c } of loaded) {
       else if (parts[p].type === "slot" && !parts[p].accepts?.text) problem(`example "${ex.example}" gives words to slot ${p}, which does not accept text`);
     }
     if (ex.state && !stateNames.includes(ex.state)) problem(`example "${ex.example}" is in ${ex.state}, which is not a state`);
+    for (const p of Object.keys(ex.holds ?? {})) if (parts[p]?.type !== "component" || parts[p].repeat) problem(`example "${ex.example}" holds ${p}, which is not a held component that appears once`);
+    // An item of a list a box repeats over names, for that item, an axis that repeats with the box, an input or a part.
+    for (const [k, list] of Object.entries(ex.inputs ?? {})) {
+      if (!Array.isArray(list)) continue;
+      for (const x of Object.values(parts).filter((x) => x.repeat === k && x.type === "box"))
+        for (const item of list.filter((i) => typeof i === "object" && i !== null))
+          for (const key of Object.keys(item))
+            if (!c.axes.some((a) => a.axis === key && a.per === x.part) && !inputs[key] && !parts[key]) problem(`example "${ex.example}": an item of ${k} gives ${key}, which is no axis of ${x.part}, input or part`);
+    }
   }
 
   // Every look styles real parts with the properties of their type, and spaces on the scale.

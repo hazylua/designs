@@ -290,7 +290,10 @@ function boxCss(s, ctx, put) {
   if (s.align) put("align-items", FLEX[s.align], "align");
   if (s.justify) put("justify-content", FLEX[s.justify], "justify");
   if (s.wrap !== undefined) put("flex-wrap", s.wrap ? "wrap" : "nowrap", "wrap");
-  put("flex", s.grow ? "1 1 0" : "none", "grow");
+  // A part that grows down a column and scrolls in it starts from its content's height: from 0, a scroll container's
+  // automatic minimum is 0 too, so in a column as tall as its content (a dialog's) it took no height at all.
+  const fromContent = s.grow && s.scroll === "block" && ctx.parent?.direction === "column";
+  put("flex", s.grow ? (fromContent ? "1 1 auto" : "1 1 0") : "none", "grow", ...(fromContent ? ["scroll"] : []));
   if (s.grow) put("min-inline-size", "0", "grow");
   if (s.clip !== undefined) put("overflow", s.clip ? "hidden" : "visible", "clip");
   if (s["text-size"]) put("font-size", refCss(s["text-size"], scope), "text-size");
@@ -506,10 +509,11 @@ function lineCss(s, ctx, put) {
   if (s.stroke !== undefined) put("color", colorCss(s.stroke, scope), "stroke");
   if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "inherit", "visible");
   placement(s, ctx, put);
-  if (s.position !== "overlay") {
-    if (s.width !== undefined) put("inline-size", extentCss(s.width, ctx, "inline"), "width");
-    if (s.height !== undefined) put("block-size", extentCss(s.height, ctx, "block"), "height");
-  }
+  // A line is an SVG, a replaced element: its insets alone do not stretch it, as they do a box in an overlay, so its
+  // extents are written wherever it is placed. Without them an overlaid line took its square viewBox's ratio and drew
+  // past its plot once the plot was wider than tall.
+  if (s.width !== undefined) put("inline-size", extentCss(s.width, ctx, "inline"), "width");
+  if (s.height !== undefined) put("block-size", extentCss(s.height, ctx, "block"), "height");
   if (s.mirror !== undefined) put("--self-mirror", s.mirror ? "scaleX(-1)" : "none", "mirror");
 }
 
