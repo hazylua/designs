@@ -3,8 +3,8 @@
   "name": "conversation",
   "description": "A reading-frame tool for a conversation with a model: the conversation and its composer, and on a large screen the session's cost beside it.",
   "system": "self",
-  "version": "25.3.0",
-  "written": "25.3.0",
+  "version": "26.0.0",
+  "written": "26.0.0",
   "context": {"mode":"dark","density":"roomy"},
   "root": {
     "pattern": "reading-frame",
@@ -512,7 +512,7 @@
               "foreground": {"value":"#dfdfe2","token":"color-text","via":["color-palette-neutral-89"],"from":"base"},
               "border-width": {"value":1,"from":"base"},
               "border-style": {"value":"solid","from":"base"},
-              "border-color": {"value":"#747a80","token":"color-border-strong","via":["color-palette-neutral-variant-51"],"from":"base"},
+              "border-color": {"value":"#60666c","token":"color-border-strong","via":["color-palette-neutral-variant-43"],"from":"base"},
               "ring-width": {"value":0,"from":"base"},
               "ring-offset": {"value":2,"from":"base"},
               "ring-color": {"value":"#f0f7ff","token":"color-accent","via":["color-palette-primary-97"],"from":"base"},
@@ -589,7 +589,7 @@
               "foreground": {"value":"#a0a7ad","token":"color-text-muted","via":["color-palette-neutral-variant-68"],"from":"content empty"},
               "border-width": {"value":0,"from":"base"},
               "border-style": {"value":"solid","from":"base"},
-              "border-color": {"value":"#747a80","token":"color-border-strong","via":["color-palette-neutral-variant-51"],"from":"base"},
+              "border-color": {"value":"#60666c","token":"color-border-strong","via":["color-palette-neutral-variant-43"],"from":"base"},
               "cursor": {"value":"pointer","from":"base"},
               "transition": {"value":{"value":120,"unit":"ms"},"token":"duration-fast","from":"base"}
             },

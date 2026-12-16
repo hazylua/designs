@@ -70,7 +70,7 @@ Every color comes from the palette generator, and none is picked by hand. [palet
 | `color-surface` | Sheet: where content is read | `#ffffff` | `#111416` |
 | `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#e4e5e8` | `#222426` |
 | `color-border` | Hairline that separates | `#d3d4d7` | `#242628` |
-| `color-border-strong` | Control outlines, dotted edges | `#81878d` | `#747a80` |
+| `color-border-strong` | Control outlines, dotted edges | `#81878d` | `#60666c` |
 | `color-text` | Main text | `#0f1113` | `#dfdfe2` |
 | `color-text-muted` | Secondary text; nothing lighter exists | `#5b6267` | `#a0a7ad` |
 | `color-accent` | Link, selection, progress, primary action, focus ring | `#06121a` | `#f0f7ff` |
@@ -285,7 +285,7 @@ Medium is the default size; small is for a row action. An icon sits at the inlin
 ### Status
 
 - **Chip.** A short label in a tone that never wraps. Mono for technical labels. On a tinted row or a `color-surface-2` band it sits on `color-surface`, its tint over that, so it never melts into the fill around it.
-- **Delta.** A change: icon, sign and value on one center. Direction is carried by icon, sign and a hidden word; tone says good or bad, defaulting to up is good. Flat is neutral and has no glyph, its place kept so a column of deltas stays aligned.
+- **Delta.** A change: sign and value, no icon. Direction is carried by the sign and a hidden word; tone says good or bad, defaulting to up is good. Flat is neutral and has no sign.
 - **Notice.** A message in a tone. Its rail follows the corner: an inline-start border on a small corner, and on a large one a rounded inset bar, because a side border on a large radius becomes a crescent. Announced politely. In conversation it starts with a keyword and ends with a fact.
   - **As a failure:** the danger tone, announced at once. An optional title, a message in clear language, technical detail on its own mono line, always a close button at the block-start and inline-end, and "Try again" when there is a path. On a screen it sits on a Veil over the affected region, or in a place reserved for it. In a stream it is the next item under the affected message. A new failure makes a new message.
 - **StatusArea.** A small notice board with its own address, usually empty, holding at most one message. A message stays until another replaces it or it is wiped, by whoever sent it or by the reader's close button. There is no queue, no history and no timer, so a later message erases an earlier one: what the reader must not miss is a Notice, and a failure stays where it happened.

@@ -1,4 +1,4 @@
-/* SELF 25.3.0: its tokens as custom properties
+/* SELF 26.0.0: its tokens as custom properties
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 /* Set a context on any element, and everything inside follows it:
    data-mode="light" | "dark" | "system" (default light)
@@ -119,7 +119,7 @@
   inherits: true;
   initial-value: transparent;
 }
-@property --color-palette-neutral-variant-51 {
+@property --color-palette-neutral-variant-43 {
   syntax: "<color>";
   inherits: true;
   initial-value: transparent;
@@ -556,7 +556,7 @@
     --color-palette-success-39: #00694e;
     --color-palette-success-73: #70c3a3;
     --color-palette-neutral-variant-41: #5b6267;
-    --color-palette-neutral-variant-51: #747a80;
+    --color-palette-neutral-variant-43: #60666c;
     --color-palette-neutral-variant-56: #81878d;
     --color-palette-neutral-variant-68: #a0a7ad;
     --color-palette-series-1-50: #2877d5;
@@ -681,7 +681,7 @@
     --color-surface: var(--color-palette-neutral-6);
     --color-surface-2: var(--color-palette-neutral-14);
     --color-border: var(--color-palette-neutral-15);
-    --color-border-strong: var(--color-palette-neutral-variant-51);
+    --color-border-strong: var(--color-palette-neutral-variant-43);
     --color-text: var(--color-palette-neutral-89);
     --color-text-muted: var(--color-palette-neutral-variant-68);
     --color-accent: var(--color-palette-primary-97);
@@ -760,7 +760,7 @@
       --color-surface: var(--color-palette-neutral-6);
       --color-surface-2: var(--color-palette-neutral-14);
       --color-border: var(--color-palette-neutral-15);
-      --color-border-strong: var(--color-palette-neutral-variant-51);
+      --color-border-strong: var(--color-palette-neutral-variant-43);
       --color-text: var(--color-palette-neutral-89);
       --color-text-muted: var(--color-palette-neutral-variant-68);
       --color-accent: var(--color-palette-primary-97);

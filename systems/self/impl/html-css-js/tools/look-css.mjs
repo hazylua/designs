@@ -205,6 +205,7 @@ export const LATER = new Set(["enter", "reserve"]);
  *   lines      (n) => CSS for the height of n lines of the paragraph the box holds
  *   corners    true where the part's radius is ever per corner, so it is always written per corner
  *   anywhere   at rest only: the properties, and property=value pairs, any of the component's looks give the part
+ *   dotted     whether any of the component's looks gives the part a dotted border
  */
 export function lookCss(s, look) {
   const out = new Map();
@@ -344,7 +345,8 @@ function boxCss(s, ctx, put) {
   if (s.pattern) {
     const color = colorCss(s.pattern.color, scope);
     const gap = s.pattern.gap === undefined ? "8px" : lenCss(s.pattern.gap, scope);
-    if (s.pattern.kind === "hatch") put("background-image", `repeating-linear-gradient(45deg, ${color} 0 1px, transparent 1px ${gap})`, "pattern");
+    // A hatch line's edges fade over a pixel: a hard stop on a diagonal steps from pixel to pixel and reads as jagged.
+    if (s.pattern.kind === "hatch") put("background-image", `repeating-linear-gradient(45deg, ${color} 0 0.5px, transparent 1.5px ${gap})`, "pattern");
     else {
       put("background-image", `radial-gradient(circle, ${color} 0.75px, transparent 1px)`, "pattern");
       put("background-size", "4px 100%", "pattern");
@@ -361,11 +363,26 @@ function boxCss(s, ctx, put) {
     const color = `border-${side}-color`;
     if (s[width] !== undefined) put(width, lenCss(s[width], scope), width);
     else if (ctx.has("border-width")) put(width, "@{--border-width}");
-    if (s["border-style"] !== undefined) put(`border-${side}-style`, s["border-style"], "border-style");
+    if (s["border-style"] !== undefined && s["border-style"] !== "dotted") put(`border-${side}-style`, s["border-style"], "border-style");
     else if (s[width] !== undefined || s["border-width"] !== undefined) put(`border-${side}-style`, "solid", width, "border-width");
-    if (s[color] !== undefined) put(color, colorCss(s[color], scope), color);
-    else if (ctx.has("border-color")) put(color, "@{--border-color}");
+    if (s["border-style"] === "dotted") put(color, "transparent", "border-style");
+    else if (s[color] !== undefined) put(color, colorCss(s[color], scope), color);
+    else if (ctx.has("border-color")) put(color, "@{--border-color}", "border-style");
   }
+  // STYLES.md, Dots: a dotted edge is round dots, 1.5 across and 4 apart, never the platform's square dotted border.
+  // The border keeps its width and goes transparent, and a row of dots in the border's color is drawn along each edge.
+  if (s["border-style"] === "dotted") {
+    if (s.pattern || s.effect === "wave") throw new Error(`${scope}: a dotted border draws with background-image, which its pattern or wave also takes`);
+    for (const side of SIDES) put(`border-${side}-style`, "solid", "border-style");
+    const dot = "radial-gradient(circle, @{--border-color} 0.75px, transparent 1px)";
+    put("background-image", [dot, dot, dot, dot].join(", "), "border-style", "border-color");
+    put("background-size", "4px 2px, 4px 2px, 2px 4px, 2px 4px", "border-style");
+    put("background-position", "0 0, 0 100%, 0 0, 100% 0", "border-style");
+    put("background-repeat", "repeat-x, repeat-x, repeat-y, repeat-y", "border-style");
+    put("background-origin", "border-box", "border-style");
+  } else if (ctx.dotted && s["border-style"] !== undefined && !s.pattern && s.effect !== "wave")
+    // A look that turns a part's dotted border solid takes its dots away.
+    put("background-image", "none", "border-style");
   if (s["ring-width"] !== undefined) {
     put("outline-width", lenCss(s["ring-width"], scope), "ring-width");
     put("outline-style", "solid", "ring-width");

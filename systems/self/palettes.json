@@ -24,7 +24,7 @@
     "color-surface": { "light": ["neutral", 100], "dark": ["neutral", 6] },
     "color-surface-2": { "light": ["neutral", 91], "dark": ["neutral", 14] },
     "color-border": { "light": ["neutral", 85], "dark": ["neutral", 15] },
-    "color-border-strong": { "light": ["neutral-variant", 56], "dark": ["neutral-variant", 51] },
+    "color-border-strong": { "light": ["neutral-variant", 56], "dark": ["neutral-variant", 43] },
     "color-text": { "light": ["neutral", 5], "dark": ["neutral", 89] },
     "color-text-muted": { "light": ["neutral-variant", 41], "dark": ["neutral-variant", 68] },
     "color-accent": { "light": ["primary", 5], "dark": ["primary", 97] },

@@ -674,7 +674,7 @@ function boxCss(s, ground, inputs, lines, parent) {
   if (s.pattern) {
     const color = cssColor(s.pattern.color);
     const gap = s.pattern.gap === undefined ? "8px" : cssLen(s.pattern.gap);
-    if (s.pattern.kind === "hatch") d.push(`background-image:repeating-linear-gradient(45deg,${color} 0 1px,transparent 1px ${gap})`);
+    if (s.pattern.kind === "hatch") d.push(`background-image:repeating-linear-gradient(45deg,${color} 0 0.5px,transparent 1.5px ${gap})`);
     else d.push(`background-image:radial-gradient(circle,${color} 0.75px,transparent 1px)`, "background-size:4px 100%", "background-repeat:repeat-x", "background-position:0 50%");
   }
   if (s.foreground) d.push(`color:${cssColor(s.foreground)}`);
