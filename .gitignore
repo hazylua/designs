@@ -17,6 +17,9 @@ systems/self/impl/html-css-js/dist/
 systems/self/impl/html-css-js/LICENSE
 systems/self/impl/html-css-js/LICENSE-CONTENT
 
+# Built by tools/self-web-preview/build.mjs
+tools/self-web-preview/dist/
+
 # Claude Code per-user state
 .claude/
 

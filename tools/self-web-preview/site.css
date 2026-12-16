@@ -1,0 +1,71 @@
+/* The SELF Web preview's own styles: where the frame and the samples go, and nothing a SELF component draws. Every
+   value is a SELF token. Outside SELF's layers, so it wins where it touches a component, which it does in two places,
+   each said where it happens. */
+
+body { margin: 0; }
+p, h1, h2, ul, pre { margin: 0; }
+ul { padding: 0; list-style: none; }
+/* Links in the page's words; a link that is a SELF component (a tab, a nav item, the wordmark) draws itself. */
+a:not([data-scope]) { color: var(--color-accent); }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+
+/* The workbench frame (SELF's workbench-frame pattern): header, then sidebar and content, then footer. The content
+   scrolls alone; header and footer stay. */
+.frame { display: flex; flex-direction: column; block-size: 100dvh; }
+.frame-header, .frame-footer, .frame-sidebar { background-color: var(--color-room); }
+.frame-header { border-block-end: 1px solid var(--color-border); }
+.frame-footer { border-block-start: 1px solid var(--color-border); color: var(--color-text-muted); font-size: var(--size-type-meta); }
+.frame-footer a { color: inherit; }
+.frame-divider { inline-size: 1px; block-size: 16px; background-color: var(--color-border-strong); flex: none; }
+.frame-title { font-size: var(--size-type-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame-body { display: flex; flex: 1 1 0; min-block-size: 0; }
+.frame-sidebar { inline-size: 240px; flex: none; overflow-y: auto; border-inline-end: 1px solid var(--color-border); }
+.frame-main { flex: 1 1 0; min-inline-size: 0; overflow-y: auto; }
+
+/* Below the window cut the frame becomes one column that scrolls as a page; the component list moves above. */
+@media (width < 800px) {
+  .frame { block-size: auto; min-block-size: 100dvh; }
+  .frame-body { flex: none; flex-direction: column; }
+  .frame-sidebar { inline-size: auto; max-block-size: 240px; border-inline-end: 0; border-block-end: 1px solid var(--color-border); }
+  .frame-main { overflow: visible; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .halves { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The page's words. */
+.eyebrow { font-family: var(--font-mono); font-size: var(--size-type-meta); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+.display { font-family: var(--font-display); font-size: var(--size-type-display); line-height: var(--line-height-type-display); font-weight: 400; letter-spacing: calc(var(--tracking-type-display) * 1em); }
+.lead { max-inline-size: 72ch; font-size: var(--size-type-prose); line-height: var(--line-height-type-prose); color: var(--color-text-muted); }
+.words { max-inline-size: 72ch; color: var(--color-text-muted); line-height: var(--line-height-type-body); }
+.card-link { font-family: var(--font-display); font-size: var(--size-type-title); line-height: var(--line-height-type-title); color: inherit; }
+
+/* The panel's title is an h2 here, for the page's outline; the browser's own heading size and weight give way to
+   the panel's. */
+h2[data-scope="panel"] { font-size: inherit; font-weight: inherit; }
+
+/* A table's value columns share one width. SELF Web does not draw `reserve` (the room text keeps for its longest
+   value) yet, so a value column is as wide as its own text, and rows would not line up without this. */
+.values [data-part="number"], .values [data-part="head-number"] { min-inline-size: 15rem; }
+/* Where the window is narrower than a row, the table scrolls inside itself (its container does) instead of breaking
+   token names letter by letter. */
+.values [data-part="head"], .values [data-part="row"] { min-inline-size: max-content; }
+
+/* Samples. */
+.swatch { inline-size: 16px; block-size: 16px; flex: none; border-radius: var(--size-radius-ctl); box-shadow: inset 0 0 0 1px var(--color-border); }
+.tones { display: grid; box-shadow: inset 0 0 0 1px var(--color-border); grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); border-radius: var(--size-radius-card); overflow: hidden; }
+.tone { padding: calc(var(--size-space) * 3); min-block-size: 64px; justify-content: flex-end; }
+.tone-number { font-family: var(--font-mono); font-size: var(--size-type-body); }
+.tone-hex { font-family: var(--font-mono); font-size: var(--size-type-meta); }
+.family { font-size: var(--size-type-title); line-height: var(--line-height-type-title); }
+.step { overflow-wrap: anywhere; }
+.scale-label { font-family: var(--font-mono); inline-size: 2ch; text-align: end; }
+.scale-track { inline-size: calc(var(--size-space) * 8); flex: none; }
+.scale-bar { display: block; block-size: 16px; background-color: var(--color-accent); border-radius: 2px; flex: none; }
+.sample { inline-size: 100%; }
+.sample-box { display: grid; place-items: center; min-inline-size: 32px; block-size: 32px; padding-inline: calc(var(--size-space) * 2); border: 1px dashed var(--color-border-strong); border-radius: var(--size-radius-ctl); font-family: var(--font-mono); font-size: var(--size-type-meta); }
+.glyph { inline-size: 24px; block-size: 24px; flex: none; }
+.code { overflow-x: auto; padding: calc(var(--size-space) * 3); background-color: var(--color-surface-2); border-radius: var(--size-radius-ctl); font-size: var(--size-type-meta); line-height: 1.6; }
+
+/* A drawing holds what it draws: a layer placed against the page or its anchor stays inside it. */
+.drawing { contain: layout; display: flex; align-items: flex-start; inline-size: 100%; min-block-size: 48px; }
+.drawing--layer { min-block-size: 280px; }

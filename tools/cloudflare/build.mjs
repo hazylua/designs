@@ -9,6 +9,7 @@
 //   designs/tools/index.html           the page at /designs/tools/, listing the tools published here
 //   designs/tools/palette-generator/   the palette generator's static files (its Astro build's dist/client/); its API and
 //                                      MCP routes run in worker.ts, not from files
+//   designs/tools/self-web-preview/    the SELF Web preview, a site drawn only with SELF Web (tools/self-web-preview)
 //   _headers                   a text type for files without an extension (VERSION), which a browser would otherwise download;
 //                              SELF Web's CORS and caching lines
 // Tooling, not part of any definition: Node 22.18 or later, pnpm for the palette generator's build, and git with the
@@ -40,6 +41,7 @@ const MESSAGES = {
   "tools.title": "designs: tools",
   "tools.intro": "Tools built in the designs repository.",
   "tools.paletteGenerator": "Palette generator: tonal palettes for Self from a few source colors, checked in light and dark mode, with a JSON API and an MCP server",
+  "tools.selfWebPreview": "SELF Web preview: everything the SELF Web package gives a page, drawn with nothing but SELF Web",
 };
 const text = (id, values = {}) => MESSAGES[id].replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -52,6 +54,7 @@ const paletteGenerator = join(repo, "tools", "palette-generator");
 execFileSync("pnpm", ["install", "--frozen-lockfile"], { cwd: paletteGenerator, stdio: "inherit" });
 execFileSync("pnpm", ["build"], { cwd: paletteGenerator, stdio: "inherit" });
 cpSync(join(paletteGenerator, "dist", "client"), join(root, "tools", "palette-generator"), { recursive: true });
+execFileSync(process.execPath, [join(repo, "tools", "self-web-preview", "build.mjs"), join(root, "tools", "self-web-preview")], { stdio: "inherit" });
 
 // A plain list page for a folder: its title, a line, and links to what it holds.
 const listing = (folder, title, intro, links) =>
@@ -71,9 +74,13 @@ listing(".", MESSAGES["repo.title"], MESSAGES["repo.intro"], [
 listing(SELF_WEB, MESSAGES["selfWeb.title"], MESSAGES["selfWeb.intro"], [
   { path: "self-web.min.css", text: text("selfWeb.current", { version: selfWeb.current }) },
   { path: "examples/components.html", text: MESSAGES["selfWeb.components"] },
+  { path: "../../../../tools/self-web-preview/", text: MESSAGES["tools.selfWebPreview"] },
   ...selfWeb.versions.map((version) => ({ path: `${version}/self-web.min.css`, text: text("selfWeb.version", { version }) })),
 ]);
-listing("tools", MESSAGES["tools.title"], MESSAGES["tools.intro"], [{ path: "palette-generator/", text: MESSAGES["tools.paletteGenerator"] }]);
+listing("tools", MESSAGES["tools.title"], MESSAGES["tools.intro"], [
+  { path: "palette-generator/", text: MESSAGES["tools.paletteGenerator"] },
+  { path: "self-web-preview/", text: MESSAGES["tools.selfWebPreview"] },
+]);
 
 // Files without an extension are text here (VERSION); say so, by their public path.
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));

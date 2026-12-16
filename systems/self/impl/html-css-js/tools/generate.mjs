@@ -37,7 +37,7 @@ const aliasName = (v) => v.slice(1, -1);
 const hex2 = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
 
 /** A token's value as CSS: an alias becomes var() of the token it names, so it follows that token in every scope. */
-function cssValue(type, v) {
+export function cssValue(type, v) {
   if (isAlias(v)) return `var(--${aliasName(v)})`;
   switch (type) {
     case "color":
@@ -80,7 +80,7 @@ const header = (what, version) => `/* SELF ${version}: ${what}\n   Written by to
  * The resolver's sets and modifiers read into tokens: `all` holds every token at the default contexts, and each
  * modifier its contexts and `dependents`, the foundation tokens that follow one of its own and so change with it.
  */
-function resolved(root) {
+export function resolved(root) {
   const resolver = read(root, "tokens.resolver.json");
   const refs = (sources) => (sources ?? []).map((s) => s.$ref).filter((r) => r && !r.startsWith("#"));
   const foundation = Object.assign({}, ...Object.values(resolver.sets).flatMap((s) => refs(s.sources)).map((f) => tokensIn(read(root, f))));

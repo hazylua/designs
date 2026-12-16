@@ -10,6 +10,14 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [25.2.1] - 2026-12-16
+
+SELF Web no longer underlines a component whose outermost part is a link.
+
+### Changed
+
+- **SELF Web's reset sets `text-decoration: none` on every part.** A tab, a nav item, the wordmark and any other component drawn on an `<a>` kept the browser's underline, which no look in SELF asks for. A look that does draw one, such as the button's `link` variant, still sets it on its own part. Do: nothing.
+
 ## [25.2.0] - 2026-12-14
 
 SELF Web draws every component: `components.css` is written from the component files, and a page shows each one. SELF Web is also served on hazylua.dev and published as an npm package.

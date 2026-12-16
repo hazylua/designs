@@ -31,7 +31,7 @@ const words = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** The specification's component groups, in order, as [{ title, names }]. */
-function catalogue(styles) {
+export function catalogue(styles) {
   const start = styles.search(/^## \d+\. Components\s*$/m);
   if (start < 0) return [];
   const lines = styles.slice(start).split("\n").slice(1);
@@ -50,7 +50,7 @@ function catalogue(styles) {
  * What one component shows: its examples, then each axis value, then each state, as [{ caption, use }]. A value or a
  * state is drawn on the first example, so it has the example's words, items and the state that opens it.
  */
-function cellsOf(def) {
+export function cellsOf(def) {
   const out = (def.examples ?? []).map((ex) => ({ caption: ex.example, use: ex }));
   const { example, ...first } = def.examples?.[0] ?? {};
   const with_ = (change) => ({ ...first, ...change, picks: { ...first.picks, ...change.picks }, states: [...(first.state ? [first.state] : []), ...(change.states ?? [])], state: undefined });
@@ -78,7 +78,7 @@ const STYLE = `  /* The page's own frame, outside SELF's layers, drawn with SELF
   nav a { color: inherit; }`;
 
 /** Components that draw a layer (anchored, or over the page), which a drawing gives room to. */
-const layered = (def) => Object.values(def.base ?? {}).some((s) => s.position === "page" || s.position === "anchored") || (def.axes ?? []).some((ax) => Object.values(ax.values).some((v) => Object.values(v.look ?? {}).some((s) => s.position === "page" || s.position === "anchored")));
+export const layered = (def) => Object.values(def.base ?? {}).some((s) => s.position === "page" || s.position === "anchored") || (def.axes ?? []).some((ax) => Object.values(ax.values).some((v) => Object.values(v.look ?? {}).some((s) => s.position === "page" || s.position === "anchored")));
 
 /** The page, for SELF at `root`. */
 export function galleryHtml(root, version) {

@@ -1,4 +1,4 @@
-/* SELF 25.2.0: its components
+/* SELF 25.2.1: its components
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -26,6 +26,7 @@
     font: inherit;
     color: inherit;
     text-align: inherit;
+    text-decoration: none;
     appearance: none;
   }
   :where(svg[data-scope]:dir(rtl)) {
