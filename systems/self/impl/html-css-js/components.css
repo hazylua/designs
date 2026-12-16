@@ -1,4 +1,4 @@
-/* SELF 26.0.0: its components
+/* SELF 27.0.0: its components
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -71,8 +71,8 @@
     --button-label-background-size: auto;
     --button-label-block-size: auto;
     --button-label-clip-path: none;
-    --button-label-color: inherit;
-    --button-label-font-size: inherit;
+    --button-label-color: initial;
+    --button-label-font-size: initial;
     --button-label-inline-size: auto;
     --button-label-overflow: visible;
     --button-label-position: relative;
@@ -757,12 +757,12 @@
   :where([data-scope="checkbox"][data-part="container"][data-checked="on"]) {
     --checkbox-box-background-color: var(--color-accent);
     --checkbox-box-border-color: var(--color-accent);
-    --checkbox-mark-visibility: inherit;
+    --checkbox-mark-visibility: initial;
   }
   :where([data-scope="checkbox"][data-part="container"][data-checked="mixed"]) {
     --checkbox-box-background-color: var(--color-accent);
     --checkbox-box-border-color: var(--color-accent);
-    --checkbox-mark-visibility: inherit;
+    --checkbox-mark-visibility: initial;
   }
   :where([data-scope="checkbox"][data-part="container"]:is(:hover, [data-hover])) {
     --checkbox-box-border-color: var(--color-text-muted);
@@ -778,7 +778,7 @@
   /* chip */
   :where([data-scope="chip"][data-part="container"]) {
     --chip-container-background-color: color-mix(in srgb, var(--self-ground-fill), var(--chip-tone) 12%);
-    --chip-label-direction: inherit;
+    --chip-label-direction: initial;
     --chip-label-font-family: var(--font-sans);
     --chip-label-font-variant-ligatures: normal;
     --chip-label-unicode-bidi: normal;
@@ -1800,7 +1800,7 @@
     --menu-container-display: inline-flex;
     --menu-container-inline-size: fit-content;
     --menu-layer-display: none;
-    --menu-layer-visibility: inherit;
+    --menu-layer-visibility: initial;
     display: var(--menu-container-display);
     position: relative;
     flex-direction: column;
@@ -2003,7 +2003,7 @@
   }
   :where([data-scope="menu"][data-part="container"]:is([data-open], [aria-expanded="true"], :has(:is([data-scope="menu"], [data-held^="menu."]):is([aria-expanded="true"])))) {
     --menu-layer-display: flex;
-    --menu-layer-visibility: inherit;
+    --menu-layer-visibility: initial;
   }
 
   /* meter */
@@ -2848,7 +2848,7 @@
     --popover-button-color: var(--color-text-muted);
     --popover-button-outline-width: 0;
     --popover-layer-display: none;
-    --popover-layer-visibility: inherit;
+    --popover-layer-visibility: initial;
     display: inline-flex;
     position: relative;
     flex-direction: column;
@@ -2978,7 +2978,7 @@
   }
   :where([data-scope="popover"][data-part="container"]:is([data-open], [aria-expanded="true"], :has(:is([data-scope="popover"], [data-held^="popover."]):is([aria-expanded="true"])))) {
     --popover-layer-display: flex;
-    --popover-layer-visibility: inherit;
+    --popover-layer-visibility: initial;
   }
 
   /* radio-group */
@@ -3138,7 +3138,7 @@
   :where([data-scope="radio"][data-part="container"][data-checked="on"]) {
     --radio-ring-background-color: var(--color-accent);
     --radio-ring-border-color: var(--color-accent);
-    --radio-dot-visibility: inherit;
+    --radio-dot-visibility: initial;
   }
   :where([data-scope="radio"][data-part="container"]:is(:hover, [data-hover])) {
     --radio-ring-border-color: var(--color-text-muted);
@@ -3643,9 +3643,9 @@
   /* statusarea */
   :where([data-scope="statusarea"][data-part="area"]) {
     --statusarea-area-block-size: calc(1 * var(--size-type-small) * var(--line-height-type-small) + 14px);
-    --statusarea-close-visibility: inherit;
+    --statusarea-close-visibility: initial;
     --statusarea-message-background-color: color-mix(in srgb, var(--color-surface), var(--statusarea-tone) 12%);
-    --statusarea-message-visibility: inherit;
+    --statusarea-message-visibility: initial;
     --statusarea-tone: var(--color-text);
     --statusarea-rail: var(--color-border-strong);
     display: flex;
@@ -3943,6 +3943,7 @@
     --table-head-name-padding-inline: 12px;
     --table-head-number-padding-block: 8px;
     --table-head-number-padding-inline: 12px;
+    --table-head-sort-visibility: hidden;
     --table-marks-padding-block: 8px;
     --table-marks-padding-inline: 12px;
     --table-name-padding-block: 8px;
@@ -3950,12 +3951,14 @@
     --table-number-padding-block: 8px;
     --table-number-padding-inline: 12px;
     --table-row-background-color: transparent;
+    --table-sort-visibility: hidden;
     --table-total-name-padding-block: 8px;
     --table-total-name-padding-inline: 12px;
     --table-total-number-padding-block: 8px;
     --table-total-number-padding-inline: 12px;
-    display: flex;
+    display: grid;
     position: relative;
+    grid-template-columns: minmax(min-content, 1fr) repeat(var(--columns-count, 3), max-content) max-content;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
@@ -3983,6 +3986,36 @@
     overflow-x: auto;
   }
   :where([data-scope="table"][data-part="caption"]) {
+    display: flex;
+    position: relative;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex: none;
+    padding-block-start: 8px;
+    padding-block-end: 8px;
+    padding-inline-start: 12px;
+    padding-inline-end: 12px;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+  }
+  :where([data-scope="table"][data-part="caption-text"]) {
     font-family: var(--font-sans);
     font-size: var(--size-type-small);
     font-weight: 400;
@@ -3995,8 +4028,10 @@
     font-variant-ligatures: normal;
   }
   :where([data-scope="table"][data-part="head"]) {
-    display: flex;
+    display: grid;
     position: relative;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
@@ -4069,6 +4104,7 @@
     inline-size: 12px;
     block-size: 12px;
     color: inherit;
+    visibility: var(--table-sort-visibility);
     --self-mirror: none;
   }
   :where([data-scope="table"][data-part="head-number"]) {
@@ -4078,11 +4114,12 @@
     align-items: center;
     justify-content: flex-end;
     flex: none;
+    gap: 4px;
     padding-block-start: var(--table-head-number-padding-block);
     padding-block-end: var(--table-head-number-padding-block);
     padding-inline-start: var(--table-head-number-padding-inline);
     padding-inline-end: var(--table-head-number-padding-inline);
-    inline-size: fit-content;
+    inline-size: 100%;
     block-size: auto;
     border-radius: 0;
     background-color: transparent;
@@ -4099,6 +4136,15 @@
     border-inline-end-width: 0;
     border-inline-end-style: none;
     border-inline-end-color: transparent;
+  }
+  :where([data-scope="table"][data-part="head-sort"]) {
+    display: block;
+    flex: none;
+    inline-size: 12px;
+    block-size: 12px;
+    color: inherit;
+    visibility: var(--table-head-sort-visibility);
+    --self-mirror: none;
   }
   :where([data-scope="table"][data-part="head-number-text"]) {
     font-family: var(--font-mono);
@@ -4117,9 +4163,10 @@
   :where([data-scope="table"][data-part="group"]) {
     display: flex;
     position: relative;
+    grid-column: 1 / -1;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
     flex: none;
     gap: 12px;
@@ -4130,9 +4177,9 @@
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
-    background-color: var(--color-surface-2);
-    --self-ground: color-surface-2;
-    --self-ground-fill: var(--color-surface-2);
+    background-color: transparent;
+    --self-ground: inherit;
+    --self-ground-fill: inherit;
     color: var(--color-text);
     border-block-start-width: 1px;
     border-block-start-style: solid;
@@ -4188,8 +4235,10 @@
     border-inline-end-color: transparent;
   }
   :where([data-scope="table"][data-part="row"]) {
-    display: flex;
+    display: grid;
     position: relative;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
@@ -4267,7 +4316,7 @@
     padding-block-end: var(--table-number-padding-block);
     padding-inline-start: var(--table-number-padding-inline);
     padding-inline-end: var(--table-number-padding-inline);
-    inline-size: fit-content;
+    inline-size: 100%;
     block-size: auto;
     border-radius: 0;
     background-color: transparent;
@@ -4347,8 +4396,10 @@
     font-variant-ligatures: normal;
   }
   :where([data-scope="table"][data-part="total"]) {
-    display: flex;
+    display: grid;
     position: relative;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
@@ -4357,19 +4408,19 @@
     block-size: auto;
     border-radius: 0;
     background-color: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text);
     border-block-start-width: 1px;
     border-block-start-style: solid;
-    border-block-start-color: var(--color-border);
+    border-block-start-color: var(--color-border-strong);
     border-block-end-width: 0;
     border-block-end-style: solid;
-    border-block-end-color: var(--color-border);
+    border-block-end-color: var(--color-border-strong);
     border-inline-start-width: 0;
     border-inline-start-style: solid;
-    border-inline-start-color: var(--color-border);
+    border-inline-start-color: var(--color-border-strong);
     border-inline-end-width: 0;
     border-inline-end-style: solid;
-    border-inline-end-color: var(--color-border);
+    border-inline-end-color: var(--color-border-strong);
   }
   :where([data-scope="table"][data-part="total-name"]) {
     display: flex;
@@ -4405,7 +4456,7 @@
     font-family: var(--font-sans);
     font-size: var(--size-type-body);
     font-weight: 400;
-    color: inherit;
+    color: var(--color-text-muted);
     line-height: 1;
     white-space: nowrap;
     overflow: visible;
@@ -4424,7 +4475,7 @@
     padding-block-end: var(--table-total-number-padding-block);
     padding-inline-start: var(--table-total-number-padding-inline);
     padding-inline-end: var(--table-total-number-padding-inline);
-    inline-size: fit-content;
+    inline-size: 100%;
     block-size: auto;
     border-radius: 0;
     background-color: transparent;
@@ -4501,6 +4552,18 @@
     --self-ground: inherit;
     --self-ground-fill: inherit;
   }
+  :where([data-scope="table"][data-part="container"][data-name-sort="ascending"]) {
+    --table-sort-visibility: initial;
+  }
+  :where([data-scope="table"][data-part="container"][data-name-sort="descending"]) {
+    --table-sort-visibility: initial;
+  }
+  :where([data-scope="table"][data-part="head-number"][data-column-sort="ascending"]) {
+    --table-head-sort-visibility: initial;
+  }
+  :where([data-scope="table"][data-part="head-number"][data-column-sort="descending"]) {
+    --table-head-sort-visibility: initial;
+  }
 
   /* tabs */
   :where([data-scope="tabs"][data-part="container"]) {
@@ -4540,7 +4603,7 @@
   /* text-control */
   :where([data-scope="text-control"][data-part="container"]) {
     --text-control-chevron-color: var(--color-text-muted);
-    --text-control-chevron-visibility: inherit;
+    --text-control-chevron-visibility: initial;
     --text-control-container-border-color: var(--color-border-strong);
     --text-control-container-padding-block: 0;
     --text-control-container-align-items: center;
@@ -4552,8 +4615,8 @@
     --text-control-container-outline-width: 0;
     --text-control-value-leading: var(--line-height-type-body);
     --text-control-value-size-tracking: calc(var(--tracking-type-body) * 1em);
-    --text-control-value-color: inherit;
-    --text-control-value-direction: inherit;
+    --text-control-value-color: initial;
+    --text-control-value-direction: initial;
     --text-control-value-font-family: var(--font-sans);
     --text-control-value-font-size: var(--size-type-body);
     --text-control-value-font-variant-ligatures: normal;
@@ -5187,10 +5250,10 @@
 
   /* wordmark */
   :where([data-scope="wordmark"][data-part="container"]) {
-    --wordmark-hazy-font-size: inherit;
-    --wordmark-lua-font-size: inherit;
-    --wordmark-name-font-size: inherit;
-    --wordmark-scheme-font-size: inherit;
+    --wordmark-hazy-font-size: initial;
+    --wordmark-lua-font-size: initial;
+    --wordmark-name-font-size: initial;
+    --wordmark-scheme-font-size: initial;
     display: inline-flex;
     position: relative;
     flex-direction: row;
@@ -5530,12 +5593,12 @@
 
   /* composer */
   :where([data-scope="composer"][data-part="container"]) {
-    --composer-arrow-visibility: inherit;
+    --composer-arrow-visibility: initial;
     --composer-field-outline-width: 0;
     --composer-indicator-visibility: hidden;
     --composer-send-background-color: var(--color-accent);
     --composer-send-color: var(--color-accent-contrast);
-    --composer-text-color: inherit;
+    --composer-text-color: initial;
     display: flex;
     position: relative;
     flex-direction: column;
@@ -5844,7 +5907,7 @@
   }
   :where([data-scope="composer"][data-part="container"]:is([data-sending], [aria-busy="true"], :has(:is([data-scope="composer"], [data-held^="composer."]):is([aria-busy="true"])))) {
     --composer-arrow-visibility: hidden;
-    --composer-indicator-visibility: inherit;
+    --composer-indicator-visibility: initial;
   }
 
   /* conversation */

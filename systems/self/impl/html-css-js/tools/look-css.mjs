@@ -183,7 +183,7 @@ export const DRAWN = {
     "border-block-start-color", "border-block-end-color", "border-inline-start-color", "border-inline-end-color", "ring-width", "ring-offset", "ring-color",
     "inset-ring-width", "inset-ring-color", "opacity", "shadow", "cursor", "hit-min", "transition", "effect", "effect-color", "effect-duration", "effect-spread",
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "align-self",
-    "text-size", "clip", "grow", "offset",
+    "text-size", "clip", "grow", "offset", "span",
   ]),
   text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
   icon: new Set(["size", "color", "visible", "glyph", "mirror"]),
@@ -269,6 +269,13 @@ function placement(s, ctx, put) {
   if (s["align-self"]) put("align-self", FLEX[s["align-self"]], "align-self");
 }
 
+/**
+ * One column of a box's tracks. A fill column takes what is left and is the first to wrap; a hug column is as wide as
+ * its widest cell. A repeated column is one per item of a list, its count written by the markup as --<list>-count; a
+ * list the use does not give is drawn three times, so three is the count without it.
+ */
+const trackCss = (t) => (t === "fill" ? "minmax(min-content, 1fr)" : t === "hug" ? "max-content" : `repeat(var(--${t.repeat}-count, 3), max-content)`);
+
 function boxCss(s, ctx, put) {
   const { scope } = ctx;
   const overlay = s.position === "overlay";
@@ -278,12 +285,23 @@ function boxCss(s, ctx, put) {
   placement(s, ctx, put);
   if (grid) {
     const c = s.columns;
+    // A row of its holder's grid lays its cells in the holder's columns: every row's cells line up, whatever they hold.
+    if (c === "parent") put("grid-column", "1 / -1", "columns");
     put(
       "grid-template-columns",
-      typeof c === "number" ? `repeat(${c}, minmax(max-content, 1fr))` : c.input !== undefined ? `repeat(var(--${c.input}, ${inputDefault(ctx, c.input) || 1}), minmax(max-content, 1fr))` : `repeat(auto-fill, minmax(min(100%, ${lenCss(c.min, scope)}), 1fr))`,
+      c === "parent"
+        ? "subgrid"
+        : typeof c === "number"
+          ? `repeat(${c}, minmax(max-content, 1fr))`
+          : c.input !== undefined
+            ? `repeat(var(--${c.input}, ${inputDefault(ctx, c.input) || 1}), minmax(max-content, 1fr))`
+            : c.tracks
+              ? c.tracks.map(trackCss).join(" ")
+              : `repeat(auto-fill, minmax(min(100%, ${lenCss(c.min, scope)}), 1fr))`,
       "columns",
     );
   }
+  if (s.span === "all") put("grid-column", "1 / -1", "span");
   if (s.visible === false && s.position !== "anchored") put("visibility", "hidden", "visible");
   // Shown is shown where what holds it is: visibility: visible would show a part inside a hidden one.
   else if (s.visible === true) put("visibility", "inherit", "visible");

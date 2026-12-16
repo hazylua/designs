@@ -47,12 +47,6 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
    the panel's. */
 h2[data-scope="panel"] { font-size: inherit; font-weight: inherit; }
 
-/* A table's value columns share one width. SELF Web does not draw `reserve` (the room text keeps for its longest
-   value) yet, so a value column is as wide as its own text, and rows would not line up without this. */
-.values [data-part="number"], .values [data-part="head-number"] { min-inline-size: 15rem; }
-/* Where the window is narrower than a row, the table scrolls inside itself (its container does) instead of breaking
-   token names letter by letter. */
-.values [data-part="head"], .values [data-part="row"] { min-inline-size: max-content; }
 
 /* Samples. */
 .swatch { inline-size: 16px; block-size: 16px; flex: none; border-radius: var(--size-radius-ctl); box-shadow: inset 0 0 0 1px var(--color-border); }

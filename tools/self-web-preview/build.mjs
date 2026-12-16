@@ -259,14 +259,13 @@ const workGrid = (tiles, { columns, fill, className } = {}) =>
     .join("")}</div></div>`;
 
 /**
- * A Table: a name column, then value columns, each value with optional swatches drawn before it. Value columns hold
- * text of varying width, which SELF Web does not reserve room for yet, so the site's `values` class gives them a
- * shared width.
+ * A Table: a name column, then value columns, each value with optional swatches drawn before it. The table's columns
+ * are counted from its head (--columns-count), so every row's cells line up under it.
  */
 const table = ({ caption, head, rows }) => {
   const [nameHead, ...valueHeads] = head;
   const cell = (c) => `<div ${part("table", "number")} class="row gap-2"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.swatch ?? ""}<span ${part("table", "number-text")} dir="ltr">${esc(c.text)}</span></div>`;
-  return `<div ${part("table", "container")} data-frame="in-panel" class="values" role="table"><span ${part("table", "caption")}>${esc(caption)}</span>
+  return `<div ${part("table", "container")} data-frame="in-panel" role="table" style="--columns-count: ${valueHeads.length}"><div ${part("table", "caption")}><span ${part("table", "caption-text")}>${esc(caption)}</span></div>
 <div ${part("table", "head")} role="row"><div ${part("table", "head-name")} role="columnheader"><span ${part("table", "head-name-text")}>${esc(nameHead)}</span></div>${valueHeads
     .map((h) => `<div ${part("table", "head-number")} role="columnheader"><span ${part("table", "head-number-text")}>${esc(h)}</span></div>`)
     .join("")}</div>

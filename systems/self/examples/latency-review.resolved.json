@@ -3,8 +3,8 @@
   "name": "latency-review",
   "description": "A workbench tool for reviewing service latency against a threshold: the verdict per service, and the threshold that decides it.",
   "system": "self",
-  "version": "26.0.0",
-  "written": "26.0.0",
+  "version": "27.0.0",
+  "written": "27.0.0",
   "context": {"mode":"light","density":"compact"},
   "root": {
     "pattern": "workbench-frame",
@@ -584,7 +584,7 @@
                   "table": {
                     "component": "table",
                     "file": "components/table.json",
-                    "picks": {"spacing":"regular","frame":"framed"},
+                    "picks": {"spacing":"regular","frame":"framed","name-sort":"none"},
                     "ground": {"value":"#ffffff","token":"color-surface","via":["color-palette-neutral-100"]},
                     "parts": {
                       "container": {
@@ -600,9 +600,26 @@
                         "border-style": {"value":"solid","from":"base"},
                         "border-color": {"value":"#d3d4d7","token":"color-border","via":["color-palette-neutral-85"],"from":"base"},
                         "scroll": {"value":"inline","from":"base"},
-                        "clip": {"value":true,"from":"base"}
+                        "clip": {"value":true,"from":"base"},
+                        "columns": {"value":{"tracks":["fill",{"repeat":"columns"},"hug"]},"from":"base"}
                       },
                       "caption": {
+                        "direction": {"value":"row","from":"base"},
+                        "align": {"value":"center","from":"base"},
+                        "justify": {"value":"start","from":"base"},
+                        "width": {"value":"fill","from":"base"},
+                        "height": {"value":"hug","from":"base"},
+                        "padding-block": {"value":8,"from":"base"},
+                        "padding-inline": {"value":12,"from":"base"},
+                        "radius": {"value":0,"from":"base"},
+                        "fill": {"value":"transparent","from":"base"},
+                        "foreground": {"value":"#0f1113","current":"color-text","from":"base"},
+                        "border-width": {"value":0,"from":"base"},
+                        "border-style": {"value":"none","from":"base"},
+                        "border-color": {"value":"transparent","from":"base"},
+                        "span": {"value":"all","from":"base"}
+                      },
+                      "caption-text": {
                         "font": {
                           "value": ["IBM Plex Sans","Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],
                           "token": "font-sans",
@@ -626,7 +643,8 @@
                         "foreground": {"value":"#5b6267","token":"color-text-muted","via":["color-palette-neutral-variant-41"],"from":"base"},
                         "border-width": {"value":0,"from":"base"},
                         "border-style": {"value":"none","from":"base"},
-                        "border-color": {"value":"transparent","from":"base"}
+                        "border-color": {"value":"transparent","from":"base"},
+                        "columns": {"value":"parent","from":"base"}
                       },
                       "head-name": {
                         "direction": {"value":"row","from":"base"},
@@ -660,11 +678,18 @@
                         "case": {"value":"upper","from":"base"},
                         "tracking": {"value":0.06,"from":"base"}
                       },
+                      "sort": {
+                        "size": {"value":12,"from":"base"},
+                        "glyph": {"value":"arrow-up","from":"base"},
+                        "color": {"value":"#5b6267","current":"color-text-muted","from":"base"},
+                        "mirror": {"value":false,"from":"base"},
+                        "visible": {"value":false,"from":"base"}
+                      },
                       "head-number": {
                         "direction": {"value":"row","from":"base"},
                         "align": {"value":"center","from":"base"},
                         "justify": {"value":"end","from":"base"},
-                        "width": {"value":"hug","from":"base"},
+                        "width": {"value":"fill","from":"base"},
                         "height": {"value":"hug","from":"base"},
                         "padding-block": {"value":8,"from":"base"},
                         "padding-inline": {"value":12,"from":"base"},
@@ -673,7 +698,15 @@
                         "foreground": {"value":"#5b6267","current":"color-text-muted","from":"base"},
                         "border-width": {"value":0,"from":"base"},
                         "border-style": {"value":"none","from":"base"},
-                        "border-color": {"value":"transparent","from":"base"}
+                        "border-color": {"value":"transparent","from":"base"},
+                        "gap": {"value":4,"from":"base"}
+                      },
+                      "head-sort": {
+                        "size": {"value":12,"from":"base"},
+                        "glyph": {"value":"arrow-down","from":"base"},
+                        "color": {"value":"#5b6267","current":"color-text-muted","from":"base"},
+                        "mirror": {"value":false,"from":"base"},
+                        "visible": {"value":false,"from":"base"}
                       },
                       "head-number-text": {
                         "font": {
@@ -703,7 +736,8 @@
                         "border-width": {"value":0,"from":"base"},
                         "border-style": {"value":"solid","from":"base"},
                         "border-color": {"value":"#d3d4d7","token":"color-border","via":["color-palette-neutral-85"],"from":"base"},
-                        "border-block-start-width": {"value":1,"from":"base"}
+                        "border-block-start-width": {"value":1,"from":"base"},
+                        "columns": {"value":"parent","from":"base"}
                       },
                       "name": {
                         "direction": {"value":"row","from":"base"},
@@ -738,7 +772,7 @@
                         "direction": {"value":"row","from":"base"},
                         "align": {"value":"center","from":"base"},
                         "justify": {"value":"end","from":"base"},
-                        "width": {"value":"hug","from":"base"},
+                        "width": {"value":"fill","from":"base"},
                         "height": {"value":"hug","from":"base"},
                         "padding-block": {"value":8,"from":"base"},
                         "padding-inline": {"value":12,"from":"base"},
@@ -804,6 +838,24 @@
                           "success": {"row":{"fill":{"value":"#e0edea","mix":["{color-surface}","{color-success}",0.12],"from":"tone success"}}},
                           "warning": {"row":{"fill":{"value":"#eeece0","mix":["{color-surface}","{color-warning}",0.12],"from":"tone warning"}}},
                           "danger": {"row":{"fill":{"value":"#f6e4e9","mix":["{color-surface}","{color-danger}",0.12],"from":"tone danger"}}}
+                        }
+                      },
+                      "column-sort": {
+                        "per": "head-number",
+                        "default": "none",
+                        "values": {
+                          "ascending": {
+                            "head-sort": {
+                              "glyph": {"value":"arrow-up","from":"column-sort ascending"},
+                              "visible": {"value":true,"from":"column-sort ascending"}
+                            }
+                          },
+                          "descending": {
+                            "head-sort": {
+                              "glyph": {"value":"arrow-down","from":"column-sort descending"},
+                              "visible": {"value":true,"from":"column-sort descending"}
+                            }
+                          }
                         }
                       }
                     }

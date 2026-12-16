@@ -597,13 +597,14 @@ for (const { name, where, c } of loaded) {
     }
     if (ex.state && !stateNames.includes(ex.state)) problem(`example "${ex.example}" is in ${ex.state}, which is not a state`);
     for (const p of Object.keys(ex.holds ?? {})) if (parts[p]?.type !== "component" || parts[p].repeat) problem(`example "${ex.example}" holds ${p}, which is not a held component that appears once`);
-    // An item of a list a box repeats over names, for that item, an axis that repeats with the box, an input or a part.
+    // An item of a list a box repeats over names, for that item, an axis that repeats with a part over the same list, an
+    // input or a part.
     for (const [k, list] of Object.entries(ex.inputs ?? {})) {
       if (!Array.isArray(list)) continue;
       for (const x of Object.values(parts).filter((x) => x.repeat === k && x.type === "box"))
         for (const item of list.filter((i) => typeof i === "object" && i !== null))
           for (const key of Object.keys(item))
-            if (!c.axes.some((a) => a.axis === key && a.per === x.part) && !inputs[key] && !parts[key]) problem(`example "${ex.example}": an item of ${k} gives ${key}, which is no axis of ${x.part}, input or part`);
+            if (!c.axes.some((a) => a.axis === key && a.per && parts[a.per]?.repeat === k) && !inputs[key] && !parts[key]) problem(`example "${ex.example}": an item of ${k} gives ${key}, which is no axis of ${x.part}, input or part`);
     }
   }
 
@@ -644,12 +645,19 @@ for (const { name, where, c } of loaded) {
     if (s?.position === "page" && p.in) problem(`${p.part} covers the page, which only the root does`);
     if (s?.position === "anchored" && !c.anatomy.slice(0, c.anatomy.indexOf(p)).some((x) => x.in === p.in)) problem(`${p.part} is anchored, and nothing comes before it in ${p.in} to anchor it`);
     if (s?.offset !== undefined && s.position !== "anchored") problem(`${p.part} has an offset, which only an anchored part uses`);
+    // A table's columns: a repeated column counts a list's items, and a row of the grid or a part across it needs a
+    // grid to hold it.
+    for (const t of s?.columns?.tracks ?? []) if (typeof t === "object" && inputs[t.repeat]?.type !== "list") problem(`${p.part} repeats a column per item of ${t.repeat}, which is not a list input`);
+    const holder = p.in && c.base[p.in];
+    if (s?.columns === "parent" && !holder?.columns?.tracks) problem(`${p.part} takes its columns from ${p.in ?? "its holder"}, whose columns are not tracks`);
+    if (s?.span !== undefined && !holder?.columns?.tracks) problem(`${p.part} spans the columns of ${p.in ?? "its holder"}, whose columns are not tracks`);
   }
   // A part cannot take the whole of a row or column it shares: it grows into what the others leave.
   for (const p of c.anatomy) {
     const parent = p.in && c.base[p.in];
     const s = c.base[p.part];
-    if (!parent || !s || s.position === "overlay" || s.grow) continue;
+    // In a grid each child has a cell of its own, which fill fills.
+    if (!parent || !s || s.position === "overlay" || s.grow || parent.columns !== undefined) continue;
     const along = parent.direction === "row" ? "width" : parent.direction === "column" ? "height" : null;
     const shared = c.anatomy.some((x) => x.in === p.in && x.part !== p.part && c.base[x.part]?.position !== "overlay");
     if (along && s[along] === "fill" && shared) problem(`${p.part} fills the ${parent.direction} of ${p.in}, which it shares; give it grow, so it takes what the others leave`);

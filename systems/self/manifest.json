@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "26.0.0",
+  "version": "27.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -525,7 +525,9 @@
       "axes": {
         "spacing": {"default":"regular","values":["regular","tight"]},
         "frame": {"default":"framed","values":["framed","in-panel"]},
-        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"],"per":"row"}
+        "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"],"per":"row"},
+        "name-sort": {"default":"none","values":["none","ascending","descending"]},
+        "column-sort": {"default":"none","values":["none","ascending","descending"],"per":"head-number"}
       },
       "states": [],
       "grounds": ["color-bg","color-surface"],
