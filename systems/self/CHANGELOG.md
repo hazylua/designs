@@ -43,6 +43,7 @@ Every screen gets one lead, and the rest steps back. Indigo becomes the one colo
 - **Chart kinds and history:** a `kind` axis whose `step` value holds each value until the next, for a balance, through a new `curve` property on lines; and an optional `history` part, a dashed upright line with "History starts", placed by a new `history` input, so a chart never draws before its data begins. New rule `no-invented-history`.
 - **Rules and checks:** `weight-by-role`, `labels-sentence-case`, `brand-places`, `proximity` and `fonts-preloaded` (SHOULD), with the checks `components.weights`, `components.case`, `components.brand` and `components.proximity`; a pattern's gap must be one of the four distances. The series must also stay apart from the filled action, the brand and the three states.
 - **SELF Web writes `fonts-preload.html`,** a preload link per face, so a cold visit has every face at first paint.
+- **Icons:** `layout-dashboard`, `arrow-left-right`, `repeat`, `chart-column`, `sliders-horizontal`, `chevrons-up-down`, `table-2`, `tag`, `sheet`, `wallet`, `landmark`, `list-filter`, `bookmark` and `undo-2` join the catalog, for a money tool's places and actions.
 
 ### Changed
 
