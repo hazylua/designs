@@ -35,8 +35,11 @@ test("current takes the foreground of the box a part sits in", () => {
 });
 
 test("an item on a ground it does not list is an unsupported combination", () => {
-  // A Panel's body is color-surface; a Stat lies only on color-bg.
-  const { problems } = resolveInterface(system, frame([{ component: "panel", text: { title: "x" }, fill: { content: [{ component: "stat" }] } }]));
+  // A Panel's body is color-surface; this Stat is made to lie only on color-bg.
+  const stat = structuredClone(system.components.get("stat"));
+  stat.grounds = ["{color-bg}"];
+  const components = new Map(system.components).set("stat", stat);
+  const { problems } = resolveInterface({ ...system, components }, frame([{ component: "panel", text: { title: "x" }, fill: { content: [{ component: "stat" }] } }]));
   assert.ok(problems.some((p) => /stat lies on color-surface/.test(p)), problems.join("\n"));
 });
 

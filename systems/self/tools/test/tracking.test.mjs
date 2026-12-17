@@ -13,6 +13,6 @@ test("the rule sets large type closer and leaves reading sizes at 0", () => {
 
 test("every type step in tokens.json has the tracking the rule gives it", () => {
   const { steps } = trackingSteps(JSON.parse(readFileSync(new URL("../../tokens.json", import.meta.url), "utf8")));
-  assert.equal(steps.length, 6);
+  assert.equal(steps.length, 8);
   for (const s of steps) assert.equal(s.has, s.wanted, `tracking-type-${s.step}`);
 });

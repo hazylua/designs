@@ -9,10 +9,10 @@ const withRule = (space) => ({ ...tokens, $extensions: { "hazylua.self": { ...to
 test("tokens.json states the space rule STYLES.md describes", () => {
   const rule = spaceRule(tokens);
   assert.deepEqual(rule.problems, []);
-  assert.deepEqual(rule.between, [1, 2, 3, 4, 6, 8]);
-  assert.deepEqual(rule.inside, [0.5, 1.5]);
+  assert.deepEqual(rule.between, [2, 4, 6, 10]);
+  assert.deepEqual(rule.inside, [0.5, 1, 1.5, 3]);
   assert.equal(rule.unit, 4);
-  assert.deepEqual(spaceScale(rule), [0, 2, 4, 6, 8, 12, 16, 24, 32]);
+  assert.deepEqual(spaceScale(rule), [0, 2, 4, 6, 8, 12, 16, 24, 40]);
   assert.deepEqual(namedSpaceProblems(tokens, rule), []);
 });
 
