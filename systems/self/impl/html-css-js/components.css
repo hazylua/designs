@@ -1,4 +1,4 @@
-/* SELF 28.0.0: its components
+/* SELF 28.1.0: its components
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -182,7 +182,7 @@
   :where([data-scope="button"][data-part="container"]) {
     --button-container-border-color: transparent;
     --button-container-padding-inline: 0;
-    --button-container-self-inset-ring: inset 0 0 0 0 currentColor;
+    --button-container-self-inset-ring: 0 0 #0000;
     --button-container-animation: none;
     --button-container-background-clip: border-box;
     --button-container-background-color: transparent;

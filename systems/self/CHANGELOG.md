@@ -10,6 +10,19 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [28.1.0] - 2026-12-17
+
+Browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way.
+
+### Added
+
+- **Platform marks** (STYLES.md, Shape): a component looks the same in every browser. The autofill tint, number steppers, a search field's clear button, Edge's second password reveal and clear buttons, Firefox's red glow on an invalid field and its dotted inner border on a focused button, the disclosure triangle, and Firefox's faded placeholder are taken off or drawn with SELF's values.
+- **SELF Web's base layer does this for every element with a `data-scope`,** and also sets `text-size-adjust: 100%`, keeps `hidden` hiding a component whatever its display, drops the tap highlight, keeps a fieldset inside its column and lets a textarea resize only vertically.
+
+### Changed
+
+- **SELF Web writes an inset ring of no width as no shadow.** Firefox drew specks at the rounded corners of every ghost, secondary and link button, from an inset shadow 0 wide in the text color.
+
 ## [28.0.0] - 2026-12-17
 
 Every screen gets one lead, and the rest steps back. Indigo becomes the one color of action, the neutrals lean blue instead of lavender, and success, warning and danger each keep a hue of their own. Type gains three weights and two steps, labels move to sentence case in the sans, and money, dates and counts leave mono for the sans with tabular digits. Space between components comes in four distances, controls in two heights, and frames get rounder corners. The brand marks where the reader is. Panels lose their title band, the workbench frame is led by its sidebar, and nine components arrive for tools that filter and sum money: Amount, Data bar, Empty state, Sync status, Filter chip, Filter menu, Date range, Bulk bar and Tab bar.

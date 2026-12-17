@@ -410,8 +410,10 @@ function boxCss(s, ctx, put) {
   if (s.opacity !== undefined) put("opacity", typeof s.opacity === "number" ? String(s.opacity) : refCss(s.opacity, scope), "opacity");
   // Shadows are composed from parts, so a state can change the ring inside the edge and keep the layer's shadow.
   if (s.shadow !== undefined) put("--self-shadow", s.shadow === "none" ? "0 0 #0000" : refCss(s.shadow, scope), "shadow");
+  // Firefox draws specks at rounded corners for an inset shadow of no width in a visible color, so a ring of 0 is
+  // written as no shadow at all.
   if (s["inset-ring-width"] !== undefined || s["inset-ring-color"] !== undefined)
-    put("--self-inset-ring", `inset 0 0 0 ${lenCss(s["inset-ring-width"] ?? 0, scope)} ${colorCss(s["inset-ring-color"] ?? "current", scope)}`, "inset-ring-width", "inset-ring-color");
+    put("--self-inset-ring", (s["inset-ring-width"] ?? 0) === 0 ? "0 0 #0000" : `inset 0 0 0 ${lenCss(s["inset-ring-width"], scope)} ${colorCss(s["inset-ring-color"] ?? "current", scope)}`, "inset-ring-width", "inset-ring-color");
   if (ctx.has("shadow") || ctx.has("inset-ring-width") || ctx.has("inset-ring-color") || ctx.has("effect", "glow"))
     put("box-shadow", "@{--self-shadow}, @{--self-inset-ring}", "shadow", "inset-ring-width", "inset-ring-color", "effect");
   if (s.cursor) put("cursor", s.cursor, "cursor");
