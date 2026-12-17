@@ -57,7 +57,7 @@ const CHECKS = {
   "tokens.format": "every token file is in the W3C Design Tokens format, each value the right shape for its $type",
   "tokens.resolve": "the resolver's files combine, every alias resolves in every mode and density, and a modifier's contexts declare the same tokens",
   "tokens.shadows": "no shadow token has a blur",
-  "tokens.type-minimum": "no type step is under 12px",
+  "tokens.type-minimum": "no type step is under 12px, except the overline at 11px",
   "tokens.space": "the space rule in tokens.json lists multiples of size-space, and each size-space-<role> token is one of those used between components",
   "contrast.pairs": "the contrast pairs STYLES.md asks for, in each mode",
   "contrast.series": "neighboring chart series stay apart, also for color-blind readers",
@@ -67,6 +67,10 @@ const CHECKS = {
   "components.resolve": "every choice, state, condition and ground of a component resolves to a complete look",
   "components.keeps": "what an axis keeps is equal across its values",
   "components.spacing": "a component's spacing is on the space scale",
+  "components.weights": "a state never changes a weight, and 600 is never set above size-type-title",
+  "components.case": "capitals only at size-type-overline, and size-type-overline only in capitals",
+  "components.brand": "only the navigation item, the tab and the panel name color-brand",
+  "components.proximity": "a frame's padding is at least the gap it holds",
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
   "components.contrast": "every text, icon and line of a component meets its contrast minimum on what lies under it",
   "components.icons": "every glyph a component, pattern or interface names is in icons/catalog.json",
@@ -227,11 +231,13 @@ for (const combo of combos) {
   resolved[label] = { combo, tokens: out, defs: merged, from };
 }
 
-// STYLES.md, Depth: shadows have no blur. Type: 12px is the minimum.
+// STYLES.md, Depth: shadows have no blur. Type: 12px is the minimum, and 11px for the overline, which is set only in
+// capitals.
 for (const [label, { tokens, defs }] of Object.entries(resolved)) {
   for (const [name, def] of Object.entries(defs)) {
     if (def.$type === "shadow" && tokens[name]?.blur && tokens[name].blur.value !== 0) fail(`${label}: ${name} has a blur of ${tokens[name].blur.value}${tokens[name].blur.unit}; shadows have none`);
-    if (/^size-type-/.test(name) && tokens[name] && (tokens[name].unit === "rem" ? tokens[name].value * 16 : tokens[name].value) < 12) fail(`${label}: ${name} is under 12px, the minimum`);
+    const min = name === "size-type-overline" ? 11 : 12;
+    if (/^size-type-/.test(name) && tokens[name] && (tokens[name].unit === "rem" ? tokens[name].value * 16 : tokens[name].value) < min) fail(`${label}: ${name} is under ${min}px, the minimum`);
   }
 }
 
@@ -267,7 +273,7 @@ const distance = (a, b, kind) => {
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
 // The colors the pairs are made of, by role; each is the token color-<role>.
-const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
+const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
 const contrast = {}; // per mode, every pair with its two colors, for --json
 const roomFloor = {}; // per mode, the least opacity-room the glass may have
 const modesSeen = new Set();
@@ -303,8 +309,9 @@ for (const { combo, tokens } of Object.values(resolved)) {
   add("surface-2 vs surface", "surface-2", "surface", 1.08);
   add("border vs bg", "border", "bg", 1.1);
   add("border vs surface", "border", "surface", 1.2);
-  add("accent-contrast on accent", "accent-contrast", "accent", 4.5);
-  add("accent-contrast on accent-hover", "accent-contrast", "accent-hover", 4.5);
+  add("accent-contrast on accent-fill", "accent-contrast", "accent-fill", 4.5);
+  add("accent-contrast on accent-fill-hover", "accent-contrast", "accent-fill-hover", 4.5);
+  add("accent-fill (a filled control) on surface", "accent-fill", "surface", 3);
   add("surface on danger", "surface", "danger", 4.5);
   for (const t of ["accent", "success", "warning", "danger"]) {
     const row = { tint: [t, "surface"] };
@@ -319,6 +326,13 @@ for (const { combo, tokens } of Object.values(resolved)) {
     if (cvd < 6) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} collapse for color-blind readers (${cvd.toFixed(1)}, minimum 6)`);
     else if (cvd < 8) warn(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are close for color-blind readers (${cvd.toFixed(1)}, target 8)`);
     if (distance(a, b) < 15) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 15)`);
+  }
+  // A series is identity: it never reads as the action, the brand or a state (series-distinguishable).
+  for (const s of SERIES) {
+    for (const [other, min] of [["accent-fill", 15], ["brand", 10], ["success", 10], ["warning", 10], ["danger", 10]]) {
+      const o = other === "brand" ? (tokens["color-brand"] ? hexOf(tokens["color-brand"]) : null) : v[other];
+      if (o && distance(v[s], o) < min) fail(`${mode}: color-${s} is too close to color-${other} (${distance(v[s], o).toFixed(1)}, minimum ${min})`);
+    }
   }
   // The Room's glass: color-room at opacity-room over whatever scrolls beneath. The worst content beneath is text
   // itself, so the floor is the least opacity at which text and muted text on the glass laid over color-text keep 4.5:1.
@@ -426,6 +440,10 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
 const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
 // STYLES.md, Space and shape: the multiples of size-space the space rule in tokens.json lists, `inside` included.
 const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
+// The distances between components: the space rule's `between` multiples, in px.
+const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
+// STYLES.md, Brand: the components that may name color-brand.
+const BRAND_PLACES = ["nav-item", "tab", "panel", "tab-bar-item"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 // A relation joins two parts, or a part and the whole (`self`) or what opened it (`opener`); returns-focus-to has a
@@ -636,7 +654,33 @@ for (const { name, where, c } of loaded) {
       for (const side of ["inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]) if (style[side]?.along && inputs[style[side].along]?.type !== "number") problem(`${label}, ${part}: ${side} follows ${style[side].along}, which is not a number input`);
       if (style.picks && held[part]) for (const [axis, v] of Object.entries(style.picks)) if (!held[part].axes.find((x) => x.axis === axis)?.values[v]) problem(`${label}, ${part} chooses ${axis} ${v}, which ${parts[part].component} does not have`);
       if (style.show && held[part]) for (const x of style.show) if (!held[part].anatomy.find((p) => p.part === x)?.optional) problem(`${label}, ${part} shows ${x}, which is not an optional part of ${parts[part].component}`);
-      if (style.weight === 500 && style.font !== undefined && style.font !== "{font-brand}") problem(`${label}, ${part}: weight 500 belongs to the wordmark's face, {font-brand}`);
+      if (style.size === "{size-type-overline}" && style.case !== "upper") problem(`${label}, ${part}: size-type-overline is set only in capitals, for wayfinding`);
+      if (style.case === "upper" && style.size !== undefined && style.size !== "{size-type-overline}" && style.size !== "inherit") problem(`${label}, ${part}: capitals are for wayfinding, at size-type-overline; a label that names a value is in sentence case`);
+    }
+  }
+  // STYLES.md, Type: weight follows the role, never the state, so choosing never changes a width; 600 is for a title at
+  // size-type-title or under, where size alone cannot lead.
+  const LARGE = ["{size-type-headline}", "{size-type-display}"];
+  for (const [label, look] of looks) {
+    for (const [part, style] of Object.entries(look ?? {})) {
+      if (style?.weight === 600 && LARGE.includes(style.size ?? c.base[part]?.size)) problem(`${label}, ${part}: weight 600 is for a title at size-type-title or under; above it, size leads`);
+      if (label.startsWith("state ") || label.includes(" when ")) {
+        const base = c.base[part]?.weight;
+        if (style?.weight !== undefined && base !== undefined && style.weight !== base) problem(`${label}, ${part}: weight ${style.weight} in a state, ${base} at rest; a state never changes a weight`);
+      }
+    }
+  }
+  // STYLES.md, Brand: color-brand marks where the reader is, on the current navigation item, the current tab and the lead
+  // panel, and nowhere else.
+  if (!BRAND_PLACES.includes(c.name) && JSON.stringify(c).includes("{color-brand}")) problem(`names {color-brand}, which only ${BRAND_PLACES.join(", ")} may: it marks where the reader is`);
+  // STYLES.md, Space says what belongs together: a frame's padding is at least the gap inside it.
+  for (const [part, style] of Object.entries(c.base)) {
+    if (parts[part]?.type !== "box" || typeof style.gap !== "number") continue;
+    const framed = (typeof style["border-width"] === "number" && style["border-width"] > 0) || (style.fill && style.fill !== "transparent");
+    if (!framed) continue;
+    for (const side of ["padding-block", "padding-inline"]) {
+      const pad = style[side];
+      if (typeof pad === "number" && pad > 0 && pad < style.gap) problem(`${part}: ${side} ${pad} is less than the gap ${style.gap} it holds; a frame's padding is at least the largest gap inside it`);
     }
   }
   // A page layer is the root; an anchored part lies against the part before it, so there must be one.
@@ -807,7 +851,10 @@ const lineOf = (text) => spec.slice(0, spec.indexOf(text)).split("\n").length;
 // Each value STYLES.md states, found by tools/stated-values.mjs, which also writes the tokens' values in their place.
 const stated = statements(spec);
 if (stated.colorRows < 15) fail(`STYLES.md: found only ${stated.colorRows} rows in the color table`);
-if (stated.typeSteps !== 6) fail(`STYLES.md: expected 6 type steps, found ${stated.typeSteps}`);
+{
+  const steps = Object.keys(JSON.parse(read("tokens.json"))).filter((n) => n.startsWith("size-type-")).length;
+  if (stated.typeSteps !== steps) fail(`STYLES.md: the type table has ${stated.typeSteps} steps, tokens.json has ${steps}`);
+}
 for (const what of stated.missing) fail(`STYLES.md does not state ${what}`);
 const statedSets = contexts(Object.values(resolved));
 for (const s of stated.found) {
@@ -1023,6 +1070,8 @@ for (const { where, p } of patterns.values()) {
     }
     for (const e of validate({ $ref: `components.schema.json#/$defs/${x.type}Style` }, style, `${label}, ${name}`)) problem(e);
     for (const prop of SPACE_PROPS) if (typeof style[prop] === "number" && !SPACE.includes(style[prop])) problem(`${label}, ${name}: ${prop} ${style[prop]} is not on the space scale (${SPACE.join(", ")})`);
+    // A pattern's gap lies between components, so it is one of the four distances between them, never an inside one.
+    if (typeof style.gap === "number" && style.gap !== 0 && !BETWEEN.includes(style.gap)) problem(`${label}, ${name}: gap ${style.gap} lies between components, which sit ${BETWEEN.join(", ")} apart`);
     for (const prop of ["fill"]) if (style[prop] !== undefined && !PATTERN_FILLS.has(style[prop])) problem(`${label}, ${name}: fill ${JSON.stringify(style[prop])} is not a surface; a pattern lays out on surfaces and leaves other colors to its components`);
     for (const prop of ["foreground", "color", "border-color", "border-block-start-color", "border-block-end-color"]) if (style[prop] !== undefined && style[prop] !== "transparent" && !PATTERN_INKS.has(style[prop])) problem(`${label}, ${name}: ${prop} ${JSON.stringify(style[prop])} is not a text, status or border color`);
     const said = String(style.content ?? "").match(/^message:(.+)$/)?.[1];

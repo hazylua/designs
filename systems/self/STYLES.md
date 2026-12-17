@@ -8,7 +8,7 @@ Names in `code` are design tokens, whose values are in [tokens.json](tokens.json
 
 ## Summary
 
-This system makes sleek, dense working tools that look like precise instruments and tell the truth. Two surfaces give it its shape: the Desk, opaque, where the work is read and changed, and the Room around it, the bars, sidebars and menus, drawn as frosted glass. Blue-tinted near-neutral greys, hairlines, light rounding, one weight, mono labels in capitals, a serif for the one hero title and five tones give it its look, with ink as the only interaction accent and one warm brand hue on about one percent of a screen. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
+This system makes sleek, dense working tools that look like precise instruments and tell the truth. Two surfaces give it its shape: the Desk, opaque, where the work is read and changed, and the Room around it, the sidebar and menus, drawn as frosted glass. Every screen has one lead, and everything else steps back. Blue-grey neutrals, hairlines, small rounding, three weights, labels in sentence case, figures in the sans with tabular digits, a serif for page titles and five tones give it its look, with indigo as the one color of action and one warm brand hue marking where the reader is. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
 
 ## 1. Philosophy
 
@@ -31,7 +31,7 @@ Universal principles hold for any interface built this way. Self's own principle
 
 **Exact**
 
-1. **Composition over decoration.** Distinction comes from hierarchy, alignment, spacing, type, contrast and the steps between surfaces. Every mark stands for data or an action, except a decoration the system declares: a component's or pattern's own choice that offsets a technical look, named in its file, never added by a screen. *Test: every decoration on a screen is a declared choice; remove an undeclared one and nothing is lost.*
+1. **One lead, then quiet.** Every screen has one lead, the region or figure it is about, set apart by size, weight and position, and everything else steps back. Distinction comes from hierarchy, alignment, spacing, type, contrast and the steps between surfaces. Every mark stands for data or an action, except a decoration the system declares: a component's or pattern's own choice that offsets a technical look, named in its file, never added by a screen. *Test: blur the screen until no word can be read; one region still stands out. Every decoration on a screen is a declared choice; remove an undeclared one and nothing is lost.*
 2. **One meaning, one form.** A closed vocabulary: five tones carry every meaning (Color, Meanings), with one focus ring and one rule for selection. A tone means the same in every theme, mode and component, and harmonizing a color never changes what it means. Equivalent things look equivalent, and color is never alone. *Test: cover the color; the state is still readable.*
 3. **One identity in every context.** A component keeps its role, keys, states and meaning in every container, on every ground and at every density. Its look adapts to where it sits only as its file declares. *Test: put a component on each of its grounds and at both densities; its name, role, keys and states do not change.*
 4. **Declared, never improvised.** Components compose only through their documented parts, axes, states, grounds and conditions; any other look is a new definition, never an override. The same definitions, version and inputs resolve to the same values everywhere, and every measurable rule has a check wherever one can be automated. *Test: every look on a screen can be traced to a choice its component's file declares.*
@@ -51,10 +51,11 @@ Universal principles hold for any interface built this way. Self's own principle
 
 **Exact**
 
-10. **Quiet surfaces.** The Desk is flat; the Room's glass is the only material, and it never holds data; gradients SHOULD be rare. One accent serves interaction; green, amber and red mean state and nothing else; `color-brand` marks identity on about one percent of a screen and means nothing else. Small flair MAY appear when it says something; a glow is off by default. *Test: the screen reads as greys with ink, every other color is a state, a series or the brand, and the brand's share is a sliver.*
+10. **Quiet ground, clear signals.** The Desk is flat; the Room's glass is the only material, and it never holds data; gradients SHOULD be rare. Every pixel that is not grey says something: an action or information in indigo, a state in green, amber or red, each in a hue of its own, a series, or the brand. `color-brand` marks where the reader is, on the current item of the navigation, the current tab and the screen's lead panel, and means nothing else. Small flair MAY appear when it says something; a glow is off by default. *Test: the screen reads as greys with ink; every other color is an action, information, a state, a series or the brand, and the brand marks only where the reader is.*
 11. **Desk and Room.** Every region is the Desk or the Room. The Desk holds the work, opaque, and separates by surface step and hairline. The Room frames it: top bar, sidebar, footer, a menu or a popover, drawn as glass that blurs what passes beneath, with a hairline facing the Desk and no shadow. A layer takes the surface of what it holds. A container the same color as what it sits on has a dotted edge. *Test: point at any region and name its surface; data never sits on glass without its own opaque sheet, and every edge is visible at a glance.*
-12. **Compact and exact.** Light rounding, light padding, few sizes, one weight. Hierarchy comes from tone, size, face and case, never weight: a muted mono label in capitals over a value, one serif title at the display step at most. Neighbors share a height, things on a line share a center, and text of different sizes shares a baseline. Things in a column share an edge: in a list of labelled values the labels take the width of the longest, so every value starts on one edge whatever its label's length, and numbers end on one. *Test: nothing under `size-type-meta`, neighbors at one height, a mixed row on one center, and a column of labelled values on one edge.*
-13. **Data is set as data.** Numbers and quantities, ids, hashes, hosts, URLs, paths, versions, times, tickers, codes, commands and log lines are mono, tabular, left-to-right and isolated. Prose and names never are; a label in capitals is mono but neither tabular nor isolated. *Test: a value never reorders inside a right-to-left sentence.*
+12. **Compact and exact.** Small rounding, few sizes, three weights. A title is larger or heavier than what it heads. Weight follows the role and never the state: 400 to read, 500 to press or scan (a button, a tab, a field's label, a column head, a figure), 600 for a title at `size-type-title` or under, where size alone cannot lead; so choosing never changes a width. A label that names a value is in sentence case in the sans; capitals are only for wayfinding, a navigation group or an eyebrow, in mono at `size-type-overline`. Neighbors share a height, things on a line share a center, and text of different sizes shares a baseline. Things in a column share an edge: in a list of labelled values the labels take the width of the longest, so every value starts on one edge whatever its label's length, and numbers end on one. *Test: nothing under `size-type-meta` but wayfinding in capitals; no state changes a weight; neighbors at one height, a mixed row on one center, and a column of labelled values on one edge.*
+13. **Data is set as data.** Money, quantities, counts, dates and times are set in the sans with tabular digits, so a column of them lines up and a figure reads as a word. Ids, hashes, hosts, URLs, paths, versions, tickers, codes, commands, log lines and text copied as it came from another system, such as a bank's description, are mono. Every value is left-to-right and isolated; prose and names are neither. *Test: a value never reorders inside a right-to-left sentence, and a column of amounts ends on one edge.*
+14. **Space says what belongs together.** Parts of one thing sit at most 8 apart, and separate things at least 16. A frame's padding is at least the largest gap inside it, and two frames sit at least their padding apart. A heading has at least twice the space above it as below. One frame per region: nothing framed sits inside another frame except a control, a table or a Work grid, so groups inside a frame are told apart by space and hairlines, never by another box. *Test: in every frame, padding ≥ every gap inside it; no well or tile sits in a panel; every heading sits closer to what it heads than to what comes before.*
 
 ## 4. Foundations
 
@@ -62,27 +63,29 @@ Universal principles hold for any interface built this way. Self's own principle
 
 Colors are set only by a theme. A theme defines every value below for light and dark, and changes nothing else. Theme and mode are separate choices; mode is light, dark or system. `neutral` is the default and only theme.
 
-Every color comes from the palette generator, and none is picked by hand. [palettes.json](palettes.json) states Self's palettes, each made from a source color or derived from another, with the status palettes harmonized toward the primary and held in their hue bands, and gives each color token a palette and a tone for each mode. Every tone a token uses is a token of its own, `color-palette-<palette>-<tone>`, and each color below is an alias to one. To change a color, change `palettes.json` and generate the tokens again; the values below follow. The primary is the brand haze, so the neutrals carry a trace of its blue, a little more for muted text and strong edges, and the accent is its darkest and lightest ink. `color-brand` has a palette of its own, held apart from danger and warning by the palette generator's distinct check. `color-scrim` and the shadow color are black with transparency, outside the palettes.
+Every color comes from the palette generator, and none is picked by hand. [palettes.json](palettes.json) states Self's palettes, each made from a source color or derived from another, and gives each color token a palette and a tone for each mode. Every tone a token uses is a token of its own, `color-palette-<palette>-<tone>`, and each color below is an alias to one. To change a color, change `palettes.json` and generate the tokens again; the values below follow. The primary is the brand haze, and the neutrals carry a trace of its blue, a little more for muted text and strong edges. The accent is indigo, a palette of its own, so action and information never read as text. Success, warning and danger each keep a hue band of their own, unharmonized, so the three never drift toward one another. `color-brand` has a palette of its own, held apart from danger and warning by the palette generator's distinct check. `color-scrim` and the shadow color are black with transparency, outside the palettes.
 
 | Token | Role | Light | Dark |
 |---|---|---|---|
-| `color-bg` | Ground: what the page rests on | `#f0f0f3` | `#060809` |
-| `color-surface` | Sheet: where content is read | `#ffffff` | `#111416` |
-| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#e4e5e8` | `#222426` |
-| `color-border` | Hairline that separates | `#d3d4d7` | `#242628` |
-| `color-border-strong` | Control outlines, dotted edges | `#81878d` | `#60666c` |
-| `color-text` | Main text | `#0f1113` | `#dfdfe2` |
-| `color-text-muted` | Secondary text; nothing lighter exists | `#5b6267` | `#a0a7ad` |
-| `color-accent` | Link, selection, progress, primary action, focus ring | `#06121a` | `#f0f7ff` |
-| `color-accent-hover` | Accent under the pointer | `#2f3b44` | `#ffffff` |
-| `color-accent-contrast` | Text and marks on accent | `#ffffff` | `#06121a` |
-| `color-success` | Good | `#00694e` | `#70c3a3` |
-| `color-warning` | Needs attention | `#755e00` | `#d4b656` |
-| `color-danger` | Bad; destructive | `#b51f47` | `#ff738a` |
+| `color-bg` | Ground: what the page rests on | `#f0f4f8` | `#070c0e` |
+| `color-surface` | Sheet: where content is read | `#ffffff` | `#13181b` |
+| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#edf1f5` | `#1d2225` |
+| `color-border` | Hairline that separates | `#d9dde1` | `#2c3134` |
+| `color-border-strong` | Control outlines, dotted edges | `#7d888f` | `#6c767d` |
+| `color-text` | Main text | `#1b2023` | `#e7ebef` |
+| `color-text-muted` | Secondary text; nothing lighter exists | `#5a656b` | `#a2adb4` |
+| `color-accent` | Link, selection, progress, information, focus ring | `#4259c9` | `#7f94ff` |
+| `color-accent-hover` | Accent under the pointer | `#344cbc` | `#9cacff` |
+| `color-accent-fill` | A filled action: the primary button, a checked box or switch, a chosen day. Equal to the accent in light; deeper in dark, so white reads on it | `#4259c9` | `#5269d9` |
+| `color-accent-fill-hover` | The filled action under the pointer | `#344cbc` | `#4a61d1` |
+| `color-accent-contrast` | Text and marks on the filled action | `#ffffff` | `#ffffff` |
+| `color-success` | Good | `#146c3b` | `#8bdea1` |
+| `color-warning` | Needs attention | `#7f5e00` | `#fbcb63` |
+| `color-danger` | Bad; destructive | `#b21421` | `#ff928b` |
 | `color-brand-haze` | "hazy" and "://" in the wordmark | `#5b6771` | `#cad6e1` |
-| `color-brand` | The brand's warm hue: a mark of identity on about one percent of a screen (a declared stripe, the active item of a Room's navigation), never text or state | `#bf5a00` | `#da6d19` |
-| `color-room` | The Room's tint: its opaque fill, and its glass at `opacity-room` (Desk and Room) | `#f0f0f3` | `#060809` |
-| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#2877d5 #c13985 #707e02 #6250d6 #c2570c #049090` | `#3e87e5 #e154a0 #8f9e2a #8e7fff #e06d26 #32a5a5` |
+| `color-brand` | The brand's warm hue: where the reader is (Brand), never text or state | `#c96107` | `#d0660f` |
+| `color-room` | The Room's tint: its opaque fill, and its glass at `opacity-room` (Desk and Room) | `#f0f4f8` | `#070c0e` |
+| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#009393 #a58900 #ab5bc3 #649029 #c34b85 #4f8fbf` | `#3fb3b3 #c7a92c #bf6dd7 #82b146 #ea6aa5 #68a6d8` |
 | `color-scrim` | Behind a modal layer | Black 45% | Black 45% |
 
 - **Tones** are neutral, accent, success, warning and danger, with no others and no synonyms. A tone is a word, not a token: its color is the token `color-<tone>` (`color-accent`, `color-success`, `color-warning`, `color-danger`), and neutral has no color of its own (see Tint). The words shown belong to the app. A toned component with no tone is neutral.
@@ -103,9 +106,11 @@ Every color comes from the palette generator, and none is picked by hand. [palet
   | Selected | the Selected state | Its mark (States) |
   | Disabled | the Disabled state | `opacity-disabled` (States) |
 - **Tint.** A tone's background is 12% of its color behind text in its color. Neutral is `color-surface-2` behind `color-text-muted`, and its rail is `color-border-strong`.
-- **Links in running text and the link-variant button** are always underlined, offset 2, in every state, because an ink accent would otherwise blend with text. Navigation controls mark themselves by place and form.
-- **Contrast.** On `color-bg` and `color-surface`: 4.5:1 for `color-text`, `color-text-muted`, `color-accent`, the state colors and `color-brand-haze`; 3:1 for `color-border-strong`, series and icons. Also 4.5:1 for `color-text-muted` and `color-brand-haze` on `color-surface-2`, a tone on its own tint, text and muted text on a 12% row, `color-accent-contrast` on `color-accent` and `color-accent-hover`, and `color-surface` on `color-danger`. Steps stay apart: at least 1.08:1 between surfaces, 1.1:1 for `color-border` on `color-bg`, 1.2:1 on `color-surface`.
-- **Series** colors are identity, never state; a series takes a state tone only when it means good or bad, never both kinds in one chart. Neighbors stay distinguishable for color-blind readers.
+- **Links in running text and the link-variant button** are always underlined, offset 2, in every state, so a link never depends on its color alone. Navigation controls mark themselves by place and form.
+- **Brand.** `color-brand` marks where the reader is, in three places and no others: the current item of a Room's navigation, as its rail and icon; the current tab, as its underline; and the screen's lead panel, as a `size-rail` stripe along its top edge, on one panel at most. It is never text, never a fill behind text and never a state.
+- **Money.** In charts and bars, money out is `color-series-3` and money in `color-series-1`, and a balance is in `color-text`. In a list, money in carries a plus sign and the success tone, money out has no sign and the text color, and a transfer between one's own accounts is muted (Amount).
+- **Contrast.** On `color-bg` and `color-surface`: 4.5:1 for `color-text`, `color-text-muted`, `color-accent`, the state colors and `color-brand-haze`; 3:1 for `color-border-strong`, `color-accent-fill`, `color-brand`, series and icons. Also 4.5:1 for `color-text-muted` and `color-brand-haze` on `color-surface-2`, a tone on its own tint, text and muted text on a 12% row, `color-accent-contrast` on `color-accent-fill` and `color-accent-fill-hover`, and `color-surface` on `color-danger`. Steps stay apart: at least 1.08:1 between surfaces, 1.1:1 for `color-border` on `color-bg`, 1.2:1 on `color-surface`.
+- **Series** colors are identity, never state; a series takes a state tone only when it means good or bad, never both kinds in one chart. Neighbors stay distinguishable for color-blind readers, and every series stays apart from the filled action, the brand and the three states, so a bar never reads as a button, a mark of place or a verdict.
 
 ### Type
 
@@ -113,25 +118,28 @@ Line height applies to paragraphs only; everywhere else a line is the glyph heig
 
 | Step | Size / paragraph line height | Use |
 |---|---|---|
-| `size-type-meta` | 12 / 1.4 | Labels, table headers, chips, metadata. The minimum |
-| `size-type-small` | 13 / 1.45 | Supporting text; mono data beside body text |
-| `size-type-body` | 14 / 1.45 | Compact body |
-| `size-type-prose` | 16 / 1.55 | Roomy body; fields on touch |
-| `size-type-title` | 18 / 1.3 | Dialog titles, key values, the utility wordmark |
-| `size-type-display` | 40 / 1.2 | A screen's one hero title, in `font-display` |
+| `size-type-overline` | 11 / 1.4 | Wayfinding in capitals only: a navigation group, an eyebrow over a page title |
+| `size-type-meta` | 12 / 1.4 | Meta, legends, captions, column heads, chips. The minimum outside capitals |
+| `size-type-small` | 13 / 1.45 | A label that names a value, a field's label, supporting text |
+| `size-type-body` | 14 / 1.45 | Compact body; buttons, tabs and menu items |
+| `size-type-prose` | 16 / 1.55 | Roomy body; a panel's title; fields on touch |
+| `size-type-title` | 20 / 1.3 | A section's or a dialog's title; a figure in a strip |
+| `size-type-headline` | 28 / 1.25 | A page title, in `font-display`; a panel's lead figure |
+| `size-type-display` | 40 / 1.2 | A screen's one lead figure, or a hero title in `font-display` |
 
 - **Tracking.** Letter spacing follows the size by one rule, so no step's spacing is picked by hand: `min(0, a + b·e^(c·size))` em for a size in px, rounded to thousandths, with `a`, `b` and `c` stated in [tokens.json](tokens.json) under `$extensions` → `hazylua.self` → `tracking`. Large type is set closer, and the curve reaches 0 at the reading sizes, which keep the face's own spacing. Each step's result is its `tracking-type-<step>`; `node tools/tracking.mjs --write` writes them, and the check fails where one differs from the rule. A label's tracking in capitals and the wordmark's are the component's own, outside the rule.
-- **Families.** `font-sans`: IBM Plex Sans, then the platform's sans. `font-mono`: Lilex, IBM Plex Mono, then the platform's mono, with ligatures off. `font-display`: IBM Plex Serif, for the display step only. `font-brand`: Ubuntu, for the wordmark only. The families are served with the tool, never fetched from a third party, and a web font never replaces another after first paint: one that is not ready in time is skipped for that visit.
-- **Weights.** 400 everywhere; 500 only in the wordmark. No seventh size.
-- **Roles.** Screen and section titles: `size-type-body`, or `size-type-title` for a section that leads, with a real heading outline whose top heading is the screen title. A hero title: `size-type-display`, `font-display`, with its letters set closer by `tracking-type-display`, -0.025em, at most one on a screen. Label (stat label, table header, group label in a side list, a Room's navigation heading): `font-mono`, `size-type-meta`, muted, in capitals with 0.06em tracking. Key value: mono, `size-type-title`, in its tone when it carries state.
-- **Case and style.** Capitals only for labels in `font-mono`, only in scripts that have case, and never for meaning. Decorative italics SHOULD NOT be used.
+- **Families.** `font-sans`: IBM Plex Sans, then the platform's sans; everything read, money and figures included. `font-mono`: Lilex, IBM Plex Mono, then the platform's mono, with ligatures off; ids, codes and text copied as it came. `font-display`: IBM Plex Serif, for a page title and a hero title only. `font-brand`: Ubuntu, for the wordmark only. The families are served with the tool, never fetched from a third party, and a web font never replaces another after first paint: one that is not ready in time is skipped for that visit. Every face a screen uses SHOULD be preloaded with the page, so the first paint already has it and the skip never happens on a cold visit.
+- **Weights.** 400, 500 and 600, each a face the tool serves, never one the platform makes up. 400 to read; 500 to press or scan: a button, a tab, a navigation item, a field's label, a column head, a chip, a figure; 600 for a title at `size-type-title` or under. Above it, size leads and the weight goes back to 400 or 500. The wordmark is 500 in `font-brand`. A state never changes a weight. No ninth size.
+- **Roles.** Page title: `size-type-headline`, `font-display`, 400, the screen's top heading. Section and dialog titles: `size-type-title`, 600. A panel's title: `size-type-prose`, 600. A hero title: `size-type-display`, `font-display`, with its letters set closer by `tracking-type-display`, -0.025em, at most one on a screen. A label that names a value (a stat's label, a field's label): `size-type-small`, sentence case, muted where its value follows. A column head: `size-type-meta`, 500, muted, sentence case. Wayfinding (a Room's navigation group, an eyebrow): `font-mono`, `size-type-overline`, 500, muted, in capitals with 0.06em tracking. A figure: the sans, 500, tabular, at `size-type-title` in a strip, `size-type-headline` as a panel's lead and `size-type-display` as the screen's one lead, its currency or unit at 400, muted and smaller, in its tone when it carries state.
+- **Case and style.** Sentence case everywhere. Capitals only for wayfinding, in `font-mono` at `size-type-overline`, only in scripts that have case, and never for meaning. Decorative italics SHOULD NOT be used.
 
 ### Space and shape
 
-- **Space** is one unit, `size-space`, of 4px, used at multiples 1, 2, 3, 4, 6 and 8. Multiples 0.5 and 1.5 are allowed only inside a component, never between components. Blocks sit `size-space-block`, 16px, apart, and sections `size-space-section`, 24px. The multiples are data, the space rule in [tokens.json](tokens.json) under `$extensions` → `hazylua.self` → `space`, which the check and every implementation read; the words here follow it.
+- **Space** is one unit, `size-space`, of 4px, used at multiples 2, 4, 6 and 10. Multiples 0.5, 1, 1.5 and 3 are allowed only inside a component, never between components. Between components there are four distances: 8 for parts of one thing (controls in a row, a label and its control), `size-space-block`, 16px, for separate things (blocks in a panel, panel to panel, a frame's inset), `size-space-section`, 24px, for sections (a page's padding, its head to its content), and `size-space-group`, 40px, between groups of sections that each have a heading of their own. 12 is never a distance between components, because beside 16 the eye cannot read it as a level. The multiples are data, the space rule in [tokens.json](tokens.json) under `$extensions` → `hazylua.self` → `space`, which the check and every implementation read; the words here follow it.
 - **Padding.** Nothing inside a container with a visible edge or fill touches or runs tangent to that edge: text, icons, glyphs, a select's chevron, a close button's mark. Each sits at least 6 from the block edges and 8 from the inline edges, so nothing feels pressed against its frame. A chip and a control of fixed height center their content on the block axis instead, and keep the 8 inline. Two marks side by side inside one frame, such as a value and a chevron, keep 8 between them too. A platform-drawn part that ignores the padding (a native select arrow) is replaced by the system's own mark.
-- **Radius.** `size-radius-ctl` 2 for controls; `size-radius-card` for containers (2 compact, 4 roomy); `size-radius-bubble` 4 for speech. Full rounding only for chips, dots, rail bars, scrollbar thumbs and tiny round buttons, never for buttons, fields or cards.
-- **Edges.** A solid hairline by default. Dotted for a container with no fill of its own. Controls are not containers: they keep a solid outline. Dashed appears only on a chart's projected line.
+- **Radius.** `size-radius-ctl` 4 for controls and chips; `size-radius-card` for frames (6 compact, 8 roomy); `size-radius-bubble` 8 for speech. Full rounding only for dots, rail bars, scrollbar thumbs, switches and tiny round buttons, never for buttons, fields or cards.
+- **Edges.** A solid hairline by default. Dotted for a container with no fill of its own. Controls are not containers: they keep a solid outline. Dashed appears only on a chart's projected line and on the line where its history starts.
+- **One inset.** In a frame, text, a table's end cells, an axis and a legend all start on the frame's padding, `size-space-block`, so the frame has one left edge.
 - **Dots.** A dotted edge is round dots, 1.5 across, 4 apart, in `color-border-strong`, never the platform's square dotted border, so it never reads as dashed. On a frame the dots follow the corner radius.
 - **Quiet borders.** A secondary control's border sits close to its background and strengthens on hover or focus. A text control's outline is always clearly visible.
 
@@ -147,16 +155,16 @@ Line height applies to paragraphs only; everywhere else a line is the glyph heig
 
 ### Sizes
 
-- **`size-control-h`, 28px:** the height of every button and control. A variant without a visible border keeps a transparent one.
+- **`size-control-h`, 32px:** the height of a button or control in a form or a bar. **`size-control-h-sm`, 24px:** in a table's row, a panel's head, a filter's chip or a menu's footer, where it sits beside data and must not outweigh it. Neighbors share one of the two. A variant without a visible border keeps a transparent one.
 - **`size-target-min`, 40px:** the minimum hit area on a coarse pointer. Buttons and links extend it invisibly; a text control grows to it, because its hit area is its box, and buttons in a row with it stretch to match. Icon buttons sit at least 12 apart on a coarse pointer, so their hit areas do not overlap.
-- **`size-rail`, 3px:** the strip of one tone that marks state on an edge.
+- **`size-rail`, 3px:** the strip of one tone that marks state on an edge, and the brand's mark of place (Brand).
 - **Icons:** 12 beside small data, 16 in controls, 20 for a primary glyph such as send.
 
 ### States
 
 | State | Look |
 |---|---|
-| Hover | A quiet control's border strengthens or its fill steps to `color-surface-2`; on `color-surface-2`, where that fill would not show, its border strengthens to `color-border-strong` instead. `color-accent` steps to `color-accent-hover`; `color-danger` mixes 12% toward `color-text`; a link takes `color-accent-hover`. A disabled control does not react |
+| Hover | A quiet control's border strengthens or its fill steps to `color-surface-2`; on `color-surface-2`, where that fill would not show, its border strengthens to `color-border-strong` instead. `color-accent` steps to `color-accent-hover` and `color-accent-fill` to `color-accent-fill-hover`; `color-danger` mixes 12% toward `color-text`; a link takes `color-accent-hover`. A disabled control does not react |
 | Pressed | The hover look, shown at once, with no motion |
 | Focus | One ring: 2px `color-accent`, offset 2px. A control made of parts rings the whole while its input has focus; a button inside rings alone when it has focus |
 | Selected | Full-strength text plus one mark that fits the element: rail, underline, border, inner ring or raised fill |
@@ -173,7 +181,7 @@ State is exposed to assistive technology, not only drawn.
 - **Pulse.** A halo expanding from 55% of a mark's color to nothing, while a live state is real; a Dot holds its spread and its times.
 - **Wave.** A highlight crossing a value (`color-text-muted`, `color-text`, `color-text-muted`) or a border (`color-accent`), 2s, only while loading is real.
 - **Spin.** A sending indicator turns while sending is real.
-- **Decorations.** Declared choices that offset a technical look, never added by a screen: a Work grid's hatched gutters, in a shade of the ground; a Panel's 2px stripe of `color-brand` along its top edge, on the one panel a screen is about. Each is an axis in its component's file.
+- **Decorations.** Declared choices that offset a technical look, never added by a screen: a Work grid's hatched gutters, in a shade of the ground. Each is an axis in its component's file. The lead panel's stripe is not a decoration but a mark of place (Brand).
 - **Glow.** A tight colored halo that a few key elements MAY turn on: a 1px ring at 50% plus a 2px blur spread 1px at 30%, so it hugs the edge and never fogs the surroundings. It names a tone (accent, success, warning, danger) or is absent, MAY breathe slowly (to a 1px ring at 70% and a 3px blur spread 2px at 40%, over 2.4s), and never replaces a border. No glow reaches further than 4px.
 - **Hatch.** Thin diagonal lines in a shade of the color they cross, never a foreign color laid over it: lighter on light ground, darker on dark. A work area, an empty StatusArea and a meter fill each hold their shade and spacing; a meter's warning bar is striped in a paler amber in light mode and a deeper amber in dark.
 - **Reduced motion.** Under the platform's preference, loops stop and everything else takes 1ms. Nothing depends on motion to be understood.
@@ -184,16 +192,16 @@ Never a Unicode character as an icon: a drawn vector icon or none. Icons are Luc
 
 ### Identity
 
-Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts an address: `hazy` and `://` in `color-brand-haze`, `lua` in the theme's `color-accent`, then the tool's proper name, as data, in `color-text`.
+Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts an address: `hazy` and `://` in `color-brand-haze`, `lua` in `color-text`, then the tool's proper name, as data, in `color-text`. The accent is for action, so the wordmark does not take it.
 
 - Set in `font-brand`, weight 500, tracking -3% (`://` -2%), on a transparent background.
 - It is text, never an image. It is never translated, mirrored, set in mono or split across lines.
-- It is the link home: at the inline-start of a workbench header at `size-type-title`, followed by a divider and the screen title; or at `size-type-meta` above a centered title in a reading frame. A single-screen tool MAY let it be the whole title.
+- It is the link home: at the head of a workbench's sidebar at `size-type-title`; or at `size-type-meta` above a centered title in a reading frame. A single-screen tool MAY let it be the whole title.
 - Deep purple `#6C26D8` is only the fallback for `lua` outside an app, with no theme to follow.
 
 ### Layout and density
 
-- **Density.** Compact: `size-type-body` body, 2px cards. Roomy: `size-type-prose` body, 4px cards. The rail follows the corner. Everything else is shared.
+- **Density.** Compact: `size-type-body` body, 6px cards. Roomy: `size-type-prose` body, 8px cards. The rail follows the corner. Everything else is shared.
 - **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Anything that appears in containers of varying width SHOULD use the container cut.
 - **Small:** a single column, critical information first, secondary behind disclosure, nothing silently removed. **Large:** use the space to compare, not to scale up a phone layout.
 - **Horizontal scroll** never reaches the page; a table or tab row scrolls inside itself.
@@ -251,7 +259,7 @@ Every component is defined in [components/](components), in a file named for it 
 
 ### Marks
 
-- **Wordmark.** The tool's identity and its link home, as Identity describes: at the title size at the start of a workbench header, at the meta size above the centered title of a reading frame.
+- **Wordmark.** The tool's identity and its link home, as Identity describes: at the title size at the head of a workbench's sidebar, at the meta size above the centered title of a reading frame.
 - **Dot.** A state at a glance, in a tone, always with a word or an accessible name. It pulses only while a live state is real, faster while connecting and faster still while reconnecting. A neutral dot is drawn in the color of a strong edge, because neutral has no color of its own.
 - **Spark.** A trend with no axis, always beside the number it trends. Scaled to its own range, so never compared by height. Missing values break the line. Newest at the inline-end; it mirrors. Beside a Delta it is a trend, with one tone for both, set by which way is good: up, down or neither. It sits on the ground or a sheet, never on a fill within a sheet, where its wash would not show.
 
@@ -268,13 +276,13 @@ Every component is defined in [components/](components), in a file named for it 
 | Link | A light action |
 | Icon | Close, reveal or open: one glyph, its name from the catalog |
 
-Medium is the default size; small is for a row action. An icon sits at the inline-start, before the label. Selected is marked by a border, or, on primary and danger, whose fill would hide a border, by an inner ring in the button's text color. Busy waves the border, or the label of a link, which has no border to wave. A copy action reports in its own label, which keeps the width of its longest form: "Copied" for 2 seconds, or "Copy failed" until the next try. Where copying cannot work it does not show, and its place stays.
+Medium, `size-control-h` high, is the default size; small, `size-control-h-sm` high, is for a row action, a panel's head and a menu's footer. An icon button is always `size-control-h` square. An icon sits at the inline-start, before the label; a button that opens a layer ends with a chevron. Selected is marked by a border, or, on primary and danger, whose fill would hide a border, by an inner ring in the button's text color. Busy waves the border, or the label of a link, which has no border to wave. A copy action reports in its own label, which keeps the width of its longest form: "Copied" for 2 seconds, or "Copy failed" until the next try. Where copying cannot work it does not show, and its place stays.
 
 ### Fields
 
 - **Field.** One value: its label above the control, an optional description, and its error. A placeholder never replaces a label. An error sits beside its control and clears when corrected, with no close button. A field that can fail keeps one empty line for it, so it appears without moving anything. A field with a limit shows its count against it, "188 / 250", under the control at the end; past the limit it says by how much, in words, in the danger tone.
 - **Fieldset.** A group of fields under a legend, with an optional description.
-- **Text control** (single line, multi-line, select). A typed or chosen value. Mono for paths, keys and numbers. Sensitive values have a reveal button. A select draws its own chevron, which its value truncates before; under forced colors it falls back to the platform's arrow, and on touch it keeps the platform's list. On touch the control grows to the hit area and the roomy type step.
+- **Text control** (single line, multi-line, select). A typed or chosen value. Mono for paths, keys and ids; a number or an amount is in the sans with tabular digits. Sensitive values have a reveal button. A select draws its own chevron, which its value truncates before; under forced colors it falls back to the platform's arrow, and on touch it keeps the platform's list. On touch the control grows to the hit area and the roomy type step.
 - **Slider.** A value on a range, with the exact value beside it in mono and an optional tick at the recommended value. The thumb's ring shows whatever lies beneath, the track cut away behind it; without script, where the thumb's position is unknown, the ring is opaque. Larger on a coarse pointer.
 - **Switch.** On or off, taking effect at once. State is position and fill. It always has a name.
 - **Checkbox.** On, off, or mixed for a group partly chosen, applied when the form is sent. Its label is part of the target.
@@ -282,12 +290,20 @@ Medium is the default size; small is for a row action. An icon sits at the inlin
 - **Upload.** The platform's file chooser filling a dotted box. Once loaded it shows the file's name and size in mono. Dropping a file works at the baseline.
 - **Segmented.** Self's toggle: an exclusive choice among two or more, changing at once with no animation. Its options keep their own order, and the chosen one is raised in its place, so choosing never moves an option. Two options are the common toggle; past five, or where names are long, a select reads better. Its options are either form choices or links, each with its own address. It hugs its options, or fills its place with the options sharing the width. Language names are written in their own language.
 
+### Filters
+
+- **Date range.** The span of time a screen shows, as a button naming it in words, "1–16 Dec 2026", that opens the common ranges and two dates, from and to. Choosing a common range applies it at once; the dates apply together with Apply. The dates are the platform's date controls, so it works at the baseline and on touch.
+- **Filter menu.** One thing a screen can be filtered by, as a button that says how many values are chosen and opens a list of checkboxes, each with how many rows it would keep, an optional search above them, and Clear and Apply below. Nothing changes until Apply. At the baseline it is a form whose layer is open in place.
+- **Filter chip.** One filter in force, its key muted and its value, with a cross: the whole chip is the button that removes it. Every filter in force has a chip, so what is hidden is always said.
+
 ### Status
 
 - **Chip.** A short label in a tone that never wraps. Mono for technical labels. On a tinted row or a `color-surface-2` band it sits on `color-surface`, its tint over that, so it never melts into the fill around it.
 - **Delta.** A change: sign and value, no icon. Direction is carried by the sign and a hidden word; tone says good or bad, defaulting to up is good. Flat is neutral and has no sign.
-- **Notice.** A message in a tone. Its rail follows the corner: an inline-start border on a small corner, and on a large one a rounded inset bar, because a side border on a large radius becomes a crescent. Announced politely. In conversation it starts with a keyword and ends with a fact.
+- **Notice.** A message in a tone, on its tone's tint, with no hairline unless it is a failure. Its rail follows the corner: an inline-start border on a small corner, and on a large one a rounded inset bar, because a side border on a large radius becomes a crescent. Announced politely. In conversation it starts with a keyword and ends with a fact.
   - **As a failure:** the danger tone, announced at once. An optional title, a message in clear language, technical detail on its own mono line, always a close button at the block-start and inline-end, and "Try again" when there is a path. On a screen it sits on a Veil over the affected region, or in a place reserved for it. In a stream it is the next item under the affected message. A new failure makes a new message.
+- **Sync status.** Where the data comes from and how fresh it is, at the foot of a workbench's sidebar: a Dot, the source, its age, which keeps counting, and Sync now. A sync running makes the button busy and the Dot pulse; a failure takes the danger tone, says when the source last worked, and leaves the data showing, faded as stale.
+- **Empty state.** What a region says when it has nothing to show: what is missing, why or what will fill it, and the next step, centered in a region that keeps its size. No tone and no close button, so it never reads as a failure.
 - **StatusArea.** A small notice board with its own address, usually empty, holding at most one message. A message stays until another replaces it or it is wiped, by whoever sent it or by the reader's close button. There is no queue, no history and no timer, so a later message erases an earlier one: what the reader must not miss is a Notice, and a failure stays where it happened.
   - **Empty:** a place visibly reserved for something, hatched, with no text, framed as a work area is. It looks the same whether or not a message has ever been there.
   - **Message:** one piece, opaque over the hatch, the full size of the place, starting with a keyword in its tone, then the time it arrived and a close button. Space for the button is kept whether or not it shows.
@@ -300,16 +316,21 @@ Medium is the default size; small is for a row action. An icon sits at the inlin
 
 Estimates and data health, wherever they appear: an estimate carries a tilde, is read aloud as "about", and has words around it saying it is directional; it never shows more digits than it has, and it is never rounded to look measured or presented as a total. Data health is a Stat of its own: what share of inputs meets the bar, or how much rests on one input, with one line in counts and the reason in a Popover. Past its limit it takes a tone.
 
-- **Stat.** One figure in a tile: label, value, optional mono unit, optional Delta, optional content below. Two columns when small, four when large. **Empty:** it keeps its place, with the word "None" in the sans face at 400, muted, never a dash, plus the next step as a link where there is one. On a panel, tiles sit in a `color-bg` well with 12 padding.
+- **Stat.** One figure: a label in sentence case, the value in the sans at 500 with tabular digits, an optional currency before it and unit after it, both muted, an optional Delta, optional content below. Three sizes: `md` in a strip, `lg` as a panel's lead and `xl` as the screen's one lead. Stats side by side share one frame as a strip: a Work grid of one row whose tiles hold bare Stats, so they share hairlines rather than floating as separate boxes; in a Panel a Stat is bare. Two columns when small, four when large. **Empty:** it keeps its place, with the word "None", muted, never a dash, plus the next step as a link where there is one.
+- **Amount.** A sum of money in text or a cell, in the sans with tabular digits. Money in carries a plus sign and the success tone; money out has no sign and the text color; a transfer between one's own accounts is muted; a balance is in the text color with its own sign. The currency is shown where nothing near says it, such as a column's header.
+- **Data bar.** A magnitude beside its number in a cell: a bar from the start in the series color of money out or money in, scaled to its column's largest value, with an optional tick where the value stood in the period before. It is not read; the number beside it is.
 - **Meter.** A load against a whole, in a tone: warning and danger past set loads, and under them accent, or success where low means healthy. Optional caption row, ticks and glow. In a table cell: a bare bar with the number beside it. Assistive technology reads the number.
-- **Table.** Rows of values under their headers. Each row can take a tone of its own, as a verdict does, shown as its tint. Text at the start. Numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated so columns stay under their headers in right-to-left. Every row lays its cells in the table's columns, so a column's header, values and total line up. It keeps its main column readable; truncate only secondary text. Inside a Panel, the panel frames it. The caption, a padded row above the header, says what the table shows and, when sorted, its order in words; an arrow on the sorted column's header points the way it runs, and an unsorted column keeps the arrow's room. The total row's numbers are in the text color under a stronger line, its word muted.
+- **Table.** Rows of values under their headers, which are sentence case, muted and at 500, on no fill. Its first and last cells start on its frame's inset, so in a Panel it shares the panel's edge. Each row can take a tone of its own, as a verdict does, shown as its tint. Text at the start. Numbers and their headers at the end, numbers in the sans with tabular digits and never wrapping. Cell values are isolated so columns stay under their headers in right-to-left. Every row lays its cells in the table's columns, so a column's header, values and total line up. It keeps its main column readable; truncate only secondary text. Inside a Panel, the panel frames it. The caption, a padded row above the header, says what the table shows and, when sorted, its order in words; an arrow on the sorted column's header points the way it runs, and an unsorted column keeps the arrow's room. The total row's numbers are in the text color under a stronger line, its word muted.
   - **Sort:** the header is a link, the state is exposed, an arrow shows it, and the caption says the order in words. Text sorts by locale.
   - **Live:** a table whose values change while it is on screen fixes its column widths, so a value never moves a column. A feed that rolls keeps a set number of rows from the start, and values change in place.
-  - **Groups:** a row across the table, unfilled, with the name and, beside it, a count chip and a rollup chip, so the table can be read closed. Rendered open; collapses at the baseline; sorted within each group.
+  - **Groups:** a row across the table, unfilled, with the name at 600 and, beside it, a count chip and a rollup chip, so the table can be read closed. Rendered open; collapses at the baseline; sorted within each group. A ledger groups by month, newest first.
+  - **Selection:** where rows can be acted on together, each row carries a Checkbox in its marks, a chosen row takes an 8% tint of `color-accent`, and a Bulk bar lifts over the table's foot with what can be done to them. Choosing never moves a row.
 - **Chart.** For change over time; one number is a Stat, and a few values are a table with Meters. One value axis, never two. The axis keeps zero, except a line about change; an area always does. Ticks are clean steps. A chart never gets its own scrollbar.
+  - **Kinds:** a line joins each value to the next, for a rate or a measure; a step holds each value until the next, for a level that changes at moments, such as a balance.
   - **Marks:** a wash only under a single series. A dashed line is a projection, and it starts from the last measured value. A gap in data breaks the line.
+  - **History:** a chart spans the data that exists and never invents what came before it. Where the data starts inside the chosen range, a dashed upright line marks the day, with "History starts" beside it, and nothing is drawn before it: no flat line at zero, no hatch.
   - **Color:** a series number stays with its entity whatever the filter. Past six, fold into "Other" or split into small charts. Forms where any two marks can touch carry three.
-  - **Text:** text tokens only; a short line or dot beside it carries identity. Axis and dates are mono. Label ends and extremes, never every point; if end labels would overlap, drop them all.
+  - **Text:** text tokens only; a short line or dot beside it carries identity. Axis and dates are in the sans with tabular digits. Label ends and extremes, never every point; if end labels would overlap, drop them all.
   - **Parts:** a legend above the plot for two or more series, where a dashed series has a dashed key. A caption saying what a point means and when it was taken. A table twin one click away, also at the baseline.
   - **Tooltip:** only as an enhancement, and only a copy of what the table holds: a 1px crosshair snapping to the nearest position, one tooltip listing every series, value strong and name muted. The same from the keyboard, with arrow keys moving visually in either direction.
   - **Direction:** marks mirror; text never does.
@@ -319,9 +340,9 @@ Estimates and data health, wherever they appear: an estimate carries a tilde, is
 
 ### Containers
 
-Dialog, Popover, Drawer and Menu are floating layers: each lies over the page in its own layer and opens at the baseline where the platform allows; otherwise it is its own page. Escape closes each, and focus returns to what opened it. A press outside closes a Popover, a Drawer or a Menu, never a Dialog, which waits for its decision.
+Dialog, Popover, Drawer and Menu, and the layers of a Filter menu and a Date range, are floating layers: each lies over the page in its own layer and opens at the baseline where the platform allows; otherwise it is its own page. Escape closes each, and focus returns to what opened it. A press outside closes a Popover, a Drawer or a Menu, never a Dialog, which waits for its decision.
 
-- **Panel.** A titled region of a tool. Its title truncates to one line; title, state chip and actions share the title band, which wraps before anything overlaps. Its body has no padding when it holds a table. Optional: a rail and chip for state, a wave on its border while loading, a glow, a close button where it can be dismissed. A card arriving in a stream enters at `duration-enter`. At a layer's edge, as a Drawer's content, it has no frame of its own and its title band stays in view while it scrolls.
+- **Panel.** A titled region of a tool: one frame, its title at 600 and actions at the top, an optional line under the title, and its content below, all on one inset, with no band and no box inside. Its title truncates to one line; title, state chip and actions share the head, which wraps before anything overlaps. Its body has no padding when it holds a table, whose cells keep the same inset. The screen's lead panel carries the brand's stripe (Brand). Optional: a rail and chip for state, a wave on its border while loading, a glow, a close button where it can be dismissed. A card arriving in a stream enters at `duration-enter`. At a layer's edge, as a Drawer's content, it has no frame of its own and its title band stays in view while it scrolls.
 - **Dialog.** Blocks for a decision, over `color-scrim`. Actions at the inline-end, the secondary before the primary. A long body scrolls; title and actions stay. It keeps a margin from the page's edges on a small screen.
 - **Popover.** A short explanation, opened by a small round button beside what it explains. It opens against its button, or centered where there is no room. It works on touch, where hover does not. Its button's hit area reaches 4 past its circle on a fine pointer, because it sits within text, and is the full hit area on a coarse one.
 - **Drawer.** Read beside the page, at its inline-end edge, over `color-scrim`; the full width where the page is narrower. It holds a Panel at the edge, with a close button in its title band. Its only edge is the hairline facing the page. Release notes are a drawer opened from a version chip beside the wordmark: each release a mono version and date and one line of what changed.
@@ -329,6 +350,8 @@ Dialog, Popover, Drawer and Menu are floating layers: each lies over the page in
 - **Work grid.** Panels or things set side by side to compare, as tiles on an explicit grid, so they do not stack frame inside frame. Every cell holds a tile, an empty one included, so every cell is drawn, and the grid has no padding inside. Its lines are soft, halfway between a hairline and the sheet, because they divide one surface rather than frame separate ones; its outer edge is the same line. Its columns are a fixed count, or as many as fit for tiles of one kind. Past a narrow place it grows to its content and the place scrolls, as a table does.
 - **Work grid tile.** One cell of a Work grid, filling it to the lines: a card's fill with no frame of its own, and the padding a filled container keeps. It holds what would otherwise be a card of its own. A tile lies on the ground where what it holds must be seen where it usually lies, and in a band's fill where it names a row or a column.
 - **Work area.** Where a function needs an enhancement: a hatched frame and, centered, a localized message saying so. It is information, not an error: no close button, never a toast. When the function runs, hatch and padding go and its result fills the area. Inside a Panel, the panel frames it.
+
+- **Bulk bar.** What can be done to the rows chosen in a Table: how many are chosen, the actions as small buttons, and Clear. It lifts over the table's foot when the first row is chosen and stays in view while the table scrolls, so choosing moves nothing. At the baseline the choice is a form and the actions are its buttons.
 
 ### Menus
 
@@ -339,9 +362,10 @@ Dialog, Popover, Drawer and Menu are floating layers: each lies over the page in
 
 ### Navigation
 
-- **Tab.** One view of a tool, as a link with its own address. Current and hover are marked by its underline, and current also by weight and full text. It never wraps.
-- **Tabs.** The views of a tool, in the header's second row, one current. The row scrolls inside itself rather than wrapping, with room for a focused tab's ring.
-- **Nav item.** One item in a side list, full width: a name, a line of metadata, a rail at the start. Hover and selection change its fill and rail, never its size.
+- **Tab.** One view of a tool, as a link with its own address, at 500. Current is marked by an underline in `color-brand` and full text, hover by an underline in a strong edge; neither changes its weight. It never wraps.
+- **Tabs.** The views of a tool, under the page's head on a hairline, one current. The row scrolls inside itself rather than wrapping, with room for a focused tab's ring.
+- **Nav item.** One place in a Room's navigation, full width at the control height: an optional icon, its name at 500, an optional count at the end, a rail at the start. The current place takes a raised fill and the brand's mark on its rail and icon. Hover and selection change its fill, rail and text color, never its size.
+- **Tab bar.** A tool's places on a phone, along the bottom edge in the Room, in place of the sidebar: two to five Tab bar items, each an icon above a short name, the current one marked by the brand along its top edge. Places past four are reached from the last item, More, which opens the sidebar as a Drawer.
 
 ### Extensions
 
@@ -357,7 +381,7 @@ Every pattern is defined in [patterns/](patterns), in a file named for it (Workb
 
 ### Frames
 
-- **Workbench frame.** A tool people work in: the wordmark, an optional version chip, a divider and the screen's title in the header, actions at its end and the views below; content that scrolls alone; a footer for status, muted. An optional sidebar at the start becomes a Drawer under the window cut.
+- **Workbench frame.** A tool people work in, led by its sidebar: the wordmark and an optional version chip at the sidebar's head, its places as Nav items under overline group names, and the Sync status at its foot. Beside it the content scrolls alone under the page's head: the title in `font-display` at `size-type-headline`, an optional line under it, actions at the end on the title's baseline, and the views below. There is no top bar and no footer, so the content starts at the top of the window. Under the window cut the sidebar becomes a Drawer and a Tab bar holds the places.
 - **Reading frame** (chat extension). A tool people read in: one gutter throughout, a header with the menu button, which opens a Menu, a centered title under the wordmark, a context chip and a new-item button. On a large screen the frame is centered and an aside repeats the facts the stream tells on a phone. The reading column keeps its measure. Preferences stay reachable on a phone through the menu.
 
 ### Compositions
@@ -368,7 +392,7 @@ Every pattern is defined in [patterns/](patterns), in a file named for it (Workb
 - **Inner navigation.** A detail layer covers the content while the main view stays live beneath it. It wipes from the inline-start edge and reverses to leave. Back, history and Esc close it, and focus returns to what opened it.
 - **Verdict table.** Each row carries one verdict, computed once. The row's tone, its tint, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone. Everything else on the row stays neutral, including any trend. A row with no verdict to act on has no tint. On a narrow table the word moves beside the name.
 - **Threshold.** A Slider in a Field. Beside it: the exact value; a "Recommended" chip, or a button naming and returning to the recommended value; the outcome as a chip. Results update as it moves when enhanced, and on an explicit apply otherwise.
-- **Ranges and filters.** One row above everything they scope, using Segmented with links. Durations come from the locale's formatter, in mono.
+- **Ranges and filters.** One bar above everything it scopes: an optional search, the Date range, one Filter menu per thing it can filter by and actions at the end, then a Filter chip for each filter in force and a way to clear them all. Every choice is part of the address. A choice of two or three may be a Segmented of links instead of a menu. Durations come from the locale's formatter.
 
 ### Behaviors
 

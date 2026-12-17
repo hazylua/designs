@@ -162,7 +162,7 @@
       "ring-color": "{color-accent}"
     },
     "value": {
-      "font": "{font-mono}",
+      "font": "{font-sans}",
       "size": "inherit",
       "weight": "inherit",
       "color": "current",

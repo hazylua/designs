@@ -1,0 +1,34 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "filter-chip",
+  "description": "One filter in force, above what it filters: what it filters by, muted, and the value chosen, with a cross at the end. The whole chip is the button that removes it, named for what it removes. Chips sit 8 apart in a row that wraps, after the filters' menus, and a row with two or more ends with a button that clears them all.",
+  "semantics": { "action": { "role": "button", "keys": { "Enter": "activate", "Space": "activate" } }, "destination": { "role": "link", "keys": { "Enter": "activate" } } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "messages": {
+    "filter-chip.remove": "Remove filter"
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The chip and its button." },
+    { "part": "word", "type": "text", "in": "container", "description": "Remove filter, read before the key and value and not shown." },
+    { "part": "key", "type": "text", "in": "container", "optional": true, "description": "What it filters by, where the value alone does not say." },
+    { "part": "value", "type": "text", "in": "container", "description": "The value chosen, or how many when several are." },
+    { "part": "remove", "type": "icon", "in": "container", "description": "A cross, muted." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "{size-control-h-sm}", "gap": 6, "padding-block": 0, "padding-inline-start": 8, "padding-inline-end": 6, "radius": "{size-radius-ctl}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
+    "word": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "visible": false, "content": "message:filter-chip.remove" },
+    "key": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow" },
+    "value": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
+    "remove": { "size": 12, "glyph": "x", "color": "{color-text-muted}", "mirror": false }
+  },
+  "axes": [],
+  "states": [
+    { "state": "hover", "trigger": "pointer-over", "look": { "container": { "border-color": "{color-border-strong}" }, "remove": { "color": "{color-text}" } } },
+    { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } }
+  ],
+  "examples": [
+    { "example": "A category", "show": ["key"], "text": { "key": "Category", "value": "Restaurants" } },
+    { "example": "Several accounts", "show": ["key"], "text": { "key": "Account", "value": "2 accounts" } }
+  ]
+}

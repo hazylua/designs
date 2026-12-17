@@ -74,7 +74,7 @@
     },
     "label": {
       "font": "{font-sans}",
-      "weight": 400,
+      "weight": 500,
       "color": "current",
       "flow": "line",
       "wrap": false,
@@ -89,7 +89,7 @@
       "default": "md",
       "values": {
         "md": {
-          "description": "Medium.",
+          "description": "Medium, size-control-h high: in a form or a bar.",
           "look": {
             "container": {
               "padding-inline": 12,
@@ -101,11 +101,12 @@
           }
         },
         "sm": {
-          "description": "Small, for a row action.",
+          "description": "Small, size-control-h-sm high: in a table's row, a panel's head or a menu's footer.",
           "look": {
             "container": {
+              "height": "{size-control-h-sm}",
               "padding-inline": 8,
-              "gap": 6
+              "gap": 4
             },
             "label": {
               "size": "{size-type-meta}"
@@ -129,7 +130,7 @@
           "max-per-region": 1,
           "look": {
             "container": {
-              "fill": "{color-accent}",
+              "fill": "{color-accent-fill}",
               "foreground": "{color-accent-contrast}"
             },
             "label": {
@@ -139,7 +140,7 @@
           "states": {
             "hover": {
               "container": {
-                "fill": "{color-accent-hover}"
+                "fill": "{color-accent-fill-hover}"
               }
             },
             "selected": {
@@ -337,9 +338,6 @@
       "look": {
         "container": {
           "border-color": "{color-accent}"
-        },
-        "label": {
-          "weight": 400
         }
       }
     },

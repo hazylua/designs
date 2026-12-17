@@ -10,6 +10,45 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [28.0.0] - 2026-12-17
+
+Every screen gets one lead, and the rest steps back. Indigo becomes the one color of action, the neutrals lean blue instead of lavender, and success, warning and danger each keep a hue of their own. Type gains three weights and two steps, labels move to sentence case in the sans, and money, dates and counts leave mono for the sans with tabular digits. Space between components comes in four distances, controls in two heights, and frames get rounder corners. The brand marks where the reader is. Panels lose their title band, the workbench frame is led by its sidebar, and nine components arrive for tools that filter and sum money: Amount, Data bar, Empty state, Sync status, Filter chip, Filter menu, Date range, Bulk bar and Tab bar.
+
+### Breaking
+
+- **The accent is indigo, from a palette of its own** (`#4259c9` light, `#7f94ff` dark), no longer the ink of the primary. Links, selection, focus and information take it. Do: nothing where a screen uses `color-accent`; check any screen that relied on the accent reading as text, such as an accent-colored title, and set it in `color-text`.
+- **New `color-accent-fill` and `color-accent-fill-hover` carry the filled action:** the primary button, a checked Checkbox, Radio and Switch, the Composer's send. They equal the accent in light and are a deeper indigo in dark, where white on the link indigo would not reach 4.5:1. `color-accent-contrast` is white in both modes and is read on the fill, no longer on `color-accent`. Do: draw any filled control of your own on `color-accent-fill`, with `color-accent-fill-hover` under the pointer.
+- **Every color changed.** The neutrals' hue moved from lavender toward blue, success, warning and danger are no longer harmonized toward the primary and keep their own hue bands, and the brand is a touch warmer. Do: nothing where a screen uses the tokens; replace any color an app copied by value.
+- **The chart series have a new order and new hues:** teal, gold, purple, lime, rose, steel. Indigo left the series so a bar never reads as a button. Money out is `color-series-3` and money in `color-series-1` (Color, Money). Do: check charts that assumed series 1 was blue; map money out and money in to series 3 and 1.
+- **Three weights:** 400 to read, 500 to press or scan (buttons, tabs, navigation items, field labels, column heads, chips, figures), 600 for a title at `size-type-title` or under. A state never changes a weight, and the check enforces it. Do: serve IBM Plex Sans 500 and 600 and Lilex 500 (SELF Web's `fonts/` has them), and remove any weight change on selection or hover.
+- **Type steps:** `size-type-title` is 20 (from 18); new `size-type-overline` 11, only for wayfinding in capitals, and `size-type-headline` 28, for a page title in `font-display` and a panel's lead figure. Do: check layouts that measured a title at 18; set page titles at `size-type-headline` in `font-display`.
+- **Labels are in sentence case in the sans; capitals only for wayfinding** (a navigation group, an eyebrow), in mono at `size-type-overline`. Stat labels and table heads change. The check refuses capitals at any other size. Do: drop `text-transform: uppercase` and letter spacing from labels, and set column heads at `size-type-meta`, 500, muted.
+- **Data is set in the sans with tabular digits:** money, quantities, counts, dates and times, in Stat, Table, Delta, Meter, Slider, Timeline, Chart, StatusArea and Upload's size. Mono stays for ids, hashes, paths, codes and text copied from another system. Do: set figures in `font-sans` with `font-variant-numeric: tabular-nums`.
+- **Space between components is 8, 16, 24 or 40** (multiples 2, 4, 6 and 10 of `size-space`); 4, 6 and 12 are only for inside a component. New `size-space-group`, 40. SELF Web's spacing classes are now `gap-0`, `gap-2`, `gap-4`, `gap-6` and `gap-10` (and the same for padding); `gap-1`, `gap-3` and `gap-8` are gone. Do: replace `gap-1` and `gap-3` with `gap-2` or `gap-4`, and `gap-8` with `gap-6` or `gap-10`.
+- **Controls are 32 high, `size-control-h`, and small ones 24, the new `size-control-h-sm`;** a small Button takes it. Do: check rows and bars that counted on 28.
+- **Rounding:** `size-radius-ctl` 4 (from 2), `size-radius-card` 6 compact and 8 roomy (from 2 and 4), `size-radius-bubble` 8 (from 4). Do: nothing where the tokens are used.
+- **Panel has no title band.** Its head is on the frame's inset with no fill and no hairline, its title is `size-type-prose` at 600, a new optional `description` part sits under it, and its body is 16 in. The `stripe: brand` value is now `size-rail` wide and marks the screen's lead panel. Do: remove any title-band fill an app drew, and wrap the title in the new `heading` part.
+- **Stat is a figure, not a tile:** its label is sentence case at `size-type-small`, its value the sans at 500, with a new `prefix` part for a currency, a `size` axis (md, lg, xl) and a `frame` axis whose `bare` value drops the frame for a strip or a panel. Stats side by side form a strip in a Work grid instead of tiles in a well. Do: replace a well of Stats with a one-row Work grid of bare Stats.
+- **Table:** heads in sentence case on no fill, numbers in the sans at `size-type-body`, cells 12 by 12 with the first and last on 16, group names at 600, the total's numbers at 500, and a per-row `selected` axis. Do: nothing where SELF Web draws it; an app drawing its own table takes the new values.
+- **Nav item is one line:** an optional icon, the name at 500 and an optional `count`, at the control height. The `meta` line is gone, and the current item's rail and icon take `color-brand`. Do: move a nav item's metadata elsewhere, and wrap icon and name in the new `lead` part.
+- **Tab's current underline is `color-brand`,** its label at 500 in every state, 40 high with no inline padding; Tabs sit 24 apart on a hairline. Do: nothing where SELF Web draws them.
+- **Workbench frame is led by its sidebar:** the wordmark at the sidebar's head, the navigation (with overline group names) under it, and the status at its foot; the page's head holds the title, its actions and tabs. The header, divider and footer are gone. Do: move the header's wordmark into the sidebar, the title into the page's head and the footer's status into the sidebar's foot.
+- **Ranges and filters is a filter bar:** search, a `range` slot (Date range or Segmented), Filter menus, actions, and a row of Filter chips. Do: put the range's Segmented into the `range` slot.
+- **Notice:** no hairline unless it is a failure, padding 12 by 16, title at 600. **Field:** label at 500, 8 between its parts. **Description list:** 12 between rows, 24 between label and value, values at `size-type-body`. **Work grid tile:** 16 in. **Wordmark:** `lua` in `color-text`. Do: nothing where SELF Web draws them.
+- **Principles:** Composition over decoration is now **One lead, then quiet**, Quiet surfaces is now **Quiet ground, clear signals** (same rule ids), and a new principle, **Space says what belongs together**, sets the proximity rules. Do: give each screen one lead.
+
+### Added
+
+- **Components:** Amount (money in text or a cell, its sign and tone by flow), Data bar (a magnitude in a cell, with the period before as a tick), Empty state, Sync status, Filter chip, Filter menu, Date range, Bulk bar, Tab bar and Tab bar item.
+- **Chart kinds and history:** a `kind` axis whose `step` value holds each value until the next, for a balance, through a new `curve` property on lines; and an optional `history` part, a dashed upright line with "History starts", placed by a new `history` input, so a chart never draws before its data begins. New rule `no-invented-history`.
+- **Rules and checks:** `weight-by-role`, `labels-sentence-case`, `brand-places`, `proximity` and `fonts-preloaded` (SHOULD), with the checks `components.weights`, `components.case`, `components.brand` and `components.proximity`; a pattern's gap must be one of the four distances. The series must also stay apart from the filled action, the brand and the three states.
+- **SELF Web writes `fonts-preload.html`,** a preload link per face, so a cold visit has every face at first paint.
+
+### Changed
+
+- **The type minimum** is 11 for the overline only; every other step stays at 12 or more.
+- **STYLES.md, Color** gains Brand and Money rules; Type gives each role its step, face and weight; Space and shape names the four distances and the one-inset rule.
+
 ## [27.0.0] - 2026-12-16
 
 A Table's columns line up across its header, rows and total, and its sort arrow sits on the sorted column, pointing the way it runs. A box's columns can be named tracks that rows take from their holder.

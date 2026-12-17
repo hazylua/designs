@@ -257,6 +257,20 @@ function fontsCss(root, version) {
   return `${header("the faces its font tokens name", version)}/* font-display: optional skips a face that is not ready by first paint for that visit, so text is never drawn twice. */\n\n${faces}\n`;
 }
 
+/**
+ * fonts-preload.html: a <link rel="preload"> per face in the latin subset, for a page's <head>, so a cold visit has
+ * every face by first paint and font-display: optional never skips one (STYLES.md, Type: faces SHOULD be preloaded).
+ * Its paths are relative to this package's folder, as fonts.css's are; an app that serves the fonts elsewhere rewrites
+ * the prefix.
+ */
+function fontsPreloadHtml(root, version) {
+  const links = fontFaces(root)
+    .filter((f) => f.subset === "latin")
+    .map((f) => `<link rel="preload" href="fonts/${f.file}" as="font" type="font/woff2" crossorigin>`)
+    .join("\n");
+  return `<!-- SELF ${version}: the faces SELF Web uses, to preload in a page's head. Written by tools/generate.mjs. -->\n${links}\n`;
+}
+
 /** components.css: every component the definition has, core first, then each extension. */
 function componentsFile(root, version) {
   const defs = definitionFiles(root, "components").map((d) => read(root, d.file));
@@ -277,6 +291,7 @@ export function generatedFiles(root = systemRoot) {
     "components.css": componentsFile(root, version),
     "utilities.css": utilitiesCss(root, version),
     "fonts.css": fontsCss(root, version),
+    "fonts-preload.html": fontsPreloadHtml(root, version),
     "self-web.css": selfWebCss(version),
     DESIGN_SYSTEM_VERSION: `${version}\n`,
     "examples/components.html": galleryHtml(root, version),

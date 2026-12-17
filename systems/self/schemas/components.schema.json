@@ -981,7 +981,7 @@
             "dashed",
             "none"
           ],
-          "description": "`dotted` is the round dots STYLES.md draws; `dashed` only for a chart's projected line."
+          "description": "`dotted` is the round dots STYLES.md draws; `dashed` only for a chart's projected line and the line where its history starts."
         },
         "border-color": {
           "$ref": "#/$defs/color"
@@ -1216,9 +1216,10 @@
           "enum": [
             400,
             500,
+            600,
             "inherit"
           ],
-          "description": "400 everywhere: hierarchy comes from size, tone, face and case, not weight. 500 belongs to the wordmark alone, so only with `{font-brand}`; `inherit` takes the surrounding text's."
+          "description": "By role, never by state: 400 to read; 500 to press or scan (a button, a tab, a navigation item, a field's label, a column head, a chip, a figure, the wordmark); 600 for a title at size-type-title or under. `inherit` takes the surrounding text's."
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1716,6 +1717,13 @@
             "solid",
             "dashed"
           ]
+        },
+        "curve": {
+          "enum": [
+            "linear",
+            "step"
+          ],
+          "description": "`linear` joins each value to the next; `step` holds each value until the next one, for a level that changes at moments, such as a balance."
         },
         "wash": {
           "type": "number",

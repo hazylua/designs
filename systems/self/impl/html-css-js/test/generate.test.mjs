@@ -10,8 +10,8 @@ test("the committed files are what the generator writes now", () => {
 
 test("spacing classes exist for the between multiples only", () => {
   const css = files["utilities.css"];
-  for (const m of [0, 1, 2, 3, 4, 6, 8]) assert.match(css, new RegExp(`\\.gap-${m} \\{`));
-  for (const m of [5, 7, "0\\.5", "1\\.5"]) assert.doesNotMatch(css, new RegExp(`\\.gap-${m} `));
+  for (const m of [0, 2, 4, 6, 10]) assert.match(css, new RegExp(`\\.gap-${m} \\{`));
+  for (const m of [1, 3, 5, 8, "0\\.5", "1\\.5"]) assert.doesNotMatch(css, new RegExp(`\\.gap-${m} `));
   assert.match(css, /\.gap-section \{ gap: var\(--size-space-section\); \}/);
   assert.doesNotMatch(css, /margin[a-z-]*:/);
 });

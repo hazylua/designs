@@ -13,7 +13,7 @@
   "size-radius-card": {
     "$type": "dimension",
     "$value": {
-      "value": 4,
+      "value": 8,
       "unit": "px"
     },
     "$description": "Containers."

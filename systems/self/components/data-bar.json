@@ -1,0 +1,36 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "data-bar",
+  "description": "A magnitude in a table's cell, beside the number it draws: a bar from the start, its length the value's share of the column's largest, in the series color of money out or money in, and an optional tick where the same value stood in the period before. Scaled to its column, so bars in one column compare; never compared across columns. Assistive technology reads the number beside it, so the bar is not read.",
+  "semantics": { "display": { "role": "none" } },
+  "grounds": ["{color-surface}", "{color-surface-2}"],
+  "inputs": {
+    "share": { "type": "number", "description": "The value's share of the column's largest, from 0 to 1." },
+    "previous": { "type": "number", "description": "The same value in the period before, as a share of the column's largest, from 0 to 1." }
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The bar's place, filling the cell." },
+    { "part": "bar", "type": "box", "in": "container", "description": "The value, from the inline-start." },
+    { "part": "tick", "type": "box", "in": "container", "optional": true, "description": "Where the value stood in the period before: a short upright line, outlined in the ground so it reads over the bar." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "min-width": 48, "height": 8, "radius": 2, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "bar": { "direction": "row", "align": "stretch", "justify": "start", "width": { "input": "share" }, "height": "fill", "radius": 2, "fill": "var:series", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "tick": { "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": { "along": "previous" }, "direction": "row", "align": "stretch", "justify": "start", "width": 2, "height": "fill", "radius": 1, "fill": "{color-border-strong}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" }
+  },
+  "axes": [
+    {
+      "axis": "flow",
+      "default": "out",
+      "values": {
+        "out": { "description": "Money out, in its series color.", "vars": { "series": "{color-series-3}" } },
+        "in": { "description": "Money in, in its series color.", "vars": { "series": "{color-series-1}" } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "Against the month before", "show": ["tick"], "inputs": { "share": 0.62, "previous": 0.8 } },
+    { "example": "Money in", "picks": { "flow": "in" }, "inputs": { "share": 0.35 } }
+  ]
+}

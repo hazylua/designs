@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "tab",
-  "description": "One view of a tool, as a link with its own address. It never wraps; a row of tabs scrolls inside itself before it squeezes one.",
+  "description": "One view of a tool, as a link with its own address, its underline in color-brand while current (Brand). It never wraps; a row of tabs scrolls inside itself before it squeezes one.",
   "semantics": { "destination": { "role": "link", "keys": { "Enter": "activate" } } },
   "name-from": "label",
   "grounds": ["{color-bg}", "{color-surface}"],
@@ -10,14 +10,14 @@
     { "part": "label", "type": "text", "in": "container", "description": "The view's name." }
   ],
   "base": {
-    "container": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "hug", "min-height": "{size-control-h}", "padding-inline": 12, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "solid", "border-color": "transparent", "border-block-end-width": 2, "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
-    "label": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" }
+    "container": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "hug", "min-height": 40, "padding-inline": 0, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "solid", "border-color": "transparent", "border-block-end-width": 2, "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
+    "label": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" }
   },
   "axes": [],
   "states": [
     { "state": "hover", "trigger": "pointer-over", "look": { "container": { "foreground": "{color-text}", "border-block-end-color": "{color-border-strong}" } } },
     { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } },
-    { "state": "current", "trigger": "declared", "look": { "container": { "foreground": "{color-text}", "border-block-end-color": "{color-accent}" }, "label": { "weight": 400 } }, "exposes": "aria-current" }
+    { "state": "current", "trigger": "declared", "look": { "container": { "foreground": "{color-text}", "border-block-end-color": "{color-brand}" } }, "exposes": "aria-current" }
   ],
   "examples": [
     { "example": "Current", "state": "current", "text": { "label": "Requests" } }

@@ -71,7 +71,7 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "gap": 12
+      "gap": 8
     },
     "beside": {
       "direction": "row",
@@ -85,7 +85,7 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "gap": 12,
+      "gap": 8,
       "wrap": true
     },
     "value": {

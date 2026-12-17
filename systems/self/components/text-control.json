@@ -57,7 +57,7 @@
       "height": "{size-control-h}",
       "gap": 8,
       "padding-block": 0,
-      "padding-inline": 8,
+      "padding-inline": 12,
       "radius": "{size-radius-ctl}",
       "fill": "{color-surface}",
       "foreground": "{color-text}",

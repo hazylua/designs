@@ -1,0 +1,39 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "sync-status",
+  "description": "Where a tool's data comes from and how fresh it is, at the foot of its sidebar: a Dot for the source's state, the source's name, when it last synced, which keeps counting, and a button that syncs now. While a sync runs, the button is busy and the line says so; a failed sync takes the danger tone and says when it last worked, and the data keeps showing.",
+  "semantics": { "display": { "role": "status", "live": "polite" } },
+  "name-from": "source",
+  "grounds": ["{color-bg}", "{color-room}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The block, in its own frame on color-surface." },
+    { "part": "state", "type": "component", "component": "dot", "in": "container", "picks": { "word": "hidden" }, "description": "The source's state, its word read and not shown." },
+    { "part": "text", "type": "box", "in": "container", "description": "The source and its age." },
+    { "part": "source", "type": "text", "in": "text", "description": "Where the data comes from." },
+    { "part": "age", "type": "text", "in": "text", "description": "When it last synced, counting; or what is happening now." },
+    { "part": "action", "type": "component", "component": "button", "in": "container", "picks": { "variant": "icon" }, "description": "Syncs now." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block": 8, "padding-inline-start": 12, "padding-inline-end": 8, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}" },
+    "text": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "grow": true },
+    "source": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
+    "age": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 400, "color": "var:tone", "flow": "line", "wrap": false, "overflow": "truncate" },
+    "action": { "glyph": "refresh-cw" }
+  },
+  "axes": [
+    {
+      "axis": "health",
+      "default": "synced",
+      "values": {
+        "synced": { "description": "The last sync worked.", "vars": { "tone": "{color-text-muted}" }, "look": { "state": { "picks": { "tone": "success" } } } },
+        "syncing": { "description": "A sync is running: the Dot pulses and the button is busy.", "vars": { "tone": "{color-text-muted}" }, "look": { "state": { "picks": { "tone": "accent", "pulse": "live" } }, "action": { "state": "busy" } } },
+        "failed": { "description": "The last sync failed: the line says when it last worked, in the danger tone.", "vars": { "tone": "{color-danger}" }, "look": { "state": { "picks": { "tone": "danger" } } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "Synced", "text": { "source": "Organizze", "age": "Synced 2 minutes ago", "action": "Sync now" } },
+    { "example": "Failed", "picks": { "health": "failed" }, "text": { "source": "Organizze", "age": "Failed. Last worked at 09:14", "action": "Sync now" } }
+  ]
+}

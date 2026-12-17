@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "tabs",
-  "description": "The views of a tool, in the header's second row: a row of Tabs, one current, that scrolls inside itself rather than wrapping. Its padding keeps a focused tab's ring inside the scroll.",
+  "description": "The views of a tool, under the page's head: a row of Tabs on a hairline, one current, that scrolls inside itself rather than wrapping. Its padding keeps a focused tab's ring inside the scroll.",
   "semantics": { "destination": { "role": "navigation" } },
   "name-from": "context",
   "grounds": ["{color-bg}", "{color-surface}"],
@@ -14,7 +14,7 @@
     { "part": "view", "type": "component", "component": "tab", "in": "container", "repeat": "views", "description": "Another view." }
   ],
   "base": {
-    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "padding-block": 4, "padding-inline": 4, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "scroll": "inline" },
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 24, "padding-block-start": 4, "padding-block-end": 0, "padding-inline": 4, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "border-block-end-width": 1, "scroll": "inline" },
     "current": { "state": "current" }
   },
   "axes": [],

@@ -1,0 +1,21 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "tab-bar",
+  "description": "A tool's places on a phone, along the bottom edge in the Room: two to five Tab bar items sharing the width, the current one marked by the brand. It takes the place of the sidebar below the window cut; what does not fit is reached from the last item, More, which opens the sidebar as a Drawer. It stays in view while the content scrolls, and keeps clear of the device's own bottom edge.",
+  "semantics": { "destination": { "role": "navigation" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The bar, on the Room's fill, a hairline facing the content." },
+    { "part": "items", "type": "slot", "in": "container", "max": 5, "accepts": { "components": ["tab-bar-item"] }, "description": "The places, one current." }
+  ],
+  "base": {
+    "container": { "position": "sticky", "inset-block-end": 0, "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "{color-room}", "foreground": "{color-text}", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "border-block-start-width": 1 },
+    "items": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    { "example": "Four places", "fill": { "items": [ { "component": "tab-bar-item", "state": "current", "text": { "label": "Overview" } }, { "component": "tab-bar-item", "text": { "label": "Transactions" } }, { "component": "tab-bar-item", "text": { "label": "Reports" } }, { "component": "tab-bar-item", "text": { "label": "More" } } ] } }
+  ]
+}

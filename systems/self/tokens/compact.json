@@ -13,7 +13,7 @@
   "size-radius-card": {
     "$type": "dimension",
     "$value": {
-      "value": 2,
+      "value": 6,
       "unit": "px"
     },
     "$description": "Containers."
@@ -34,7 +34,7 @@
   "size-notice-start": {
     "$type": "dimension",
     "$value": {
-      "value": 12,
+      "value": 16,
       "unit": "px"
     },
     "$description": "Inline-start padding of a Notice, which makes room for an inset bar."
