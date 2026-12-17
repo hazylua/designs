@@ -45,3 +45,9 @@ test("a side's own border width wins over the border's, whichever look gives whi
   assert.match(css, /border-block-start-width: var\(--panel-container-border-block-start-width, var\(--panel-container-border-width\)\);/);
   assert.match(css, /--panel-container-border-block-start-width: initial;/);
 });
+
+test("truncated text clips only along its line, so the ink past a 1em line shows", () => {
+  const css = files["components.css"];
+  assert.match(css, /overflow: clip visible;\n\s*text-overflow: ellipsis;/);
+  assert.doesNotMatch(css, /overflow: hidden;\n\s*text-overflow: ellipsis;/);
+});
