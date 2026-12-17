@@ -484,7 +484,10 @@ function textCss(s, ctx, put) {
   } else if (s.flow !== undefined || s.size !== undefined) put("line-height", "1", "flow");
   if (s.wrap !== undefined) put("white-space", s.wrap === false ? "nowrap" : "normal", "wrap");
   if (s.overflow !== undefined) {
-    put("overflow", s.overflow === "truncate" ? "hidden" : s.overflow === "scroll" ? "auto" : "visible", "overflow");
+    // A line is 1em tall (Axiom 2), so hiding what overflows it would cut descenders and accents.
+    // A truncated line clips only along its inline axis; clip, unlike hidden, leaves the block
+    // axis visible.
+    put("overflow", s.overflow === "truncate" ? "clip visible" : s.overflow === "scroll" ? "auto" : "visible", "overflow");
     put("text-overflow", s.overflow === "truncate" ? "ellipsis" : "clip", "overflow");
     if (s.overflow !== "grow") put("min-inline-size", "0", "overflow");
   }
