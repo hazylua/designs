@@ -10,7 +10,7 @@
     { "part": "content", "type": "slot", "in": "container", "optional": true, "accepts": { "components": ["button", "chart", "checkbox", "chip", "delta", "dot", "field", "fieldset", "description-list", "meter", "notice", "output", "radio-group", "segmented", "slider", "spark", "stat", "statusarea", "switch", "table", "text-control", "timeline", "upload", "work-area"], "text": "paragraph" }, "description": "What the tile holds. Left empty, the tile still fills its cell, so the grid keeps every cell drawn." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "start", "justify": "start", "width": "fill", "height": "fill", "gap": 8, "padding-block": 12, "padding-inline": 12, "radius": 0, "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "container": { "direction": "column", "align": "start", "justify": "start", "width": "fill", "height": "fill", "gap": 8, "padding-block": 16, "padding-inline": 16, "radius": 0, "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "content": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }
   },
   "axes": [

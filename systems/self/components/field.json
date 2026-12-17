@@ -22,9 +22,9 @@
     { "part": "error", "type": "text", "in": "errorline", "description": "What is wrong, in clear language." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 6, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "head": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 2, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "opacity": 1 },
-    "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "head": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "opacity": 1 },
+    "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 500, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
     "description": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow" },
     "countline": { "direction": "row", "align": "center", "justify": "end", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "count": { "content": "{count} / {limit}" },

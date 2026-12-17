@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "27.0.0",
+  "version": "28.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -17,52 +17,61 @@
     "palette": {
       "source": "palettes.json",
       "names": [
-        "color-palette-brand-50",
-        "color-palette-brand-58",
-        "color-palette-danger-40",
-        "color-palette-danger-66",
+        "color-palette-accent-100",
+        "color-palette-accent-37",
+        "color-palette-accent-42",
+        "color-palette-accent-45",
+        "color-palette-accent-48",
+        "color-palette-accent-64",
+        "color-palette-accent-72",
+        "color-palette-brand-53",
+        "color-palette-brand-55",
+        "color-palette-danger-38",
+        "color-palette-danger-72",
         "color-palette-lua-37",
         "color-palette-neutral-100",
-        "color-palette-neutral-14",
-        "color-palette-neutral-15",
-        "color-palette-neutral-2",
-        "color-palette-neutral-5",
-        "color-palette-neutral-6",
-        "color-palette-neutral-85",
-        "color-palette-neutral-89",
-        "color-palette-neutral-91",
+        "color-palette-neutral-12",
+        "color-palette-neutral-13",
+        "color-palette-neutral-20",
+        "color-palette-neutral-3",
+        "color-palette-neutral-8",
+        "color-palette-neutral-88",
+        "color-palette-neutral-93",
         "color-palette-neutral-95",
-        "color-palette-neutral-variant-41",
-        "color-palette-neutral-variant-43",
+        "color-palette-neutral-96",
+        "color-palette-neutral-variant-42",
+        "color-palette-neutral-variant-49",
         "color-palette-neutral-variant-56",
-        "color-palette-neutral-variant-68",
-        "color-palette-primary-100",
-        "color-palette-primary-24",
+        "color-palette-neutral-variant-70",
         "color-palette-primary-43",
-        "color-palette-primary-5",
         "color-palette-primary-85",
-        "color-palette-primary-97",
-        "color-palette-series-1-50",
-        "color-palette-series-1-56",
-        "color-palette-series-2-47",
-        "color-palette-series-2-57",
-        "color-palette-series-3-50",
-        "color-palette-series-3-62",
-        "color-palette-series-4-43",
-        "color-palette-series-4-60",
+        "color-palette-series-1-55",
+        "color-palette-series-1-67",
+        "color-palette-series-2-58",
+        "color-palette-series-2-70",
+        "color-palette-series-3-52",
+        "color-palette-series-3-59",
+        "color-palette-series-4-55",
+        "color-palette-series-4-67",
         "color-palette-series-5-50",
-        "color-palette-series-5-59",
-        "color-palette-series-6-54",
-        "color-palette-series-6-62",
-        "color-palette-success-39",
-        "color-palette-success-73",
-        "color-palette-warning-41",
-        "color-palette-warning-75"
+        "color-palette-series-5-62",
+        "color-palette-series-6-57",
+        "color-palette-series-6-66",
+        "color-palette-success-40",
+        "color-palette-success-82",
+        "color-palette-warning-42",
+        "color-palette-warning-84"
       ]
     },
     "color": {
       "color-accent": {"type":"color","description":"Link, selection, progress, primary action, focus ring.","in":["tokens/light.json","tokens/dark.json"]},
       "color-accent-contrast": {"type":"color","description":"Text and marks on accent.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-accent-fill": {
+        "type": "color",
+        "description": "The filled action: a primary button, a checked box or switch, a chosen day. Text and marks on it are color-accent-contrast. Equal to color-accent in light; in dark a deeper indigo, so white reads on it.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-accent-fill-hover": {"type":"color","description":"color-accent-fill under the pointer.","in":["tokens/light.json","tokens/dark.json"]},
       "color-accent-hover": {"type":"color","description":"Accent under the pointer.","in":["tokens/light.json","tokens/dark.json"]},
       "color-bg": {"type":"color","description":"Ground: what the page rests on.","in":["tokens/light.json","tokens/dark.json"]},
       "color-border": {"type":"color","description":"Hairline that separates.","in":["tokens/light.json","tokens/dark.json"]},
@@ -150,7 +159,9 @@
       "line-height-type-base": {"type":"number","description":"Body paragraph line height at this density.","in":["tokens/compact.json","tokens/roomy.json"]},
       "line-height-type-body": {"type":"number","description":"Line height of size-type-body, for paragraphs only; other text has none.","in":["tokens.json"]},
       "line-height-type-display": {"type":"number","description":"Line height of size-type-display, for paragraphs only; other text has none.","in":["tokens.json"]},
+      "line-height-type-headline": {"type":"number","description":"Line height of size-type-headline, for paragraphs only; other text has none.","in":["tokens.json"]},
       "line-height-type-meta": {"type":"number","description":"Line height of size-type-meta, for paragraphs only; other text has none.","in":["tokens.json"]},
+      "line-height-type-overline": {"type":"number","description":"Line height of size-type-overline, for paragraphs only; other text has none.","in":["tokens.json"]},
       "line-height-type-prose": {"type":"number","description":"Line height of size-type-prose, for paragraphs only; other text has none.","in":["tokens.json"]},
       "line-height-type-small": {"type":"number","description":"Line height of size-type-small, for paragraphs only; other text has none.","in":["tokens.json"]},
       "line-height-type-title": {"type":"number","description":"Line height of size-type-title, for paragraphs only; other text has none.","in":["tokens.json"]}
@@ -171,14 +182,17 @@
         "description": "Letter spacing of size-type-display, in em, from the tracking rule: the hero title's letters set closer.",
         "in": ["tokens.json"]
       },
+      "tracking-type-headline": {"type":"number","description":"Letter spacing of size-type-headline, in em, from the tracking rule.","in":["tokens.json"]},
       "tracking-type-meta": {"type":"number","description":"Letter spacing of size-type-meta, in em, from the tracking rule.","in":["tokens.json"]},
+      "tracking-type-overline": {"type":"number","description":"Letter spacing of size-type-overline, in em, from the tracking rule.","in":["tokens.json"]},
       "tracking-type-prose": {"type":"number","description":"Letter spacing of size-type-prose, in em, from the tracking rule.","in":["tokens.json"]},
       "tracking-type-small": {"type":"number","description":"Letter spacing of size-type-small, in em, from the tracking rule.","in":["tokens.json"]},
       "tracking-type-title": {"type":"number","description":"Letter spacing of size-type-title, in em, from the tracking rule.","in":["tokens.json"]}
     },
     "shadow": {"shadow-pop":{"type":"shadow","description":"Under a floating layer, 3 down, no blur.","in":["tokens.json"]}},
     "size": {
-      "size-control-h": {"type":"dimension","description":"The height of every button and control.","in":["tokens.json"]},
+      "size-control-h": {"type":"dimension","description":"32px. The height of a button or control in a form or a bar.","in":["tokens.json"]},
+      "size-control-h-sm": {"type":"dimension","description":"24px. The height of a button or control in a row, a table or a panel's head.","in":["tokens.json"]},
       "size-icon-stroke": {
         "type": "dimension",
         "description": "The stroke of every drawn icon, at any icon size: it does not scale with the glyph.",
@@ -191,11 +205,11 @@
       },
       "size-radius-bubble": {"type":"dimension","description":"Speech.","in":["tokens.json"]},
       "size-radius-card": {"type":"dimension","description":"Containers.","in":["tokens/compact.json","tokens/roomy.json"]},
-      "size-radius-ctl": {"type":"dimension","description":"Controls.","in":["tokens.json"]},
+      "size-radius-ctl": {"type":"dimension","description":"Controls and chips.","in":["tokens.json"]},
       "size-rail": {"type":"dimension","description":"The strip of one tone that marks state on an edge.","in":["tokens.json"]},
       "size-rail-bar": {
         "type": "dimension",
-        "description": "Width of a toned rail drawn as a rounded inset bar, because a side border on a large radius becomes a crescent. Zero where the rail is the edge.",
+        "description": "Width of a toned rail drawn as an inset bar with square ends. Zero where the rail is the edge.",
         "in": ["tokens/compact.json","tokens/roomy.json"]
       },
       "size-rail-edge": {
@@ -214,18 +228,51 @@
         "in": ["tokens.json"]
       },
       "size-space-block": {"type":"dimension","description":"16px, four units: the space between blocks.","in":["tokens.json"]},
+      "size-space-group": {
+        "type": "dimension",
+        "description": "40px, ten units: the space between groups of sections, each with a heading of its own.",
+        "in": ["tokens.json"]
+      },
       "size-space-section": {"type":"dimension","description":"24px, six units: the space between sections.","in":["tokens.json"]},
       "size-target-min": {"type":"dimension","description":"The minimum hit area on a coarse pointer.","in":["tokens.json"]},
       "size-type-base": {"type":"dimension","description":"Body text size at this density.","in":["tokens/compact.json","tokens/roomy.json"]},
-      "size-type-body": {"type":"dimension","description":"14px. Compact body.","in":["tokens.json"]},
+      "size-type-body": {"type":"dimension","description":"14px. Compact body; buttons, tabs and menu items.","in":["tokens.json"]},
       "size-type-display": {"type":"dimension","description":"A hero title, at most one on a screen, in font-display.","in":["tokens.json"]},
-      "size-type-meta": {"type":"dimension","description":"12px. Labels, table headers, chips, metadata. The minimum.","in":["tokens.json"]},
+      "size-type-headline": {"type":"dimension","description":"28px. A page title, and a panel's lead figure.","in":["tokens.json"]},
+      "size-type-meta": {
+        "type": "dimension",
+        "description": "12px. Meta, legends, captions, column heads, chips. The minimum outside capitals.",
+        "in": ["tokens.json"]
+      },
+      "size-type-overline": {
+        "type": "dimension",
+        "description": "11px. Wayfinding in capitals only: a navigation group, an eyebrow over a page title. The minimum.",
+        "in": ["tokens.json"]
+      },
       "size-type-prose": {"type":"dimension","description":"16px. Roomy body; fields on touch.","in":["tokens.json"]},
-      "size-type-small": {"type":"dimension","description":"13px. Supporting text; mono data beside body text.","in":["tokens.json"]},
-      "size-type-title": {"type":"dimension","description":"18px. Dialog titles, key values, the utility wordmark.","in":["tokens.json"]}
+      "size-type-small": {"type":"dimension","description":"13px. A label that names a value, a field's label, supporting text.","in":["tokens.json"]},
+      "size-type-title": {"type":"dimension","description":"20px. A section's or a dialog's title.","in":["tokens.json"]}
     }
   },
   "components": [
+    {
+      "name": "amount",
+      "file": "components/amount.json",
+      "description": "A sum of money in a line of text or a cell: the sign, the currency where the cell's header does not already say it, and the figure, in the sans with tabular digits so a column of them ends on one edge. Money in carries a plus sign and the success tone; money out has no sign and the text color; a transfer between one's own accounts is muted; a balance is in the text color, with a minus sign when it is below zero.",
+      "axes": {"flow":{"default":"out","values":["out","in","transfer","balance"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "bulk-bar",
+      "file": "components/bulk-bar.json",
+      "description": "What can be done to the rows chosen in a table: how many are chosen, the actions, and a button that clears the choice. It appears over the table's foot when the first row is chosen and stays in view while the table scrolls, so choosing never moves a row; it goes when the choice is cleared. Without script, the choice is a form whose actions are its submit buttons.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["actions"]
+    },
     {
       "name": "button",
       "file": "components/button.json",
@@ -241,8 +288,8 @@
     {
       "name": "chart",
       "file": "components/chart.json",
-      "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
-      "axes": {"series":{"default":"one","values":["one","several"]}},
+      "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A chart spans the data that exists: where history starts inside its range, a dashed line says so and nothing is drawn before it. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
+      "axes": {"series":{"default":"one","values":["one","several"]},"kind":{"default":"line","values":["line","step"]}},
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -268,6 +315,25 @@
       "states": [],
       "grounds": ["color-bg","color-surface","color-surface-2"],
       "slots": []
+    },
+    {
+      "name": "data-bar",
+      "file": "components/data-bar.json",
+      "description": "A magnitude in a table's cell, beside the number it draws: a bar from the start, its length the value's share of the column's largest, in the series color of money out or money in, and an optional tick where the same value stood in the period before. Scaled to its column, so bars in one column compare; never compared across columns. Assistive technology reads the number beside it, so the bar is not read.",
+      "axes": {"flow":{"default":"out","values":["out","in"]}},
+      "states": [],
+      "grounds": ["color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "date-range",
+      "file": "components/date-range.json",
+      "description": "The span of time a screen shows: a button with a calendar glyph and the range in words, \"1–16 Dec 2026\", that opens a layer of common ranges and two dates, from and to, applied together. The common ranges come first, because most ranges are one of them; choosing one applies it at once. The dates are the platform's date controls, so the range works at the baseline and on touch. A range that is not one of the common ones is named by its dates. Escape and a press outside close the layer without applying, and focus returns to its button.",
+      "axes": {},
+      "states": ["open"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["presets"],
+      "surfaces": {"layer":"room"}
     },
     {
       "name": "delta",
@@ -321,6 +387,15 @@
       "surfaces": {"container":"desk"}
     },
     {
+      "name": "empty-state",
+      "file": "components/empty-state.json",
+      "description": "What a region says when it has nothing to show: an optional icon, one line naming what is missing, one sentence saying why or what will fill it, and the next step as a button where there is one. Centered in the region, which keeps its size, so filling it moves nothing around it. It looks different from a failure: no tone, no close button.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
       "name": "field",
       "file": "components/field.json",
       "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button. A field with a limit shows its count against it under the control, at the end, and past the limit says by how much, in words.",
@@ -337,6 +412,25 @@
       "states": ["disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
+    },
+    {
+      "name": "filter-chip",
+      "file": "components/filter-chip.json",
+      "description": "One filter in force, above what it filters: what it filters by, muted, and the value chosen, with a cross at the end. The whole chip is the button that removes it, named for what it removes. Chips sit 8 apart in a row that wraps, after the filters' menus, and a row with two or more ends with a button that clears them all.",
+      "axes": {},
+      "states": ["hover","focus"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "filter-menu",
+      "file": "components/filter-menu.json",
+      "description": "One filter of a filter bar: a button naming what it filters by, with how many values are chosen, that opens a layer of choices to tick and applies them together. The layer holds an optional search, the choices as checkboxes with how many rows each would keep, and a footer with Clear and Apply. Nothing changes until Apply, so ticking several never reloads the page between them. It is a form: at the baseline the layer is open in place and Apply sends it. Escape and a press outside close it without applying, and focus returns to its button.",
+      "axes": {},
+      "states": ["open"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["options"],
+      "surfaces": {"layer":"room"}
     },
     {
       "name": "menu-item",
@@ -373,7 +467,7 @@
     {
       "name": "nav-item",
       "file": "components/nav-item.json",
-      "description": "One item in a side list, full width: its name and a line of metadata, a rail at the start. Hover and selection change its fill and rail, never its size.",
+      "description": "One item in a Room's navigation, full width at the control height: an optional icon, its name and an optional count at the inline-end, a rail at the start. The current item takes the brand's mark, its rail and icon in color-brand (Brand). Hover and selection change its fill, rail and text color, never its size or weight.",
       "axes": {},
       "states": ["hover","focus","selected"],
       "grounds": ["color-bg","color-surface"],
@@ -403,7 +497,7 @@
     {
       "name": "panel",
       "file": "components/panel.json",
-      "description": "A titled region of a tool: a frame on color-surface with a title band above its body. The title truncates to one line; title and actions share the band, which wraps before anything overlaps. Optional: a rail and a chip for state, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
+      "description": "A titled region of a tool: one frame on color-surface, its title and actions at the top and its content below, all on one inset, with no band and no box inside. The title truncates to one line; title and actions share the head, which wraps before anything overlaps. Optional: a line under the title, a rail and a chip for state, the brand's stripe on the screen's lead panel, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
       "axes": {
         "stripe": {"default":"none","values":["none","brand"]},
         "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]},
@@ -477,13 +571,15 @@
     {
       "name": "stat",
       "file": "components/stat.json",
-      "description": "One figure in a bordered tile: a label, the value, an optional mono unit, an optional Delta, and optional content below. Empty, it keeps its place and says None.",
+      "description": "One figure: a label in sentence case, the value in the sans with tabular digits, an optional unit, an optional Delta, and optional content below. In its own frame, or bare in a strip or a panel. Empty, it keeps its place and says None.",
       "axes": {
         "tone": {"default":"none","values":["none","accent","success","warning","danger"]},
-        "content": {"default":"value","values":["value","empty"]}
+        "content": {"default":"value","values":["value","empty"]},
+        "size": {"default":"md","values":["md","lg","xl"]},
+        "frame": {"default":"framed","values":["framed","bare"]}
       },
       "states": ["stale"],
-      "grounds": ["color-bg"],
+      "grounds": ["color-bg","color-surface"],
       "slots": []
     },
     {
@@ -510,9 +606,36 @@
       "slots": []
     },
     {
+      "name": "sync-status",
+      "file": "components/sync-status.json",
+      "description": "Where a tool's data comes from and how fresh it is, at the foot of its sidebar: a Dot for the source's state, the source's name, when it last synced, which keeps counting, and a button that syncs now. While a sync runs, the button is busy and the line says so; a failed sync takes the danger tone and says when it last worked, and the data keeps showing.",
+      "axes": {"health":{"default":"synced","values":["synced","syncing","failed"]}},
+      "states": [],
+      "grounds": ["color-bg","color-room"],
+      "slots": []
+    },
+    {
+      "name": "tab-bar-item",
+      "file": "components/tab-bar-item.json",
+      "description": "One place in a Tab bar: its icon above its name, as a link with its own address. The current place takes the brand's mark, its icon in color-brand and a bar along its top edge (Brand); nothing changes its size or weight.",
+      "axes": {},
+      "states": ["focus","current"],
+      "grounds": ["color-room","color-bg"],
+      "slots": []
+    },
+    {
+      "name": "tab-bar",
+      "file": "components/tab-bar.json",
+      "description": "A tool's places on a phone, along the bottom edge in the Room: two to five Tab bar items sharing the width, the current one marked by the brand. It takes the place of the sidebar below the window cut; what does not fit is reached from the last item, More, which opens the sidebar as a Drawer. It stays in view while the content scrolls, and keeps clear of the device's own bottom edge.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["items"]
+    },
+    {
       "name": "tab",
       "file": "components/tab.json",
-      "description": "One view of a tool, as a link with its own address. It never wraps; a row of tabs scrolls inside itself before it squeezes one.",
+      "description": "One view of a tool, as a link with its own address, its underline in color-brand while current (Brand). It never wraps; a row of tabs scrolls inside itself before it squeezes one.",
       "axes": {},
       "states": ["hover","focus","current"],
       "grounds": ["color-bg","color-surface"],
@@ -521,11 +644,12 @@
     {
       "name": "table",
       "file": "components/table.json",
-      "description": "Rows of values under their headers, in a hairline frame. Text at the start; numbers and their headers at the end, numbers mono and never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. It keeps its main column readable and truncates only secondary text.",
+      "description": "Rows of values under their headers, in a hairline frame. Text at the start; numbers and their headers at the end, numbers in the sans with tabular digits and never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. Its first and last cells start on the frame's inset, 16, so the table shares the edge of what frames it. It keeps its main column readable and truncates only secondary text.",
       "axes": {
         "spacing": {"default":"regular","values":["regular","tight"]},
         "frame": {"default":"framed","values":["framed","in-panel"]},
         "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"],"per":"row"},
+        "selected": {"default":"no","values":["no","yes"],"per":"row"},
         "name-sort": {"default":"none","values":["none","ascending","descending"]},
         "column-sort": {"default":"none","values":["none","ascending","descending"],"per":"head-number"}
       },
@@ -536,7 +660,7 @@
     {
       "name": "tabs",
       "file": "components/tabs.json",
-      "description": "The views of a tool, in the header's second row: a row of Tabs, one current, that scrolls inside itself rather than wrapping. Its padding keeps a focused tab's ring inside the scroll.",
+      "description": "The views of a tool, under the page's head: a row of Tabs on a hairline, one current, that scrolls inside itself rather than wrapping. Its padding keeps a focused tab's ring inside the scroll.",
       "axes": {},
       "states": [],
       "grounds": ["color-bg","color-surface"],
@@ -729,9 +853,9 @@
       "name": "ranges-and-filters",
       "file": "patterns/ranges-and-filters.json",
       "kind": "composition",
-      "description": "Choosing what a screen shows: one row above everything it scopes, each choice a link with its own address.",
+      "description": "Choosing what a screen shows, in one bar above everything it scopes: an optional search, the range, then one menu per filter, and under them a chip for each filter in force, so what is hidden is always said. Each choice is part of the address, so a filtered view can be kept and shared.",
       "grounds": ["color-bg","color-surface"],
-      "regions": ["filters"],
+      "regions": ["range","filters","actions","chips"],
       "states": []
     },
     {
@@ -765,11 +889,11 @@
       "name": "workbench-frame",
       "file": "patterns/workbench-frame.json",
       "kind": "frame",
-      "description": "The frame of a tool people work in: a header with the wordmark, the screen's title and its views, content that scrolls alone, and a footer for status.",
+      "description": "The frame of a tool people work in, led by its sidebar: the wordmark at the sidebar's head, the navigation below it and the status at its foot; beside it the content, which scrolls alone under the page's head, its title, actions and views. There is no top bar and no footer.",
       "grounds": ["color-bg"],
-      "regions": ["actions","sidebar","content","status"],
+      "regions": ["navigation","status","actions","content"],
       "states": [],
-      "surfaces": {"header":"room","sidebar":"room","main":"desk","footer":"room"}
+      "surfaces": {"sidebar":"room","main":"desk"}
     },
     {
       "name": "reading-frame",
@@ -786,7 +910,7 @@
   "rules": [
     {"id":"nothing-shifts","title":"Nothing shifts","level":"must","scope":"universal"},
     {"id":"text-centered-by-capitals","title":"Text outside paragraphs is centered by its capitals","level":"must","scope":"self"},
-    {"id":"composition-over-decoration","title":"Composition over decoration","level":"must","scope":"universal"},
+    {"id":"composition-over-decoration","title":"One lead, then quiet","level":"must","scope":"universal"},
     {"id":"one-meaning-one-form","title":"One meaning, one form","level":"must","scope":"universal"},
     {"id":"one-identity-in-every-context","title":"One identity in every context","level":"must","scope":"universal"},
     {"id":"declared-never-improvised","title":"Declared, never improvised","level":"must","scope":"universal"},
@@ -795,14 +919,20 @@
     {"id":"the-baseline-needs-nothing","title":"The baseline needs nothing","level":"must","scope":"universal"},
     {"id":"no-language-is-the-default","title":"No language is the default","level":"must","scope":"universal"},
     {"id":"everyone-reaches-everything","title":"Everyone reaches everything","level":"must","scope":"universal"},
-    {"id":"quiet-surfaces","title":"Quiet surfaces","level":"must","scope":"self"},
+    {"id":"quiet-surfaces","title":"Quiet ground, clear signals","level":"must","scope":"self"},
     {"id":"desk-and-room","title":"Desk and Room","level":"must","scope":"self"},
     {"id":"compact-and-exact","title":"Compact and exact","level":"must","scope":"self"},
     {"id":"data-is-set-as-data","title":"Data is set as data","level":"must","scope":"self"},
+    {"id":"proximity","title":"Space says what belongs together","level":"must","scope":"self"},
     {"id":"tone-meanings","title":"Every meaning takes a tone or a state","level":"must","scope":"self"},
     {"id":"contrast-minimums","title":"Contrast minimums","level":"must","scope":"self"},
     {"id":"series-distinguishable","title":"Series stay distinguishable","level":"must","scope":"self"},
+    {"id":"no-invented-history","title":"Charts never invent history","level":"must","scope":"universal"},
     {"id":"space-scale","title":"Space on one scale","level":"must","scope":"self"},
+    {"id":"weight-by-role","title":"Weight follows the role","level":"must","scope":"self"},
+    {"id":"labels-sentence-case","title":"Labels in sentence case, capitals for wayfinding","level":"must","scope":"self"},
+    {"id":"brand-places","title":"The brand marks where the reader is","level":"must","scope":"self"},
+    {"id":"fonts-preloaded","title":"Fonts are preloaded","level":"should","scope":"self"},
     {"id":"stated-values-match-tokens","title":"What STYLES.md states equals the data","level":"must","scope":"universal"},
     {"id":"gradients-rare","title":"Gradients are rare","level":"should","scope":"self"},
     {"id":"flair","title":"Small flair","level":"may","scope":"self"},

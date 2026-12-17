@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/patterns.schema.json",
   "name": "ranges-and-filters",
-  "description": "Choosing what a screen shows: one row above everything it scopes, each choice a link with its own address.",
+  "description": "Choosing what a screen shows, in one bar above everything it scopes: an optional search, the range, then one menu per filter, and under them a chip for each filter in force, so what is hidden is always said. Each choice is part of the address, so a filtered view can be kept and shared.",
   "kind": "composition",
   "grounds": [
     "{color-bg}",
@@ -9,19 +9,36 @@
   ],
   "anatomy": [
     {
+      "part": "bar",
+      "type": "box",
+      "description": "The controls, then the chips, above what they scope."
+    },
+    {
       "part": "row",
       "type": "box",
-      "description": "The row of choices, above what they scope."
+      "in": "bar",
+      "description": "The controls on one row that wraps."
+    },
+    {
+      "part": "search",
+      "type": "component",
+      "in": "row",
+      "component": "text-control",
+      "optional": true,
+      "description": "Finds rows by their words, first in the row."
     },
     {
       "part": "range",
-      "type": "component",
+      "type": "slot",
       "in": "row",
-      "component": "segmented",
-      "picks": {
-        "kind": "links"
+      "max": 1,
+      "accepts": {
+        "components": [
+          "date-range",
+          "segmented"
+        ]
       },
-      "description": "The time range; durations from the locale's formatter, in mono."
+      "description": "The span of time: a Date range, or a Segmented of links where a few spans are enough. Durations come from the locale's formatter."
     },
     {
       "part": "filters",
@@ -30,13 +47,53 @@
       "optional": true,
       "accepts": {
         "components": [
+          "filter-menu",
           "segmented"
         ]
       },
-      "description": "Further choices, each a Segmented of links."
+      "description": "One Filter menu per thing it can filter by, or a Segmented of links for a choice of two or three."
+    },
+    {
+      "part": "actions",
+      "type": "slot",
+      "in": "row",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "button"
+        ]
+      },
+      "description": "What can be done with what is shown, such as Export, at the inline-end."
+    },
+    {
+      "part": "chips",
+      "type": "slot",
+      "in": "bar",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "filter-chip",
+          "button"
+        ]
+      },
+      "description": "A Filter chip per filter in force, then a link-variant button that clears them all where there are two or more."
     }
   ],
   "base": {
+    "bar": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
     "row": {
       "direction": "row",
       "align": "center",
@@ -49,8 +106,17 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "gap": 12,
+      "gap": 8,
       "wrap": true
+    },
+    "range": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
     },
     "filters": {
       "font": "{font-sans}",
@@ -60,18 +126,131 @@
       "flow": "line",
       "wrap": true,
       "overflow": "grow"
+    },
+    "actions": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "chips": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
     }
   },
-  "relations": [
-    {
-      "from": "range",
-      "verb": "controls",
-      "to": "opener",
-      "on": "press"
-    }
-  ],
+  "relations": [],
   "rules": [
     "the-baseline-needs-nothing",
     "data-is-set-as-data"
+  ],
+  "examples": [
+    {
+      "example": "A ledger's filters",
+      "show": [
+        "search",
+        "filters",
+        "chips"
+      ],
+      "fill": {
+        "range": [
+          {
+            "component": "date-range",
+            "text": {
+              "trigger": "1–16 Dec 2026",
+              "from": "From",
+              "to": "To",
+              "apply": "Apply"
+            },
+            "fill": {
+              "presets": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "This month"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "filters": [
+          {
+            "component": "filter-menu",
+            "text": {
+              "trigger": "Category · 2",
+              "clear": "Clear",
+              "apply": "Apply"
+            },
+            "fill": {
+              "options": [
+                {
+                  "component": "checkbox",
+                  "text": {
+                    "label": "Restaurants"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "filter-menu",
+            "text": {
+              "trigger": "Account",
+              "clear": "Clear",
+              "apply": "Apply"
+            },
+            "fill": {
+              "options": [
+                {
+                  "component": "checkbox",
+                  "text": {
+                    "label": "Nubank"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "chips": [
+          {
+            "component": "filter-chip",
+            "show": [
+              "key"
+            ],
+            "text": {
+              "key": "Category",
+              "value": "Restaurants"
+            }
+          },
+          {
+            "component": "filter-chip",
+            "show": [
+              "key"
+            ],
+            "text": {
+              "key": "Category",
+              "value": "Groceries"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "link"
+            },
+            "text": {
+              "label": "Clear filters"
+            }
+          }
+        ]
+      }
+    }
   ]
 }

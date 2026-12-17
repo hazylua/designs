@@ -2,67 +2,77 @@
   "$description": "The dark mode of the neutral theme: every color, each an alias to a palette tone in tokens.json, written from palettes.json. tokens.resolver.json applies it over tokens.json.",
   "color-bg": {
     "$type": "color",
-    "$value": "{color-palette-neutral-2}",
+    "$value": "{color-palette-neutral-3}",
     "$description": "Ground: what the page rests on."
   },
   "color-surface": {
     "$type": "color",
-    "$value": "{color-palette-neutral-6}",
+    "$value": "{color-palette-neutral-8}",
     "$description": "Sheet: where content is read."
   },
   "color-surface-2": {
     "$type": "color",
-    "$value": "{color-palette-neutral-14}",
+    "$value": "{color-palette-neutral-13}",
     "$description": "Fill within a sheet: title bands, hover, tracks, neutral chips."
   },
   "color-border": {
     "$type": "color",
-    "$value": "{color-palette-neutral-15}",
+    "$value": "{color-palette-neutral-20}",
     "$description": "Hairline that separates."
   },
   "color-border-strong": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-43}",
+    "$value": "{color-palette-neutral-variant-49}",
     "$description": "Control outlines, dotted edges, the scrollbar thumb."
   },
   "color-text": {
     "$type": "color",
-    "$value": "{color-palette-neutral-89}",
+    "$value": "{color-palette-neutral-93}",
     "$description": "Main text."
   },
   "color-text-muted": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-68}",
+    "$value": "{color-palette-neutral-variant-70}",
     "$description": "Secondary text; nothing lighter exists."
   },
   "color-accent": {
     "$type": "color",
-    "$value": "{color-palette-primary-97}",
+    "$value": "{color-palette-accent-64}",
     "$description": "Link, selection, progress, primary action, focus ring."
   },
   "color-accent-hover": {
     "$type": "color",
-    "$value": "{color-palette-primary-100}",
+    "$value": "{color-palette-accent-72}",
     "$description": "Accent under the pointer."
+  },
+  "color-accent-fill": {
+    "$type": "color",
+    "$value": "{color-palette-accent-48}",
+    "$description": "The filled action: a primary button, a checked box or switch, a chosen day. Text and marks on it are color-accent-contrast. Equal to color-accent in light; in dark a deeper indigo, so white reads on it."
+  },
+  "color-accent-fill-hover": {
+    "$type": "color",
+    "$value": "{color-palette-accent-45}",
+    "$description": "color-accent-fill under the pointer."
   },
   "color-accent-contrast": {
     "$type": "color",
-    "$value": "{color-palette-primary-5}",
+    "$value": "{color-palette-accent-100}",
     "$description": "Text and marks on accent."
   },
   "color-success": {
     "$type": "color",
-    "$value": "{color-palette-success-73}",
+    "$value": "{color-palette-success-82}",
     "$description": "Good."
   },
   "color-warning": {
     "$type": "color",
-    "$value": "{color-palette-warning-75}",
+    "$value": "{color-palette-warning-84}",
     "$description": "Needs attention."
   },
   "color-danger": {
     "$type": "color",
-    "$value": "{color-palette-danger-66}",
+    "$value": "{color-palette-danger-72}",
     "$description": "Bad; destructive."
   },
   "color-brand-haze": {
@@ -72,37 +82,37 @@
   },
   "color-brand": {
     "$type": "color",
-    "$value": "{color-palette-brand-58}",
+    "$value": "{color-palette-brand-55}",
     "$description": "The brand's one warm hue, on about one percent of a screen: the wordmark's mark, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
   },
   "color-series-1": {
     "$type": "color",
-    "$value": "{color-palette-series-1-56}",
+    "$value": "{color-palette-series-1-67}",
     "$description": "Chart identity 1 of 6, in this fixed order. Identity, never state."
   },
   "color-series-2": {
     "$type": "color",
-    "$value": "{color-palette-series-2-57}",
+    "$value": "{color-palette-series-2-70}",
     "$description": "Chart identity 2 of 6, in this fixed order. Identity, never state."
   },
   "color-series-3": {
     "$type": "color",
-    "$value": "{color-palette-series-3-62}",
+    "$value": "{color-palette-series-3-59}",
     "$description": "Chart identity 3 of 6, in this fixed order. Identity, never state."
   },
   "color-series-4": {
     "$type": "color",
-    "$value": "{color-palette-series-4-60}",
+    "$value": "{color-palette-series-4-67}",
     "$description": "Chart identity 4 of 6, in this fixed order. Identity, never state."
   },
   "color-series-5": {
     "$type": "color",
-    "$value": "{color-palette-series-5-59}",
+    "$value": "{color-palette-series-5-62}",
     "$description": "Chart identity 5 of 6, in this fixed order. Identity, never state."
   },
   "color-series-6": {
     "$type": "color",
-    "$value": "{color-palette-series-6-62}",
+    "$value": "{color-palette-series-6-66}",
     "$description": "Chart identity 6 of 6, in this fixed order. Identity, never state."
   },
   "color-shadow-pop": {

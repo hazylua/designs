@@ -412,57 +412,57 @@
                 },
                 "neutral": {
                   "from": "primary",
-                  "hueShift": 0,
-                  "chroma": 4,
+                  "hueShift": -8,
+                  "chroma": 6,
                   "chromaFactor": 1
                 },
                 "neutral-variant": {
                   "from": "primary",
-                  "hueShift": 0,
-                  "chroma": 8,
+                  "hueShift": -8,
+                  "chroma": 10,
                   "chromaFactor": 1
                 },
+                "accent": {
+                  "source": "#4a61d1"
+                },
                 "danger": {
-                  "source": "#b3261e",
-                  "harmonize": true,
+                  "source": "#ce2c31",
                   "hueBand": [
-                    0,
-                    20
+                    18,
+                    30
                   ]
                 },
                 "warning": {
-                  "source": "#835a00",
-                  "harmonize": true,
+                  "source": "#8f6a00",
                   "hueBand": [
-                    60,
-                    95
+                    75,
+                    90
                   ]
                 },
                 "success": {
-                  "source": "#25683f",
-                  "harmonize": true,
+                  "source": "#146c3b",
                   "hueBand": [
-                    130,
-                    170
+                    140,
+                    160
                   ]
                 },
                 "series-1": {
-                  "source": "#2a78d6"
+                  "source": "#009494"
                 },
                 "series-2": {
-                  "source": "#c23a86"
+                  "source": "#a58900"
                 },
                 "series-3": {
-                  "source": "#6f7d00"
+                  "source": "#9d4eb5"
                 },
                 "series-4": {
-                  "source": "#6250d6"
+                  "source": "#649029"
                 },
                 "series-5": {
-                  "source": "#c2570c"
+                  "source": "#c34b85"
                 },
                 "series-6": {
-                  "source": "#008f8f"
+                  "source": "#4f8fbf"
                 },
                 "lua": {
                   "source": "#6d28d9"
@@ -479,47 +479,53 @@
               },
               "tones": [
                 0,
-                2,
-                5,
-                6,
-                14,
-                15,
-                24,
+                3,
+                8,
+                12,
+                13,
+                20,
+                35,
                 37,
-                39,
+                38,
                 40,
-                41,
+                42,
                 43,
-                47,
+                45,
+                48,
+                49,
                 50,
-                51,
-                54,
+                52,
+                53,
+                55,
                 56,
                 57,
                 58,
                 59,
-                60,
                 62,
+                64,
                 66,
-                68,
-                73,
-                75,
+                67,
+                70,
+                72,
+                78,
+                82,
+                84,
                 85,
-                89,
-                91,
+                88,
+                93,
                 95,
-                97,
+                96,
                 100
               ],
               "roles": {
                 "color-bg": {
                   "light": [
                     "neutral",
-                    95
+                    96
                   ],
                   "dark": [
                     "neutral",
-                    2
+                    3
                   ]
                 },
                 "color-surface": {
@@ -529,27 +535,27 @@
                   ],
                   "dark": [
                     "neutral",
-                    6
+                    8
                   ]
                 },
                 "color-surface-2": {
                   "light": [
                     "neutral",
-                    91
+                    95
                   ],
                   "dark": [
                     "neutral",
-                    14
+                    13
                   ]
                 },
                 "color-border": {
                   "light": [
                     "neutral",
-                    85
+                    88
                   ],
                   "dark": [
                     "neutral",
-                    15
+                    20
                   ]
                 },
                 "color-border-strong": {
@@ -559,87 +565,107 @@
                   ],
                   "dark": [
                     "neutral-variant",
-                    51
+                    49
                   ]
                 },
                 "color-text": {
                   "light": [
                     "neutral",
-                    5
+                    12
                   ],
                   "dark": [
                     "neutral",
-                    89
+                    93
                   ]
                 },
                 "color-text-muted": {
                   "light": [
                     "neutral-variant",
-                    41
+                    42
                   ],
                   "dark": [
                     "neutral-variant",
-                    68
+                    70
                   ]
                 },
                 "color-accent": {
                   "light": [
-                    "primary",
-                    5
+                    "accent",
+                    42
                   ],
                   "dark": [
-                    "primary",
-                    97
+                    "accent",
+                    64
                   ]
                 },
                 "color-accent-hover": {
                   "light": [
-                    "primary",
-                    24
+                    "accent",
+                    37
                   ],
                   "dark": [
-                    "primary",
-                    100
+                    "accent",
+                    72
+                  ]
+                },
+                "color-accent-fill": {
+                  "light": [
+                    "accent",
+                    42
+                  ],
+                  "dark": [
+                    "accent",
+                    48
+                  ]
+                },
+                "color-accent-fill-hover": {
+                  "light": [
+                    "accent",
+                    37
+                  ],
+                  "dark": [
+                    "accent",
+                    45
                   ]
                 },
                 "color-accent-contrast": {
                   "light": [
-                    "primary",
+                    "accent",
                     100
                   ],
                   "dark": [
-                    "primary",
-                    5
+                    "accent",
+                    100
                   ]
                 },
                 "color-success": {
                   "light": [
                     "success",
-                    39
+                    40
                   ],
                   "dark": [
                     "success",
-                    73
+                    82
                   ]
                 },
                 "color-warning": {
                   "light": [
                     "warning",
-                    41
+                    42
                   ],
                   "dark": [
                     "warning",
-                    75
+                    84
                   ]
                 },
                 "color-danger": {
                   "light": [
                     "danger",
-                    37
+                    35
                   ],
                   "dark": [
                     "danger",
-                    73
+                    78
                   ]
                 },
                 "color-brand-haze": {
@@ -655,41 +681,41 @@
                 "color-series-1": {
                   "light": [
                     "series-1",
-                    50
+                    55
                   ],
                   "dark": [
                     "series-1",
-                    56
+                    67
                   ]
                 },
                 "color-series-2": {
                   "light": [
                     "series-2",
-                    47
+                    58
                   ],
                   "dark": [
                     "series-2",
-                    57
+                    70
                   ]
                 },
                 "color-series-3": {
                   "light": [
                     "series-3",
-                    50
+                    52
                   ],
                   "dark": [
                     "series-3",
-                    62
+                    59
                   ]
                 },
                 "color-series-4": {
                   "light": [
                     "series-4",
-                    43
+                    55
                   ],
                   "dark": [
                     "series-4",
-                    60
+                    67
                   ]
                 },
                 "color-series-5": {
@@ -699,17 +725,17 @@
                   ],
                   "dark": [
                     "series-5",
-                    59
+                    62
                   ]
                 },
                 "color-series-6": {
                   "light": [
                     "series-6",
-                    54
+                    57
                   ],
                   "dark": [
                     "series-6",
-                    62
+                    66
                   ]
                 },
                 "color-brand-lua-fallback": {
@@ -725,11 +751,11 @@
                 "color-brand": {
                   "light": [
                     "brand",
-                    50
+                    53
                   ],
                   "dark": [
                     "brand",
-                    58
+                    55
                   ]
                 }
               },
@@ -780,57 +806,57 @@
                 },
                 "neutral": {
                   "from": "primary",
-                  "hueShift": 0,
-                  "chroma": 4,
+                  "hueShift": -8,
+                  "chroma": 6,
                   "chromaFactor": 1
                 },
                 "neutral-variant": {
                   "from": "primary",
-                  "hueShift": 0,
-                  "chroma": 8,
+                  "hueShift": -8,
+                  "chroma": 10,
                   "chromaFactor": 1
                 },
+                "accent": {
+                  "source": "#4a61d1"
+                },
                 "danger": {
-                  "source": "#c0392b",
-                  "harmonize": true,
+                  "source": "#e5484d",
                   "hueBand": [
-                    0,
-                    20
+                    18,
+                    30
                   ]
                 },
                 "warning": {
-                  "source": "#835a00",
-                  "harmonize": true,
+                  "source": "#8f6a00",
                   "hueBand": [
-                    60,
-                    95
+                    75,
+                    90
                   ]
                 },
                 "success": {
-                  "source": "#25683f",
-                  "harmonize": true,
+                  "source": "#146c3b",
                   "hueBand": [
-                    130,
-                    170
+                    140,
+                    160
                   ]
                 },
                 "series-1": {
-                  "source": "#2a78d6"
+                  "source": "#009494"
                 },
                 "series-2": {
-                  "source": "#c23a86"
+                  "source": "#a58900"
                 },
                 "series-3": {
-                  "source": "#6f7d00"
+                  "source": "#9d4eb5"
                 },
                 "series-4": {
-                  "source": "#6250d6"
+                  "source": "#649029"
                 },
                 "series-5": {
-                  "source": "#c2570c"
+                  "source": "#c34b85"
                 },
                 "series-6": {
-                  "source": "#008f8f"
+                  "source": "#4f8fbf"
                 },
                 "lua": {
                   "source": "#6d28d9"
@@ -847,47 +873,51 @@
               },
               "tones": [
                 0,
-                2,
-                5,
-                6,
-                14,
-                15,
-                24,
+                3,
+                8,
+                12,
+                13,
+                20,
                 37,
-                39,
+                38,
                 40,
-                41,
+                42,
                 43,
-                47,
+                45,
+                48,
+                49,
                 50,
-                51,
-                54,
+                52,
+                53,
+                55,
                 56,
                 57,
                 58,
                 59,
-                60,
                 62,
+                64,
                 66,
-                68,
-                73,
-                75,
+                67,
+                70,
+                72,
+                82,
+                84,
                 85,
-                89,
-                91,
+                88,
+                93,
                 95,
-                97,
+                96,
                 100
               ],
               "roles": {
                 "color-bg": {
                   "light": [
                     "neutral",
-                    95
+                    96
                   ],
                   "dark": [
                     "neutral",
-                    2
+                    3
                   ]
                 },
                 "color-surface": {
@@ -897,27 +927,27 @@
                   ],
                   "dark": [
                     "neutral",
-                    6
+                    8
                   ]
                 },
                 "color-surface-2": {
                   "light": [
                     "neutral",
-                    91
+                    95
                   ],
                   "dark": [
                     "neutral",
-                    14
+                    13
                   ]
                 },
                 "color-border": {
                   "light": [
                     "neutral",
-                    85
+                    88
                   ],
                   "dark": [
                     "neutral",
-                    15
+                    20
                   ]
                 },
                 "color-border-strong": {
@@ -927,87 +957,107 @@
                   ],
                   "dark": [
                     "neutral-variant",
-                    51
+                    49
                   ]
                 },
                 "color-text": {
                   "light": [
                     "neutral",
-                    5
+                    12
                   ],
                   "dark": [
                     "neutral",
-                    89
+                    93
                   ]
                 },
                 "color-text-muted": {
                   "light": [
                     "neutral-variant",
-                    41
+                    42
                   ],
                   "dark": [
                     "neutral-variant",
-                    68
+                    70
                   ]
                 },
                 "color-accent": {
                   "light": [
-                    "primary",
-                    5
+                    "accent",
+                    42
                   ],
                   "dark": [
-                    "primary",
-                    97
+                    "accent",
+                    64
                   ]
                 },
                 "color-accent-hover": {
                   "light": [
-                    "primary",
-                    24
+                    "accent",
+                    37
                   ],
                   "dark": [
-                    "primary",
-                    100
+                    "accent",
+                    72
+                  ]
+                },
+                "color-accent-fill": {
+                  "light": [
+                    "accent",
+                    42
+                  ],
+                  "dark": [
+                    "accent",
+                    48
+                  ]
+                },
+                "color-accent-fill-hover": {
+                  "light": [
+                    "accent",
+                    37
+                  ],
+                  "dark": [
+                    "accent",
+                    45
                   ]
                 },
                 "color-accent-contrast": {
                   "light": [
-                    "primary",
+                    "accent",
                     100
                   ],
                   "dark": [
-                    "primary",
-                    5
+                    "accent",
+                    100
                   ]
                 },
                 "color-success": {
                   "light": [
                     "success",
-                    39
+                    40
                   ],
                   "dark": [
                     "success",
-                    73
+                    82
                   ]
                 },
                 "color-warning": {
                   "light": [
                     "warning",
-                    41
+                    42
                   ],
                   "dark": [
                     "warning",
-                    75
+                    84
                   ]
                 },
                 "color-danger": {
                   "light": [
                     "danger",
-                    40
+                    38
                   ],
                   "dark": [
                     "danger",
-                    66
+                    72
                   ]
                 },
                 "color-brand-haze": {
@@ -1023,41 +1073,41 @@
                 "color-series-1": {
                   "light": [
                     "series-1",
-                    50
+                    55
                   ],
                   "dark": [
                     "series-1",
-                    56
+                    67
                   ]
                 },
                 "color-series-2": {
                   "light": [
                     "series-2",
-                    47
+                    58
                   ],
                   "dark": [
                     "series-2",
-                    57
+                    70
                   ]
                 },
                 "color-series-3": {
                   "light": [
                     "series-3",
-                    50
+                    52
                   ],
                   "dark": [
                     "series-3",
-                    62
+                    59
                   ]
                 },
                 "color-series-4": {
                   "light": [
                     "series-4",
-                    43
+                    55
                   ],
                   "dark": [
                     "series-4",
-                    60
+                    67
                   ]
                 },
                 "color-series-5": {
@@ -1067,17 +1117,17 @@
                   ],
                   "dark": [
                     "series-5",
-                    59
+                    62
                   ]
                 },
                 "color-series-6": {
                   "light": [
                     "series-6",
-                    54
+                    57
                   ],
                   "dark": [
                     "series-6",
-                    62
+                    66
                   ]
                 },
                 "color-brand-lua-fallback": {
@@ -1093,11 +1143,11 @@
                 "color-brand": {
                   "light": [
                     "brand",
-                    50
+                    53
                   ],
                   "dark": [
                     "brand",
-                    58
+                    55
                   ]
                 }
               },

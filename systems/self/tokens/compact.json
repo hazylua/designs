@@ -13,7 +13,7 @@
   "size-radius-card": {
     "$type": "dimension",
     "$value": {
-      "value": 2,
+      "value": 6,
       "unit": "px"
     },
     "$description": "Containers."
@@ -29,12 +29,12 @@
       "value": 0,
       "unit": "px"
     },
-    "$description": "Width of a toned rail drawn as a rounded inset bar, because a side border on a large radius becomes a crescent. Zero where the rail is the edge."
+    "$description": "Width of a toned rail drawn as an inset bar with square ends. Zero where the rail is the edge."
   },
   "size-notice-start": {
     "$type": "dimension",
     "$value": {
-      "value": 12,
+      "value": 16,
       "unit": "px"
     },
     "$description": "Inline-start padding of a Notice, which makes room for an inset bar."

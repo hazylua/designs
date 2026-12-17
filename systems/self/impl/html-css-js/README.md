@@ -39,6 +39,7 @@ On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:
 | [self-web.css](self-web.css) | The layer order, then the five files below |
 | [tokens.css](tokens.css) | Every token as a custom property with its SELF name (`color-bg` is `--color-bg`), typed with `@property` where CSS has a type for it, so a value of the wrong kind is dropped instead of drawn |
 | [fonts.css](fonts.css) | `@font-face` for each family and weight SELF's components use, served from [fonts/](fonts), `font-display: optional` |
+| [fonts-preload.html](fonts-preload.html) | A `<link rel="preload">` per face in the latin subset, to put in a page's `<head>` so a cold visit has every face by first paint and `font-display: optional` never skips one. Its paths are relative to this folder; rewrite the prefix where the fonts are served from elsewhere |
 | [base.css](base.css) | The page's text and ground: `color-text` on `color-bg` in `font-sans` at the density's base size |
 | [components.css](components.css) | Every component in SELF, core and extensions, on the markup below |
 | [utilities.css](utilities.css) | Spacing and layout classes |

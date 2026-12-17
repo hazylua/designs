@@ -57,7 +57,7 @@ const MESSAGES = {
   "overview.use": "Link it",
   "overview.useWords": "One file holds the whole package. The folder named by a version never changes; the folder above it always holds the current release. The fonts sit beside each file.",
   "overview.scopes": "Mode and density",
-  "overview.scopesWords": "Set either attribute on any element and everything inside follows it. The controls in the header set them on this page.",
+  "overview.scopesWords": "Set either attribute on any element and everything inside follows it. The controls at the foot of the sidebar set them on this page.",
   "overview.files": "Files",
   "overview.layers": "Cascade layers",
   "overview.layersWords": "First to last. A page's own CSS, outside any layer, wins over all of them.",
@@ -139,21 +139,28 @@ const MESSAGES = {
   "components.repeats": ", one per {input}",
   "components.optional": ", optional",
   "components.list": "All components",
+  "summary.amount": "Shows a sum of money, its sign and tone by which way it went.",
+  "summary.bulk-bar": "Acts on the rows chosen in a table.",
   "summary.button": "Runs an action, or goes somewhere with the look of one.",
   "summary.chart": "Shows how one value changed over time.",
   "summary.checkbox": "Turns one option on or off.",
   "summary.chip": "Tags something with a short word.",
   "summary.delta": "Shows how much a figure rose or fell.",
+  "summary.data-bar": "Draws a magnitude in a table cell, beside its number.",
+  "summary.date-range": "Picks the span of time a screen shows.",
   "summary.description-list": "Lists the details of one thing, a label beside each value.",
   "summary.dialog": "Stops the page until a decision is made.",
   "summary.dot": "Marks a status with a colored dot and a word.",
   "summary.drawer": "Opens details beside the page without leaving it.",
+  "summary.empty-state": "Says what is missing when a region has nothing to show.",
   "summary.field": "Labels one control and says what went wrong with it.",
+  "summary.filter-chip": "Shows one filter in force, and removes it.",
+  "summary.filter-menu": "Picks the values of one filter, applied together.",
   "summary.fieldset": "Groups related fields under one heading.",
   "summary.menu-item": "One choice in a menu.",
   "summary.menu": "Lists actions that open from a button.",
   "summary.meter": "Shows a share of a whole, such as disk used.",
-  "summary.nav-item": "One destination in a side list.",
+  "summary.nav-item": "One place in a tool's sidebar.",
   "summary.notice": "Tells the reader something that needs their attention.",
   "summary.output": "Holds generated text to copy, such as a command.",
   "summary.panel": "Frames one region of a tool under a title.",
@@ -166,6 +173,9 @@ const MESSAGES = {
   "summary.stat": "Shows one key figure and how it changed.",
   "summary.statusarea": "Holds at most one status message in a fixed place.",
   "summary.switch": "Turns a setting on or off, taking effect at once.",
+  "summary.sync-status": "Says where the data comes from and how fresh it is.",
+  "summary.tab-bar-item": "One place in a phone's tab bar.",
+  "summary.tab-bar": "Holds a tool's places along the bottom of a phone.",
   "summary.tab": "One view of a tool, with its own address.",
   "summary.table": "Compares values across rows and columns.",
   "summary.tabs": "Moves between the views of a tool.",
@@ -231,7 +241,7 @@ const part = (scope, name, extra = "") => `data-scope="${scope}" data-part="${na
 /** A Panel: a titled region, its content in the body. */
 const panel = (title, content, { id, flush = false } = {}) =>
   `<section ${part("panel", "container")}${flush ? ' data-body="flush"' : ""} role="region"${id ? ` id="${id}"` : ""} aria-label="${esc(title)}">
-  <div ${part("panel", "head")}><h2 ${part("panel", "title")}>${esc(title)}</h2></div>
+  <div ${part("panel", "head")}><div ${part("panel", "heading")}><h2 ${part("panel", "title")}>${esc(title)}</h2></div></div>
   <div ${part("panel", "body")}><div ${part("panel", "content")}>${content}</div></div>
 </section>`;
 
@@ -295,20 +305,25 @@ const segmented = (name, values, chosen) =>
 
 /** The sidebar of the component pages: a Nav item per component, under its group. */
 const componentNav = (current, prefix) =>
-  `<nav class="stack gap-4 py-4" aria-label="${esc(text("components.list"))}">${groups
+  `<nav class="stack gap-4" aria-label="${esc(text("components.list"))}">${groups
     .map(
-      (g) => `<div class="stack gap-1"><p class="eyebrow px-4">${esc(g.title)}</p><ul class="stack" role="list">${g.names
-        .map((n) => `<li><a ${part("nav-item", "container")} href="${prefix}components/${n}.html"${n === current ? ' aria-current="page"' : ""}><span ${part("nav-item", "name")}>${esc(titleOf(n))}</span></a></li>`)
+      (g) => `<div class="stack gap-2"><p class="eyebrow px-2">${esc(g.title)}</p><ul class="stack" role="list">${g.names
+        .map((n) => `<li>${navItem(`${prefix}components/${n}.html`, titleOf(n), n === current)}</li>`)
         .join("")}</ul></div>`,
     )
     .join("")}</nav>`;
 
+/** A Nav item: one place in the sidebar, current when it is this page. */
+function navItem(href, name, current) {
+  return `<a ${part("nav-item", "container")} href="${href}"${current ? ' aria-current="page"' : ""}><span ${part("nav-item", "lead")}><span ${part("nav-item", "name")}>${esc(name)}</span></span></a>`;
+}
+
 /** One page of the site, at `path` under the site's root. */
 function page({ path, view, title, eyebrow, lead, content, sidebar }) {
   const prefix = "../".repeat(path.split("/").length - 1);
-  const tabs = `<nav ${part("tabs", "container")} aria-label="${esc(text("views.label"))}">${VIEWS.map(
-    (v) => `<a ${part("tab", "container", ` data-held="tabs.${v.id === view ? "current" : "view"}"`)} href="${prefix}${v.path}"${v.id === view ? ' aria-current="page"' : ""}><span ${part("tab", "label")}>${esc(text(`view.${v.id}`))}</span></a>`,
-  ).join("")}</nav>`;
+  const views = `<nav class="stack gap-2" aria-label="${esc(text("views.label"))}"><ul class="stack" role="list">${VIEWS.map(
+    (v) => `<li>${navItem(`${prefix}${v.path}`, text(`view.${v.id}`), v.id === view)}</li>`,
+  ).join("")}</ul></nav>`;
   return `<!doctype html>
 <!-- SELF ${version}: the SELF Web preview. Written by tools/self-web-preview/build.mjs from SELF's definition. -->
 <html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact">
@@ -320,32 +335,34 @@ function page({ path, view, title, eyebrow, lead, content, sidebar }) {
   // The reader's mode and density, set before the first paint so nothing changes after it.
   for (const name of ["mode", "density"]) { const v = localStorage.getItem("self-web-preview." + name); if (v) document.documentElement.setAttribute("data-" + name, v); }
 </script>
+${fontFaces(system).filter((f) => f.subset === "latin").map((f) => `<link rel="preload" href="${prefix}self-web/fonts/${f.file}" as="font" type="font/woff2" crossorigin>`).join("\n")}
 <link rel="stylesheet" href="${prefix}self-web/self-web.min.css">
 <link rel="stylesheet" href="${prefix}site.css">
 </head>
 <body>
 <div class="frame">
-<header class="frame-header stack gap-2 py-2 px-4">
-  <div class="row wrap gap-3">
-    <a ${part("wordmark", "container")} href="${prefix}index.html"><span ${part("wordmark", "hazy")} dir="ltr">hazy</span><span ${part("wordmark", "lua")} dir="ltr">lua</span><span ${part("wordmark", "scheme")} dir="ltr">://</span><span ${part("wordmark", "name")} dir="ltr">${esc(text("site.name"))}</span></a>
-    ${chip(version, { technical: true })}
-    <span class="frame-divider" aria-hidden="true"></span>
-    <span class="frame-title grow">${esc(title)}</span>
-    <div class="row wrap gap-2">${segmented("mode", ["light", "dark", "system"], "system")}${segmented("density", ["compact", "roomy"], "compact")}</div>
+<aside class="frame-sidebar">
+  <div class="frame-side-top">
+    <div class="frame-side-head row gap-2 px-2">
+      <a ${part("wordmark", "container")} href="${prefix}index.html"><span ${part("wordmark", "hazy")} dir="ltr">hazy</span><span ${part("wordmark", "lua")} dir="ltr">lua</span><span ${part("wordmark", "scheme")} dir="ltr">://</span><span ${part("wordmark", "name")} dir="ltr">${esc(text("site.name"))}</span></a>
+      ${chip(version, { technical: true })}
+    </div>
+    ${views}
+${sidebar ? `    ${sidebar}\n` : ""}  </div>
+  <div class="frame-side-foot stack gap-2">
+    ${segmented("mode", ["light", "dark", "system"], "system")}
+    ${segmented("density", ["compact", "roomy"], "compact")}
+    <p class="frame-status">${esc(text("site.status", { version }))} <a href="https://github.com/hazylua/designs/tree/main/systems/self/impl/html-css-js">${esc(text("site.source"))}</a></p>
   </div>
-  ${tabs}
-</header>
-<div class="frame-body">
-${sidebar ? `<aside class="frame-sidebar">${sidebar}</aside>\n` : ""}<main class="frame-main stack gap-section p-6">
+</aside>
+<main class="frame-main stack gap-6">
   <header class="stack gap-2">
     <p class="eyebrow">${esc(eyebrow)}</p>
-    <h1 class="display">${esc(title)}</h1>
+    <h1 class="page-title">${esc(title)}</h1>
     <p class="lead">${words(lead)}</p>
   </header>
 ${content}
 </main>
-</div>
-<footer class="frame-footer row gap-2 py-2 px-4"><span class="grow">${esc(text("site.status", { version }))}</span><a href="https://github.com/hazylua/designs/tree/main/systems/self/impl/html-css-js">${esc(text("site.source"))}</a></footer>
 </div>
 <script src="${prefix}site.js"></script>
 </body>
@@ -371,12 +388,12 @@ function overview() {
     `<div class="grid cols-4 gap-4 stats">${stats.map(([l, v]) => stat(l, formatCount.format(v))).join("")}</div>`,
     panel(
       text("overview.use"),
-      `<div class="stack gap-3"><p class="words">${esc(text("overview.useWords"))}</p>${output(`<link rel="stylesheet" href="${hostedAt}">`)}${output(`<html lang="en" data-mode="system" data-density="compact">`)}</div>`,
+      `<div class="stack gap-4"><p class="words">${esc(text("overview.useWords"))}</p>${output(`<link rel="stylesheet" href="${hostedAt}">`)}${output(`<html lang="en" data-mode="system" data-density="compact">`)}</div>`,
     ),
     `<div class="grid cols-2 gap-6 halves">${panel(
       text("overview.scopes"),
-      `<div class="stack gap-3"><p class="words">${esc(text("overview.scopesWords"))}</p>${descriptionList(tokens.modifiers.map((m) => [`<code>data-${m.name}</code>`, esc(text(`scope.${m.name}`))]))}</div>`,
-    )}${panel(text("overview.layers"), `<div class="stack gap-3"><p class="words">${esc(text("overview.layersWords"))}</p>${descriptionList(LAYERS.map((l) => [`<code>${l}</code>`, esc(text(`layer.${l}`))]))}</div>`)}</div>`,
+      `<div class="stack gap-4"><p class="words">${esc(text("overview.scopesWords"))}</p>${descriptionList(tokens.modifiers.map((m) => [`<code>data-${m.name}</code>`, esc(text(`scope.${m.name}`))]))}</div>`,
+    )}${panel(text("overview.layers"), `<div class="stack gap-4"><p class="words">${esc(text("overview.layersWords"))}</p>${descriptionList(LAYERS.map((l) => [`<code>${l}</code>`, esc(text(`layer.${l}`))]))}</div>`)}</div>`,
     panel(text("overview.files"), descriptionList(files.map((f) => [`<code>${f}</code>`, esc(text(`files.${f}`))]))),
     panel(text("overview.notYet"), `<p class="words">${esc(text("overview.notYetWords"))}</p>`),
   ].join("\n");
@@ -447,13 +464,13 @@ function palettesPage() {
       .map((n) => ({ name: n, tone: Number(n.slice(`color-palette-${p}-`.length)), hex: tokens.all[n].$value.hex }))
       .sort((a, b) => a.tone - b.tone);
   // A tone is light or dark by its own number, so its words take the palette's far end for contrast.
-  const tile = (t) => `<div class="tone stack gap-1" style="background: var(--${t.name}); color: var(--color-palette-neutral-${t.tone >= 60 ? 2 : 100})"><span class="tone-number">${t.tone}</span><span class="tone-hex" dir="ltr">${esc(t.hex)}</span></div>`;
+  const tile = (t) => `<div class="tone stack gap-2" style="background: var(--${t.name}); color: var(--color-palette-neutral-${t.tone >= 60 ? 2 : 100})"><span class="tone-number">${t.tone}</span><span class="tone-hex" dir="ltr">${esc(t.hex)}</span></div>`;
   const sections = Object.entries(palettes.palettes)
     .map(([p, def]) => {
       const tones = tonesOf(p);
       if (!tones.length) return "";
       const from = def.source ? text("palettes.source", { source: def.source }) : text("palettes.derived", { from: def.from });
-      return panel(p, `<div class="stack gap-3"><p class="words" dir="ltr">${esc(from)}</p><div class="tones">${tones.map(tile).join("")}</div></div>`, { id: p });
+      return panel(p, `<div class="stack gap-4"><p class="words" dir="ltr">${esc(from)}</p><div class="tones">${tones.map(tile).join("")}</div></div>`, { id: p });
     })
     .filter(Boolean);
   const modes = Object.keys(Object.values(palettes.roles)[0] ?? {});
@@ -576,7 +593,7 @@ function componentPage(name) {
   const axes = (def.axes ?? []).map((ax) => {
     const values = Object.keys(ax.values);
     const mine = rest.splice(0, values.length);
-    return `<div class="stack gap-3"><p class="eyebrow" dir="ltr">${esc(text("components.axis", { axis: ax.axis }))}</p>${grid(
+    return `<div class="stack gap-4"><p class="eyebrow" dir="ltr">${esc(text("components.axis", { axis: ax.axis }))}</p>${grid(
       mine.map((c, i) => tile(`${values[i]}${values[i] === ax.default ? ` ${text("components.default")}` : ""}`, c.use)),
     )}</div>`;
   });
@@ -593,7 +610,7 @@ function componentPage(name) {
     axes.length ? panel(text("components.axes"), `<div class="stack gap-6">${axes.join("")}</div>`) : "",
     states.length ? panel(text("components.states"), grid(states), { flush: true }) : "",
     panel(text("components.anatomy"), anatomy),
-    panel(text("components.markup"), `<div class="stack gap-3"><p class="words">${esc(text("components.markupWords"))}</p><pre class="code" tabindex="0"><code>${esc(indented(markup(name, first, env)))}</code></pre></div>`),
+    panel(text("components.markup"), `<div class="stack gap-4"><p class="words">${esc(text("components.markupWords"))}</p><pre class="code" tabindex="0"><code>${esc(indented(markup(name, first, env)))}</code></pre></div>`),
   ].filter(Boolean);
   const path = `components/${name}.html`;
   return page({ path, view: "components", title: titleOf(name), eyebrow: groupOf.get(name), lead: def.description ?? "", content: sections.join("\n"), sidebar: componentNav(name, "../") });
@@ -615,7 +632,7 @@ function componentsIndex() {
 
 function iconsPage() {
   const glyphs = Object.keys(icons.glyphs).sort();
-  const tiles = glyphs.map((g) => `<div class="row gap-3">${iconSvg(icons, g, { class: "glyph" })}<code dir="ltr">${esc(g)}</code></div>`);
+  const tiles = glyphs.map((g) => `<div class="row gap-4">${iconSvg(icons, g, { class: "glyph" })}<code dir="ltr">${esc(g)}</code></div>`);
   const lead = text("icons.lead", { count: formatCount.format(glyphs.length), source: icons.source?.name ?? "", version: icons.source?.version ?? "", grid: icons.grid ?? 24 });
   return page({ path: "icons.html", view: "icons", title: text("icons.title"), eyebrow: text("icons.eyebrow"), lead, content: workGrid(tiles) });
 }

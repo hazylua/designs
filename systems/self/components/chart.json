@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "chart",
-  "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
+  "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A chart spans the data that exists: where history starts inside its range, a dashed line says so and nothing is drawn before it. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
   "semantics": {
     "display": {
       "role": "figure"
@@ -28,10 +28,15 @@
     "dates": {
       "type": "list",
       "description": "The time axis's labels: its ends and extremes, never every point."
+    },
+    "history": {
+      "type": "number",
+      "description": "Where the data starts, as a share of the plot's width from 0 to 1, when it starts inside the chart's range."
     }
   },
   "messages": {
-    "chart.twin": "Show as a table"
+    "chart.twin": "Show as a table",
+    "chart.history": "History starts"
   },
   "anatomy": [
     {
@@ -81,7 +86,7 @@
       "type": "text",
       "in": "axis",
       "repeat": "ticks",
-      "description": "A tick, mono."
+      "description": "A tick."
     },
     {
       "part": "plot",
@@ -116,6 +121,19 @@
       "description": "A projection, dashed, starting from the last measured value."
     },
     {
+      "part": "history",
+      "type": "box",
+      "in": "plot",
+      "optional": true,
+      "description": "Where the data starts inside the range: a dashed line across the plot, its words beside it. Nothing is drawn before it."
+    },
+    {
+      "part": "history-text",
+      "type": "text",
+      "in": "history",
+      "description": "Its words, such as History starts."
+    },
+    {
       "part": "dates",
       "type": "box",
       "in": "container",
@@ -126,7 +144,7 @@
       "type": "text",
       "in": "dates",
       "repeat": "dates",
-      "description": "A date, mono."
+      "description": "A date."
     },
     {
       "part": "caption",
@@ -235,7 +253,7 @@
       "border-color": "transparent"
     },
     "tick": {
-      "font": "{font-mono}",
+      "font": "{font-sans}",
       "size": "{size-type-meta}",
       "weight": 400,
       "color": "current",
@@ -333,6 +351,37 @@
       "inset-inline-start": 0,
       "inset-inline-end": 0
     },
+    "history": {
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": {
+        "along": "history"
+      },
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": 1,
+      "height": "fill",
+      "padding-inline-start": 4,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "dashed",
+      "border-color": "{color-border-strong}",
+      "border-inline-start-width": 1
+    },
+    "history-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "content": "message:chart.history"
+    },
     "dates": {
       "direction": "row",
       "align": "center",
@@ -347,7 +396,7 @@
       "border-color": "transparent"
     },
     "date": {
-      "font": "{font-mono}",
+      "font": "{font-sans}",
       "size": "{size-type-meta}",
       "weight": 400,
       "color": "current",
@@ -394,6 +443,26 @@
           "look": {
             "line": {
               "wash": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "kind",
+      "default": "line",
+      "values": {
+        "line": {
+          "description": "Each value joined to the next: a rate or a measure taken at moments."
+        },
+        "step": {
+          "description": "Each value held until the next: a level that changes at moments, such as a balance.",
+          "look": {
+            "line": {
+              "curve": "step"
+            },
+            "second": {
+              "curve": "step"
             }
           }
         }
@@ -459,6 +528,44 @@
       "text": {
         "key-name": "gateway",
         "caption": "Requests per second, per service."
+      }
+    },
+    {
+      "example": "A balance, with history starting inside the range",
+      "picks": {
+        "kind": "step"
+      },
+      "show": [
+        "history"
+      ],
+      "inputs": {
+        "values": [
+          null,
+          null,
+          null,
+          8,
+          8,
+          11,
+          9,
+          9,
+          14,
+          12,
+          12,
+          15
+        ],
+        "ticks": [
+          "20",
+          "10",
+          "0"
+        ],
+        "dates": [
+          "1 Nov",
+          "16 Dec"
+        ],
+        "history": 0.27
+      },
+      "text": {
+        "caption": "Net position at the end of each day, since the first sync."
       }
     }
   ]

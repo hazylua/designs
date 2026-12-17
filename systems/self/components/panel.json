@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "panel",
-  "description": "A titled region of a tool: a frame on color-surface with a title band above its body. The title truncates to one line; title and actions share the band, which wraps before anything overlaps. Optional: a rail and a chip for state, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
+  "description": "A titled region of a tool: one frame on color-surface, its title and actions at the top and its content below, all on one inset, with no band and no box inside. The title truncates to one line; title and actions share the head, which wraps before anything overlaps. Optional: a line under the title, a rail and a chip for state, the brand's stripe on the screen's lead panel, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
   "semantics": {
     "display": {
       "role": "region"
@@ -21,13 +21,26 @@
       "part": "head",
       "type": "box",
       "in": "container",
-      "description": "The title band, a hairline below it."
+      "description": "The title and actions, on the frame's inset."
+    },
+    {
+      "part": "heading",
+      "type": "box",
+      "in": "head",
+      "description": "The title and the line under it."
     },
     {
       "part": "title",
       "type": "text",
-      "in": "head",
+      "in": "heading",
       "description": "What the panel holds, on one line."
+    },
+    {
+      "part": "description",
+      "type": "text",
+      "in": "heading",
+      "optional": true,
+      "description": "One line under the title: what the figures are measured against, or where they come from."
     },
     {
       "part": "actions",
@@ -99,6 +112,8 @@
           "button",
           "work-area",
           "veil",
+          "empty-state",
+          "work-grid",
           "conversation"
         ],
         "patterns": [
@@ -132,31 +147,55 @@
     },
     "head": {
       "direction": "row",
-      "align": "center",
+      "align": "start",
       "justify": "space-between",
       "width": "fill",
       "height": "hug",
-      "min-height": 36,
-      "gap": 8,
-      "padding-block": 4,
-      "padding-inline": 12,
+      "min-height": 24,
+      "gap": 12,
+      "padding-block-start": 16,
+      "padding-block-end": 12,
+      "padding-inline": 16,
       "radius": 0,
-      "fill": "{color-surface-2}",
+      "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
-      "border-style": "solid",
-      "border-color": "{color-border}",
-      "border-block-end-width": 1,
+      "border-style": "none",
+      "border-color": "transparent",
       "wrap": true
+    },
+    "heading": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 4,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
     },
     "title": {
       "font": "{font-sans}",
-      "size": "{size-type-body}",
-      "weight": 400,
+      "size": "{size-type-prose}",
+      "weight": 600,
       "color": "current",
       "flow": "line",
       "wrap": false,
       "overflow": "truncate"
+    },
+    "description": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
     },
     "actions": {
       "direction": "row",
@@ -179,9 +218,10 @@
       "justify": "start",
       "width": "fill",
       "height": "hug",
-      "gap": 12,
-      "padding-block": 12,
-      "padding-inline": 12,
+      "gap": 16,
+      "padding-block-start": 0,
+      "padding-block-end": 16,
+      "padding-inline": 16,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
@@ -210,7 +250,7 @@
       "default": "none",
       "values": {
         "none": { "description": "No stripe." },
-        "brand": { "description": "A 2px stripe of color-brand along the top edge: a declared decoration, on at most one panel of a screen, the one the screen is about.", "look": { "container": { "border-block-start-width": 2, "border-block-start-color": "{color-brand}" } } }
+        "brand": { "description": "The screen's lead panel: a size-rail stripe of color-brand along its top edge, on one panel of a screen at most (Brand).", "look": { "container": { "border-block-start-width": "{size-rail}", "border-block-start-color": "{color-brand}" } } }
       }
     },
     {
@@ -232,7 +272,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {
@@ -250,7 +294,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {
@@ -268,7 +316,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {
@@ -286,7 +338,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {
@@ -302,13 +358,13 @@
       "default": "padded",
       "values": {
         "padded": {
-          "description": "Its content 12 in."
+          "description": "Its content on the frame's inset, 16 in."
         },
         "flush": {
-          "description": "For a table, which brings its own cells: no padding.",
+          "description": "For a table, which brings its own cells and starts its end cells on the same inset: no padding.",
           "look": {
             "body": {
-              "padding-block": 0,
+              "padding-block-end": 0,
               "padding-inline": 0
             }
           }
@@ -323,7 +379,7 @@
           "description": "In its own frame."
         },
         "edge": {
-          "description": "At a layer's edge, as a Drawer's content: no frame of its own, and the title band stays in view while it scrolls.",
+          "description": "At a layer's edge, as a Drawer's content: no frame of its own, and the head stays in view while it scrolls, a hairline below it.",
           "look": {
             "container": {
               "border-width": 0,
@@ -332,7 +388,15 @@
             },
             "head": {
               "position": "sticky",
-              "inset-block-start": 0
+              "inset-block-start": 0,
+              "padding-block-end": 16,
+              "fill": "{color-surface}",
+              "border-style": "solid",
+              "border-color": "{color-border}",
+              "border-block-end-width": 1
+            },
+            "body": {
+              "padding-block-start": 16
             }
           }
         }
@@ -390,12 +454,14 @@
         "tone": "accent"
       },
       "show": [
+        "description",
         "actions",
         "state",
         "action"
       ],
       "text": {
         "title": "Requests",
+        "description": "Per service, against the hour before.",
         "state": "Live",
         "action": "Export",
         "content": "The last hour, per service."

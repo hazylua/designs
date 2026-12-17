@@ -1,0 +1,41 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "filter-menu",
+  "description": "One filter of a filter bar: a button naming what it filters by, with how many values are chosen, that opens a layer of choices to tick and applies them together. The layer holds an optional search, the choices as checkboxes with how many rows each would keep, and a footer with Clear and Apply. Nothing changes until Apply, so ticking several never reloads the page between them. It is a form: at the baseline the layer is open in place and Apply sends it. Escape and a press outside close it without applying, and focus returns to its button.",
+  "semantics": { "action": { "role": "button", "keys": { "Enter": "toggle", "Space": "toggle", "Escape": "close" }, "outside": "close", "returns-focus": true } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The button and its layer." },
+    { "part": "trigger", "type": "component", "component": "button", "in": "container", "picks": { "variant": "secondary" }, "description": "What it filters by, and how many values are chosen; a chevron at the end." },
+    { "part": "layer", "type": "box", "surface": "room", "in": "container", "description": "The choices, anchored under the button." },
+    { "part": "search", "type": "component", "component": "text-control", "in": "layer", "optional": true, "description": "Narrows a long list of choices as it is typed." },
+    { "part": "list", "type": "box", "in": "layer", "description": "The choices' list, which scrolls past ten." },
+    { "part": "options", "type": "slot", "in": "list", "accepts": { "components": ["checkbox"] }, "description": "The choices, one Checkbox each." },
+    { "part": "footer", "type": "box", "in": "layer", "description": "Clear and Apply, at the inline-end, above a hairline." },
+    { "part": "clear", "type": "component", "component": "button", "in": "footer", "picks": { "variant": "ghost", "size": "sm" }, "description": "Unticks every choice." },
+    { "part": "apply", "type": "component", "component": "button", "in": "footer", "picks": { "variant": "primary", "size": "sm" }, "description": "Applies the choices and closes the layer." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "start", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "layer": { "position": "anchored", "offset": 4, "direction": "column", "align": "stretch", "justify": "start", "width": 256, "max-width": "fill", "height": "hug", "gap": 4, "padding-block": 4, "padding-inline": 4, "radius": "{size-radius-card}", "fill": "{color-room}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "shadow": "{shadow-pop}", "visible": false },
+    "list": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "max-height": 320, "gap": 16, "padding-block": 8, "padding-inline": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "scroll": "block" },
+    "options": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
+    "footer": { "direction": "row", "align": "center", "justify": "end", "width": "fill", "height": "hug", "gap": 8, "padding-block-start": 8, "padding-block-end": 4, "padding-inline": 4, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "border-block-start-width": 1 },
+    "trigger": { "glyph": "chevron-down" }
+  },
+  "axes": [],
+  "states": [
+    { "state": "open", "trigger": "declared", "look": { "layer": { "visible": true } }, "exposes": "aria-expanded" }
+  ],
+  "relations": [
+    { "from": "trigger", "verb": "opens", "to": "layer", "on": "press" },
+    { "from": "layer", "verb": "closes", "to": "layer", "on": "escape" },
+    { "from": "layer", "verb": "closes", "to": "layer", "on": "press-outside" },
+    { "from": "apply", "verb": "closes", "to": "layer", "on": "press" },
+    { "from": "layer", "verb": "returns-focus-to", "to": "trigger", "on": "close" }
+  ],
+  "examples": [
+    { "example": "Open, two chosen", "state": "open", "show": ["search"], "text": { "trigger": "Category · 2", "search": "Find a category", "clear": "Clear", "apply": "Apply" }, "fill": { "options": [ { "component": "checkbox", "picks": { "checked": "on" }, "text": { "label": "Restaurants" } }, { "component": "checkbox", "picks": { "checked": "on" }, "text": { "label": "Groceries" } }, { "component": "checkbox", "text": { "label": "Rent" } } ] } }
+  ]
+}

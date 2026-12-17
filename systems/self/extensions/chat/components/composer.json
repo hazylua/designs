@@ -211,7 +211,7 @@
       "width": "{size-control-h}",
       "height": "{size-control-h}",
       "radius": "{size-radius-ctl}",
-      "fill": "{color-accent}",
+      "fill": "{color-accent-fill}",
       "foreground": "{color-accent-contrast}",
       "border-width": 0,
       "border-style": "solid",
@@ -318,7 +318,7 @@
       "on": "send",
       "look": {
         "send": {
-          "fill": "{color-accent-hover}"
+          "fill": "{color-accent-fill-hover}"
         }
       }
     },

@@ -23,7 +23,7 @@
       "default": "off",
       "values": {
         "off": { "description": "Not chosen: an empty circle." },
-        "on": { "description": "Chosen: the circle in color-accent with a dot.", "look": { "ring": { "fill": "{color-accent}", "border-color": "{color-accent}" }, "dot": { "visible": true } } }
+        "on": { "description": "Chosen: the circle in color-accent-fill with a dot.", "look": { "ring": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "dot": { "visible": true } } }
       }
     }
   ],

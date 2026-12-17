@@ -23,8 +23,8 @@
       "default": "off",
       "values": {
         "off": { "description": "Not chosen: an empty square." },
-        "on": { "description": "Chosen: the square in color-accent with a check.", "look": { "box": { "fill": "{color-accent}", "border-color": "{color-accent}" }, "mark": { "visible": true } } },
-        "mixed": { "description": "Some of a group chosen: the square in color-accent with a dash.", "look": { "box": { "fill": "{color-accent}", "border-color": "{color-accent}" }, "mark": { "visible": true, "glyph": "minus" } } }
+        "on": { "description": "Chosen: the square in color-accent-fill with a check.", "look": { "box": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "mark": { "visible": true } } },
+        "mixed": { "description": "Some of a group chosen: the square in color-accent-fill with a dash.", "look": { "box": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "mark": { "visible": true, "glyph": "minus" } } }
       }
     }
   ],

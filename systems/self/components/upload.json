@@ -28,7 +28,7 @@
     "hint": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow", "content": "message:upload.none" },
     "status": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block-end": 12, "padding-inline": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "wrap": true },
     "file": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate", "direction": "ltr", "content": "{file}" },
-    "size": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr", "content": "{size}" }
+    "size": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr", "content": "{size}" }
   },
   "axes": [
     {

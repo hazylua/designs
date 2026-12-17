@@ -19,7 +19,7 @@
       "default": "off",
       "values": {
         "off": { "description": "Off: color-surface-2, the knob muted at the start." },
-        "on": { "description": "On: color-accent, the knob color-accent-contrast at the end.", "look": { "container": { "fill": "{color-accent}", "border-color": "{color-accent}" }, "knob": { "fill": "{color-accent-contrast}", "inset-inline-start": 14 } } }
+        "on": { "description": "On: color-accent-fill, the knob color-accent-contrast at the end.", "look": { "container": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "knob": { "fill": "{color-accent-contrast}", "inset-inline-start": 14 } } }
       }
     }
   ],

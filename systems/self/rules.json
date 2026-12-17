@@ -28,12 +28,12 @@
     },
     {
       "id": "composition-over-decoration",
-      "title": "Composition over decoration",
+      "title": "One lead, then quiet",
       "section": "principles",
       "idea": "exact",
       "level": "must",
       "scope": "universal",
-      "quote": "**Composition over decoration.**",
+      "quote": "**One lead, then quiet.**",
       "verified": {
         "review": true
       }
@@ -158,13 +158,17 @@
     },
     {
       "id": "quiet-surfaces",
-      "title": "Quiet surfaces",
+      "title": "Quiet ground, clear signals",
       "section": "principles",
       "idea": "exact",
       "level": "must",
       "scope": "self",
-      "quote": "**Quiet surfaces.**",
+      "quote": "**Quiet ground, clear signals.**",
       "verified": {
+        "checks": [
+          "components.brand",
+          "contrast.series"
+        ],
         "review": true
       }
     },
@@ -197,7 +201,9 @@
         "checks": [
           "tokens.type-minimum",
           "components.spacing",
-          "components.keeps"
+          "components.keeps",
+          "components.weights",
+          "components.case"
         ],
         "review": true
       }
@@ -211,6 +217,22 @@
       "scope": "self",
       "quote": "**Data is set as data.**",
       "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "proximity",
+      "title": "Space says what belongs together",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Space says what belongs together.**",
+      "verified": {
+        "checks": [
+          "components.spacing",
+          "components.proximity"
+        ],
         "review": true
       }
     },
@@ -255,6 +277,17 @@
       }
     },
     {
+      "id": "no-invented-history",
+      "title": "Charts never invent history",
+      "section": "components",
+      "level": "must",
+      "scope": "universal",
+      "quote": "a chart spans the data that exists and never invents what came before it",
+      "verified": {
+        "review": true
+      }
+    },
+    {
       "id": "space-scale",
       "title": "Space on one scale",
       "section": "foundations",
@@ -266,6 +299,59 @@
           "tokens.space",
           "components.spacing"
         ]
+      }
+    },
+    {
+      "id": "weight-by-role",
+      "title": "Weight follows the role",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "A state never changes a weight.",
+      "verified": {
+        "checks": [
+          "components.weights"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "labels-sentence-case",
+      "title": "Labels in sentence case, capitals for wayfinding",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "Capitals only for wayfinding, in `font-mono` at `size-type-overline`",
+      "verified": {
+        "checks": [
+          "components.case"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "brand-places",
+      "title": "The brand marks where the reader is",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "`color-brand` marks where the reader is, in three places and no others",
+      "verified": {
+        "checks": [
+          "components.brand"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "fonts-preloaded",
+      "title": "Fonts are preloaded",
+      "section": "foundations",
+      "level": "should",
+      "scope": "self",
+      "quote": "Every face a screen uses SHOULD be preloaded",
+      "verified": {
+        "review": true
       }
     },
     {
@@ -311,7 +397,11 @@
       "level": "must",
       "scope": "self",
       "quote": "Icons are Lucide's, drawn from [icons/catalog.json](icons/catalog.json)",
-      "verified": { "checks": ["components.icons"] }
+      "verified": {
+        "checks": [
+          "components.icons"
+        ]
+      }
     },
     {
       "id": "layer-surface",
@@ -320,7 +410,12 @@
       "level": "must",
       "scope": "self",
       "quote": "A layer takes the surface of what it holds:",
-      "verified": { "checks": ["composition.surfaces"], "review": true }
+      "verified": {
+        "checks": [
+          "composition.surfaces"
+        ],
+        "review": true
+      }
     },
     {
       "id": "room-fallback",
@@ -329,7 +424,12 @@
       "level": "must",
       "scope": "self",
       "quote": "The Room is opaque `color-room` wherever glass is not drawn",
-      "verified": { "checks": ["contrast.room"], "review": true }
+      "verified": {
+        "checks": [
+          "contrast.room"
+        ],
+        "review": true
+      }
     },
     {
       "id": "decorative-italics",

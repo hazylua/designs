@@ -1,32 +1,35 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "stat",
-  "description": "One figure in a bordered tile: a label, the value, an optional mono unit, an optional Delta, and optional content below. Empty, it keeps its place and says None.",
+  "description": "One figure: a label in sentence case, the value in the sans with tabular digits, an optional unit, an optional Delta, and optional content below. In its own frame, or bare in a strip or a panel. Empty, it keeps its place and says None.",
   "semantics": { "display": { "role": "group" } },
   "name-from": "label",
-  "grounds": ["{color-bg}"],
+  "grounds": ["{color-bg}", "{color-surface}"],
   "messages": {
     "stat.none": "None"
   },
   "inputs": {
     "value": { "type": "text", "description": "The figure, formatted in the locale." },
-    "unit": { "type": "text", "description": "Its unit, when it has one." }
+    "unit": { "type": "text", "description": "Its unit, when it has one." },
+    "prefix": { "type": "text", "description": "What the locale writes before the figure, such as a currency sign." }
   },
   "anatomy": [
-    { "part": "container", "type": "box", "description": "The tile, on color-surface." },
+    { "part": "container", "type": "box", "description": "The stat: a frame on color-surface, or bare." },
     { "part": "label", "type": "text", "in": "container", "description": "What the figure is." },
     { "part": "row", "type": "box", "in": "container", "description": "The value, its unit and its Delta, on one baseline." },
+    { "part": "prefix", "type": "text", "in": "row", "optional": true, "description": "A currency sign or another mark the locale writes before the figure." },
     { "part": "value", "type": "text", "in": "row", "description": "The figure, or the word None." },
     { "part": "unit", "type": "text", "in": "row", "optional": true, "description": "Its unit." },
     { "part": "delta", "type": "component", "component": "delta", "in": "row", "optional": true, "description": "How it changed." },
     { "part": "note", "type": "text", "in": "container", "optional": true, "description": "Content below: a note, or the next step when it is empty." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 4, "padding-block": 12, "padding-inline": 16, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "opacity": 1 },
-    "label": { "font": "{font-mono}", "size": "{size-type-meta}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow", "case": "upper", "tracking": 0.06 },
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block": 16, "padding-inline": 16, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "opacity": 1 },
+    "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow" },
     "row": { "direction": "row", "align": "baseline", "justify": "start", "width": "fill", "height": "hug", "gap": 6, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "text-size": "{size-type-small}", "wrap": true },
-    "value": { "font": "{font-mono}", "size": "{size-type-title}", "weight": 400, "color": "var:tone", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{value}" },
-    "unit": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{unit}" },
+    "value": { "font": "{font-sans}", "size": "{size-type-title}", "weight": 500, "color": "var:tone", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{value}" },
+    "unit": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{unit}" },
+    "prefix": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr", "content": "{prefix}" },
     "note": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow" }
   },
   "axes": [
@@ -46,7 +49,24 @@
       "default": "value",
       "values": {
         "value": { "description": "A figure." },
-        "empty": { "description": "No figure: the word None, in the sans face at 400 and muted, never a dash; the next step below as a link where there is one.", "look": { "value": { "content": "message:stat.none", "font": "{font-sans}", "weight": 400, "color": "{color-text-muted}", "direction": "auto" } } }
+        "empty": { "description": "No figure: the word None, muted, never a dash; the next step below as a link where there is one.", "look": { "value": { "content": "message:stat.none", "color": "{color-text-muted}", "direction": "auto" } } }
+      }
+    },
+    {
+      "axis": "size",
+      "default": "md",
+      "values": {
+        "md": { "description": "A figure among others, in a strip or a grid." },
+        "lg": { "description": "A panel's lead figure.", "look": { "value": { "size": "{size-type-headline}" }, "unit": { "size": "{size-type-prose}" }, "prefix": { "size": "{size-type-prose}" } } },
+        "xl": { "description": "The screen's one lead figure.", "look": { "value": { "size": "{size-type-display}" }, "unit": { "size": "{size-type-title}" }, "prefix": { "size": "{size-type-title}" } } }
+      }
+    },
+    {
+      "axis": "frame",
+      "default": "framed",
+      "values": {
+        "framed": { "description": "In a frame of its own." },
+        "bare": { "description": "No frame: in a strip, whose tiles share hairlines, or in a panel, which frames it.", "look": { "container": { "padding-block": 0, "padding-inline": 0, "radius": 0, "fill": "transparent", "border-width": 0, "border-style": "none", "border-color": "transparent" } } }
       }
     }
   ],
@@ -55,6 +75,7 @@
   ],
   "examples": [
     { "example": "With a unit and a Delta", "show": ["unit", "delta"], "inputs": { "value": "1,284", "unit": "req/s" }, "text": { "label": "Requests" }, "holds": { "delta": { "picks": { "direction": "up" }, "inputs": { "value": "4.2%" } } } },
+    { "example": "A panel's lead", "picks": { "size": "lg", "frame": "bare" }, "show": ["prefix", "note"], "inputs": { "value": "12.824,60", "prefix": "R$" }, "text": { "label": "Net position", "note": "Across 4 accounts, synced 2 minutes ago." } },
     { "example": "Empty", "picks": { "content": "empty" }, "show": ["note"], "text": { "label": "Errors", "note": "Connect a source to count them." } }
   ]
 }

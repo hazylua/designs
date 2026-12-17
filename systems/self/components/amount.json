@@ -1,0 +1,46 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "amount",
+  "description": "A sum of money in a line of text or a cell: the sign, the currency where the cell's header does not already say it, and the figure, in the sans with tabular digits so a column of them ends on one edge. Money in carries a plus sign and the success tone; money out has no sign and the text color; a transfer between one's own accounts is muted; a balance is in the text color, with a minus sign when it is below zero.",
+  "semantics": { "display": { "role": "none" } },
+  "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
+  "inputs": {
+    "value": { "type": "text", "description": "The figure, formatted in the locale, without a sign or a currency." },
+    "currency": { "type": "text", "description": "The currency's symbol or code, as the locale writes it." }
+  },
+  "messages": {
+    "amount.in": "money in",
+    "amount.out": "money out",
+    "amount.transfer": "transfer"
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The amount, on one line, isolated from the text around it." },
+    { "part": "currency", "type": "text", "in": "container", "optional": true, "description": "The currency, smaller and muted, where nothing near says it." },
+    { "part": "value", "type": "text", "in": "container", "description": "The sign and the figure." },
+    { "part": "word", "type": "text", "in": "container", "description": "Which way the money went, read and not shown." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "baseline", "justify": "end", "width": "hug", "height": "hug", "gap": 4, "radius": 0, "fill": "transparent", "foreground": "var:tone", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "currency": { "font": "{font-sans}", "size": "inherit", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr", "content": "{currency}" },
+    "value": { "font": "{font-sans}", "size": "inherit", "weight": "inherit", "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr" },
+    "word": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "visible": false }
+  },
+  "axes": [
+    {
+      "axis": "flow",
+      "default": "out",
+      "values": {
+        "out": { "description": "Money that left: no sign, in the text color.", "vars": { "tone": "{color-text}" }, "look": { "value": { "content": "{value}" }, "word": { "content": "message:amount.out" } } },
+        "in": { "description": "Money that came in: a plus sign, in the success tone.", "vars": { "tone": "{color-success}" }, "look": { "value": { "content": "+{value}" }, "word": { "content": "message:amount.in" } } },
+        "transfer": { "description": "Money moved between one's own accounts: no sign, muted, because it is neither spent nor earned.", "vars": { "tone": "{color-text-muted}" }, "look": { "value": { "content": "{value}" }, "word": { "content": "message:amount.transfer" } } },
+        "balance": { "description": "What an account holds: in the text color, a minus sign when below zero, which the figure carries.", "vars": { "tone": "{color-text}" }, "look": { "value": { "content": "{value}" } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "Money in", "picks": { "flow": "in" }, "inputs": { "value": "8.500,00" } },
+    { "example": "Money out, with its currency", "show": ["currency"], "inputs": { "value": "187,34", "currency": "R$" } },
+    { "example": "A transfer", "picks": { "flow": "transfer" }, "inputs": { "value": "1.000,00" } }
+  ]
+}

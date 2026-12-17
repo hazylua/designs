@@ -9,39 +9,36 @@ ul { padding: 0; list-style: none; }
 a:not([data-scope]) { color: var(--color-accent); }
 code { font-family: var(--font-mono); font-size: 0.92em; }
 
-/* The workbench frame (SELF's workbench-frame pattern): header, then sidebar and content, then footer. The content
-   scrolls alone; header and footer stay. */
-.frame { display: flex; flex-direction: column; block-size: 100dvh; }
-.frame-header, .frame-footer, .frame-sidebar { background-color: var(--color-room); }
-.frame-header { border-block-end: 1px solid var(--color-border); }
-.frame-footer { border-block-start: 1px solid var(--color-border); color: var(--color-text-muted); font-size: var(--size-type-meta); }
-.frame-footer a { color: inherit; }
-.frame-divider { inline-size: 1px; block-size: 16px; background-color: var(--color-border-strong); flex: none; }
-.frame-title { font-size: var(--size-type-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frame-body { display: flex; flex: 1 1 0; min-block-size: 0; }
-.frame-sidebar { inline-size: 240px; flex: none; overflow-y: auto; border-inline-end: 1px solid var(--color-border); }
-.frame-main { flex: 1 1 0; min-inline-size: 0; overflow-y: auto; }
+/* The workbench frame (SELF's workbench-frame pattern): the sidebar, its head, places and, at its foot, the mode and
+   density controls and the status; beside it the content, which scrolls alone. No top bar and no footer. */
+.frame { display: flex; block-size: 100dvh; }
+.frame-sidebar { display: flex; flex-direction: column; justify-content: space-between; gap: var(--size-space-block); inline-size: 240px; flex: none; overflow-y: auto; padding: 0 calc(var(--size-space) * 2) calc(var(--size-space) * 2); background-color: var(--color-room); border-inline-end: 1px solid var(--color-border); }
+.frame-side-top { display: flex; flex-direction: column; gap: var(--size-space-block); }
+.frame-side-head { block-size: 72px; align-items: center; }
+.frame-side-foot { padding-inline: calc(var(--size-space) * 2); }
+.frame-status { font-size: var(--size-type-meta); line-height: var(--line-height-type-meta); color: var(--color-text-muted); }
+.frame-status a { color: inherit; }
+.frame-main { flex: 1 1 0; min-inline-size: 0; overflow-y: auto; padding: var(--size-space-section) var(--size-space-section) var(--size-space-group); }
 
-/* Below the window cut the frame becomes one column that scrolls as a page; the component list moves above. */
+/* Below the window cut the frame becomes one column that scrolls as a page; the sidebar moves above. */
 @media (width < 800px) {
-  .frame { block-size: auto; min-block-size: 100dvh; }
-  .frame-body { flex: none; flex-direction: column; }
-  .frame-sidebar { inline-size: auto; max-block-size: 240px; border-inline-end: 0; border-block-end: 1px solid var(--color-border); }
-  .frame-main { overflow: visible; }
+  .frame { flex-direction: column; block-size: auto; min-block-size: 100dvh; }
+  .frame-sidebar { inline-size: auto; max-block-size: 320px; border-inline-end: 0; border-block-end: 1px solid var(--color-border); }
+  .frame-main { overflow: visible; padding: var(--size-space-block); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .halves { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* The page's words. */
-.eyebrow { font-family: var(--font-mono); font-size: var(--size-type-meta); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
-.display { font-family: var(--font-display); font-size: var(--size-type-display); line-height: var(--line-height-type-display); font-weight: 400; letter-spacing: calc(var(--tracking-type-display) * 1em); }
+.eyebrow { font-family: var(--font-mono); font-size: var(--size-type-overline); font-weight: 500; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+.page-title { font-family: var(--font-display); font-size: var(--size-type-headline); line-height: var(--line-height-type-headline); font-weight: 400; letter-spacing: calc(var(--tracking-type-headline) * 1em); }
 .lead { max-inline-size: 72ch; font-size: var(--size-type-prose); line-height: var(--line-height-type-prose); color: var(--color-text-muted); }
 .words { max-inline-size: 72ch; color: var(--color-text-muted); line-height: var(--line-height-type-body); }
 /* The components index: a list per group, each name over its one line, a hairline between items. A name has a
    section title's role (STYLES, Type roles), in the text color, underlined only under the pointer. Wide windows set
    the name beside its line, every name in one column. */
 .index-list { list-style: none; margin: 0; padding: 0; }
-.index-item { display: grid; gap: calc(var(--size-space) * 1); padding: calc(var(--size-space) * 3) calc(var(--size-space) * 4); }
+.index-item { display: grid; gap: calc(var(--size-space) * 1); padding: calc(var(--size-space) * 3) var(--size-space-block); }
 .index-item + .index-item { border-block-start: 1px solid var(--color-border); }
 .index-name { color: var(--color-text); text-decoration: none; justify-self: start; }
 .index-name:hover, .index-name:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -50,9 +47,8 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
   .index-item { grid-template-columns: 14rem minmax(0, 1fr); gap: calc(var(--size-space) * 4); align-items: baseline; }
 }
 
-/* The panel's title is an h2 here, for the page's outline; the browser's own heading size and weight give way to
-   the panel's. */
-h2[data-scope="panel"] { font-size: inherit; font-weight: inherit; }
+/* The panel's title is an h2 here, for the page's outline; the browser's own heading margin gives way to the
+   panel's spacing, and SELF Web sets its size and weight. */
 
 
 /* Samples. */

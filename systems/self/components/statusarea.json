@@ -96,9 +96,12 @@
       "width": "fill",
       "height": "fill",
       "gap": 8,
-      "padding-block": 6,
+      "padding-block": 8,
       "padding-inline": 12,
-      "radius": "{size-radius-ctl}",
+      "radius": {
+        "start-end": "{size-radius-ctl}",
+        "end-end": "{size-radius-ctl}"
+      },
       "fill": {
         "mix": [
           "{color-surface}",
@@ -125,7 +128,7 @@
       "overflow": "scroll"
     },
     "time": {
-      "font": "{font-mono}",
+      "font": "{font-sans}",
       "size": "{size-type-meta}",
       "weight": 400,
       "color": "{color-text-muted}",

@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "empty-state",
+  "description": "What a region says when it has nothing to show: an optional icon, one line naming what is missing, one sentence saying why or what will fill it, and the next step as a button where there is one. Centered in the region, which keeps its size, so filling it moves nothing around it. It looks different from a failure: no tone, no close button.",
+  "semantics": { "display": { "role": "status", "live": "polite" } },
+  "name-from": "title",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The message, centered in its region." },
+    { "part": "icon", "type": "icon", "in": "container", "optional": true, "description": "What is missing, muted, from the catalog." },
+    { "part": "title", "type": "text", "in": "container", "description": "What is missing, in a few words." },
+    { "part": "message", "type": "text", "in": "container", "optional": true, "description": "Why, or what will fill it." },
+    { "part": "action", "type": "component", "component": "button", "in": "container", "optional": true, "description": "The next step." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "center", "justify": "center", "width": "fill", "height": "fill", "gap": 8, "padding-block": 40, "padding-inline": 24, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "icon": { "size": 20, "color": "{color-text-muted}", "mirror": false },
+    "title": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow", "align": "center" },
+    "message": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow", "align": "center" }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    { "example": "With an action", "show": ["icon", "message", "action"], "text": { "title": "No transactions in this range", "message": "Your accounts were synced 2 minutes ago. Try a longer range.", "action": "Show the last 3 months" } }
+  ]
+}

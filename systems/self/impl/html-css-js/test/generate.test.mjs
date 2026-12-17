@@ -10,8 +10,8 @@ test("the committed files are what the generator writes now", () => {
 
 test("spacing classes exist for the between multiples only", () => {
   const css = files["utilities.css"];
-  for (const m of [0, 1, 2, 3, 4, 6, 8]) assert.match(css, new RegExp(`\\.gap-${m} \\{`));
-  for (const m of [5, 7, "0\\.5", "1\\.5"]) assert.doesNotMatch(css, new RegExp(`\\.gap-${m} `));
+  for (const m of [0, 2, 4, 6, 10]) assert.match(css, new RegExp(`\\.gap-${m} \\{`));
+  for (const m of [1, 3, 5, 8, "0\\.5", "1\\.5"]) assert.doesNotMatch(css, new RegExp(`\\.gap-${m} `));
   assert.match(css, /\.gap-section \{ gap: var\(--size-space-section\); \}/);
   assert.doesNotMatch(css, /margin[a-z-]*:/);
 });
@@ -44,4 +44,10 @@ test("a side's own border width wins over the border's, whichever look gives whi
   const css = files["components.css"];
   assert.match(css, /border-block-start-width: var\(--panel-container-border-block-start-width, var\(--panel-container-border-width\)\);/);
   assert.match(css, /--panel-container-border-block-start-width: initial;/);
+});
+
+test("truncated text clips only along its line, so the ink past a 1em line shows", () => {
+  const css = files["components.css"];
+  assert.match(css, /overflow: clip visible;\n\s*text-overflow: ellipsis;/);
+  assert.doesNotMatch(css, /overflow: hidden;\n\s*text-overflow: ellipsis;/);
 });

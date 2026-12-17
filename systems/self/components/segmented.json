@@ -16,7 +16,7 @@
   "base": {
     "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "hug", "height": "{size-control-h}", "padding-block": 2, "padding-inline": 2, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "opacity": 1 },
     "option": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "fill", "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 0, "ring-color": "transparent", "cursor": "pointer", "transition": 0 },
-    "option-text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" }
+    "option-text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" }
   },
   "axes": [
     {

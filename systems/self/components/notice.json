@@ -17,7 +17,7 @@
     {
       "part": "container",
       "type": "box",
-      "description": "The frame: a hairline, the card corner and the tone's tint."
+      "description": "The frame: the card corner and the tone's tint, with no hairline unless it is a failure."
     },
     {
       "part": "edge",
@@ -89,11 +89,14 @@
       "justify": "start",
       "width": "fill",
       "height": "hug",
-      "gap": 4,
-      "padding-block": 8,
+      "gap": 8,
+      "padding-block": 12,
       "padding-inline-start": "{size-notice-start}",
-      "padding-inline-end": 12,
-      "radius": "{size-radius-card}",
+      "padding-inline-end": 16,
+      "radius": {
+        "start-end": "{size-radius-card}",
+        "end-end": "{size-radius-card}"
+      },
       "fill": {
         "mix": [
           "ground",
@@ -104,7 +107,7 @@
       "foreground": "{color-text}",
       "border-width": 1,
       "border-style": "solid",
-      "border-color": "{color-border}"
+      "border-color": "transparent"
     },
     "edge": {
       "position": "overlay",
@@ -116,10 +119,7 @@
       "justify": "start",
       "width": "{size-rail-edge}",
       "height": "fill",
-      "radius": {
-        "start-start": "{size-radius-card}",
-        "end-start": "{size-radius-card}"
-      },
+      "radius": 0,
       "fill": "var:rail",
       "foreground": "var:rail",
       "border-width": 0,
@@ -160,7 +160,7 @@
     "title": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 400,
+      "weight": 600,
       "color": "var:tone",
       "flow": "line",
       "wrap": true,

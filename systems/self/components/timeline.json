@@ -155,7 +155,7 @@
       "border-color": "transparent"
     },
     "time": {
-      "font": "{font-mono}",
+      "font": "{font-sans}",
       "size": "{size-type-meta}",
       "weight": 400,
       "color": "{color-text-muted}",
