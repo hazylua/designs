@@ -11,7 +11,7 @@
     { "part": "label", "type": "text", "in": "container", "description": "Its name, short enough for a fifth of a phone." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "center", "justify": "center", "width": "fill", "height": "hug", "min-height": 56, "gap": 4, "padding-block": 8, "padding-inline": 4, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "solid", "border-color": "transparent", "border-block-start-width": "{size-rail}", "ring-width": 0, "ring-offset": 0, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
+    "container": { "direction": "column", "align": "center", "justify": "center", "width": "fill", "height": "hug", "grow": true, "min-height": 56, "gap": 4, "padding-block": 8, "padding-inline": 4, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "solid", "border-color": "transparent", "border-block-start-width": "{size-rail}", "ring-width": 0, "ring-offset": 0, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
     "icon": { "size": 20, "color": "current", "mirror": false },
     "label": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" }
   },
