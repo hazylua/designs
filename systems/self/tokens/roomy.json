@@ -29,7 +29,7 @@
   "size-rail-bar": {
     "$type": "dimension",
     "$value": "{size-rail}",
-    "$description": "Width of a toned rail drawn as a rounded inset bar, because a side border on a large radius becomes a crescent. Zero where the rail is the edge."
+    "$description": "Width of a toned rail drawn as an inset bar with square ends. Zero where the rail is the edge."
   },
   "size-notice-start": {
     "$type": "dimension",

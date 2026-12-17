@@ -93,7 +93,10 @@
       "padding-block": 12,
       "padding-inline-start": "{size-notice-start}",
       "padding-inline-end": 16,
-      "radius": "{size-radius-card}",
+      "radius": {
+        "start-end": "{size-radius-card}",
+        "end-end": "{size-radius-card}"
+      },
       "fill": {
         "mix": [
           "ground",
@@ -116,10 +119,7 @@
       "justify": "start",
       "width": "{size-rail-edge}",
       "height": "fill",
-      "radius": {
-        "start-start": "{size-radius-card}",
-        "end-start": "{size-radius-card}"
-      },
+      "radius": 0,
       "fill": "var:rail",
       "foreground": "var:rail",
       "border-width": 0,

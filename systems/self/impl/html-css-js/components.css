@@ -3035,7 +3035,10 @@
     padding-inline-end: 8px;
     inline-size: 100%;
     block-size: var(--size-control-h);
-    border-radius: var(--size-radius-ctl);
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--size-radius-ctl);
+    border-end-start-radius: 0;
+    border-end-end-radius: var(--size-radius-ctl);
     background-color: var(--nav-item-container-background-color);
     color: var(--nav-item-container-color);
     border-block-start-width: 0;
@@ -3162,7 +3165,10 @@
     padding-inline-end: 16px;
     inline-size: 100%;
     block-size: auto;
-    border-radius: var(--size-radius-card);
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--size-radius-card);
+    border-end-start-radius: 0;
+    border-end-end-radius: var(--size-radius-card);
     background-color: var(--notice-container-background-color);
     --self-ground: inherit;
     --self-ground-fill: inherit;
@@ -3191,10 +3197,7 @@
     justify-content: flex-start;
     flex: none;
     inline-size: var(--size-rail-edge);
-    border-start-start-radius: var(--size-radius-card);
-    border-start-end-radius: 0;
-    border-end-start-radius: var(--size-radius-card);
-    border-end-end-radius: 0;
+    border-radius: 0;
     background-color: var(--notice-rail);
     color: var(--notice-rail);
     border-block-start-width: 0;
@@ -3406,10 +3409,13 @@
     --panel-container-border-block-end-color: initial;
     --panel-container-border-block-start-color: initial;
     --panel-container-border-block-start-width: initial;
+    --panel-container-border-end-end-radius: var(--size-radius-card);
+    --panel-container-border-end-start-radius: var(--size-radius-card);
     --panel-container-border-inline-end-color: initial;
     --panel-container-border-inline-start-color: initial;
     --panel-container-border-inline-start-width: initial;
-    --panel-container-border-radius: var(--size-radius-card);
+    --panel-container-border-start-end-radius: var(--size-radius-card);
+    --panel-container-border-start-start-radius: var(--size-radius-card);
     --panel-container-overflow: hidden;
     --panel-head-border-color: transparent;
     --panel-head-background-color: transparent;
@@ -3431,7 +3437,10 @@
     overflow: var(--panel-container-overflow);
     inline-size: 100%;
     block-size: auto;
-    border-radius: var(--panel-container-border-radius);
+    border-start-start-radius: var(--panel-container-border-start-start-radius);
+    border-start-end-radius: var(--panel-container-border-start-end-radius);
+    border-end-start-radius: var(--panel-container-border-end-start-radius);
+    border-end-end-radius: var(--panel-container-border-end-end-radius);
     background-color: var(--color-surface);
     --self-ground: color-surface;
     --self-ground-fill: var(--color-surface);
@@ -3623,24 +3632,40 @@
     --panel-container-border-block-start-color: var(--color-brand);
   }
   :where([data-scope="panel"][data-part="container"][data-tone="accent"]) {
+    --panel-container-border-start-start-radius: 0;
+    --panel-container-border-start-end-radius: var(--size-radius-card);
+    --panel-container-border-end-start-radius: 0;
+    --panel-container-border-end-end-radius: var(--size-radius-card);
     --panel-container-border-inline-start-width: var(--size-rail);
     --panel-container-border-inline-start-color: var(--panel-rail);
     --panel-rail: var(--color-accent);
     --panel-glow: var(--color-accent);
   }
   :where([data-scope="panel"][data-part="container"][data-tone="success"]) {
+    --panel-container-border-start-start-radius: 0;
+    --panel-container-border-start-end-radius: var(--size-radius-card);
+    --panel-container-border-end-start-radius: 0;
+    --panel-container-border-end-end-radius: var(--size-radius-card);
     --panel-container-border-inline-start-width: var(--size-rail);
     --panel-container-border-inline-start-color: var(--panel-rail);
     --panel-rail: var(--color-success);
     --panel-glow: var(--color-success);
   }
   :where([data-scope="panel"][data-part="container"][data-tone="warning"]) {
+    --panel-container-border-start-start-radius: 0;
+    --panel-container-border-start-end-radius: var(--size-radius-card);
+    --panel-container-border-end-start-radius: 0;
+    --panel-container-border-end-end-radius: var(--size-radius-card);
     --panel-container-border-inline-start-width: var(--size-rail);
     --panel-container-border-inline-start-color: var(--panel-rail);
     --panel-rail: var(--color-warning);
     --panel-glow: var(--color-warning);
   }
   :where([data-scope="panel"][data-part="container"][data-tone="danger"]) {
+    --panel-container-border-start-start-radius: 0;
+    --panel-container-border-start-end-radius: var(--size-radius-card);
+    --panel-container-border-end-start-radius: 0;
+    --panel-container-border-end-end-radius: var(--size-radius-card);
     --panel-container-border-inline-start-width: var(--size-rail);
     --panel-container-border-inline-start-color: var(--panel-rail);
     --panel-rail: var(--color-danger);
@@ -3652,7 +3677,10 @@
   }
   :where([data-scope="panel"][data-part="container"][data-frame="edge"]) {
     --panel-container-overflow: visible;
-    --panel-container-border-radius: 0;
+    --panel-container-border-start-start-radius: 0;
+    --panel-container-border-start-end-radius: 0;
+    --panel-container-border-end-start-radius: 0;
+    --panel-container-border-end-end-radius: 0;
     --panel-container-border-width: 0;
     --panel-head-position: sticky;
     --panel-head-inset-block-start: 0;
@@ -4594,7 +4622,10 @@
     padding-block-end: 8px;
     padding-inline-start: 12px;
     padding-inline-end: 12px;
-    border-radius: var(--size-radius-ctl);
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--size-radius-ctl);
+    border-end-start-radius: 0;
+    border-end-end-radius: var(--size-radius-ctl);
     background-color: var(--statusarea-message-background-color);
     --self-ground: inherit;
     --self-ground-fill: inherit;

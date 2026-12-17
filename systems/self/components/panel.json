@@ -272,7 +272,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {
@@ -290,7 +294,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {
@@ -308,7 +316,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {
@@ -326,7 +338,11 @@
           "look": {
             "container": {
               "border-inline-start-width": "{size-rail}",
-              "border-inline-start-color": "var:rail"
+              "border-inline-start-color": "var:rail",
+              "radius": {
+                "start-end": "{size-radius-card}",
+                "end-end": "{size-radius-card}"
+              }
             },
             "state": {
               "picks": {

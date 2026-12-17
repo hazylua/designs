@@ -98,7 +98,10 @@
       "gap": 8,
       "padding-block": 8,
       "padding-inline": 12,
-      "radius": "{size-radius-ctl}",
+      "radius": {
+        "start-end": "{size-radius-ctl}",
+        "end-end": "{size-radius-ctl}"
+      },
       "fill": {
         "mix": [
           "{color-surface}",

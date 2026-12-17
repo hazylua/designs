@@ -157,7 +157,7 @@ Line height applies to paragraphs only; everywhere else a line is the glyph heig
 
 - **`size-control-h`, 32px:** the height of a button or control in a form or a bar. **`size-control-h-sm`, 24px:** in a table's row, a panel's head, a filter's chip or a menu's footer, where it sits beside data and must not outweigh it. Neighbors share one of the two. A variant without a visible border keeps a transparent one.
 - **`size-target-min`, 40px:** the minimum hit area on a coarse pointer. Buttons and links extend it invisibly; a text control grows to it, because its hit area is its box, and buttons in a row with it stretch to match. Icon buttons sit at least 12 apart on a coarse pointer, so their hit areas do not overlap.
-- **`size-rail`, 3px:** the strip of one tone that marks state on an edge, and the brand's mark of place (Brand).
+- **`size-rail`, 3px:** the strip of one tone that marks state on an edge, and the brand's mark of place (Brand). A rail is a straight bar: the two corners at the edge it runs along are square, whatever the frame's radius, so it never bends into a crescent. *Test: zoom on a current Nav item and a Notice; each rail's ends are square.*
 - **Icons:** 12 beside small data, 16 in controls, 20 for a primary glyph such as send.
 
 ### States
@@ -201,7 +201,7 @@ Every tool carries the wordmark `hazylua://` plus its name, as a protocol starts
 
 ### Layout and density
 
-- **Density.** Compact: `size-type-body` body, 6px cards. Roomy: `size-type-prose` body, 8px cards. The rail follows the corner. Everything else is shared.
+- **Density.** Compact: `size-type-body` body, 6px cards. Roomy: `size-type-prose` body, 8px cards. Everything else is shared.
 - **One window breakpoint at 1024 and one container cut at 512,** both scaling with the reader's text size. Anything that appears in containers of varying width SHOULD use the container cut.
 - **Small:** a single column, critical information first, secondary behind disclosure, nothing silently removed. **Large:** use the space to compare, not to scale up a phone layout.
 - **Horizontal scroll** never reaches the page; a table or tab row scrolls inside itself.
@@ -300,7 +300,7 @@ Medium, `size-control-h` high, is the default size; small, `size-control-h-sm` h
 
 - **Chip.** A short label in a tone that never wraps. Mono for technical labels. On a tinted row or a `color-surface-2` band it sits on `color-surface`, its tint over that, so it never melts into the fill around it.
 - **Delta.** A change: sign and value, no icon. Direction is carried by the sign and a hidden word; tone says good or bad, defaulting to up is good. Flat is neutral and has no sign.
-- **Notice.** A message in a tone, on its tone's tint, with no hairline unless it is a failure. Its rail follows the corner: an inline-start border on a small corner, and on a large one a rounded inset bar, because a side border on a large radius becomes a crescent. Announced politely. In conversation it starts with a keyword and ends with a fact.
+- **Notice.** A message in a tone, on its tone's tint, with no hairline unless it is a failure. Its rail is a bar along the inline-start edge, whose corners are square (`size-rail`). Announced politely. In conversation it starts with a keyword and ends with a fact.
   - **As a failure:** the danger tone, announced at once. An optional title, a message in clear language, technical detail on its own mono line, always a close button at the block-start and inline-end, and "Try again" when there is a path. On a screen it sits on a Veil over the affected region, or in a place reserved for it. In a stream it is the next item under the affected message. A new failure makes a new message.
 - **Sync status.** Where the data comes from and how fresh it is, at the foot of a workbench's sidebar: a Dot, the source, its age, which keeps counting, and Sync now. A sync running makes the button busy and the Dot pulse; a failure takes the danger tone, says when the source last worked, and leaves the data showing, faded as stale.
 - **Empty state.** What a region says when it has nothing to show: what is missing, why or what will fill it, and the next step, centered in a region that keeps its size. No tone and no close button, so it never reads as a failure.
