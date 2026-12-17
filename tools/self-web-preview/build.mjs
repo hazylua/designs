@@ -57,7 +57,7 @@ const MESSAGES = {
   "overview.use": "Link it",
   "overview.useWords": "One file holds the whole package. The folder named by a version never changes; the folder above it always holds the current release. The fonts sit beside each file.",
   "overview.scopes": "Mode and density",
-  "overview.scopesWords": "Set either attribute on any element and everything inside follows it. The controls in the header set them on this page.",
+  "overview.scopesWords": "Set either attribute on any element and everything inside follows it. The controls at the foot of the sidebar set them on this page.",
   "overview.files": "Files",
   "overview.layers": "Cascade layers",
   "overview.layersWords": "First to last. A page's own CSS, outside any layer, wins over all of them.",
