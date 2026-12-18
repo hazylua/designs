@@ -1246,6 +1246,10 @@
         "decoration-thickness": {
           "$ref": "#/$defs/length"
         },
+        "decoration-color": {
+          "$ref": "#/$defs/color",
+          "description": "The underline's color; the text's own when left out."
+        },
         "visible": {
           "type": "boolean",
           "description": "false hides it from sight only; it is still read."

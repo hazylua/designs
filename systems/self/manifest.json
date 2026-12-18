@@ -433,6 +433,15 @@
       "surfaces": {"layer":"room"}
     },
     {
+      "name": "link",
+      "file": "components/link.json",
+      "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type of the text around it and never wraps. It is underlined in every state, offset 2, so it never depends on its color alone: in the accent with a lighter line in running text, in the text's own color over a strong edge where it names a row. A link that leaves the tool ends with a glyph that says so.",
+      "axes": {"tone":{"default":"accent","values":["accent","quiet"]}},
+      "states": ["hover","pressed","focus"],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
       "name": "menu-item",
       "file": "components/menu-item.json",
       "description": "One choice in a Menu, full width: an optional icon, its name, an optional current value and, where it leads to more, a chevron at the inline-end. It acts, goes somewhere, opens a submenu beside it or drills into one in place. Hover and focus step its fill; nothing changes its size.",

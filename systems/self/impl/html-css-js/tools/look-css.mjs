@@ -186,7 +186,7 @@ export const DRAWN = {
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "align-self",
     "text-size", "clip", "grow", "offset", "span",
   ]),
-  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
+  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
   icon: new Set(["size", "color", "visible", "glyph", "mirror"]),
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "curve", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
   component: new Set(["position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "visible", "align-self", "content", "picks", "state", "glyph", "show"]),
@@ -509,6 +509,7 @@ function textCss(s, ctx, put) {
     if (s.decoration === "underline") {
       put("text-underline-offset", lenCss(s["decoration-offset"] ?? 0, scope), "decoration", "decoration-offset");
       put("text-decoration-thickness", lenCss(s["decoration-thickness"] ?? 1, scope), "decoration", "decoration-thickness");
+      put("text-decoration-color", s["decoration-color"] === undefined || s["decoration-color"] === "current" ? "currentColor" : colorCss(s["decoration-color"], scope), "decoration", "decoration-color");
     }
   }
   // A look's own tracking wins; otherwise text at a type step takes the step's, from the system's tracking rule.

@@ -48,7 +48,7 @@
         <li class="stack gap-1"><p class="label">Data</p><p><a href="#stat">stat</a>, <a href="#amount">amount</a>, <a href="#data-bar">data-bar</a>, <a href="#meter">meter</a>, <a href="#table">table</a>, <a href="#chart">chart</a>, <a href="#description-list">description-list</a>, <a href="#timeline">timeline</a>, <a href="#output">output</a></p></li>
         <li class="stack gap-1"><p class="label">Containers</p><p><a href="#panel">panel</a>, <a href="#dialog">dialog</a>, <a href="#popover">popover</a>, <a href="#drawer">drawer</a>, <a href="#veil">veil</a>, <a href="#work-grid">work-grid</a>, <a href="#work-grid-tile">work-grid-tile</a>, <a href="#work-area">work-area</a>, <a href="#bulk-bar">bulk-bar</a></p></li>
         <li class="stack gap-1"><p class="label">Menus</p><p><a href="#menu">menu</a>, <a href="#menu-item">menu-item</a></p></li>
-        <li class="stack gap-1"><p class="label">Navigation</p><p><a href="#tab">tab</a>, <a href="#tabs">tabs</a>, <a href="#nav-item">nav-item</a>, <a href="#tab-bar">tab-bar</a></p></li>
+        <li class="stack gap-1"><p class="label">Navigation</p><p><a href="#link">link</a>, <a href="#tab">tab</a>, <a href="#tabs">tabs</a>, <a href="#nav-item">nav-item</a>, <a href="#tab-bar">tab-bar</a></p></li>
         <li class="stack gap-1"><p class="label">Components</p><p><a href="#radio">radio</a>, <a href="#tab-bar-item">tab-bar-item</a></p></li>
         <li class="stack gap-1"><p class="label">Extension: chat</p><p><a href="#composer">composer</a>, <a href="#conversation">conversation</a>, <a href="#message-meta">message-meta</a>, <a href="#message">message</a></p></li>
       </ul>
@@ -750,6 +750,24 @@
     </section>
   </div>
   <div class="group stack gap-section">
+    <section class="stack gap-block" id="link" aria-labelledby="h-link">
+      <header class="stack gap-2">
+        <p class="label">Navigation</p>
+        <h2 class="name" id="h-link">Link</h2>
+        <p class="words">Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type of the text around it and never wraps. It is underlined in every state, offset 2, so it never depends on its color alone: in the accent with a lighter line in running text, in the text's own color over a strong edge where it names a row. A link that leaves the tool ends with a glyph that says so.</p>
+      </header>
+      <ul class="grid gap-6 cells">
+        <li class="stack gap-2"><p class="label">In running text</p><div class="drawing"><a data-scope="link" data-part="container" href="#"><span data-scope="link" data-part="label">Recurring payments</span></a></div></li>
+        <li class="stack gap-2"><p class="label">Naming a row</p><div class="drawing"><a data-scope="link" data-part="container" data-tone="quiet" href="#"><span data-scope="link" data-part="label">Conta Corrente</span></a></div></li>
+        <li class="stack gap-2"><p class="label">Pointed at</p><div class="drawing"><a data-scope="link" data-part="container" href="#" data-hover><span data-scope="link" data-part="label">Recurring payments</span></a></div></li>
+        <li class="stack gap-2"><p class="label">Leaving the tool</p><div class="drawing"><a data-scope="link" data-part="container" href="#"><span data-scope="link" data-part="label">Organizze API</span><svg data-scope="link" data-part="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width: var(--size-icon-stroke)"/><path d="M10 14 21 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width: var(--size-icon-stroke)"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width: var(--size-icon-stroke)"/></svg></a></div></li>
+        <li class="stack gap-2"><p class="label">tone: accent (default)</p><div class="drawing"><a data-scope="link" data-part="container" data-tone="accent" href="#"><span data-scope="link" data-part="label">Recurring payments</span></a></div></li>
+        <li class="stack gap-2"><p class="label">tone: quiet</p><div class="drawing"><a data-scope="link" data-part="container" data-tone="quiet" href="#"><span data-scope="link" data-part="label">Recurring payments</span></a></div></li>
+        <li class="stack gap-2"><p class="label">state: hover</p><div class="drawing"><a data-scope="link" data-part="container" href="#" data-hover><span data-scope="link" data-part="label">Recurring payments</span></a></div></li>
+        <li class="stack gap-2"><p class="label">state: pressed</p><div class="drawing"><a data-scope="link" data-part="container" href="#" data-pressed><span data-scope="link" data-part="label">Recurring payments</span></a></div></li>
+        <li class="stack gap-2"><p class="label">state: focus</p><div class="drawing"><a data-scope="link" data-part="container" href="#" data-focus><span data-scope="link" data-part="label">Recurring payments</span></a></div></li>
+      </ul>
+    </section>
     <section class="stack gap-block" id="tab" aria-labelledby="h-tab">
       <header class="stack gap-2">
         <p class="label">Navigation</p>

@@ -292,6 +292,7 @@
     font-size: var(--button-label-font-size);
     text-underline-offset: var(--button-label-text-underline-offset);
     text-decoration-thickness: var(--button-label-text-decoration-thickness);
+    text-decoration-color: var(--button-label-text-decoration-color, var(--button-label-fx-line));
     position: var(--button-label-position);
     inline-size: var(--button-label-inline-size);
     block-size: var(--button-label-block-size);
@@ -299,7 +300,6 @@
     background-image: var(--button-label-background-image);
     background-size: var(--button-label-background-size);
     background-clip: var(--button-label-background-clip);
-    text-decoration-color: var(--button-label-text-decoration-color, var(--button-label-fx-line));
   }
   :where([data-scope="button"][data-part="container"]:is([data-size="md"], :not([data-size]))) {
     --button-container-gap: 8px;
@@ -334,6 +334,7 @@
     --button-label-text-decoration-line: underline;
     --button-label-text-underline-offset: 2px;
     --button-label-text-decoration-thickness: 1px;
+    --button-label-text-decoration-color: currentColor;
   }
   :where([data-scope="button"][data-part="container"][data-variant="icon"]) {
     --button-container-padding-inline: 0;
@@ -446,11 +447,11 @@
   :where([data-scope="button"][data-part="container"][data-variant="link"]:is([data-busy], [aria-busy="true"], :has(:is([data-scope="button"], [data-held^="button."]):is([aria-busy="true"])))) {
     --button-container-animation: none;
     --button-label-color: transparent;
+    --button-label-text-decoration-color: initial;
     --button-label-background-image: linear-gradient(90deg, var(--color-text-muted) 30%, var(--color-text) 50%, var(--color-text-muted) 70%);
     --button-label-background-size: 300% 100%;
     --button-label-background-clip: text;
     --button-label-fx-line: currentColor;
-    --button-label-text-decoration-color: initial;
     --button-label-animation: self-wave-text 2s linear infinite;
   }
   :where([data-scope="button"][data-part="container"]:is([data-disabled], [aria-disabled="true"], :disabled, :has(:is([data-scope="button"], [data-held^="button."]):is([aria-disabled="true"], :disabled)))) {
@@ -2388,6 +2389,92 @@
   :where([data-scope="filter-menu"][data-part="container"]:is([data-open], [aria-expanded="true"], :has(:is([data-scope="filter-menu"], [data-held^="filter-menu."]):is([aria-expanded="true"])))) {
     --filter-menu-layer-display: flex;
     --filter-menu-layer-visibility: initial;
+  }
+
+  /* link */
+  :where([data-scope="link"][data-part="container"]) {
+    --link-container-color: var(--color-accent);
+    --link-container-outline-width: 0;
+    --link-container-transition-duration: var(--duration-fast);
+    --link-label-text-decoration-color: color-mix(in srgb, var(--color-accent) 75%, transparent);
+    --link-label-text-decoration-thickness: 1px;
+    display: inline-flex;
+    position: relative;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    flex: none;
+    gap: 2px;
+    inline-size: fit-content;
+    block-size: auto;
+    border-radius: 2px;
+    background-color: transparent;
+    color: var(--link-container-color);
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+    outline-width: var(--link-container-outline-width);
+    outline-style: solid;
+    outline-color: var(--color-accent);
+    outline-offset: 2px;
+    cursor: pointer;
+    transition-property: background-color, border-color, color, outline-color, box-shadow, opacity;
+    transition-duration: var(--link-container-transition-duration);
+  }
+  @media (pointer: coarse) {
+    :where([data-scope="link"][data-part="container"])::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--size-target-min)) / 2));
+      inset-inline: min(0px, calc((100% - var(--size-target-min)) / 2));
+    }
+  }
+  :where([data-scope="link"][data-part="label"]) {
+    color: inherit;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: var(--link-label-text-decoration-thickness);
+    text-decoration-color: var(--link-label-text-decoration-color);
+    font-variant-ligatures: normal;
+  }
+  :where([data-scope="link"][data-part="icon"]) {
+    display: block;
+    flex: none;
+    inline-size: 12px;
+    block-size: 12px;
+    color: inherit;
+    --self-mirror: none;
+  }
+  :where([data-scope="link"][data-part="container"][data-tone="quiet"]) {
+    --link-container-color: var(--color-text);
+    --link-label-text-decoration-color: var(--color-border-strong);
+  }
+  :where([data-scope="link"][data-part="container"]:is(:hover, [data-hover])) {
+    --link-container-color: var(--color-accent-hover);
+    --link-label-text-decoration-thickness: 2px;
+    --link-label-text-decoration-color: var(--color-accent-hover);
+  }
+  :where([data-scope="link"][data-part="container"]:is(:active, [data-pressed])) {
+    --link-container-color: var(--color-accent-hover);
+    --link-label-text-decoration-thickness: 2px;
+    --link-label-text-decoration-color: var(--color-accent-hover);
+    --link-container-transition-duration: 0ms;
+  }
+  :where([data-scope="link"][data-part="container"]:is(:focus-visible, :has(:focus-visible), [data-focus])) {
+    --link-container-outline-width: 2px;
   }
 
   /* menu-item */

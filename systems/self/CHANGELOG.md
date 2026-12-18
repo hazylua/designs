@@ -12,10 +12,11 @@ Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends 
 
 ## [28.1.0] - 2026-12-17
 
-Browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way. A box that cuts what overflows it no longer cuts the descenders and accents of a 1em line.
+Links get a component of their own, and browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way. A box that cuts what overflows it no longer cuts the descenders and accents of a 1em line.
 
 ### Added
 
+- **Link**, a component for going somewhere in a few words: `tone` accent (in running text: the accent over a lighter line of it, 75%) or quiet (naming a row, a cell's figure or a place: the text's color over a `color-border-strong` line), an optional `external-link` glyph for a link that leaves the tool. Hover turns it `color-accent-hover` with a 2px line. Text parts take a `decoration-color`, and the check measures an underline in its own color as a line, 3:1 on its ground.
 - **Platform marks** (STYLES.md, Shape): a component looks the same in every browser. The autofill tint, number steppers, a search field's clear button, Edge's second password reveal and clear buttons, Firefox's red glow on an invalid field and its dotted inner border on a focused button, the disclosure triangle, and Firefox's faded placeholder are taken off or drawn with SELF's values.
 - **SELF Web's base layer does this for every element with a `data-scope`,** and also sets `text-size-adjust: 100%`, keeps `hidden` hiding a component whatever its display, drops the tap highlight, keeps a fieldset inside its column and lets a textarea resize only vertically.
 - **Ink past a line** (STYLES.md, Shape): a line is 1em tall (Axiom 2), so its descenders and accents reach past its box; a box that cuts what overflows it leaves them whole.
