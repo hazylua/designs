@@ -4022,7 +4022,7 @@
                 {
                   "component": "button",
                   "picks": {
-                    "size": "sm",
+                    "size": "md",
                     "variant": "secondary"
                   },
                   "text": {
@@ -4036,7 +4036,7 @@
                 {
                   "component": "button",
                   "picks": {
-                    "size": "sm",
+                    "size": "md",
                     "variant": "secondary"
                   },
                   "text": {

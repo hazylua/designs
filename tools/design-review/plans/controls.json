@@ -757,6 +757,16 @@
                     "brand",
                     55
                   ]
+                },
+                "color-brand-tint": {
+                  "light": [
+                    "brand",
+                    93
+                  ],
+                  "dark": [
+                    "neutral",
+                    13
+                  ]
                 }
               },
               "checks": {
@@ -1148,6 +1158,16 @@
                   "dark": [
                     "brand",
                     55
+                  ]
+                },
+                "color-brand-tint": {
+                  "light": [
+                    "brand",
+                    93
+                  ],
+                  "dark": [
+                    "neutral",
+                    13
                   ]
                 }
               },

@@ -40,6 +40,14 @@
       }
     },
     {
+      "axis": "size",
+      "default": "md",
+      "values": {
+        "md": { "description": "size-control-h high: in a toolbar or a form." },
+        "sm": { "description": "Small, size-control-h-sm high: in a panel's head, beside small buttons.", "look": { "container": { "height": "{size-control-h-sm}" }, "option": { "padding-inline": 8 }, "option-text": { "size": "{size-type-meta}" } } }
+      }
+    },
+    {
       "axis": "chosen",
       "default": "no",
       "per": "option",
@@ -60,6 +68,7 @@
   ],
   "examples": [
     { "example": "Two options", "inputs": { "options": [{ "option-text": "Monthly", "chosen": "yes" }, "Yearly"] } },
-    { "example": "Three ranges", "inputs": { "options": ["24 hours", { "option-text": "7 days", "chosen": "yes" }, "30 days"] } }
+    { "example": "Three ranges", "inputs": { "options": ["24 hours", { "option-text": "7 days", "chosen": "yes" }, "30 days"] } },
+    { "example": "Small, in a panel's head", "picks": { "kind": "links", "size": "sm" }, "inputs": { "options": ["1M", "3M", { "option-text": "All", "chosen": "yes" }] } }
   ]
 }

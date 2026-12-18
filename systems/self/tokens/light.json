@@ -85,6 +85,11 @@
     "$value": "{color-palette-brand-53}",
     "$description": "The brand's one warm hue, on about one percent of a screen: the wordmark's mark, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
   },
+  "color-brand-tint": {
+    "$type": "color",
+    "$value": "{color-palette-brand-93}",
+    "$description": "The fill of the current item of a Room's navigation: a light tint of the brand, the raised surface in dark mode. Never behind anything else."
+  },
   "color-series-1": {
     "$type": "color",
     "$value": "{color-palette-series-1-55}",

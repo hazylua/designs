@@ -44,7 +44,8 @@
     "color-series-5": { "light": ["series-5", 50], "dark": ["series-5", 62] },
     "color-series-6": { "light": ["series-6", 57], "dark": ["series-6", 66] },
     "color-brand-lua-fallback": { "light": ["lua", 37], "dark": ["lua", 37] },
-    "color-brand": { "light": ["brand", 53], "dark": ["brand", 55] }
+    "color-brand": { "light": ["brand", 53], "dark": ["brand", 55] },
+    "color-brand-tint": { "light": ["brand", 93], "dark": ["neutral", 13] }
   },
   "checks": {
     "contrast": [],

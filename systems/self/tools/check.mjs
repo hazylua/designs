@@ -806,6 +806,17 @@ for (const { name, where, c } of loaded) {
       if (measured.has(k)) continue;
       measured.add(k);
       pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part} on ${on}`, fg, bg, min: MINIMUM[p.type] });
+      // An underline in its own color is a line: where it is what marks a link, it must be seen.
+      const lineExpr = cell.parts[p.part].decoration === "underline" ? cell.parts[p.part]["decoration-color"] : undefined;
+      if (lineExpr !== undefined && lineExpr !== "current") {
+        const line = isTranslucent(lineExpr) ? (colorSide(lineExpr.alpha[0]) ? { mix: [bg, colorSide(lineExpr.alpha[0]), lineExpr.alpha[1]] } : null) : colorSide(lineExpr);
+        const kl = sideKey([line, bg, MINIMUM.line]);
+        if (!line) problem(`${p.part}'s underline in ${cellName(cell)}: its color cannot be measured`);
+        else if (!measured.has(kl)) {
+          measured.add(kl);
+          pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part}'s underline on ${on}`, fg: line, bg, min: MINIMUM.line });
+        }
+      }
     }
   }
   for (const [mode, list] of Object.entries(contrast)) {

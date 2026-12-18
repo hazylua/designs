@@ -37,6 +37,8 @@ export function catalogProblems(catalog) {
     if (!/^[a-z][a-z0-9-]*$/.test(name)) out.push(`icons/catalog.json: ${name} is not a lowercase hyphenated name`);
     if (g.source !== "lucide" && g.source !== "self") out.push(`icons/catalog.json ${name}: source is lucide or self`);
     if (!Array.isArray(g.nodes) || !g.nodes.length) out.push(`icons/catalog.json ${name}: draws nothing`);
+    // An element with no attributes draws nothing: a line read without x1/y1/x2/y2 vanished from three glyphs.
+    for (const [tag, attrs] of Array.isArray(g.nodes) ? g.nodes : []) if (!Object.keys(attrs ?? {}).length) out.push(`icons/catalog.json ${name}: a ${tag} has no attributes`);
   }
   return out;
 }

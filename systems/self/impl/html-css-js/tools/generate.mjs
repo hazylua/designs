@@ -171,8 +171,47 @@ function baseCss(root, version) {
   // so each mixes with its own ground; touch platforms keep their overlay scrollbars and forced colors the system's.
   for (const token of ["color-border-strong"]) if (!all[token]) throw new Error(`base.css draws the scrollbar with ${token}, which the definition no longer has`);
   lines.push(`  :where(*) { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-border-strong) 50%, var(--self-ground-fill, var(--color-bg))) transparent; }`);
-  return `${header("the page's text and ground, and its scrollbar", version)}\n@layer self.base {\n${lines.join("\n")}\n}\n`;
+  for (const token of ["color-text", "color-text-muted"]) if (!all[token]) throw new Error(`base.css draws native parts with ${token}, which the definition no longer has`);
+  return `${header("the page's text and ground, its scrollbar, and the same native parts in every browser", version)}\n@layer self.base {\n${lines.join("\n")}\n${NATIVE.join("\n")}\n}\n`;
 }
+
+/**
+ * STYLES.md, Platform marks: every browser draws a component the same, so each mark a browser adds on its own is taken
+ * off or drawn with SELF's values. Each rule names the browsers it evens out. A selector one browser does not know
+ * would drop the whole rule in another, so each browser's pseudo-element or pseudo-class gets a rule of its own.
+ */
+const NATIVE = [
+  // Phones enlarge text they guess is too small after a rotation; SELF's sizes are already set to be read.
+  `  :where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }`,
+  // A component's own display would otherwise beat the hidden attribute.
+  `  :where([data-scope])[hidden]:not([hidden="until-found"]) { display: none !important; }`,
+  `  :where([data-scope]) { -webkit-tap-highlight-color: transparent; }`,
+  // Firefox fades placeholders to 54%; color-text-muted already meets contrast at full strength.
+  `  :where([data-scope])::placeholder { color: var(--color-text-muted); opacity: 1; }`,
+  // Autofill: Chrome and Safari paint a pale blue or yellow fill, Firefox a yellow one and a color filter, each with
+  // !important a page cannot beat. An inset shadow covers the fill with the ground the control sits on, and the
+  // text keeps SELF's color; the filled value itself is the sign that it was filled in.
+  `  :where(input[data-scope], textarea[data-scope], select[data-scope]):autofill { box-shadow: inset 0 0 0 100vmax var(--self-ground-fill, var(--color-bg)); -webkit-text-fill-color: var(--color-text); caret-color: var(--color-text); filter: none; }`,
+  `  :where(input[data-scope], textarea[data-scope], select[data-scope]):-webkit-autofill { box-shadow: inset 0 0 0 100vmax var(--self-ground-fill, var(--color-bg)); -webkit-text-fill-color: var(--color-text); caret-color: var(--color-text); transition: background-color 600000s 0s; }`,
+  // Number fields: Chrome, Safari and Firefox each draw their own steppers.
+  `  :where(input[data-scope])::-webkit-inner-spin-button, :where(input[data-scope])::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }`,
+  `  :where(input[type="number"][data-scope]) { -moz-appearance: textfield; }`,
+  // Search fields: Chrome and Safari add a clear button and a magnifier inset.
+  `  :where(input[data-scope])::-webkit-search-decoration, :where(input[data-scope])::-webkit-search-cancel-button { -webkit-appearance: none; }`,
+  // Password and text fields: Edge adds its own reveal and clear buttons beside a component's.
+  `  :where(input[data-scope])::-ms-reveal, :where(input[data-scope])::-ms-clear { display: none; }`,
+  // Firefox glows a field red once it is invalid and touched; SELF shows invalid through the component's own state.
+  `  :where([data-scope]):-moz-ui-invalid { box-shadow: none; }`,
+  `  :where([data-scope]):user-invalid { box-shadow: none; outline: none; }`,
+  // Firefox draws a dotted inner border inside a focused button, under SELF's focus ring.
+  `  :where(button[data-scope])::-moz-focus-inner { border: 0; padding: 0; }`,
+  // Disclosure markers: Chrome and Firefox use list-style, Safari a pseudo-element.
+  `  :where(summary[data-scope]) { list-style: none; }`,
+  `  :where(summary[data-scope])::-webkit-details-marker { display: none; }`,
+  // A fieldset's min-content width would let it overflow its column; a textarea resizes only downward on the page.
+  `  :where(fieldset[data-scope]) { min-inline-size: 0; }`,
+  `  :where(textarea[data-scope]) { resize: vertical; }`,
+];
 
 /** utilities.css: spacing on the scale, by multiple, and the few layout classes a screen places things with. */
 function utilitiesCss(root, version) {

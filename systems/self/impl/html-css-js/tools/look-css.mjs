@@ -131,6 +131,7 @@ export const INITIAL = {
   "line-height": "inherit",
   "white-space": "normal",
   "text-overflow": "clip",
+  "overflow-clip-margin": "0px",
   "text-decoration-line": "none",
   "text-underline-offset": "auto",
   "text-decoration-thickness": "auto",
@@ -185,7 +186,7 @@ export const DRAWN = {
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "align-self",
     "text-size", "clip", "grow", "offset", "span",
   ]),
-  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
+  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
   icon: new Set(["size", "color", "visible", "glyph", "mirror"]),
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "curve", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
   component: new Set(["position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "visible", "align-self", "content", "picks", "state", "glyph", "show"]),
@@ -320,9 +321,17 @@ function boxCss(s, ctx, put) {
   // A part that grows down a column and scrolls in it starts from its content's height: from 0, a scroll container's
   // automatic minimum is 0 too, so in a column as tall as its content (a dialog's) it took no height at all.
   const fromContent = s.grow && s.scroll === "block" && ctx.parent?.direction === "column";
-  put("flex", s.grow ? (fromContent ? "1 1 auto" : "1 1 0") : "none", "grow", ...(fromContent ? ["scroll"] : []));
+  // A box that hugs its content but may be no wider than its place shrinks to it in a row too,
+  // instead of pushing past its holder's edge.
+  const shrinks = !s.grow && s.width === "hug" && s["max-width"] === "fill" && (s.position ?? "flow") === "flow";
+  put("flex", s.grow ? (fromContent ? "1 1 auto" : "1 1 0") : shrinks ? "0 1 auto" : "none", "grow", ...(fromContent ? ["scroll"] : []), ...(shrinks ? ["width", "max-width", "position"] : []));
+  if (shrinks) put("min-inline-size", "0", "max-width");
   if (s.grow) put("min-inline-size", "0", "grow");
-  if (s.clip !== undefined) put("overflow", s.clip ? "hidden" : "visible", "clip");
+  // Clip, unlike hidden, makes no scroll container, so focus or find-in-page cannot scroll what
+  // it cuts. A box without corners cuts a little outside its padding box: a line is 1em tall
+  // (Axiom 2), so text at its edge has ink past it.
+  if (s.clip !== undefined) put("overflow", s.clip ? "clip" : "visible", "clip");
+  if (s.clip && s.radius === 0) put("overflow-clip-margin", "0.25em", "clip", "radius");
   if (s["text-size"]) put("font-size", refCss(s["text-size"], scope), "text-size");
   if (s.gap !== undefined) put("gap", lenCss(s.gap, scope), "gap");
   for (const axis of ["block", "inline"]) {
@@ -418,8 +427,10 @@ function boxCss(s, ctx, put) {
   if (s.opacity !== undefined) put("opacity", typeof s.opacity === "number" ? String(s.opacity) : refCss(s.opacity, scope), "opacity");
   // Shadows are composed from parts, so a state can change the ring inside the edge and keep the layer's shadow.
   if (s.shadow !== undefined) put("--self-shadow", s.shadow === "none" ? "0 0 #0000" : refCss(s.shadow, scope), "shadow");
+  // Firefox draws specks at rounded corners for an inset shadow of no width in a visible color, so a ring of 0 is
+  // written as no shadow at all.
   if (s["inset-ring-width"] !== undefined || s["inset-ring-color"] !== undefined)
-    put("--self-inset-ring", `inset 0 0 0 ${lenCss(s["inset-ring-width"] ?? 0, scope)} ${colorCss(s["inset-ring-color"] ?? "current", scope)}`, "inset-ring-width", "inset-ring-color");
+    put("--self-inset-ring", (s["inset-ring-width"] ?? 0) === 0 ? "0 0 #0000" : `inset 0 0 0 ${lenCss(s["inset-ring-width"], scope)} ${colorCss(s["inset-ring-color"] ?? "current", scope)}`, "inset-ring-width", "inset-ring-color");
   if (ctx.has("shadow") || ctx.has("inset-ring-width") || ctx.has("inset-ring-color") || ctx.has("effect", "glow"))
     put("box-shadow", "@{--self-shadow}, @{--self-inset-ring}", "shadow", "inset-ring-width", "inset-ring-color", "effect");
   if (s.cursor) put("cursor", s.cursor, "cursor");
@@ -497,6 +508,12 @@ function textCss(s, ctx, put) {
     // axis visible.
     put("overflow", s.overflow === "truncate" ? "clip visible" : s.overflow === "scroll" ? "auto" : "visible", "overflow");
     put("text-overflow", s.overflow === "truncate" ? "ellipsis" : "clip", "overflow");
+    // A scroller clips both axes, so a scrolling line gets room for its ink above and below,
+    // taken back by its margin: the box still measures 1em to everything around it.
+    if (s.overflow === "scroll" && s.flow !== "paragraph") {
+      put("padding-block", "0.25em", "overflow");
+      put("margin-block", "-0.25em", "overflow");
+    }
     if (s.overflow !== "grow") put("min-inline-size", "0", "overflow");
   }
   if (s.decoration !== undefined) {
@@ -504,6 +521,7 @@ function textCss(s, ctx, put) {
     if (s.decoration === "underline") {
       put("text-underline-offset", lenCss(s["decoration-offset"] ?? 0, scope), "decoration", "decoration-offset");
       put("text-decoration-thickness", lenCss(s["decoration-thickness"] ?? 1, scope), "decoration", "decoration-thickness");
+      put("text-decoration-color", s["decoration-color"] === undefined || s["decoration-color"] === "current" ? "currentColor" : colorCss(s["decoration-color"], scope), "decoration", "decoration-color");
     }
   }
   // A look's own tracking wins; otherwise text at a type step takes the step's, from the system's tracking rule.
