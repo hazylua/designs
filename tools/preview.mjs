@@ -634,7 +634,7 @@ function boxCss(s, ground, inputs, lines, parent) {
     else if (c.tracks) d.push(`grid-template-columns:${c.tracks.map((t) => (t === "fill" ? "minmax(min-content,1fr)" : t === "hug" ? "max-content" : `repeat(${Array.isArray(inputs?.[t.repeat]) ? inputs[t.repeat].length || 1 : 3},max-content)`)).join(" ")}`);
     else d.push(count ? `grid-template-columns:repeat(${count},minmax(max-content,1fr))` : `grid-template-columns:repeat(auto-fill,minmax(min(100%,${cssLen(c.min)}),1fr))`);
   }
-  if (s.span === "all") d.push("grid-column:1/-1");
+  if (s.span) d.push(s.span === "rest" ? "grid-column:2/-1" : "grid-column:1/-1");
   if (s.visible === false) d.push(anchored ? "display:none" : "visibility:hidden");
   if (anchored && s.offset !== undefined) d.push(`margin-block-start:${cssLen(s.offset)}`);
   if (page) d.push("min-block-size:240px", "z-index:0");

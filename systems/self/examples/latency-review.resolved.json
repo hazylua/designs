@@ -1096,7 +1096,7 @@
                         "border-width": {"value":0,"from":"base"},
                         "border-style": {"value":"none","from":"base"},
                         "border-color": {"value":"transparent","from":"base"},
-                        "span": {"value":"all","from":"base"}
+                        "span": {"value":"rest","from":"base"}
                       },
                       "detail-content": {
                         "font": {
@@ -1340,7 +1340,7 @@
                             "end": {"opacity":{"value":1,"from":"open yes"}},
                             "detail": {
                               "padding-block-end": {"value":16,"from":"open yes"},
-                              "padding-inline-start": {"value":40,"from":"open yes"},
+                              "padding-inline-start": {"value":12,"from":"open yes"},
                               "padding-inline-end": {"value":16,"from":"open yes"}
                             }
                           }

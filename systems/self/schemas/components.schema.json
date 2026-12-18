@@ -933,8 +933,11 @@
           ]
         },
         "span": {
-          "const": "all",
-          "description": "In a box whose columns are tracks, takes a whole row across every column, as a caption or a group's heading does."
+          "enum": [
+            "all",
+            "rest"
+          ],
+          "description": "In a box whose columns are tracks, or a row of such a box: `all` takes a whole row across every column, as a caption or a group's heading does; `rest` takes the columns after the first, as an open row's detail starts under the name, past the lead."
         },
         "rule-width": {
           "$ref": "#/$defs/length",

@@ -310,7 +310,7 @@ function boxCss(s, ctx, put) {
       "columns",
     );
   }
-  if (s.span === "all") put("grid-column", "1 / -1", "span");
+  if (s.span) put("grid-column", s.span === "rest" ? "2 / -1" : "1 / -1", "span");
   if (s.visible === false && s.position !== "anchored") put("visibility", "hidden", "visible");
   // Shown is shown where what holds it is: visibility: visible would show a part inside a hidden one.
   else if (s.visible === true) put("visibility", "inherit", "visible");

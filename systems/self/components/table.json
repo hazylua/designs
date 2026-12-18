@@ -322,10 +322,17 @@
       }
     },
     {
+      "part": "end-open",
+      "type": "icon",
+      "in": "end",
+      "description": "A chevron after the actions, in the Desk look, where rows open: toward the end while closed, down while open.",
+      "optional": true
+    },
+    {
       "part": "detail",
       "type": "box",
       "in": "row",
-      "description": "Across every column under the row's cells: what the row holds that its cells have no room for, flat and empty until the row opens."
+      "description": "Under the row's cells, from the name's column to the end, so it reads as the row's own: what the row holds that its cells have no room for, flat and empty until the row opens."
     },
     {
       "part": "detail-content",
@@ -931,7 +938,13 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "span": "all"
+      "span": "rest"
+    },
+    "end-open": {
+      "size": 16,
+      "color": "{color-text-muted}",
+      "glyph": "chevron-right",
+      "mirror": true
     },
     "detail-content": {
       "font": "{font-sans}",
@@ -1128,7 +1141,10 @@
               "inset-block-start": 23,
               "inset-block-end": 23
             }
-          }
+          },
+          "requires": [
+            "end-open"
+          ]
         }
       }
     },
@@ -1589,8 +1605,12 @@
             },
             "detail": {
               "padding-block-end": 16,
-              "padding-inline-start": 40,
+              "padding-inline-start": 12,
               "padding-inline-end": 16
+            },
+            "end-open": {
+              "glyph": "chevron-down",
+              "color": "{color-text}"
             }
           }
         }
