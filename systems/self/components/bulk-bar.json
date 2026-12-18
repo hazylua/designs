@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "bulk-bar",
-  "description": "What can be done to the rows chosen in a table: how many are chosen, the actions, and a button that clears the choice. It appears over the table's foot when the first row is chosen and stays in view while the table scrolls, so choosing never moves a row; it goes when the choice is cleared. Without script, the choice is a form whose actions are its submit buttons.",
+  "description": "What can be done to the rows chosen in a table: how many are chosen, the actions, and a button that clears the choice. It takes the place of the table's toolbar when the first row is chosen and stays in view while the table scrolls, so choosing never moves a row; it goes when the choice is cleared. Without script, the choice is a form whose actions are its submit buttons.",
   "semantics": { "display": { "role": "group" } },
   "name-from": "count",
   "grounds": ["{color-bg}", "{color-surface}"],

@@ -56,15 +56,17 @@ export function lookOf(def, { picks = {}, states = [], ground, condition = null,
   const out = Object.fromEntries((def.anatomy ?? []).map((p) => [p.part, {}]));
   const g = ref(ground);
   const apply = (look, from) => {
-    for (const [part, style] of Object.entries(look ?? {})) {
+    if (!look) return;
+    for (const part in look) {
       out[part] ??= {};
-      for (const [k, v] of Object.entries(style)) out[part][k] = trace ? { v, from } : v;
+      if (!trace) Object.assign(out[part], look[part]);
+      else for (const [k, v] of Object.entries(look[part])) out[part][k] = { v, from };
     }
   };
-  const chosen = (ax) => [ax, picks[ax.axis] ?? ax.default, ax.values[picks[ax.axis] ?? ax.default]];
+  const chosenAxes = axes.map((ax) => [ax, picks[ax.axis] ?? ax.default, ax.values[picks[ax.axis] ?? ax.default]]);
   apply(def.base, "base");
-  for (const [ax, v, value] of axes.map(chosen)) apply(value?.look, `${ax.axis} ${v}`);
-  for (const [ax, v, value] of axes.map(chosen)) apply(value?.["on-ground"]?.[ground]?.look, `${ax.axis} ${v} on ${g}`);
+  for (const [ax, v, value] of chosenAxes) apply(value?.look, `${ax.axis} ${v}`);
+  for (const [ax, v, value] of chosenAxes) apply(value?.["on-ground"]?.[ground]?.look, `${ax.axis} ${v} on ${g}`);
   for (const x of def.conditions ?? []) if (x.condition === condition) apply(x.look, `condition ${x.condition}`);
   const on = new Set(states);
   for (const s of def.states ?? []) if (on.has(s.state)) for (const x of s.suppresses ?? []) on.delete(x);
@@ -72,11 +74,11 @@ export function lookOf(def, { picks = {}, states = [], ground, condition = null,
     if (!on.has(s.state)) continue;
     for (const n of s.as ? [s.as, s.state] : [s.state]) {
       apply(def.states.find((x) => x.state === n).look, `state ${n}`);
-      for (const [ax, v, value] of axes.map(chosen)) apply(value?.states?.[n], `${ax.axis} ${v} when ${n}`);
-      for (const [ax, v, value] of axes.map(chosen)) apply(value?.["on-ground"]?.[ground]?.states?.[n], `${ax.axis} ${v} on ${g} when ${n}`);
+      for (const [ax, v, value] of chosenAxes) apply(value?.states?.[n], `${ax.axis} ${v} when ${n}`);
+      for (const [ax, v, value] of chosenAxes) apply(value?.["on-ground"]?.[ground]?.states?.[n], `${ax.axis} ${v} on ${g} when ${n}`);
     }
   }
-  const vars = Object.assign({}, ...axes.map((ax) => chosen(ax)[2]?.vars ?? {}));
+  const vars = Object.assign({}, ...chosenAxes.map(([, , value]) => value?.vars ?? {}));
   const substitute = (v, seen) => {
     if (typeof v === "string") {
       if (v === "ground") return ground;
@@ -92,10 +94,14 @@ export function lookOf(def, { picks = {}, states = [], ground, condition = null,
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, substitute(x, seen)]));
     return v;
   };
+  // Most values are plain words or token references, which substitute leaves as they are: only the rest are written.
+  const plain = (x) => typeof x !== "object" && (typeof x !== "string" || (x !== "ground" && !x.startsWith("var:")));
   for (const style of Object.values(out)) {
-    for (const [k, x] of Object.entries(style)) {
-      if (!trace) style[k] = substitute(x);
-      else {
+    for (const k in style) {
+      const x = style[k];
+      if (!trace) {
+        if (!plain(x)) style[k] = substitute(x);
+      } else {
         const seen = [];
         const written = substitute(x.v, seen);
         style[k] = { written, from: x.from, ...(seen.length ? { var: seen[0] } : {}) };

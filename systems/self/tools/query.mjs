@@ -9,8 +9,8 @@
 //   node systems/self/tools/query.mjs find_patterns '{"words":"table of results with filters"}'
 //   node systems/self/tools/query.mjs validate_interface "{\"interface\": $(cat my-screen.interface.json)}"
 //
-// Every answer is read from the files as they are when the command runs, so a running server that spawns it per
-// question never answers from a stale copy. tools/design-review's MCP server offers each operation as a tool.
+// Every answer is read from the files as they are when the command runs, so a caller that spawns it per question
+// never answers from a stale copy.
 import { spawnSync } from "node:child_process";
 import { definitionFiles } from "./definitions.mjs";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

@@ -690,11 +690,11 @@ for (const { name, where, c } of loaded) {
     if (s?.position === "anchored" && !c.anatomy.slice(0, c.anatomy.indexOf(p)).some((x) => x.in === p.in)) problem(`${p.part} is anchored, and nothing comes before it in ${p.in} to anchor it`);
     if (s?.offset !== undefined && s.position !== "anchored") problem(`${p.part} has an offset, which only an anchored part uses`);
     // A table's columns: a repeated column counts a list's items, and a row of the grid or a part across it needs a
-    // grid to hold it.
-    for (const t of s?.columns?.tracks ?? []) if (typeof t === "object" && inputs[t.repeat]?.type !== "list") problem(`${p.part} repeats a column per item of ${t.repeat}, which is not a list input`);
+    // grid to hold it; a part across a row of the grid spans the grid's columns.
+    for (const t of s?.columns?.tracks ?? []) if (typeof t === "object" && "repeat" in t && inputs[t.repeat]?.type !== "list") problem(`${p.part} repeats a column per item of ${t.repeat}, which is not a list input`);
     const holder = p.in && c.base[p.in];
     if (s?.columns === "parent" && !holder?.columns?.tracks) problem(`${p.part} takes its columns from ${p.in ?? "its holder"}, whose columns are not tracks`);
-    if (s?.span !== undefined && !holder?.columns?.tracks) problem(`${p.part} spans the columns of ${p.in ?? "its holder"}, whose columns are not tracks`);
+    if (s?.span !== undefined && !holder?.columns?.tracks && holder?.columns !== "parent") problem(`${p.part} spans the columns of ${p.in ?? "its holder"}, whose columns are neither tracks nor its holder's`);
   }
   // A part cannot take the whole of a row or column it shares: it grows into what the others leave.
   for (const p of c.anatomy) {
@@ -711,7 +711,22 @@ for (const { name, where, c } of loaded) {
   // Resolve every choice, state and ground (and, on the first ground, every condition), in the order the schema states.
   const unset = new Set();
   const resolveLook = (picks, active, ground, condition = null) => lookOf(c, { picks, states: active, ground, condition, unset });
-  const pickSets = c.axes.reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), [{}]);
+  // A component with repeated parts has too many axes to cross whole (a table's made over a million combinations). Its
+  // first root axis (a table's look) sets most of its vars, so every other axis, root or per part, is crossed with that
+  // one axis and varied one at a time: each choice is resolved under every look, and a part's axes, which set no vars
+  // and draw only that part, are never crossed with another part's.
+  const cross = (axes, from = [{}]) => axes.reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), from);
+  const defaults = Object.fromEntries(c.axes.map((ax) => [ax.axis, ax.default]));
+  const rootSets = cross(c.axes.filter((ax) => !ax.per));
+  const perParts = [...new Set(c.axes.filter((ax) => ax.per).map((ax) => ax.per))];
+  const pickSets = perParts.length
+    ? (() => {
+        const [first, ...rest] = c.axes.filter((ax) => !ax.per);
+        const looks = cross(first ? [first] : [], [defaults]);
+        const alone = (axes) => looks.flatMap((pk) => cross(axes, [pk]).filter((x) => axes.some((ax) => x[ax.axis] !== ax.default)));
+        return [...looks, ...rest.flatMap((ax) => alone([ax])), ...perParts.flatMap((per) => alone(c.axes.filter((ax) => ax.per === per)))];
+      })()
+    : rootSets;
   const cells = [
     ...c.grounds.flatMap((ground) => pickSets.flatMap((picks) => [null, ...stateNames].map((state) => ({ picks, state, ground, condition: null, parts: resolveLook(picks, state ? [state] : [], ground) })))),
     ...conditionNames.flatMap((condition) => pickSets.flatMap((picks) => [null, ...stateNames].map((state) => ({ picks, state, ground: c.grounds[0], condition, parts: resolveLook(picks, state ? [state] : [], c.grounds[0], condition) })))),
@@ -833,7 +848,11 @@ for (const { name, where, c } of loaded) {
     }
   }
   current.ok = (current.ok ?? 0) + cells.length;
-  componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells, examples });
+  // The report keeps every resolved choice of the root's axes, and each repeated part's choices at rest on the first
+  // ground: a table's rows in every state on every ground print a report too large to read back quickly.
+  const perAxes = c.axes.filter((ax) => ax.per);
+  const reported = cells.filter((cell) => perAxes.every((ax) => cell.picks[ax.axis] === ax.default) || (cell.ground === c.grounds[0] && cell.state === null));
+  componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells: reported, examples });
 }
 
 // Every glyph named anywhere is one the icon catalog draws; checked here, after the components, for patterns and

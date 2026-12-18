@@ -113,8 +113,8 @@ Each component is a tree of elements, one per part of its anatomy in SELF's file
 - The outermost part has each axis value as `data-<axis>="<value>"`. A value left out is the axis's default.
 - A part that repeats with an axis of its own, such as a table's row and its `tone`, has that value itself.
 - Every number input is a custom property of the same name on the outermost part: `style="--value: 0.62"` places a Slider's thumb and fills a Meter.
-- A list that sets a count of columns is written as its length, `--<list>-count`: a Table's `style="--columns-count: 2"` gives it a column per number column, and its header, rows and total lay their cells in those columns (CSS subgrid).
-- A part that repeats is one element per item, each with its own words: `tools/markup.mjs` writes them from a list input, where an item is the words of the part, or an object giving the words of each part in it, the lists of what repeats inside it and its own axis values.
+- A list that sets a count of columns is written as its length, `--<list>-count`: a Table's `style="--columns-count: 2"` gives it two value columns, and its header and every row (a group's and the total's too) lay their lead, name, cells and end in the grid's columns (CSS subgrid).
+- A part that repeats is one element per item, each with its own words: `tools/markup.mjs` writes them from a list input, where an item is the words of the part, or an object giving the words of each part in it, what is placed in each slot in it (a list of uses and words), the glyph of each icon in it, the lists of what repeats inside it and its own axis values.
 - A held component, a part whose type is `component`, is that component's own outermost part with `data-held="<holder>.<part>"`, which places it in its holder.
 - Inside a button or a link every part is a `span`, a held button too: only phrasing content is allowed there.
 

@@ -1,0 +1,339 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "table-footer",
+  "description": "What a table says about all its rows, under its grid: how many, which page, sums of the chosen rows, how many rows a page holds, and the Pagination. Its look follows the table's: a Grid's is a status bar.",
+  "semantics": {
+    "display": {
+      "role": "group"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The bar, under the grid."
+    },
+    {
+      "part": "start",
+      "type": "box",
+      "in": "container",
+      "description": "Its start, which takes the room left over."
+    },
+    {
+      "part": "start-content",
+      "type": "slot",
+      "in": "start",
+      "description": "Words, a Text control for the rows a page holds, or the Pagination.",
+      "accepts": {
+        "components": [
+          "text-control",
+          "pagination"
+        ],
+        "text": "line"
+      }
+    },
+    {
+      "part": "figure",
+      "type": "box",
+      "in": "start",
+      "description": "A figure: its name and its value, such as the sum of the chosen rows.",
+      "repeat": "figures",
+      "optional": true
+    },
+    {
+      "part": "figure-label",
+      "type": "text",
+      "in": "figure",
+      "description": "Its name, muted."
+    },
+    {
+      "part": "figure-value",
+      "type": "text",
+      "in": "figure",
+      "description": "Its value, in the text color, in tabular digits."
+    },
+    {
+      "part": "middle",
+      "type": "box",
+      "in": "container",
+      "description": "Its middle, for the Pagination between two ends.",
+      "optional": true
+    },
+    {
+      "part": "middle-content",
+      "type": "slot",
+      "in": "middle",
+      "description": "The Pagination.",
+      "accepts": {
+        "components": [
+          "pagination"
+        ]
+      }
+    },
+    {
+      "part": "end",
+      "type": "box",
+      "in": "container",
+      "description": "Its end, which takes the room left over, its contents at the end."
+    },
+    {
+      "part": "end-content",
+      "type": "slot",
+      "in": "end",
+      "description": "Words, a Text control for the rows a page holds, or the Pagination.",
+      "accepts": {
+        "components": [
+          "text-control",
+          "pagination"
+        ],
+        "text": "line"
+      }
+    }
+  ],
+  "inputs": {
+    "figures": {
+      "type": "list",
+      "description": "Figures about the rows: each a name and a value."
+    }
+  },
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 12,
+      "padding-block": 8,
+      "padding-inline": 16,
+      "wrap": true,
+      "border-block-start-width": 1
+    },
+    "start": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "grow": true
+    },
+    "start-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "figure": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 4
+    },
+    "figure-label": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "figure-value": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 500,
+      "color": "{color-text}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
+    },
+    "middle": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12
+    },
+    "middle-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "grow": true
+    },
+    "end-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
+    }
+  },
+  "axes": [
+    {
+      "axis": "look",
+      "default": "ledger",
+      "values": {
+        "ledger": {
+          "description": "Ledger: 8 above and below, 16 at the edges, a hairline over it."
+        },
+        "grid": {
+          "description": "Grid: a status bar 28 high on color-surface-2, in the mono at the meta size, 8 at the edges and 16 between, a strong line over it.",
+          "look": {
+            "container": {
+              "height": 28,
+              "padding-block": 0,
+              "padding-inline": 8,
+              "gap": 16,
+              "fill": "{color-surface-2}",
+              "border-color": "{color-border-strong}"
+            },
+            "start": {
+              "gap": 16
+            },
+            "end": {
+              "gap": 16
+            },
+            "start-content": {
+              "font": "{font-mono}"
+            },
+            "end-content": {
+              "font": "{font-mono}"
+            },
+            "figure-label": {
+              "font": "{font-mono}"
+            },
+            "figure-value": {
+              "font": "{font-mono}"
+            }
+          }
+        },
+        "desk": {
+          "description": "Desk: 12 above and below, the Pagination in the middle.",
+          "look": {
+            "container": {
+              "padding-block": 12
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Rows per page and pages",
+      "text": {},
+      "fill": {
+        "start-content": [
+          "Rows per page",
+          {
+            "component": "text-control",
+            "picks": {
+              "kind": "select"
+            },
+            "show": [
+              "chevron"
+            ],
+            "text": {
+              "value": "25"
+            }
+          }
+        ],
+        "end-content": [
+          "1–25 of 48",
+          {
+            "component": "pagination",
+            "picks": {
+              "edge": "first"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "A Grid's status bar",
+      "picks": {
+        "look": "grid"
+      },
+      "show": [
+        "figure"
+      ],
+      "inputs": {
+        "figures": [
+          {
+            "figure-label": "Selected",
+            "figure-value": "2"
+          },
+          {
+            "figure-label": "Sum",
+            "figure-value": "−R$ 211,24"
+          }
+        ]
+      },
+      "fill": {
+        "end-content": [
+          "48 rows"
+        ]
+      }
+    }
+  ]
+}

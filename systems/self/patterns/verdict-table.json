@@ -18,7 +18,7 @@
       "type": "component",
       "in": "container",
       "component": "table",
-      "description": "The rows, each with its verdict in its marks cell."
+      "description": "The rows, each with its verdict in a column of its own."
     }
   ],
   "base": {
@@ -34,17 +34,12 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent"
-    },
-    "table": {
-      "show": [
-        "marks"
-      ]
     }
   },
   "states": [
     {
       "state": "verdict",
-      "description": "A row with a verdict: a 12% tint in its tone across the row, and in its marks a Dot, a Chip on its tinted row and a Delta, all in that tone. Any trend stays neutral.",
+      "description": "A row with a verdict: a 12% tint in its tone across the row, and in its verdict column a Dot, a Chip on its tinted row and a Delta, all in that tone. Any trend stays neutral.",
       "uses": [
         {
           "component": "dot",

@@ -10,6 +10,35 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [29.0.0] - 2026-12-18
+
+A Table is its own component with three looks on one markup: Ledger for reading, Grid for editing in place, Desk for acting on one row at a time. Its rows, cells and header cells are its own parts in one grid of columns, and what sits around the rows is a set of small components: Table toolbar, Table footer, Table detail, Pagination and Category.
+
+### Breaking
+
+- **Table's anatomy is new.** The header and the rows sit in a new `grid` part, which scrolls sideways. `head-number`, `head-number-text`, `number` and `number-text` are now `head-cell`, `head-text` (in `head-label`), `cell` and a `cell-value` slot that takes words or a component (Amount, Dot, Chip, Category, Delta, Data bar, Meter, Spark, Checkbox, Text control). `head-name-text` sits in `head-name-label`. Each row has a `lead` cell before its name (a Checkbox, a number or a category tile, in a `lead-mark` slot) and an `end` cell after its values (actions, in an `end-mark` slot), in place of `marks` and `mark`. Do: rewrite a table's markup on the reference markup SELF Web's examples show.
+- **Groups and the total are rows,** chosen by a per-row `kind` axis (`row`, `group`, `total`, `loading`), not parts of their own: `group`, `group-name`, `group-chips`, `group-count`, `group-rollup`, `total`, `total-name`, `total-number` and their texts are gone. A group is a band 32 high on a fill a step from the rows, its rollups muted at `size-type-meta` in their columns. Do: draw a group as a row with `data-kind="group"` and its rollups as its cells' values; draw the total as a row with `data-kind="total"`.
+- **The `spacing` axis is gone;** the new `look` axis (`ledger`, the default, `grid`, `desk`) sets the rows' height and the cells' padding. Do: a tight table takes `look: grid`; any other drops `spacing`.
+- **The column count comes from the `columns` list,** and a cell's alignment from its own `align` axis (`start`, `end`); a header cell's from `column-align`. Do: give each number cell `data-align="end"` and its header `data-column-align="end"`.
+- **Bulk bar** takes the place of the table's toolbar, in the table's `toolbar` slot, instead of lifting over its foot. Do: place it in the toolbar slot while rows are chosen.
+- **Verdict table** puts its verdict in a column of its own instead of the table's marks. Do: move the Dot, Chip and Delta into a cell of a verdict column.
+
+### Added
+
+- **Table's looks:** Ledger (hairline rows 40 high, a 3px `color-accent` rail on a chosen row), Grid (a cell grid 32 high at `size-type-small`, row numbers on `color-surface-2`, the name pinned, a glyph and a menu on each header, a 2px ring on the cell with focus, the cell being edited on the pop shadow) and Desk (rows 56 high, a category tile and two lines of name, actions shown under the pointer or focus, rows that open onto a Table detail).
+- **Table's new axes:** `lead` (none, check, number, tile), `end` (none, actions), per row `open`, per cell `content` (text, secondary, technical, figure) and `cell-state` (rest, active, editing, invalid), and per header cell `resizing`; states for a hovered header, a hovered row and a focused row; optional `head-icon`, `head-menu`, `head-name-icon`, `head-name-menu`, `name-detail` and `end-open` (a chevron that turns down on an open Desk row) parts, a `head-resize` handle; `toolbar`, `footer` and `state` slots.
+- **Components:** Table toolbar (views or a search, the row count, the table's actions and a line of filters), Table footer (words, figures about the chosen rows and the Pagination; a status bar under a Grid), Table detail (terms over values in equal columns, and the row's actions), Pagination (previous, page numbers with ellipses, next) and Category (a category's series color and name as a dot, a chip, a pill or a tile with its glyph).
+- **Text control** gains a `search` kind, with an optional magnifier `icon` and a `shortcut` key at its end, and a `width` axis whose `hug` value fits a short choice. **Checkbox** gains a `word` axis whose `hidden` value reads its label without showing it. **Segmented** gains an optional `option-count` badge per option.
+- **A box's `span`** can be `rest`, the columns after the first, so an open row's detail starts under the name.
+- **A box's tracks** can be `{ "fill": n }`, n shares of the width left over, and a repeated column can take `"share": true`, as wide as its widest cell and a share of what is left. An item of a list can fill a slot with uses and words and give an icon its glyph; SELF Web's reference markup draws both.
+- **Icons:** `arrow-up-down`, `briefcase`, `car`, `circle-dot`, `circle-help`, `columns-3`, `hash`, `music`, `pill`, `rows-3`, `shopping-bag`, `shopping-cart`, `split`, `text`, `tv`, `utensils` and `zap`.
+- **Vars may be `transparent`,** for a look that draws no line where another draws one.
+
+### Changed
+
+- **The design-review app is retired:** `tools/design-review/` and its workflow are removed, so the system's questions no longer have an MCP server; `node systems/self/tools/query.mjs` answers them as before. The app's last version is in the repository's history before this release.
+- **The check** crosses the other axes of a component with repeated parts with its first root axis only (a table's look), varying one root axis or one part's axes at a time, rather than every axis with every other: the table's axes crossed whole made over a million combinations. Its report keeps a part's choices at rest on the first ground, and resolving a look skips the values that need no substitution, so the whole check runs in about a second and a half.
+
 ## [28.1.0] - 2026-12-17
 
 Links get a component of their own, Notices and the current navigation item take the shapes the review canvas drew, and browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way. A box that cuts what overflows it no longer cuts the descenders and accents of a 1em line.

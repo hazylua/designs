@@ -27,17 +27,27 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 3
     const styles = async (url) => {
       const tab = await browser.newPage();
       await tab.goto(url);
-      const out = await tab.evaluate(() => {
-        // A running animation is read where it stands, so every one is held at its start.
+      // A running animation is read where it stands, so every one is held at its start.
+      const count = await tab.evaluate(() => {
         for (const a of document.getAnimations()) {
           a.pause();
           a.currentTime = 0;
         }
-        return [...document.querySelectorAll("main *")].map((el) => {
-          const s = getComputedStyle(el);
-          return Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)]));
-        });
+        return document.querySelectorAll("main *").length;
       });
+      // Read in slices: every longhand of every element of the page at once outgrows the renderer.
+      const out = [];
+      for (let from = 0; from < count; from += 1000)
+        out.push(
+          ...(await tab.evaluate(
+            ([from]) =>
+              [...document.querySelectorAll("main *")].slice(from, from + 1000).map((el) => {
+                const s = getComputedStyle(el);
+                return Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)]));
+              }),
+            [from],
+          )),
+        );
       await tab.close();
       return out;
     };

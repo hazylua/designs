@@ -1,0 +1,281 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "category",
+  "description": "A category: its color, which is the series it has in every chart, and its name. Four shapes for four densities: a dot beside the words, a tinted chip, a hairline pill, or a tile with the category's glyph for a roomy row's lead.",
+  "semantics": {
+    "display": {
+      "role": "none"
+    }
+  },
+  "name-from": "label",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The mark and the name, on one center."
+    },
+    {
+      "part": "mark",
+      "type": "box",
+      "in": "container",
+      "description": "The category's color: an 8px dot, a 6px dot in a chip or a pill, or a 32px tile on a 10% tint of it."
+    },
+    {
+      "part": "glyph",
+      "type": "icon",
+      "in": "mark",
+      "description": "The category's glyph, in its color, only in the tile.",
+      "optional": true
+    },
+    {
+      "part": "label",
+      "type": "text",
+      "in": "container",
+      "description": "The category's name; read, not shown, beside a tile."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "min-width": 0
+    },
+    "mark": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 8,
+      "height": 8,
+      "radius": "full",
+      "fill": "var:series",
+      "foreground": "var:series",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "inset-ring-width": 0,
+      "inset-ring-color": "{color-text-muted}"
+    },
+    "glyph": {
+      "size": 16,
+      "color": "current",
+      "visible": false,
+      "mirror": false
+    },
+    "label": {
+      "font": "inherit",
+      "size": "inherit",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    }
+  },
+  "axes": [
+    {
+      "axis": "series",
+      "default": "none",
+      "values": {
+        "none": {
+          "description": "Not yet chosen: a hollow dot and muted words.",
+          "vars": {
+            "series": "{color-text-muted}"
+          },
+          "look": {
+            "mark": {
+              "fill": "transparent",
+              "inset-ring-width": 1
+            },
+            "label": {
+              "color": "{color-text-muted}"
+            }
+          }
+        },
+        "series-1": {
+          "description": "Series 1 of the chart palette, the same color the category has in every chart.",
+          "vars": {
+            "series": "{color-series-1}"
+          }
+        },
+        "series-2": {
+          "description": "Series 2 of the chart palette, the same color the category has in every chart.",
+          "vars": {
+            "series": "{color-series-2}"
+          }
+        },
+        "series-3": {
+          "description": "Series 3 of the chart palette, the same color the category has in every chart.",
+          "vars": {
+            "series": "{color-series-3}"
+          }
+        },
+        "series-4": {
+          "description": "Series 4 of the chart palette, the same color the category has in every chart.",
+          "vars": {
+            "series": "{color-series-4}"
+          }
+        },
+        "series-5": {
+          "description": "Series 5 of the chart palette, the same color the category has in every chart.",
+          "vars": {
+            "series": "{color-series-5}"
+          }
+        },
+        "series-6": {
+          "description": "Series 6 of the chart palette, the same color the category has in every chart.",
+          "vars": {
+            "series": "{color-series-6}"
+          }
+        }
+      }
+    },
+    {
+      "axis": "kind",
+      "default": "dot",
+      "values": {
+        "dot": {
+          "description": "A dot beside the words, at the size of the text around it: for a Ledger's cell."
+        },
+        "chip": {
+          "description": "A chip 20 high on a 12% tint of the color, a 6px dot and the words at the meta size: for a Grid's cell.",
+          "look": {
+            "container": {
+              "height": 20,
+              "gap": 6,
+              "padding-inline-start": 6,
+              "padding-inline-end": 8,
+              "radius": "full",
+              "fill": {
+                "mix": [
+                  "ground",
+                  "var:series",
+                  0.12
+                ]
+              }
+            },
+            "mark": {
+              "width": 6,
+              "height": 6
+            },
+            "label": {
+              "size": "{size-type-meta}"
+            }
+          }
+        },
+        "pill": {
+          "description": "A hairline pill 22 high, a 6px dot and the words at the meta size: for a Desk's cell.",
+          "look": {
+            "container": {
+              "height": 22,
+              "gap": 6,
+              "padding-inline": 8,
+              "radius": "full",
+              "border-width": 1,
+              "border-style": "solid",
+              "border-color": "{color-border}"
+            },
+            "mark": {
+              "width": 6,
+              "height": 6
+            },
+            "label": {
+              "size": "{size-type-meta}"
+            }
+          }
+        },
+        "tile": {
+          "description": "A 32px tile, 6 round, on a 10% tint of the color, with the category's glyph in it; the name is read, not shown. For a Desk's lead.",
+          "look": {
+            "mark": {
+              "width": 32,
+              "height": 32,
+              "radius": 6,
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "var:series",
+                  0.1
+                ]
+              },
+              "inset-ring-width": 0
+            },
+            "glyph": {
+              "visible": true,
+              "color": "var:series"
+            },
+            "label": {
+              "visible": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "A dot",
+      "picks": {
+        "series": "series-1"
+      },
+      "text": {
+        "label": "Groceries"
+      }
+    },
+    {
+      "example": "A chip",
+      "picks": {
+        "kind": "chip",
+        "series": "series-2"
+      },
+      "text": {
+        "label": "Transport"
+      }
+    },
+    {
+      "example": "A pill",
+      "picks": {
+        "kind": "pill",
+        "series": "series-4"
+      },
+      "text": {
+        "label": "Subscriptions"
+      }
+    },
+    {
+      "example": "A tile",
+      "picks": {
+        "kind": "tile",
+        "series": "series-1"
+      },
+      "show": [
+        "glyph"
+      ],
+      "glyph": "shopping-cart",
+      "text": {
+        "label": "Groceries"
+      }
+    },
+    {
+      "example": "Not chosen",
+      "text": {
+        "label": "Uncategorized"
+      }
+    }
+  ]
+}

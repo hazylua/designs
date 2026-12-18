@@ -9,7 +9,7 @@
 // system's tokens in the interface's context, so the page matches the resolved value; any other is drawn as its
 // resolved value. What it cannot draw yet, and draws as nothing, is listed in the page's head as a comment and
 // returned as `skipped`: lines (they need data) and the parts a runtime state, a condition or a per-row value changes,
-// since a still page shows the interface at rest. tools/design-review draws screen candidates with it.
+// since a still page shows the interface at rest.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

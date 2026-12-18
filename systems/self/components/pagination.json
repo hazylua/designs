@@ -1,0 +1,343 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "pagination",
+  "description": "Moves a long table a page at a time: previous and next, and between them the page numbers, the current one on a shade, with an ellipsis where pages are left out.",
+  "semantics": {
+    "display": {
+      "role": "navigation"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The row of buttons."
+    },
+    {
+      "part": "previous",
+      "type": "box",
+      "in": "container",
+      "description": "The previous page."
+    },
+    {
+      "part": "previous-icon",
+      "type": "icon",
+      "in": "previous",
+      "description": "A chevron toward the start."
+    },
+    {
+      "part": "previous-text",
+      "type": "text",
+      "in": "previous",
+      "description": "Previous page, read and not shown."
+    },
+    {
+      "part": "page",
+      "type": "box",
+      "in": "container",
+      "description": "A page by its number, or an ellipsis where pages are left out.",
+      "repeat": "pages",
+      "optional": true
+    },
+    {
+      "part": "page-text",
+      "type": "text",
+      "in": "page",
+      "description": "The number, in tabular digits."
+    },
+    {
+      "part": "next",
+      "type": "box",
+      "in": "container",
+      "description": "The next page."
+    },
+    {
+      "part": "next-icon",
+      "type": "icon",
+      "in": "next",
+      "description": "A chevron toward the end."
+    },
+    {
+      "part": "next-text",
+      "type": "text",
+      "in": "next",
+      "description": "Next page, read and not shown."
+    }
+  ],
+  "inputs": {
+    "pages": {
+      "type": "list",
+      "description": "The pages shown, in order: numbers and ellipses."
+    }
+  },
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 2
+    },
+    "previous": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 28,
+      "height": 28,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "cursor": "pointer",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "opacity": 1,
+      "hit-min": "{size-target-min}"
+    },
+    "previous-icon": {
+      "size": 16,
+      "color": "current",
+      "glyph": "chevron-left",
+      "mirror": true
+    },
+    "previous-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "visible": false,
+      "content": "message:pagination.previous"
+    },
+    "page": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "hug",
+      "height": 28,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "min-width": 28,
+      "padding-inline": 6,
+      "cursor": "pointer",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "hit-min": "{size-target-min}"
+    },
+    "page-text": {
+      "font": "{font-sans}",
+      "size": "inherit",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
+    },
+    "next": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 28,
+      "height": 28,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "cursor": "pointer",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "opacity": 1,
+      "hit-min": "{size-target-min}"
+    },
+    "next-icon": {
+      "size": 16,
+      "color": "current",
+      "glyph": "chevron-right",
+      "mirror": true
+    },
+    "next-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "visible": false,
+      "content": "message:pagination.next"
+    }
+  },
+  "axes": [
+    {
+      "axis": "edge",
+      "default": "middle",
+      "values": {
+        "middle": {
+          "description": "Pages both ways."
+        },
+        "first": {
+          "description": "On the first page: previous is disabled.",
+          "look": {
+            "previous": {
+              "opacity": "{opacity-disabled}",
+              "cursor": "default"
+            }
+          }
+        },
+        "last": {
+          "description": "On the last page: next is disabled.",
+          "look": {
+            "next": {
+              "opacity": "{opacity-disabled}",
+              "cursor": "default"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "current",
+      "default": "no",
+      "per": "page",
+      "values": {
+        "no": {
+          "description": "Another page, muted."
+        },
+        "yes": {
+          "description": "The page shown, in the text color on color-surface-2.",
+          "look": {
+            "page": {
+              "fill": "{color-surface-2}",
+              "foreground": "{color-text}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "page-hover",
+      "trigger": "pointer-over",
+      "on": "page",
+      "look": {
+        "page": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "page-focus",
+      "trigger": "focus-visible",
+      "on": "page",
+      "look": {
+        "page": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "previous-hover",
+      "trigger": "pointer-over",
+      "on": "previous",
+      "look": {
+        "previous": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "previous-focus",
+      "trigger": "focus-visible",
+      "on": "previous",
+      "look": {
+        "previous": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "next-hover",
+      "trigger": "pointer-over",
+      "on": "next",
+      "look": {
+        "next": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "next-focus",
+      "trigger": "focus-visible",
+      "on": "next",
+      "look": {
+        "next": {
+          "ring-width": 2
+        }
+      }
+    }
+  ],
+  "messages": {
+    "pagination.previous": "Previous page",
+    "pagination.next": "Next page"
+  },
+  "examples": [
+    {
+      "example": "Previous and next",
+      "picks": {
+        "edge": "first"
+      }
+    },
+    {
+      "example": "Page numbers",
+      "picks": {
+        "edge": "first"
+      },
+      "show": [
+        "page"
+      ],
+      "inputs": {
+        "pages": [
+          {
+            "page-text": "1",
+            "current": "yes"
+          },
+          "2",
+          "3",
+          "…",
+          "5"
+        ]
+      }
+    }
+  ]
+}

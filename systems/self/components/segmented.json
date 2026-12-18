@@ -11,12 +11,16 @@
   "anatomy": [
     { "part": "container", "type": "box", "description": "The well: color-surface-2, a hairline and a 2px inset." },
     { "part": "option", "type": "box", "in": "container", "repeat": "options", "description": "An option: muted, or raised on color-surface with a hairline ring when chosen." },
-    { "part": "option-text", "type": "text", "in": "option", "description": "Its name: muted, or in full text when chosen." }
+    { "part": "option-text", "type": "text", "in": "option", "description": "Its name: muted, or in full text when chosen." },
+    { "part": "option-count", "type": "box", "in": "option", "optional": true, "description": "How many items the option shows, in a badge after its name: muted on color-surface-2, or in color-accent on its tint when chosen." },
+    { "part": "option-count-text", "type": "text", "in": "option-count", "description": "The count, in tabular digits." }
   ],
   "base": {
     "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "hug", "height": "{size-control-h}", "padding-block": 2, "padding-inline": 2, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "opacity": 1 },
-    "option": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "fill", "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 0, "ring-color": "transparent", "cursor": "pointer", "transition": 0 },
-    "option-text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" }
+    "option": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": "fill", "gap": 6, "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 0, "ring-color": "transparent", "cursor": "pointer", "transition": 0 },
+    "option-text": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" },
+    "option-count": { "direction": "row", "align": "center", "justify": "center", "width": "hug", "height": 18, "min-width": 18, "padding-inline": 4, "radius": "full", "fill": "{color-surface-2}", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "option-count-text": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular" }
   },
   "axes": [
     {
@@ -51,7 +55,7 @@
         "no": { "description": "Not chosen: muted, on the well." },
         "yes": {
           "description": "The chosen option, raised on color-surface with a hairline ring, its name in full text.",
-          "look": { "option": { "fill": "{color-surface}", "foreground": "{color-text}", "ring-width": 1, "ring-color": "{color-border}" } },
+          "look": { "option": { "fill": "{color-surface}", "foreground": "{color-text}", "ring-width": 1, "ring-color": "{color-border}" }, "option-count": { "fill": { "mix": ["{color-surface}", "{color-accent}", 0.14] }, "foreground": "{color-accent}" } },
           "states": { "focus": { "option": { "ring-width": 2, "ring-offset": 2, "ring-color": "{color-accent}" } } }
         }
       }

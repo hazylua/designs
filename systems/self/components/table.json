@@ -1,13 +1,13 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "table",
-  "description": "Rows of values under their headers, in a hairline frame. Text at the start; numbers and their headers at the end, numbers in the sans with tabular digits and never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. Its first and last cells start on the frame's inset, 16, so the table shares the edge of what frames it. It keeps its main column readable and truncates only secondary text.",
+  "description": "Rows of values under their headers, in one of three looks: Ledger, hairline rows for reading; Grid, a cell grid for editing in place; Desk, roomy rows for acting on one at a time. Every look lays every row's cells in the same columns, so a column's header, values and total line up. Text at the start; numbers and their headers at the end, in the sans with tabular digits, never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. Its first and last cells start on its frame's inset. It keeps its main column readable and truncates only secondary text. The parts around the rows are components of their own: a Table toolbar above, a Table footer below, a Table detail inside an open row and a Category in a cell.",
   "semantics": {
     "display": {
       "role": "table"
     }
   },
-  "name-from": "caption-text",
+  "name-from": "context",
   "grounds": [
     "{color-bg}",
     "{color-surface}"
@@ -15,205 +15,364 @@
   "inputs": {
     "columns": {
       "type": "list",
-      "description": "The number columns after the first."
+      "description": "The columns after the name: each its header's words, its alignment and its sort."
     },
     "rows": {
       "type": "list",
-      "description": "The rows."
+      "description": "The rows: each its kind, its name, its marks and a value for each column."
     }
   },
   "anatomy": [
     {
       "part": "container",
       "type": "box",
-      "description": "The frame, on color-surface; it scrolls inside itself, never the page. Its columns are the first, which takes the width left over, one per number column, and the marks; every row lays its cells in them, so a column's header, values and total line up."
+      "description": "The frame, on color-surface: the toolbar, the grid of columns, then the footer, one above the other. Only the grid scrolls sideways, never the page."
+    },
+    {
+      "part": "toolbar",
+      "type": "slot",
+      "in": "container",
+      "description": "What acts on the whole table, above its grid: a Table toolbar, or the Bulk bar while rows are chosen.",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "table-toolbar",
+          "bulk-bar"
+        ]
+      },
+      "max": 1
     },
     {
       "part": "caption",
       "type": "box",
       "in": "container",
-      "description": "A row across every column above the header, for what the table shows."
+      "description": "A row above the grid for what the table shows, where nothing around it says so; a sorted table says its order here, in words.",
+      "optional": true
     },
     {
       "part": "caption-text",
       "type": "text",
       "in": "caption",
-      "description": "Its words; a sorted table says its order here, in words."
+      "description": "Its words."
+    },
+    {
+      "part": "grid",
+      "type": "box",
+      "in": "container",
+      "description": "The columns: the lead, which takes its marks' width; the name, which takes twice a column's share of what is left; one column per item of columns, each an equal share; and the end, which takes its actions' width. Every row lays its cells in them, so a column's header, values and total line up. It scrolls inside itself."
     },
     {
       "part": "head",
       "type": "box",
-      "in": "container",
-      "description": "The header row, its cells in the table's columns."
+      "in": "grid",
+      "description": "The header row, its cells in the grid's columns."
+    },
+    {
+      "part": "head-lead",
+      "type": "box",
+      "in": "head",
+      "description": "The lead column's header: the checkbox that chooses every row, or nothing."
+    },
+    {
+      "part": "head-lead-mark",
+      "type": "slot",
+      "in": "head-lead",
+      "description": "A Checkbox, checked when every row is chosen and mixed when some are; or, over row numbers, a sign for them.",
+      "accepts": {
+        "components": [
+          "checkbox"
+        ],
+        "text": "line"
+      },
+      "max": 1
     },
     {
       "part": "head-name",
       "type": "box",
       "in": "head",
-      "description": "The first header, at the start."
+      "description": "The name column's header."
+    },
+    {
+      "part": "head-name-icon",
+      "type": "icon",
+      "in": "head-name",
+      "description": "A 12px glyph for what the column holds, in the Grid look.",
+      "optional": true
+    },
+    {
+      "part": "head-name-label",
+      "type": "box",
+      "in": "head-name",
+      "description": "Its words and the sort arrow after them."
     },
     {
       "part": "head-name-text",
       "type": "text",
-      "in": "head-name",
-      "description": "Its words; as a sort link, its state exposed."
+      "in": "head-name-label",
+      "description": "Its words; as a sort button, its state exposed."
+    },
+    {
+      "part": "head-name-sort-box",
+      "type": "box",
+      "in": "head-name-label",
+      "description": "Room for the arrow."
     },
     {
       "part": "sort",
       "type": "icon",
-      "in": "head-name",
-      "description": "A 12px arrow after the first header's words while the table is sorted by it: up for ascending, down for descending. Unsorted it is hidden and keeps its place."
+      "in": "head-name-sort-box",
+      "description": "A 12px arrow while the table is sorted by the name: up for ascending, down for descending. Unsorted it shows on hover and keeps its place otherwise."
     },
     {
-      "part": "head-number",
+      "part": "head-name-menu",
+      "type": "icon",
+      "in": "head-name",
+      "description": "A chevron that opens the column's menu, in the Grid look.",
+      "optional": true
+    },
+    {
+      "part": "head-name-resize",
+      "type": "box",
+      "in": "head-name",
+      "description": "The edge to drag to resize the column, drawn while the pointer is over the header or while it is being dragged."
+    },
+    {
+      "part": "head-cell",
       "type": "box",
       "in": "head",
-      "repeat": "columns",
-      "description": "A number column's header, at the end."
+      "description": "A column's header.",
+      "repeat": "columns"
+    },
+    {
+      "part": "head-icon",
+      "type": "icon",
+      "in": "head-cell",
+      "description": "A 12px glyph for what the column holds, where the column gives one.",
+      "optional": true
+    },
+    {
+      "part": "head-label",
+      "type": "box",
+      "in": "head-cell",
+      "description": "Its words with the sort arrow on the side away from the column's values: after the words in a column that starts its values, before them in one that ends them."
+    },
+    {
+      "part": "head-sort-before-box",
+      "type": "box",
+      "in": "head-label",
+      "description": "Room for the arrow before the words."
+    },
+    {
+      "part": "head-sort-before",
+      "type": "icon",
+      "in": "head-sort-before-box",
+      "description": "The arrow, in a column that ends its values."
+    },
+    {
+      "part": "head-text",
+      "type": "text",
+      "in": "head-label",
+      "description": "Its words."
+    },
+    {
+      "part": "head-sort-box",
+      "type": "box",
+      "in": "head-label",
+      "description": "Room for the arrow after the words."
     },
     {
       "part": "head-sort",
       "type": "icon",
-      "in": "head-number",
-      "description": "A 12px arrow before a number header's words while the table is sorted by that column. Unsorted it is hidden and keeps its place, so the words stay over their numbers and nothing moves when the sort changes."
+      "in": "head-sort-box",
+      "description": "The arrow, in a column that starts its values."
     },
     {
-      "part": "head-number-text",
-      "type": "text",
-      "in": "head-number",
-      "description": "Its words."
+      "part": "head-menu",
+      "type": "icon",
+      "in": "head-cell",
+      "description": "A chevron that opens the column's menu, in the Grid look.",
+      "optional": true
     },
     {
-      "part": "group",
+      "part": "head-resize",
       "type": "box",
-      "in": "container",
-      "optional": true,
-      "description": "A group's heading, a row across every column: its name, then a count chip and a rollup chip beside it."
+      "in": "head-cell",
+      "description": "The edge to drag to resize the column."
     },
     {
-      "part": "group-name",
-      "type": "text",
-      "in": "group",
-      "description": "The group's name."
-    },
-    {
-      "part": "group-chips",
+      "part": "head-end",
       "type": "box",
-      "in": "group",
-      "description": "Its chips."
-    },
-    {
-      "part": "group-count",
-      "type": "component",
-      "component": "chip",
-      "in": "group-chips",
-      "picks": {
-        "content": "technical"
-      },
-      "description": "How many rows it holds."
-    },
-    {
-      "part": "group-rollup",
-      "type": "component",
-      "component": "chip",
-      "in": "group-chips",
-      "description": "Its rollup."
+      "in": "head",
+      "description": "The end column's header, empty."
     },
     {
       "part": "row",
       "type": "box",
-      "in": "container",
-      "repeat": "rows",
-      "description": "A row, a hairline above it, its cells in the table's columns."
+      "in": "grid",
+      "description": "A row, a hairline under it, its cells in the grid's columns. A group's heading and the total are rows too, of their own kind.",
+      "repeat": "rows"
+    },
+    {
+      "part": "lead",
+      "type": "box",
+      "in": "row",
+      "description": "The lead cell, at the start: the row's checkbox, its number or its category tile. Its inline-start edge holds the rail of a chosen or focused row."
+    },
+    {
+      "part": "lead-mark",
+      "type": "slot",
+      "in": "lead",
+      "description": "A Checkbox, a Category tile, or the row's number.",
+      "accepts": {
+        "components": [
+          "checkbox",
+          "category"
+        ],
+        "text": "line"
+      },
+      "max": 1
+    },
+    {
+      "part": "lead-bar",
+      "type": "box",
+      "in": "lead",
+      "description": "A placeholder bar while the row loads."
     },
     {
       "part": "name",
       "type": "box",
       "in": "row",
-      "description": "The row's first cell."
+      "description": "The row's first cell: what the row is."
+    },
+    {
+      "part": "name-stack",
+      "type": "box",
+      "in": "name",
+      "description": "Its words, over an optional detail."
     },
     {
       "part": "name-text",
       "type": "text",
-      "in": "name",
+      "in": "name-stack",
       "description": "Its words."
     },
     {
-      "part": "number",
-      "type": "box",
-      "in": "row",
-      "repeat": "columns",
-      "description": "A number cell."
-    },
-    {
-      "part": "number-text",
+      "part": "name-detail",
       "type": "text",
-      "in": "number",
-      "description": "Its number."
+      "in": "name-stack",
+      "description": "A muted line under them: an account, a source, a path.",
+      "optional": true
     },
     {
-      "part": "marks",
+      "part": "name-bar",
+      "type": "box",
+      "in": "name",
+      "description": "A placeholder bar while the row loads."
+    },
+    {
+      "part": "cell",
       "type": "box",
       "in": "row",
-      "optional": true,
-      "description": "The row's last cell, for the marks it carries beside its values."
+      "description": "A value in a column.",
+      "repeat": "columns"
     },
     {
-      "part": "mark",
+      "part": "cell-value",
       "type": "slot",
-      "in": "marks",
+      "in": "cell",
+      "description": "The value: plain words, or a component that draws a kind of value.",
       "accepts": {
         "components": [
+          "amount",
           "dot",
           "chip",
+          "category",
           "delta",
+          "data-bar",
           "meter",
           "spark",
           "checkbox",
-          "switch",
+          "text-control"
+        ],
+        "text": "line"
+      }
+    },
+    {
+      "part": "cell-bar",
+      "type": "box",
+      "in": "cell",
+      "description": "A placeholder bar while the row loads."
+    },
+    {
+      "part": "end",
+      "type": "box",
+      "in": "row",
+      "description": "The end cell: the row's actions."
+    },
+    {
+      "part": "end-mark",
+      "type": "slot",
+      "in": "end",
+      "description": "Icon buttons, the last one opening a Menu.",
+      "accepts": {
+        "components": [
           "button",
-          "amount",
-          "data-bar"
+          "menu"
+        ]
+      }
+    },
+    {
+      "part": "end-open",
+      "type": "icon",
+      "in": "end",
+      "description": "A chevron after the actions, in the Desk look, where rows open: toward the end while closed, down while open.",
+      "optional": true
+    },
+    {
+      "part": "detail",
+      "type": "box",
+      "in": "row",
+      "description": "Under the row's cells, from the name's column to the end, so it reads as the row's own: what the row holds that its cells have no room for, flat and empty until the row opens."
+    },
+    {
+      "part": "detail-content",
+      "type": "slot",
+      "in": "detail",
+      "description": "A Table detail.",
+      "accepts": {
+        "components": [
+          "table-detail"
         ]
       },
-      "description": "What a row carries besides values: its verdict's Dot and Chip, a Delta, an Amount, a Data bar, a Meter or Spark in a cell, a Switch, a row action."
+      "max": 1
     },
     {
-      "part": "total",
-      "type": "box",
+      "part": "footer",
+      "type": "slot",
       "in": "container",
+      "description": "Below the grid: a Table footer, with the range shown and the pages, or a status bar.",
       "optional": true,
-      "description": "The total row, its cells in the table's columns: its word muted, its numbers in the text color, a stronger hairline above."
+      "accepts": {
+        "components": [
+          "table-footer"
+        ]
+      },
+      "max": 1
     },
     {
-      "part": "total-name",
-      "type": "box",
-      "in": "total",
-      "description": "Total."
-    },
-    {
-      "part": "total-name-text",
-      "type": "text",
-      "in": "total-name",
-      "description": "Its word."
-    },
-    {
-      "part": "total-number",
-      "type": "box",
-      "in": "total",
-      "repeat": "columns",
-      "description": "A column's total."
-    },
-    {
-      "part": "total-number-text",
-      "type": "text",
-      "in": "total-number",
-      "description": "Its number."
+      "part": "state",
+      "type": "slot",
+      "in": "container",
+      "description": "In place of the rows: an Empty state when there is nothing to show or the rows failed to load.",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "empty-state"
+        ]
+      },
+      "max": 1
     }
   ],
-  "messages": {
-    "table.total": "Total"
-  },
   "base": {
     "container": {
       "direction": "column",
@@ -227,17 +386,16 @@
       "border-width": 1,
       "border-style": "solid",
       "border-color": "{color-border}",
-      "scroll": "inline",
-      "clip": true,
-      "columns": {
-        "tracks": [
-          "fill",
-          {
-            "repeat": "columns"
-          },
-          "hug"
-        ]
-      }
+      "clip": true
+    },
+    "toolbar": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
     },
     "caption": {
       "direction": "row",
@@ -245,15 +403,15 @@
       "justify": "start",
       "width": "fill",
       "height": "hug",
-      "padding-block": 12,
-      "padding-inline": 16,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "span": "all"
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "padding-block": 12,
+      "padding-inline": 16,
+      "border-block-end-width": 1
     },
     "caption-text": {
       "font": "{font-sans}",
@@ -263,6 +421,33 @@
       "flow": "paragraph",
       "wrap": true,
       "overflow": "grow"
+    },
+    "grid": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "scroll": "inline",
+      "columns": {
+        "tracks": [
+          "hug",
+          {
+            "fill": 2
+          },
+          {
+            "repeat": "columns",
+            "share": true
+          },
+          "hug"
+        ]
+      }
     },
     "head": {
       "direction": "row",
@@ -274,20 +459,65 @@
       "fill": "transparent",
       "foreground": "{color-text-muted}",
       "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "border-block-end-width": 1,
       "columns": "parent"
+    },
+    "head-lead": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "transparent",
+      "min-height": 36,
+      "padding-inline-start": 12,
+      "padding-inline-end": 12,
+      "border-inline-start-width": "{size-rail}"
+    },
+    "head-lead-mark": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
     },
     "head-name": {
       "direction": "row",
       "align": "center",
       "justify": "start",
       "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "var:column-line",
+      "min-height": 36,
+      "gap": 6,
+      "padding-inline": 12,
+      "border-inline-end-width": 1
+    },
+    "head-name-icon": {
+      "size": 12,
+      "color": "{color-text-muted}",
+      "glyph": "text"
+    },
+    "head-name-label": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
       "height": "hug",
-      "gap": 4,
-      "padding-block": 8,
-      "padding-inline-start": 16,
-      "padding-inline-end": 12,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
@@ -303,89 +533,175 @@
       "color": "current",
       "flow": "line",
       "wrap": false,
-      "overflow": "grow"
+      "overflow": "truncate"
     },
-    "sort": {
-      "size": 12,
-      "glyph": "arrow-up",
-      "color": "current",
-      "mirror": false,
-      "visible": false
-    },
-    "head-number": {
+    "head-name-sort-box": {
       "direction": "row",
       "align": "center",
-      "justify": "end",
-      "width": "fill",
+      "justify": "start",
+      "width": "hug",
       "height": "hug",
-      "padding-block": 8,
-      "padding-inline": 12,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "gap": 4
+      "padding-inline-start": 6
     },
-    "head-sort": {
+    "sort": {
       "size": 12,
-      "glyph": "arrow-down",
-      "color": "current",
-      "mirror": false,
-      "visible": false
+      "color": "{color-accent}",
+      "glyph": "arrow-up-down",
+      "visible": false,
+      "mirror": false
     },
-    "head-number-text": {
+    "head-name-menu": {
+      "size": 12,
+      "color": "{color-text-muted}",
+      "glyph": "chevron-down"
+    },
+    "head-name-resize": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 3,
+      "height": "fill",
+      "radius": "full",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-block-start": 6,
+      "inset-block-end": 6,
+      "inset-inline-end": 0
+    },
+    "head-cell": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "var:column-line",
+      "min-height": 36,
+      "gap": 6,
+      "padding-inline": 12,
+      "border-inline-end-width": 1
+    },
+    "head-icon": {
+      "size": 12,
+      "color": "{color-text-muted}",
+      "glyph": "hash"
+    },
+    "head-label": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "head-sort-before-box": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "padding-inline-end": 6
+    },
+    "head-sort-before": {
+      "size": 12,
+      "color": "{color-accent}",
+      "glyph": "arrow-up-down",
+      "visible": false,
+      "mirror": false
+    },
+    "head-text": {
       "font": "{font-sans}",
       "size": "{size-type-meta}",
       "weight": 500,
       "color": "current",
       "flow": "line",
       "wrap": false,
-      "overflow": "grow",
-      "align": "end"
+      "overflow": "truncate"
     },
-    "group": {
+    "head-sort-box": {
       "direction": "row",
       "align": "center",
       "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "gap": 12,
-      "padding-block": 8,
-      "padding-inline": 16,
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "{color-text}",
-      "border-width": 0,
-      "border-style": "solid",
-      "border-color": "{color-border}",
-      "border-block-start-width": 1,
-      "span": "all",
-      "wrap": true
-    },
-    "group-name": {
-      "font": "{font-sans}",
-      "size": "{size-type-small}",
-      "weight": 600,
-      "color": "current",
-      "flow": "line",
-      "wrap": true,
-      "overflow": "grow"
-    },
-    "group-chips": {
-      "direction": "row",
-      "align": "center",
-      "justify": "end",
       "width": "hug",
       "height": "hug",
-      "gap": 8,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
-      "border-color": "transparent"
+      "border-color": "transparent",
+      "padding-inline-start": 6
+    },
+    "head-sort": {
+      "size": 12,
+      "color": "{color-accent}",
+      "glyph": "arrow-up-down",
+      "visible": false,
+      "mirror": false
+    },
+    "head-menu": {
+      "size": 12,
+      "color": "{color-text-muted}",
+      "glyph": "chevron-down"
+    },
+    "head-resize": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 3,
+      "height": "fill",
+      "radius": "full",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-block-start": 6,
+      "inset-block-end": 6,
+      "inset-inline-end": 0
+    },
+    "head-end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "min-height": 36,
+      "padding-inline-start": 12,
+      "padding-inline-end": 16
     },
     "row": {
       "direction": "row",
@@ -399,24 +715,85 @@
       "border-width": 0,
       "border-style": "solid",
       "border-color": "{color-border}",
-      "border-block-start-width": 1,
-      "columns": "parent"
+      "border-block-end-width": 1,
+      "columns": "parent",
+      "inset-ring-width": 0,
+      "inset-ring-color": "var:focus-ring"
+    },
+    "lead": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "transparent",
+      "min-height": 40,
+      "padding-inline-start": 12,
+      "padding-inline-end": 12,
+      "border-inline-start-width": "{size-rail}"
+    },
+    "lead-mark": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "lead-bar": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 3,
+      "fill": "{color-surface-2}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "visible": false,
+      "inset-block-start": 15,
+      "inset-block-end": 15,
+      "inset-inline-start": 12,
+      "inset-inline-end": 12
     },
     "name": {
       "direction": "row",
       "align": "center",
       "justify": "start",
       "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "var:column-line",
+      "min-height": 40,
+      "padding-inline": 12,
+      "border-inline-end-width": 1
+    },
+    "name-stack": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
       "height": "hug",
-      "padding-block": 12,
-      "padding-inline-start": 16,
-      "padding-inline-end": 12,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
+      "gap": 4,
       "grow": true
     },
     "name-text": {
@@ -425,176 +802,349 @@
       "weight": 400,
       "color": "current",
       "flow": "line",
-      "wrap": true,
-      "overflow": "grow"
+      "wrap": false,
+      "overflow": "truncate"
     },
-    "number": {
+    "name-detail": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "name-bar": {
       "direction": "row",
       "align": "center",
-      "justify": "end",
+      "justify": "start",
       "width": "fill",
-      "height": "hug",
-      "padding-block": 12,
-      "padding-inline": 12,
+      "height": "fill",
+      "radius": 3,
+      "fill": "{color-surface-2}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "visible": false,
+      "inset-block-start": 15,
+      "inset-block-end": 15,
+      "inset-inline-start": 12,
+      "inset-inline-end": {
+        "at": 0.4
+      }
+    },
+    "cell": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent"
+      "border-style": "solid",
+      "border-color": "var:column-line",
+      "min-height": 40,
+      "gap": 8,
+      "padding-inline": 12,
+      "border-inline-end-width": 1
     },
-    "number-text": {
+    "cell-value": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
       "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,
-      "overflow": "grow",
-      "numeric": "tabular",
-      "direction": "ltr",
-      "align": "end"
+      "overflow": "grow"
     },
-    "marks": {
+    "cell-bar": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 3,
+      "fill": "{color-surface-2}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "visible": false,
+      "inset-block-start": 15,
+      "inset-block-end": 15,
+      "inset-inline-start": 12,
+      "inset-inline-end": {
+        "at": 0.5
+      }
+    },
+    "end": {
       "direction": "row",
       "align": "center",
       "justify": "end",
       "width": "hug",
-      "height": "hug",
-      "gap": 8,
-      "padding-block": 12,
-      "padding-inline-start": 12,
-      "padding-inline-end": 16,
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent"
-    },
-    "mark": {
-      "font": "{font-sans}",
-      "size": "{size-type-body}",
-      "weight": 400,
-      "color": "current",
-      "flow": "line",
-      "wrap": false,
-      "overflow": "grow"
-    },
-    "total": {
-      "direction": "row",
-      "align": "stretch",
-      "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "{color-text}",
-      "border-width": 0,
-      "border-style": "solid",
-      "border-color": "{color-border-strong}",
-      "border-block-start-width": 1,
-      "columns": "parent"
-    },
-    "total-name": {
-      "direction": "row",
-      "align": "center",
-      "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "padding-block": 12,
-      "padding-inline-start": 16,
-      "padding-inline-end": 12,
+      "height": "fill",
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "grow": true
+      "min-height": 40,
+      "gap": 2,
+      "padding-inline-start": 12,
+      "padding-inline-end": 16
     },
-    "total-name-text": {
+    "end-mark": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
       "weight": 400,
-      "color": "{color-text-muted}",
+      "color": "current",
       "flow": "line",
       "wrap": false,
-      "overflow": "grow",
-      "content": "message:table.total"
+      "overflow": "grow"
     },
-    "total-number": {
+    "footer": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "state": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "detail": {
       "direction": "row",
       "align": "center",
-      "justify": "end",
+      "justify": "start",
       "width": "fill",
       "height": "hug",
-      "padding-block": 12,
-      "padding-inline": 12,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
-      "border-color": "transparent"
+      "border-color": "transparent",
+      "span": "rest"
     },
-    "total-number-text": {
+    "end-open": {
+      "size": 16,
+      "color": "{color-text-muted}",
+      "glyph": "chevron-right",
+      "mirror": true
+    },
+    "detail-content": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 500,
+      "weight": 400,
       "color": "current",
       "flow": "line",
       "wrap": false,
-      "overflow": "grow",
-      "numeric": "tabular",
-      "direction": "ltr",
-      "align": "end"
+      "overflow": "grow"
     }
   },
   "axes": [
     {
-      "axis": "spacing",
-      "default": "regular",
+      "axis": "look",
+      "default": "ledger",
       "values": {
-        "regular": {
-          "description": "Cells 12 apart and 12 high on each side of their text, the first and last on the frame's 16."
+        "ledger": {
+          "description": "Ledger: hairline rows 40 high, their text at the body size, a strong line under the header, and the 3px rail of color-accent on a chosen row. For reading and checking values.",
+          "vars": {
+            "column-line": "transparent",
+            "hover-fill": "{color-surface-2}",
+            "group-fill": "{color-bg}",
+            "rail": "{color-accent}",
+            "focus-ring": "{color-accent}",
+            "focus-rail": "transparent"
+          }
         },
-        "tight": {
-          "description": "The tight option: cells 8 by 8, the first and last on 12.",
+        "grid": {
+          "description": "Grid: a cell grid, 32 high, at the small size, every column between hairlines, a numbered lead column on a shade of the sheet, the name pinned at the start while the grid scrolls, and a 2px ring on the cell that has focus. For editing values in place.",
+          "vars": {
+            "column-line": "{color-border}",
+            "hover-fill": "{color-surface-2}",
+            "group-fill": "{color-surface-2}",
+            "rail": "transparent",
+            "focus-ring": "transparent",
+            "focus-rail": "transparent"
+          },
+          "requires": [
+            "head-name-icon",
+            "head-name-menu",
+            "head-menu"
+          ],
           "look": {
+            "container": {
+              "radius": "{size-radius-ctl}"
+            },
+            "head": {
+              "fill": "{color-surface-2}",
+              "foreground": "{color-text}"
+            },
+            "head-lead": {
+              "min-height": 32,
+              "width": 40,
+              "justify": "center",
+              "padding-inline-start": 0,
+              "padding-inline-end": 0,
+              "border-inline-start-width": 0,
+              "position": "sticky",
+              "inset-inline-start": 0,
+              "fill": "{color-surface-2}",
+              "border-color": "{color-border}",
+              "border-inline-end-width": 1
+            },
             "head-name": {
-              "padding-block": 6,
-              "padding-inline-start": 12,
+              "min-height": 32,
+              "padding-inline": 8,
+              "position": "sticky",
+              "inset-inline-start": 40,
+              "fill": "{color-surface-2}",
+              "border-color": "{color-border-strong}"
+            },
+            "head-cell": {
+              "min-height": 32,
+              "padding-inline": 8
+            },
+            "head-end": {
+              "min-height": 32,
+              "padding-inline-start": 8,
               "padding-inline-end": 8
             },
-            "head-number": {
-              "padding-block": 6,
-              "padding-inline": 8
+            "lead": {
+              "min-height": 32,
+              "width": 40,
+              "justify": "center",
+              "padding-inline-start": 0,
+              "padding-inline-end": 0,
+              "border-inline-start-width": 0,
+              "position": "sticky",
+              "inset-inline-start": 0,
+              "fill": "{color-surface-2}",
+              "border-color": "{color-border}",
+              "border-inline-end-width": 1
+            },
+            "lead-mark": {
+              "font": "{font-mono}",
+              "size": "{size-type-meta}",
+              "color": "{color-text-muted}"
+            },
+            "lead-bar": {
+              "inset-block-start": 11,
+              "inset-block-end": 11,
+              "inset-inline-start": 8,
+              "inset-inline-end": 8
             },
             "name": {
-              "padding-block": 8,
-              "padding-inline-start": 12,
-              "padding-inline-end": 8
+              "min-height": 32,
+              "padding-inline": 8,
+              "position": "sticky",
+              "inset-inline-start": 40,
+              "fill": "{color-surface}",
+              "border-color": "{color-border-strong}"
             },
-            "number": {
-              "padding-block": 8,
+            "name-text": {
+              "size": "{size-type-small}"
+            },
+            "name-bar": {
+              "inset-block-start": 11,
+              "inset-block-end": 11,
+              "inset-inline-start": 8
+            },
+            "cell": {
+              "min-height": 32,
               "padding-inline": 8
             },
-            "marks": {
-              "padding-block": 8,
+            "cell-value": {
+              "size": "{size-type-small}"
+            },
+            "cell-bar": {
+              "inset-block-start": 11,
+              "inset-block-end": 11,
+              "inset-inline-start": 8,
+              "inset-inline-end": {
+                "at": 0.5
+              }
+            },
+            "end": {
+              "min-height": 32,
               "padding-inline-start": 8,
-              "padding-inline-end": 12
-            },
-            "total-name": {
-              "padding-block": 8,
-              "padding-inline-start": 12,
               "padding-inline-end": 8
-            },
-            "total-number": {
-              "padding-block": 8,
-              "padding-inline": 8
             }
           }
+        },
+        "desk": {
+          "description": "Desk: roomy rows 56 high, a category tile and two lines of name, the row's actions shown only under the pointer or focus, rows that open in place, and the page's ground under the pointer. For browsing and acting on one row at a time.",
+          "vars": {
+            "column-line": "transparent",
+            "hover-fill": "{color-bg}",
+            "group-fill": "{color-bg}",
+            "rail": "transparent",
+            "focus-ring": "transparent",
+            "focus-rail": "{color-accent}"
+          },
+          "look": {
+            "head": {
+              "border-color": "{color-border}"
+            },
+            "head-lead": {
+              "min-height": 40
+            },
+            "head-name": {
+              "min-height": 40
+            },
+            "head-cell": {
+              "min-height": 40
+            },
+            "head-end": {
+              "min-height": 40
+            },
+            "lead": {
+              "min-height": 56
+            },
+            "name": {
+              "min-height": 56
+            },
+            "cell": {
+              "min-height": 56
+            },
+            "end": {
+              "min-height": 56,
+              "opacity": 0
+            },
+            "name-text": {
+              "weight": 500
+            },
+            "lead-bar": {
+              "inset-block-start": 12,
+              "inset-block-end": 12
+            },
+            "name-bar": {
+              "inset-block-start": 23,
+              "inset-block-end": 23
+            },
+            "cell-bar": {
+              "inset-block-start": 23,
+              "inset-block-end": 23
+            }
+          },
+          "requires": [
+            "end-open"
+          ]
         }
       }
     },
@@ -612,6 +1162,284 @@
               "border-width": 0,
               "fill": "transparent",
               "radius": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "lead",
+      "default": "none",
+      "values": {
+        "none": {
+          "description": "No lead column: the name starts on the frame's inset.",
+          "look": {
+            "head-lead": {
+              "padding-inline-start": 0,
+              "padding-inline-end": 0,
+              "border-inline-start-width": 0,
+              "border-inline-end-width": 0,
+              "width": "hug"
+            },
+            "lead": {
+              "padding-inline-start": 0,
+              "padding-inline-end": 0,
+              "border-inline-start-width": 0,
+              "border-inline-end-width": 0,
+              "width": "hug"
+            },
+            "head-name": {
+              "padding-inline-start": 16
+            },
+            "name": {
+              "padding-inline-start": 16
+            }
+          }
+        },
+        "check": {
+          "description": "A Checkbox on each row, and one in the header that chooses them all."
+        },
+        "number": {
+          "description": "Each row's number, in mono, as a spreadsheet numbers its rows; a chosen row shows its Checkbox there instead."
+        },
+        "tile": {
+          "description": "Each row's Category tile."
+        }
+      }
+    },
+    {
+      "axis": "end",
+      "default": "none",
+      "values": {
+        "none": {
+          "description": "No actions: the last column ends on the frame's inset.",
+          "look": {
+            "head-end": {
+              "padding-inline-start": 0,
+              "padding-inline-end": 4
+            },
+            "end": {
+              "padding-inline-start": 0,
+              "padding-inline-end": 4
+            }
+          }
+        },
+        "actions": {
+          "description": "Icon buttons at the row's end."
+        }
+      }
+    },
+    {
+      "axis": "name-sort",
+      "default": "none",
+      "values": {
+        "none": {
+          "description": "Not sorted by the name: its arrow shows only under the pointer."
+        },
+        "ascending": {
+          "description": "Sorted by the name, least first: the arrow points up, the header in the text color.",
+          "look": {
+            "sort": {
+              "visible": true,
+              "glyph": "arrow-up"
+            },
+            "head-name-text": {
+              "color": "{color-text}"
+            }
+          }
+        },
+        "descending": {
+          "description": "Sorted by the name, most first: the arrow points down, the header in the text color.",
+          "look": {
+            "sort": {
+              "visible": true,
+              "glyph": "arrow-down"
+            },
+            "head-name-text": {
+              "color": "{color-text}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "column-sort",
+      "default": "none",
+      "per": "head-cell",
+      "values": {
+        "none": {
+          "description": "Not sorted by this column: the arrow shows only under the pointer."
+        },
+        "ascending": {
+          "description": "Sorted by this column, least first: the arrow points up, the header in the text color.",
+          "look": {
+            "head-sort": {
+              "visible": true,
+              "glyph": "arrow-up"
+            },
+            "head-sort-before": {
+              "visible": true,
+              "glyph": "arrow-up"
+            },
+            "head-text": {
+              "color": "{color-text}"
+            }
+          }
+        },
+        "descending": {
+          "description": "Sorted by this column, most first: the arrow points down, the header in the text color.",
+          "look": {
+            "head-sort": {
+              "visible": true,
+              "glyph": "arrow-down"
+            },
+            "head-sort-before": {
+              "visible": true,
+              "glyph": "arrow-down"
+            },
+            "head-text": {
+              "color": "{color-text}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "column-align",
+      "default": "start",
+      "per": "head-cell",
+      "values": {
+        "start": {
+          "description": "A column of words or dates: its header at the start, the arrow after it.",
+          "look": {
+            "head-sort-before-box": {
+              "padding-inline-end": 0,
+              "width": 0,
+              "clip": true
+            }
+          },
+          "states": {
+            "head-hover": {
+              "head-sort-before-box": {
+                "padding-inline-end": 0,
+                "width": 0,
+                "clip": true
+              }
+            }
+          }
+        },
+        "end": {
+          "description": "A column of numbers: its header at the end, the arrow before it, so the words stay over the numbers.",
+          "look": {
+            "head-label": {
+              "justify": "end"
+            },
+            "head-text": {
+              "align": "end"
+            },
+            "head-sort-box": {
+              "padding-inline-start": 0,
+              "width": 0,
+              "clip": true
+            }
+          },
+          "states": {
+            "head-hover": {
+              "head-sort-box": {
+                "padding-inline-start": 0,
+                "width": 0,
+                "clip": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "resizing",
+      "default": "no",
+      "per": "head-cell",
+      "values": {
+        "no": {
+          "description": "Not being resized."
+        },
+        "yes": {
+          "description": "Being resized: its edge in color-accent, the header's full height.",
+          "look": {
+            "head-resize": {
+              "fill": "{color-accent}",
+              "inset-block-start": 0,
+              "inset-block-end": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "kind",
+      "default": "row",
+      "per": "row",
+      "values": {
+        "row": {
+          "description": "A row of values."
+        },
+        "group": {
+          "description": "A group's heading: its name at 600 in the name cell, with its count, and its rollups in their columns, on a band 32 high.",
+          "look": {
+            "row": {
+              "fill": "var:group-fill"
+            },
+            "lead": {
+              "min-height": 32
+            },
+            "name": {
+              "min-height": 32,
+              "fill": "var:group-fill"
+            },
+            "cell": {
+              "min-height": 32
+            },
+            "end": {
+              "min-height": 32
+            },
+            "name-text": {
+              "size": "{size-type-meta}",
+              "weight": 600
+            },
+            "name-detail": {
+              "size": "{size-type-meta}"
+            },
+            "cell-value": {
+              "size": "{size-type-meta}",
+              "weight": 400,
+              "color": "{color-text-muted}"
+            }
+          }
+        },
+        "total": {
+          "description": "The total: its word muted, its numbers in the text color, under a strong line.",
+          "look": {
+            "row": {
+              "border-color": "{color-border-strong}",
+              "border-block-start-width": 1,
+              "border-block-end-width": 0
+            },
+            "name-text": {
+              "color": "{color-text-muted}"
+            }
+          }
+        },
+        "loading": {
+          "description": "A row still loading: a bar of color-surface-2 in each cell, where its values will be.",
+          "look": {
+            "lead-bar": {
+              "visible": true
+            },
+            "name-bar": {
+              "visible": true
+            },
+            "cell-bar": {
+              "visible": true
             }
           }
         }
@@ -636,6 +1464,15 @@
                   0.12
                 ]
               }
+            },
+            "name": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-accent}",
+                  0.12
+                ]
+              }
             }
           }
         },
@@ -643,6 +1480,15 @@
           "description": "A row in the success tone: the 12% tint of color-success over color-surface across the row.",
           "look": {
             "row": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-success}",
+                  0.12
+                ]
+              }
+            },
+            "name": {
               "fill": {
                 "mix": [
                   "{color-surface}",
@@ -664,6 +1510,15 @@
                   0.12
                 ]
               }
+            },
+            "name": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-warning}",
+                  0.12
+                ]
+              }
             }
           }
         },
@@ -671,6 +1526,15 @@
           "description": "A row in the danger tone: the 12% tint of color-danger over color-surface across the row.",
           "look": {
             "row": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-danger}",
+                  0.12
+                ]
+              }
+            },
+            "name": {
               "fill": {
                 "mix": [
                   "{color-surface}",
@@ -692,7 +1556,7 @@
           "description": "Not chosen."
         },
         "yes": {
-          "description": "Chosen for an action on several rows: an 8% tint of color-accent across the row, with its checkbox checked in its marks.",
+          "description": "Chosen for an action on several rows: an 8% tint of color-accent across the row, its Checkbox checked, and in the Ledger look the rail on its start edge.",
           "look": {
             "row": {
               "fill": {
@@ -702,118 +1566,3690 @@
                   0.08
                 ]
               }
+            },
+            "name": {
+              "fill": {
+                "mix": [
+                  "{color-surface}",
+                  "{color-accent}",
+                  0.08
+                ]
+              }
+            },
+            "lead": {
+              "border-color": "var:rail"
             }
           }
         }
       }
     },
     {
-      "axis": "name-sort",
-      "default": "none",
+      "axis": "open",
+      "default": "no",
+      "per": "row",
       "values": {
-        "none": {
-          "description": "Not sorted by the first column: the arrow hidden, keeping its place."
+        "no": {
+          "description": "Closed: its detail empty."
         },
-        "ascending": {
-          "description": "Sorted by the first column, least first: the arrow points up.",
+        "yes": {
+          "description": "Open: its detail under its cells, the row on the page's ground, its actions shown.",
           "look": {
-            "sort": {
-              "visible": true,
-              "glyph": "arrow-up"
-            }
-          }
-        },
-        "descending": {
-          "description": "Sorted by the first column, most first: the arrow points down.",
-          "look": {
-            "sort": {
-              "visible": true,
-              "glyph": "arrow-down"
+            "row": {
+              "fill": "{color-bg}"
+            },
+            "name": {
+              "fill": "{color-bg}"
+            },
+            "end": {
+              "opacity": 1
+            },
+            "detail": {
+              "padding-block-end": 16,
+              "padding-inline-start": 12,
+              "padding-inline-end": 16
+            },
+            "end-open": {
+              "glyph": "chevron-down",
+              "color": "{color-text}"
             }
           }
         }
       }
     },
     {
-      "axis": "column-sort",
-      "default": "none",
-      "per": "head-number",
+      "axis": "align",
+      "default": "start",
+      "per": "cell",
       "values": {
-        "none": {
-          "description": "Not sorted by this column: the arrow hidden, keeping its place."
+        "start": {
+          "description": "Words, a category, a status or a date: at the start."
         },
-        "ascending": {
-          "description": "Sorted by this column, least first: the arrow points up.",
+        "end": {
+          "description": "A number: at the end, under its header.",
           "look": {
-            "head-sort": {
-              "visible": true,
-              "glyph": "arrow-up"
+            "cell": {
+              "justify": "end"
+            },
+            "cell-bar": {
+              "inset-inline-start": {
+                "at": 0.5
+              },
+              "inset-inline-end": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "content",
+      "default": "text",
+      "per": "cell",
+      "values": {
+        "text": {
+          "description": "Words or a date, in the text color."
+        },
+        "secondary": {
+          "description": "What only adds to the row, such as its account: muted.",
+          "look": {
+            "cell-value": {
+              "color": "{color-text-muted}"
             }
           }
         },
-        "descending": {
-          "description": "Sorted by this column, most first: the arrow points down.",
+        "technical": {
+          "description": "An id or code: in the mono.",
           "look": {
-            "head-sort": {
-              "visible": true,
-              "glyph": "arrow-down"
+            "cell-value": {
+              "font": "{font-mono}"
+            }
+          }
+        },
+        "figure": {
+          "description": "A sum of money or a count: at 500, so a column of them reads before the words beside it.",
+          "look": {
+            "cell-value": {
+              "weight": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "cell-state",
+      "default": "rest",
+      "per": "cell",
+      "values": {
+        "rest": {
+          "description": "At rest."
+        },
+        "active": {
+          "description": "The cell with focus, in the Grid look: a 2px ring of color-accent inside its edge. Arrow keys move it.",
+          "look": {
+            "cell": {
+              "inset-ring-width": 2,
+              "inset-ring-color": "{color-accent}"
+            }
+          }
+        },
+        "editing": {
+          "description": "Being edited in place: the ring, the sheet's fill and the pop shadow, its value an editable field.",
+          "look": {
+            "cell": {
+              "inset-ring-width": 2,
+              "inset-ring-color": "{color-accent}",
+              "fill": "{color-surface}",
+              "shadow": "{shadow-pop}"
+            }
+          }
+        },
+        "invalid": {
+          "description": "A value that failed: a 2px ring of color-danger, with the reason in a Popover from the cell.",
+          "look": {
+            "cell": {
+              "inset-ring-width": 2,
+              "inset-ring-color": "{color-danger}"
             }
           }
         }
       }
     }
   ],
-  "states": [],
+  "states": [
+    {
+      "state": "head-hover",
+      "trigger": "pointer-over",
+      "on": "head-cell",
+      "look": {
+        "head-sort": {
+          "visible": true
+        },
+        "head-sort-before": {
+          "visible": true
+        },
+        "head-resize": {
+          "fill": "{color-border-strong}"
+        }
+      }
+    },
+    {
+      "state": "name-hover",
+      "trigger": "pointer-over",
+      "on": "head-name",
+      "look": {
+        "sort": {
+          "visible": true
+        },
+        "head-name-resize": {
+          "fill": "{color-border-strong}"
+        }
+      }
+    },
+    {
+      "state": "row-hover",
+      "trigger": "pointer-over",
+      "on": "row",
+      "look": {
+        "row": {
+          "fill": "var:hover-fill"
+        },
+        "name": {
+          "fill": "var:hover-fill"
+        },
+        "end": {
+          "opacity": 1
+        }
+      }
+    },
+    {
+      "state": "row-focus",
+      "trigger": "focus-visible",
+      "on": "row",
+      "look": {
+        "row": {
+          "inset-ring-width": 2
+        },
+        "lead": {
+          "border-color": "var:focus-rail"
+        },
+        "end": {
+          "opacity": 1
+        }
+      }
+    }
+  ],
   "examples": [
     {
-      "example": "Sorted, with a group and a total",
-      "show": [
-        "group",
-        "total"
-      ],
+      "example": "Ledger, with a total",
+      "picks": {
+        "look": "ledger"
+      },
       "text": {
-        "caption-text": "Services, by requests, most first.",
-        "head-name-text": "Service",
-        "group-name": "Edge",
-        "group-count": "3",
-        "group-rollup": "2,407 req/s"
+        "head-name-text": "Description"
       },
       "inputs": {
         "columns": [
           {
-            "head-number-text": "Requests",
-            "total-number-text": "2,407",
-            "column-sort": "descending"
+            "head-text": "Category"
           },
           {
-            "head-number-text": "Errors",
-            "total-number-text": "14"
+            "head-text": "Account"
+          },
+          {
+            "head-text": "Status"
+          },
+          {
+            "head-text": "Amount",
+            "column-align": "end",
+            "column-sort": "descending"
           }
         ],
         "rows": [
           {
-            "name-text": "gateway",
+            "name-text": "Pão de Açúcar",
             "columns": [
-              "1,284",
-              "3"
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-1"
+                    },
+                    "text": {
+                      "label": "Groceries"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "187,34"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
             ]
           },
           {
-            "name-text": "cache",
+            "name-text": "Uber",
             "columns": [
-              "912",
-              "0"
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Transport"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "23,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
             ]
           },
           {
-            "name-text": "search",
+            "name-text": "Salary",
             "columns": [
-              "211",
-              "11"
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-3"
+                    },
+                    "text": {
+                      "label": "Income"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú checking",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "8.500,00"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ]
+          },
+          {
+            "kind": "total",
+            "name-text": "Total",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "8.288,76"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Ledger",
+      "picks": {
+        "look": "ledger",
+        "lead": "check"
+      },
+      "show": [
+        "toolbar",
+        "footer"
+      ],
+      "text": {
+        "head-name-text": "Description"
+      },
+      "fill": {
+        "toolbar": [
+          {
+            "component": "table-toolbar",
+            "show": [
+              "count"
+            ],
+            "text": {
+              "count": "48 transactions"
+            },
+            "fill": {
+              "start": [
+                {
+                  "component": "text-control",
+                  "picks": {
+                    "kind": "search",
+                    "filled": "placeholder"
+                  },
+                  "show": [
+                    "shortcut"
+                  ],
+                  "text": {
+                    "value": "Search transactions",
+                    "shortcut-text": "/"
+                  }
+                },
+                {
+                  "component": "filter-chip",
+                  "show": [
+                    "key"
+                  ],
+                  "text": {
+                    "key": "Account",
+                    "value": "Nubank card"
+                  }
+                },
+                {
+                  "component": "filter-chip",
+                  "show": [
+                    "key"
+                  ],
+                  "text": {
+                    "key": "Month",
+                    "value": "December"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "ghost"
+                  },
+                  "text": {
+                    "label": "Add filter"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "plus"
+                }
+              ],
+              "actions": [
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "secondary"
+                  },
+                  "text": {
+                    "label": "View"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "sliders-horizontal"
+                }
+              ]
+            }
+          }
+        ],
+        "footer": [
+          {
+            "component": "table-footer",
+            "fill": {
+              "start-content": [
+                "Rows per page",
+                {
+                  "component": "text-control",
+                  "picks": {
+                    "kind": "select",
+                    "width": "hug"
+                  },
+                  "show": [
+                    "chevron"
+                  ],
+                  "text": {
+                    "value": "25"
+                  }
+                }
+              ],
+              "end-content": [
+                "1–25 of 48",
+                {
+                  "component": "pagination",
+                  "picks": {
+                    "edge": "first"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "head-lead-mark": [
+          {
+            "component": "checkbox",
+            "picks": {
+              "checked": "off",
+              "word": "hidden"
+            },
+            "text": {
+              "label": "Choose"
+            }
+          }
+        ]
+      },
+      "inputs": {
+        "columns": [
+          {
+            "head-text": "Category"
+          },
+          {
+            "head-text": "Account"
+          },
+          {
+            "head-text": "Status"
+          },
+          {
+            "head-text": "Amount",
+            "column-align": "end",
+            "column-sort": "descending"
+          }
+        ],
+        "rows": [
+          {
+            "kind": "group",
+            "name-text": "Tue 16 Dec",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "−211,24",
+                "align": "end"
+              }
+            ]
+          },
+          {
+            "name-text": "Pão de Açúcar",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-1"
+                    },
+                    "text": {
+                      "label": "Groceries"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "187,34"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "name-text": "Uber",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Transport"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "23,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "name-text": "Mon 15 Dec",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "+8.444,10",
+                "align": "end"
+              }
+            ]
+          },
+          {
+            "name-text": "Salary",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-3"
+                    },
+                    "text": {
+                      "label": "Income"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú checking",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "8.500,00"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "name-text": "Netflix",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-4"
+                    },
+                    "text": {
+                      "label": "Subscriptions"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "55,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "name-text": "Sun 14 Dec",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "+65,40",
+                "align": "end"
+              }
+            ]
+          },
+          {
+            "name-text": "Estorno Amazon",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "none"
+                    },
+                    "text": {
+                      "label": "Uncategorized"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "accent"
+                    },
+                    "text": {
+                      "label": "Needs category"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "129,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "name-text": "iFood",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-5"
+                    },
+                    "text": {
+                      "label": "Restaurants"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "64,50"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "name-text": "Sat 13 Dec",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "−1.042,17",
+                "align": "end"
+              }
+            ]
+          },
+          {
+            "name-text": "Transfer to savings",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-6"
+                    },
+                    "text": {
+                      "label": "Transfer"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú → Nubank",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "neutral"
+                    },
+                    "text": {
+                      "label": "Transfer"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "transfer"
+                    },
+                    "inputs": {
+                      "value": "1.000,00"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "name-text": "Drogasil",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Health"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú debit",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "42,17"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "group",
+            "name-text": "Fri 12 Dec",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "−252,98",
+                "align": "end"
+              }
+            ]
+          },
+          {
+            "name-text": "Enel energia",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-6"
+                    },
+                    "text": {
+                      "label": "Utilities"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú auto debit",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "231,08"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "name-text": "Spotify",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-4"
+                    },
+                    "text": {
+                      "label": "Subscriptions"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "21,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Grid",
+      "picks": {
+        "look": "grid",
+        "lead": "number"
+      },
+      "show": [
+        "toolbar",
+        "footer"
+      ],
+      "text": {
+        "head-name-text": "Description",
+        "head-lead-mark": "#"
+      },
+      "fill": {
+        "toolbar": [
+          {
+            "component": "table-toolbar",
+            "picks": {
+              "look": "grid"
+            },
+            "fill": {
+              "start": [
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "ghost"
+                  },
+                  "text": {
+                    "label": "All transactions"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "table-2"
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "ghost"
+                  },
+                  "text": {
+                    "label": "Filter · 1"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "list-filter"
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "ghost"
+                  },
+                  "text": {
+                    "label": "Sort · Date"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "arrow-up-down"
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "ghost"
+                  },
+                  "text": {
+                    "label": "Group"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "rows-3"
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "ghost"
+                  },
+                  "text": {
+                    "label": "1 hidden"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "eye-off"
+                }
+              ],
+              "actions": [
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "icon",
+                    "size": "sm"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "search",
+                  "text": {
+                    "label": "Search"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "icon",
+                    "size": "sm"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "download",
+                  "text": {
+                    "label": "Export"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "primary"
+                  },
+                  "text": {
+                    "label": "New row"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "plus"
+                }
+              ]
+            }
+          }
+        ],
+        "footer": [
+          {
+            "component": "table-footer",
+            "picks": {
+              "look": "grid"
+            },
+            "show": [
+              "figure"
+            ],
+            "inputs": {
+              "figures": [
+                {
+                  "figure-label": "Selected",
+                  "figure-value": "3"
+                },
+                {
+                  "figure-label": "Sum",
+                  "figure-value": "−267,14"
+                },
+                {
+                  "figure-label": "Average",
+                  "figure-value": "−89,05"
+                }
+              ]
+            },
+            "fill": {
+              "end-content": [
+                "48 rows"
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": {
+        "columns": [
+          {
+            "head-text": "Date",
+            "head-icon": "calendar",
+            "column-sort": "descending"
+          },
+          {
+            "head-text": "Category",
+            "head-icon": "tag"
+          },
+          {
+            "head-text": "Account",
+            "head-icon": "landmark"
+          },
+          {
+            "head-text": "Status",
+            "head-icon": "circle-dot"
+          },
+          {
+            "head-text": "Amount",
+            "column-align": "end"
+          },
+          {
+            "head-text": "ID",
+            "head-icon": "hash"
+          }
+        ],
+        "rows": [
+          {
+            "name-text": "Pão de Açúcar",
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "on",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": "16 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-1"
+                    },
+                    "text": {
+                      "label": "Groceries"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "187,34"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8f21",
+                "content": "technical"
+              }
+            ],
+            "selected": "yes"
+          },
+          {
+            "name-text": "Uber",
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "on",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": "16 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Transport"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "23,90"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8f1e",
+                "content": "technical"
+              }
+            ],
+            "selected": "yes"
+          },
+          {
+            "name-text": "Salary",
+            "lead-mark": "3",
+            "columns": [
+              {
+                "cell-value": "15 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-3"
+                    },
+                    "text": {
+                      "label": "Income"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú checking"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "8.500,00"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8f0a",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "Netflix",
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "on",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": "15 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-4"
+                    },
+                    "text": {
+                      "label": "Subscriptions"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "55,90"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8ef3",
+                "content": "technical"
+              }
+            ],
+            "selected": "yes"
+          },
+          {
+            "name-text": "Estorno Amazon",
+            "lead-mark": "5",
+            "columns": [
+              {
+                "cell-value": "14 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-3"
+                    },
+                    "text": {
+                      "label": "Shop"
+                    }
+                  }
+                ],
+                "cell-state": "editing"
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "accent"
+                    },
+                    "text": {
+                      "label": "Needs category"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "129,90"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8ee0",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "iFood",
+            "lead-mark": "6",
+            "columns": [
+              {
+                "cell-value": "14 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-5"
+                    },
+                    "text": {
+                      "label": "Restaurants"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "64,50"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8ed7",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "Transfer to savings",
+            "lead-mark": "7",
+            "columns": [
+              {
+                "cell-value": "13 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-6"
+                    },
+                    "text": {
+                      "label": "Transfer"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú → Nubank"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "neutral"
+                    },
+                    "text": {
+                      "label": "Transfer"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "transfer"
+                    },
+                    "inputs": {
+                      "value": "1.000,00"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8ec2",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "Drogasil",
+            "lead-mark": "8",
+            "columns": [
+              {
+                "cell-value": "13 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Health"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú debit"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "42,17"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8eb9",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "Enel energia",
+            "lead-mark": "9",
+            "columns": [
+              {
+                "cell-value": "12 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-6"
+                    },
+                    "text": {
+                      "label": "Utilities"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú auto debit"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "231,08"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8ea4",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "Spotify",
+            "lead-mark": "10",
+            "columns": [
+              {
+                "cell-value": "12 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-4"
+                    },
+                    "text": {
+                      "label": "Subscriptions"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "21,90"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8e9b",
+                "content": "technical"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Grid, a cell with focus and a value that fails",
+      "picks": {
+        "look": "grid",
+        "lead": "number"
+      },
+      "text": {
+        "head-name-text": "Description"
+      },
+      "inputs": {
+        "columns": [
+          {
+            "head-text": "Date",
+            "head-icon": "calendar",
+            "column-sort": "descending"
+          },
+          {
+            "head-text": "Category",
+            "head-icon": "tag"
+          },
+          {
+            "head-text": "Account",
+            "head-icon": "landmark"
+          },
+          {
+            "head-text": "Status",
+            "head-icon": "circle-dot"
+          },
+          {
+            "head-text": "Amount",
+            "column-align": "end"
+          },
+          {
+            "head-text": "ID",
+            "head-icon": "hash"
+          }
+        ],
+        "rows": [
+          {
+            "name-text": "Pão de Açúcar",
+            "lead-mark": "1",
+            "columns": [
+              {
+                "cell-value": "16 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-1"
+                    },
+                    "text": {
+                      "label": "Groceries"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "187,34"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8f21",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "Uber",
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "on",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": "16 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Transport"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "23,90"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8f1e",
+                "content": "technical"
+              }
+            ],
+            "selected": "yes"
+          },
+          {
+            "name-text": "Salary",
+            "lead-mark": "3",
+            "columns": [
+              {
+                "cell-value": "15 Dec"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-3"
+                    },
+                    "text": {
+                      "label": "Income"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú checking"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "8.500,00"
+                    }
+                  }
+                ],
+                "align": "end",
+                "cell-state": "active"
+              },
+              {
+                "cell-value": "tx_8f0a",
+                "content": "technical"
+              }
+            ]
+          },
+          {
+            "name-text": "Netflix",
+            "lead-mark": "4",
+            "columns": [
+              {
+                "cell-value": "15 Dec",
+                "cell-state": "invalid"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "chip",
+                      "series": "series-4"
+                    },
+                    "text": {
+                      "label": "Subscriptions"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "55,90"
+                    }
+                  }
+                ],
+                "align": "end"
+              },
+              {
+                "cell-value": "tx_8ef3",
+                "content": "technical"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Desk",
+      "picks": {
+        "look": "desk",
+        "lead": "tile",
+        "end": "actions"
+      },
+      "show": [
+        "toolbar",
+        "footer"
+      ],
+      "text": {
+        "head-name-text": "Description"
+      },
+      "fill": {
+        "toolbar": [
+          {
+            "component": "table-toolbar",
+            "picks": {
+              "look": "desk"
+            },
+            "show": [
+              "filters"
+            ],
+            "fill": {
+              "start": [
+                {
+                  "component": "segmented",
+                  "show": [
+                    "option-count"
+                  ],
+                  "inputs": {
+                    "options": [
+                      {
+                        "option-text": "All",
+                        "option-count-text": "48",
+                        "chosen": "yes"
+                      },
+                      {
+                        "option-text": "Money out",
+                        "option-count-text": "41"
+                      },
+                      {
+                        "option-text": "Money in",
+                        "option-count-text": "5"
+                      },
+                      {
+                        "option-text": "Needs category",
+                        "option-count-text": "2"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "component": "text-control",
+                  "picks": {
+                    "kind": "search",
+                    "filled": "placeholder"
+                  },
+                  "show": [
+                    "shortcut"
+                  ],
+                  "text": {
+                    "value": "Search",
+                    "shortcut-text": "/"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "md",
+                    "variant": "secondary"
+                  },
+                  "text": {
+                    "label": "Filter"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "list-filter"
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "md",
+                    "variant": "secondary"
+                  },
+                  "text": {
+                    "label": "View"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "glyph": "sliders-horizontal"
+                }
+              ],
+              "filters-content": [
+                {
+                  "component": "filter-chip",
+                  "show": [
+                    "key"
+                  ],
+                  "text": {
+                    "key": "Account",
+                    "value": "Nubank card"
+                  }
+                },
+                {
+                  "component": "filter-chip",
+                  "show": [
+                    "key"
+                  ],
+                  "text": {
+                    "key": "Month",
+                    "value": "December"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm",
+                    "variant": "ghost"
+                  },
+                  "text": {
+                    "label": "Clear all"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "footer": [
+          {
+            "component": "table-footer",
+            "picks": {
+              "look": "desk"
+            },
+            "show": [
+              "middle"
+            ],
+            "fill": {
+              "start-content": [
+                "Showing 1–10 of 48"
+              ],
+              "middle-content": [
+                {
+                  "component": "pagination",
+                  "picks": {
+                    "edge": "first"
+                  },
+                  "show": [
+                    "page"
+                  ],
+                  "inputs": {
+                    "pages": [
+                      {
+                        "page-text": "1",
+                        "current": "yes"
+                      },
+                      "2",
+                      "3",
+                      "…",
+                      "5"
+                    ]
+                  }
+                }
+              ],
+              "end-content": [
+                "Rows per page",
+                {
+                  "component": "text-control",
+                  "picks": {
+                    "kind": "select",
+                    "width": "hug"
+                  },
+                  "show": [
+                    "chevron"
+                  ],
+                  "text": {
+                    "value": "10"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": {
+        "columns": [
+          {
+            "head-text": "Category"
+          },
+          {
+            "head-text": "Date",
+            "column-sort": "descending"
+          },
+          {
+            "head-text": "Status"
+          },
+          {
+            "head-text": "Amount",
+            "column-align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "name-text": "Pão de Açúcar",
+            "name-detail": "Nubank card · 4021",
+            "lead-mark": [
+              {
+                "component": "category",
+                "picks": {
+                  "kind": "tile",
+                  "series": "series-1"
+                },
+                "text": {
+                  "label": "Groceries"
+                },
+                "show": [
+                  "glyph"
+                ],
+                "glyph": "shopping-cart"
+              }
+            ],
+            "end-mark": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "pencil",
+                "text": {
+                  "label": "Edit"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "ellipsis",
+                "text": {
+                  "label": "More actions"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "pill",
+                      "series": "series-1"
+                    },
+                    "text": {
+                      "label": "Groceries"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "16 Dec",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "187,34"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "open": "yes",
+            "detail-content": [
+              {
+                "component": "table-detail",
+                "inputs": {
+                  "items": [
+                    {
+                      "term": "Bank text",
+                      "value": "PAG*PAODEACUCAR 0412 SAO PAULO",
+                      "content": "technical"
+                    },
+                    {
+                      "term": "Account",
+                      "value": "Nubank card · 4021"
+                    },
+                    {
+                      "term": "Posted",
+                      "value": "16 Dec 2026, 18:42"
+                    }
+                  ]
+                },
+                "fill": {
+                  "actions-content": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "size": "sm",
+                        "variant": "secondary"
+                      },
+                      "text": {
+                        "label": "Split"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "split"
+                    },
+                    {
+                      "component": "button",
+                      "picks": {
+                        "size": "sm",
+                        "variant": "secondary"
+                      },
+                      "text": {
+                        "label": "Mark as refund"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "undo-2"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name-text": "Uber",
+            "name-detail": "Nubank card · 4021",
+            "lead-mark": [
+              {
+                "component": "category",
+                "picks": {
+                  "kind": "tile",
+                  "series": "series-2"
+                },
+                "text": {
+                  "label": "Transport"
+                },
+                "show": [
+                  "glyph"
+                ],
+                "glyph": "car"
+              }
+            ],
+            "end-mark": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "pencil",
+                "text": {
+                  "label": "Edit"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "ellipsis",
+                "text": {
+                  "label": "More actions"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "pill",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Transport"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "16 Dec",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "23,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ]
+          },
+          {
+            "name-text": "Salary",
+            "name-detail": "Itaú checking",
+            "lead-mark": [
+              {
+                "component": "category",
+                "picks": {
+                  "kind": "tile",
+                  "series": "series-3"
+                },
+                "text": {
+                  "label": "Income"
+                },
+                "show": [
+                  "glyph"
+                ],
+                "glyph": "briefcase"
+              }
+            ],
+            "end-mark": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "pencil",
+                "text": {
+                  "label": "Edit"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "ellipsis",
+                "text": {
+                  "label": "More actions"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "pill",
+                      "series": "series-3"
+                    },
+                    "text": {
+                      "label": "Income"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "15 Dec",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "8.500,00"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ]
+          },
+          {
+            "name-text": "Netflix",
+            "name-detail": "Nubank card · 4021",
+            "lead-mark": [
+              {
+                "component": "category",
+                "picks": {
+                  "kind": "tile",
+                  "series": "series-4"
+                },
+                "text": {
+                  "label": "Subscriptions"
+                },
+                "show": [
+                  "glyph"
+                ],
+                "glyph": "tv"
+              }
+            ],
+            "end-mark": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "pencil",
+                "text": {
+                  "label": "Edit"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "ellipsis",
+                "text": {
+                  "label": "More actions"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "pill",
+                      "series": "series-4"
+                    },
+                    "text": {
+                      "label": "Subscriptions"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "15 Dec",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "55,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ]
+          },
+          {
+            "name-text": "Estorno Amazon",
+            "name-detail": "Nubank card · 4021",
+            "lead-mark": [
+              {
+                "component": "category",
+                "picks": {
+                  "kind": "tile",
+                  "series": "none"
+                },
+                "text": {
+                  "label": "Uncategorized"
+                },
+                "show": [
+                  "glyph"
+                ],
+                "glyph": "circle-help"
+              }
+            ],
+            "end-mark": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "pencil",
+                "text": {
+                  "label": "Edit"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "ellipsis",
+                "text": {
+                  "label": "More actions"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "pill",
+                      "series": "none"
+                    },
+                    "text": {
+                      "label": "Add category"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "14 Dec",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "accent"
+                    },
+                    "text": {
+                      "label": "Needs category"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "129,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ]
+          },
+          {
+            "name-text": "iFood",
+            "name-detail": "Nubank card · 4021",
+            "lead-mark": [
+              {
+                "component": "category",
+                "picks": {
+                  "kind": "tile",
+                  "series": "series-5"
+                },
+                "text": {
+                  "label": "Restaurants"
+                },
+                "show": [
+                  "glyph"
+                ],
+                "glyph": "utensils"
+              }
+            ],
+            "end-mark": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "pencil",
+                "text": {
+                  "label": "Edit"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "ellipsis",
+                "text": {
+                  "label": "More actions"
+                }
+              }
+            ],
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "pill",
+                      "series": "series-5"
+                    },
+                    "text": {
+                      "label": "Restaurants"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "14 Dec",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "64,50"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Rows chosen",
+      "picks": {
+        "look": "ledger",
+        "lead": "check"
+      },
+      "show": [
+        "toolbar"
+      ],
+      "text": {
+        "head-name-text": "Description"
+      },
+      "fill": {
+        "toolbar": [
+          {
+            "component": "bulk-bar",
+            "text": {
+              "count": "2 selected",
+              "clear": "Clear"
+            },
+            "fill": {
+              "actions": [
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm"
+                  },
+                  "text": {
+                    "label": "Set category"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm"
+                  },
+                  "text": {
+                    "label": "Mark as refund"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "size": "sm"
+                  },
+                  "text": {
+                    "label": "Export"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "head-lead-mark": [
+          {
+            "component": "checkbox",
+            "picks": {
+              "checked": "mixed",
+              "word": "hidden"
+            },
+            "text": {
+              "label": "Choose all"
+            }
+          }
+        ]
+      },
+      "inputs": {
+        "columns": [
+          {
+            "head-text": "Category"
+          },
+          {
+            "head-text": "Account"
+          },
+          {
+            "head-text": "Status"
+          },
+          {
+            "head-text": "Amount",
+            "column-align": "end",
+            "column-sort": "descending"
+          }
+        ],
+        "rows": [
+          {
+            "name-text": "Pão de Açúcar",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-1"
+                    },
+                    "text": {
+                      "label": "Groceries"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "187,34"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          },
+          {
+            "name-text": "Uber",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-2"
+                    },
+                    "text": {
+                      "label": "Transport"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "warning"
+                    },
+                    "text": {
+                      "label": "Pending"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "23,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "on",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ],
+            "selected": "yes"
+          },
+          {
+            "name-text": "Salary",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-3"
+                    },
+                    "text": {
+                      "label": "Income"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Itaú checking",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "in"
+                    },
+                    "inputs": {
+                      "value": "8.500,00"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "on",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ],
+            "selected": "yes"
+          },
+          {
+            "name-text": "Netflix",
+            "columns": [
+              {
+                "cell-value": [
+                  {
+                    "component": "category",
+                    "picks": {
+                      "kind": "dot",
+                      "series": "series-4"
+                    },
+                    "text": {
+                      "label": "Subscriptions"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": "Nubank card · 4021",
+                "content": "secondary"
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "dot",
+                    "picks": {
+                      "tone": "success"
+                    },
+                    "text": {
+                      "label": "Cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "cell-value": [
+                  {
+                    "component": "amount",
+                    "picks": {
+                      "flow": "out"
+                    },
+                    "inputs": {
+                      "value": "55,90"
+                    }
+                  }
+                ],
+                "align": "end",
+                "content": "figure"
+              }
+            ],
+            "lead-mark": [
+              {
+                "component": "checkbox",
+                "picks": {
+                  "checked": "off",
+                  "word": "hidden"
+                },
+                "text": {
+                  "label": "Choose"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Loading",
+      "picks": {
+        "look": "ledger"
+      },
+      "text": {
+        "head-name-text": "Description"
+      },
+      "inputs": {
+        "columns": [
+          {
+            "head-text": "Category"
+          },
+          {
+            "head-text": "Account"
+          },
+          {
+            "head-text": "Status"
+          },
+          {
+            "head-text": "Amount",
+            "column-align": "end",
+            "column-sort": "descending"
+          }
+        ],
+        "rows": [
+          {
+            "kind": "loading",
+            "name-text": "",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "",
+                "align": "end"
+              }
+            ]
+          },
+          {
+            "kind": "loading",
+            "name-text": "",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "",
+                "align": "end"
+              }
+            ]
+          },
+          {
+            "kind": "loading",
+            "name-text": "",
+            "columns": [
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": ""
+              },
+              {
+                "cell-value": "",
+                "align": "end"
+              }
             ]
           }
         ]
       }
     }
-  ]
+  ],
+  "messages": {}
 }
