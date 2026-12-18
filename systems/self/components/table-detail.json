@@ -1,0 +1,222 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "table-detail",
+  "description": "What an open row holds that its cells have no room for: terms over their values, side by side in equal columns, and the row's actions at the end.",
+  "semantics": {
+    "display": {
+      "role": "region"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The terms in equal columns, then the actions."
+    },
+    {
+      "part": "item",
+      "type": "box",
+      "in": "container",
+      "description": "A term over its value.",
+      "repeat": "items"
+    },
+    {
+      "part": "term",
+      "type": "text",
+      "in": "item",
+      "description": "What the value is, muted, at the meta size."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "item",
+      "description": "The value; bank text and ids in the mono."
+    },
+    {
+      "part": "actions",
+      "type": "box",
+      "in": "container",
+      "description": "The row's actions."
+    },
+    {
+      "part": "actions-content",
+      "type": "slot",
+      "in": "actions",
+      "description": "Buttons.",
+      "accepts": {
+        "components": [
+          "button",
+          "menu"
+        ]
+      }
+    }
+  ],
+  "inputs": {
+    "items": {
+      "type": "list",
+      "description": "Terms and their values, in order."
+    }
+  },
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "start",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16,
+      "columns": {
+        "tracks": [
+          {
+            "repeat": "items",
+            "share": true
+          },
+          "hug"
+        ]
+      }
+    },
+    "item": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 2,
+      "min-width": 0
+    },
+    "term": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "value": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "actions": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "actions-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "content",
+      "default": "text",
+      "per": "item",
+      "values": {
+        "text": {
+          "description": "Words or numbers."
+        },
+        "technical": {
+          "description": "Bank text, an id or code: in the mono.",
+          "look": {
+            "value": {
+              "font": "{font-mono}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "A transaction",
+      "inputs": {
+        "items": [
+          {
+            "term": "Bank text",
+            "value": "PAG*PAODEACUCAR 0412 SAO PAULO",
+            "content": "technical"
+          },
+          {
+            "term": "Account",
+            "value": "Nubank card · 4021"
+          },
+          {
+            "term": "Posted",
+            "value": "16 Dec 2026, 18:42"
+          }
+        ]
+      },
+      "fill": {
+        "actions-content": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "secondary",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "split",
+            "text": {
+              "label": "Split"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "secondary",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "undo-2",
+            "text": {
+              "label": "Mark as refund"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

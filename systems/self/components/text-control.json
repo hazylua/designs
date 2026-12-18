@@ -22,10 +22,36 @@
       "description": "The control's box: its outline, its fill and its hit area, which is its box."
     },
     {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "A search's magnifier, muted, at the inline-start."
+    },
+    {
       "part": "value",
       "type": "text",
       "in": "container",
       "description": "What was entered or chosen, or the placeholder in its place."
+    },
+    {
+      "part": "shortcut",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The rest of a search's line, holding its shortcut key at the inline-end."
+    },
+    {
+      "part": "shortcut-key",
+      "type": "box",
+      "in": "shortcut",
+      "description": "The key, in a hairline frame."
+    },
+    {
+      "part": "shortcut-text",
+      "type": "text",
+      "in": "shortcut-key",
+      "description": "The key's name, in the mono at the meta size, muted."
     },
     {
       "part": "reveal",
@@ -71,6 +97,12 @@
       "cursor": "text",
       "transition": "{duration-fast}"
     },
+    "icon": {
+      "size": 16,
+      "color": "{color-text-muted}",
+      "glyph": "search",
+      "mirror": false
+    },
     "value": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
@@ -79,6 +111,43 @@
       "flow": "line",
       "wrap": false,
       "overflow": "scroll"
+    },
+    "shortcut": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "shortcut-key": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "hug",
+      "height": 20,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "padding-inline": 4
+    },
+    "shortcut-text": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
     },
     "chevron": {
       "size": 12,
@@ -143,6 +212,18 @@
               }
             }
           }
+        },
+        "search": {
+          "description": "A single line that searches the list or table it sits over: a muted magnifier at its start, 240 wide, and its shortcut key at its end when it has one.",
+          "requires": [
+            "icon"
+          ],
+          "look": {
+            "container": {
+              "justify": "start",
+              "width": 240
+            }
+          }
         }
       }
     },
@@ -193,6 +274,23 @@
           "requires": [
             "reveal"
           ]
+        }
+      }
+    },
+    {
+      "axis": "width",
+      "default": "fill",
+      "values": {
+        "fill": {
+          "description": "The width its place gives."
+        },
+        "hug": {
+          "description": "As wide as its value, for a short choice in a line of words, such as the rows a table's page holds.",
+          "look": {
+            "container": {
+              "width": "hug"
+            }
+          }
         }
       }
     }

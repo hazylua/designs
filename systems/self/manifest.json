@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "28.0.0",
+  "version": "29.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -267,7 +267,7 @@
     {
       "name": "bulk-bar",
       "file": "components/bulk-bar.json",
-      "description": "What can be done to the rows chosen in a table: how many are chosen, the actions, and a button that clears the choice. It appears over the table's foot when the first row is chosen and stays in view while the table scrolls, so choosing never moves a row; it goes when the choice is cleared. Without script, the choice is a form whose actions are its submit buttons.",
+      "description": "What can be done to the rows chosen in a table: how many are chosen, the actions, and a button that clears the choice. It takes the place of the table's toolbar when the first row is chosen and stays in view while the table scrolls, so choosing never moves a row; it goes when the choice is cleared. Without script, the choice is a form whose actions are its submit buttons.",
       "axes": {},
       "states": [],
       "grounds": ["color-bg","color-surface"],
@@ -286,6 +286,18 @@
       "slots": []
     },
     {
+      "name": "category",
+      "file": "components/category.json",
+      "description": "A category: its color, which is the series it has in every chart, and its name. Four shapes for four densities: a dot beside the words, a tinted chip, a hairline pill, or a tile with the category's glyph for a roomy row's lead.",
+      "axes": {
+        "series": {"default":"none","values":["none","series-1","series-2","series-3","series-4","series-5","series-6"]},
+        "kind": {"default":"dot","values":["dot","chip","pill","tile"]}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
       "name": "chart",
       "file": "components/chart.json",
       "description": "Change over time, on one value axis, never two; the axis keeps zero, except a line about change. The plot is 160 tall and never gets its own scrollbar. A series keeps its color whatever the filter; past six, fold into Other or split into small charts. A chart spans the data that exists: where history starts inside its range, a dashed line says so and nothing is drawn before it. A legend sits above for two or more series; a caption says what a point means and when it was taken; a table twin is one click away, also at the baseline. Marks mirror; text never does.",
@@ -298,7 +310,7 @@
       "name": "checkbox",
       "file": "components/checkbox.json",
       "description": "A choice that is on or off, or mixed for a group partly chosen, with its label beside it. The label is part of the target. It takes effect when the form is sent; a Switch is for what applies at once.",
-      "axes": {"checked":{"default":"off","values":["off","on","mixed"]}},
+      "axes": {"checked":{"default":"off","values":["off","on","mixed"]},"word":{"default":"shown","values":["shown","hidden"]}},
       "states": ["hover","focus","disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -495,6 +507,15 @@
       "slots": []
     },
     {
+      "name": "pagination",
+      "file": "components/pagination.json",
+      "description": "Moves a long table a page at a time: previous and next, and between them the page numbers, the current one on a shade, with an ellipsis where pages are left out.",
+      "axes": {"edge":{"default":"middle","values":["middle","first","last"]},"current":{"default":"no","values":["no","yes"],"per":"page"}},
+      "states": ["page-hover","page-focus","previous-hover","previous-focus","next-hover","next-focus"],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
       "name": "panel",
       "file": "components/panel.json",
       "description": "A titled region of a tool: one frame on color-surface, its title and actions at the top and its content below, all on one inset, with no band and no box inside. The title truncates to one line; title and actions share the head, which wraps before anything overlaps. Optional: a line under the title, a rail and a chip for state, the brand's stripe on the screen's lead panel, a wave on its border while loading, a glow. A card arriving in a stream enters at duration-enter.",
@@ -642,20 +663,56 @@
       "slots": []
     },
     {
+      "name": "table-detail",
+      "file": "components/table-detail.json",
+      "description": "What an open row holds that its cells have no room for: terms over their values, side by side in equal columns, and the row's actions at the end.",
+      "axes": {"content":{"default":"text","values":["text","technical"],"per":"item"}},
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": ["actions-content"]
+    },
+    {
+      "name": "table-footer",
+      "file": "components/table-footer.json",
+      "description": "What a table says about all its rows, under its grid: how many, which page, sums of the chosen rows, how many rows a page holds, and the Pagination. Its look follows the table's: a Grid's is a status bar.",
+      "axes": {"look":{"default":"ledger","values":["ledger","grid","desk"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": ["start-content","middle-content","end-content"]
+    },
+    {
+      "name": "table-toolbar",
+      "file": "components/table-toolbar.json",
+      "description": "What acts on a whole table, above its grid: views or a search at the start, how many rows and the table's own actions at the end, and the filters in use on a line of their own. Its look follows the table's.",
+      "axes": {"look":{"default":"ledger","values":["ledger","grid","desk"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": ["start","actions","filters-content"]
+    },
+    {
       "name": "table",
       "file": "components/table.json",
-      "description": "Rows of values under their headers, in a hairline frame. Text at the start; numbers and their headers at the end, numbers in the sans with tabular digits and never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. Its first and last cells start on the frame's inset, 16, so the table shares the edge of what frames it. It keeps its main column readable and truncates only secondary text.",
+      "description": "Rows of values under their headers, in one of three looks: Ledger, hairline rows for reading; Grid, a cell grid for editing in place; Desk, roomy rows for acting on one at a time. Every look lays every row's cells in the same columns, so a column's header, values and total line up. Text at the start; numbers and their headers at the end, in the sans with tabular digits, never wrapping. Cell values are isolated, so columns stay under their headers in right-to-left. Its first and last cells start on its frame's inset. It keeps its main column readable and truncates only secondary text. The parts around the rows are components of their own: a Table toolbar above, a Table footer below, a Table detail inside an open row and a Category in a cell.",
       "axes": {
-        "spacing": {"default":"regular","values":["regular","tight"]},
+        "look": {"default":"ledger","values":["ledger","grid","desk"]},
         "frame": {"default":"framed","values":["framed","in-panel"]},
+        "lead": {"default":"none","values":["none","check","number","tile"]},
+        "end": {"default":"none","values":["none","actions"]},
+        "name-sort": {"default":"none","values":["none","ascending","descending"]},
+        "column-sort": {"default":"none","values":["none","ascending","descending"],"per":"head-cell"},
+        "column-align": {"default":"start","values":["start","end"],"per":"head-cell"},
+        "resizing": {"default":"no","values":["no","yes"],"per":"head-cell"},
+        "kind": {"default":"row","values":["row","group","total","loading"],"per":"row"},
         "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"],"per":"row"},
         "selected": {"default":"no","values":["no","yes"],"per":"row"},
-        "name-sort": {"default":"none","values":["none","ascending","descending"]},
-        "column-sort": {"default":"none","values":["none","ascending","descending"],"per":"head-number"}
+        "open": {"default":"no","values":["no","yes"],"per":"row"},
+        "align": {"default":"start","values":["start","end"],"per":"cell"},
+        "content": {"default":"text","values":["text","secondary","technical","figure"],"per":"cell"},
+        "cell-state": {"default":"rest","values":["rest","active","editing","invalid"],"per":"cell"}
       },
-      "states": [],
+      "states": ["head-hover","name-hover","row-hover","row-focus"],
       "grounds": ["color-bg","color-surface"],
-      "slots": ["mark"]
+      "slots": ["toolbar","head-lead-mark","lead-mark","cell-value","end-mark","detail-content","footer","state"]
     },
     {
       "name": "tabs",
@@ -671,10 +728,11 @@
       "file": "components/text-control.json",
       "description": "Where text is entered or chosen: a single line, several lines, or a select. Its outline is always clearly visible; a placeholder never replaces a label.",
       "axes": {
-        "kind": {"default":"single","values":["single","multi","select"]},
+        "kind": {"default":"single","values":["single","multi","select","search"]},
         "content": {"default":"text","values":["text","technical"]},
         "filled": {"default":"value","values":["value","placeholder"]},
-        "sensitive": {"default":"no","values":["no","yes"]}
+        "sensitive": {"default":"no","values":["no","yes"]},
+        "width": {"default":"fill","values":["fill","hug"]}
       },
       "states": ["hover","focus","invalid","disabled"],
       "grounds": ["color-bg","color-surface"],

@@ -142,6 +142,7 @@ const MESSAGES = {
   "summary.amount": "Shows a sum of money, its sign and tone by which way it went.",
   "summary.bulk-bar": "Acts on the rows chosen in a table.",
   "summary.button": "Runs an action, or goes somewhere with the look of one.",
+  "summary.category": "Names a category in its series color.",
   "summary.chart": "Shows how one value changed over time.",
   "summary.checkbox": "Turns one option on or off.",
   "summary.chip": "Tags something with a short word.",
@@ -163,6 +164,7 @@ const MESSAGES = {
   "summary.nav-item": "One place in a tool's sidebar.",
   "summary.notice": "Tells the reader something that needs their attention.",
   "summary.output": "Holds generated text to copy, such as a command.",
+  "summary.pagination": "Moves a long table a page at a time.",
   "summary.panel": "Frames one region of a tool under a title.",
   "summary.popover": "Explains something in a few words, opened on demand.",
   "summary.radio-group": "Picks one of a few options, all shown.",
@@ -178,6 +180,9 @@ const MESSAGES = {
   "summary.tab-bar": "Holds a tool's places along the bottom of a phone.",
   "summary.tab": "One view of a tool, with its own address.",
   "summary.table": "Compares values across rows and columns.",
+  "summary.table-detail": "Shows what an open table row holds beyond its cells.",
+  "summary.table-footer": "Says how many rows a table holds and pages through them.",
+  "summary.table-toolbar": "Searches, filters and acts on a whole table.",
   "summary.tabs": "Moves between the views of a tool.",
   "summary.text-control": "Takes text: one line, several lines, or a choice from a list.",
   "summary.timeline": "Lists events in the order they happened.",
@@ -274,15 +279,17 @@ const workGrid = (tiles, { columns, fill } = {}) =>
  */
 const table = ({ caption, head, rows }) => {
   const [nameHead, ...valueHeads] = head;
-  const cell = (c) => `<div ${part("table", "number")} class="row gap-2"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.swatch ?? ""}<span ${part("table", "number-text")} dir="ltr">${esc(c.text)}</span></div>`;
+  // Every row lays its cells in the grid's columns, the lead and end columns included, so they are drawn empty.
+  const lead = (p) => `<div ${part("table", p)}><div ${part("table", `${p}-mark`)}></div></div>`;
+  const cell = (c) => `<div ${part("table", "cell")} data-align="end" role="cell"${c.title ? ` title="${esc(c.title)}"` : ""}><div ${part("table", "cell-value")} class="row gap-2">${c.swatch ?? ""}<span dir="ltr">${esc(c.text)}</span></div></div>`;
   return `<div ${part("table", "container")} data-frame="in-panel" role="table" style="--columns-count: ${valueHeads.length}"><div ${part("table", "caption")}><span ${part("table", "caption-text")}>${esc(caption)}</span></div>
-<div ${part("table", "head")} role="row"><div ${part("table", "head-name")} role="columnheader"><span ${part("table", "head-name-text")}>${esc(nameHead)}</span></div>${valueHeads
-    .map((h) => `<div ${part("table", "head-number")} role="columnheader"><span ${part("table", "head-number-text")}>${esc(h)}</span></div>`)
-    .join("")}</div>
+<div ${part("table", "grid")}><div ${part("table", "head")} role="row">${lead("head-lead")}<div ${part("table", "head-name")} role="columnheader"><div ${part("table", "head-name-label")}><span ${part("table", "head-name-text")}>${esc(nameHead)}</span></div></div>${valueHeads
+    .map((h) => `<div ${part("table", "head-cell")} data-column-align="end" role="columnheader"><div ${part("table", "head-label")}><span ${part("table", "head-text")}>${esc(h)}</span></div></div>`)
+    .join("")}<div ${part("table", "head-end")}></div></div>
 ${rows
-  .map((r) => `<div ${part("table", "row")} role="row"><div ${part("table", "name")} role="rowheader"${r.title ? ` title="${esc(r.title)}"` : ""}><span ${part("table", "name-text")} dir="ltr">${esc(r.name)}</span></div>${r.cells.map(cell).join("")}</div>`)
+  .map((r) => `<div ${part("table", "row")} role="row">${lead("lead")}<div ${part("table", "name")} role="rowheader"${r.title ? ` title="${esc(r.title)}"` : ""}><div ${part("table", "name-stack")}><span ${part("table", "name-text")} dir="ltr">${esc(r.name)}</span></div></div>${r.cells.map(cell).join("")}${lead("end")}</div>`)
   .join("\n")}
-</div>`;
+</div></div>`;
 };
 
 // ---- The frame: SELF's workbench frame -----------------------------------------------------------------------------

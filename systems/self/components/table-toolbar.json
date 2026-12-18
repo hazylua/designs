@@ -1,0 +1,314 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "table-toolbar",
+  "description": "What acts on a whole table, above its grid: views or a search at the start, how many rows and the table's own actions at the end, and the filters in use on a line of their own. Its look follows the table's.",
+  "semantics": {
+    "display": {
+      "role": "group"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The bar: one line, and the filters' line under it when there are filters."
+    },
+    {
+      "part": "main",
+      "type": "box",
+      "in": "container",
+      "description": "The first line."
+    },
+    {
+      "part": "start",
+      "type": "slot",
+      "in": "main",
+      "description": "Views, a search, filters to add: Segmented, Text control, Filter chip, Button or Menu.",
+      "accepts": {
+        "components": [
+          "segmented",
+          "text-control",
+          "filter-chip",
+          "button",
+          "menu"
+        ]
+      }
+    },
+    {
+      "part": "end",
+      "type": "box",
+      "in": "main",
+      "description": "The rest of the line, its contents at the end."
+    },
+    {
+      "part": "count",
+      "type": "text",
+      "in": "end",
+      "description": "How many rows the table holds after its filters, in words.",
+      "optional": true
+    },
+    {
+      "part": "actions",
+      "type": "slot",
+      "in": "end",
+      "description": "The table's own actions, and a search kept at the end: Button, Menu or Text control.",
+      "accepts": {
+        "components": [
+          "button",
+          "menu",
+          "text-control"
+        ]
+      }
+    },
+    {
+      "part": "filters",
+      "type": "box",
+      "in": "container",
+      "description": "The filters in use, on their own line.",
+      "optional": true
+    },
+    {
+      "part": "filters-content",
+      "type": "slot",
+      "in": "filters",
+      "description": "Filter chips, and a button that clears them.",
+      "accepts": {
+        "components": [
+          "filter-chip",
+          "button"
+        ]
+      }
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-block": 12,
+      "padding-inline": 16,
+      "border-block-end-width": 1
+    },
+    "main": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "wrap": true
+    },
+    "start": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "grow": true
+    },
+    "count": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
+    },
+    "actions": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "filters": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "wrap": true
+    },
+    "filters-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "look",
+      "default": "ledger",
+      "values": {
+        "ledger": {
+          "description": "Ledger: 12 above and below, 16 at the edges, a hairline under it."
+        },
+        "grid": {
+          "description": "Grid: a tight bar, 6 above and below, 8 at the edges and 6 between, a hairline under it.",
+          "look": {
+            "container": {
+              "padding-block": 6,
+              "padding-inline": 8,
+              "gap": 6
+            },
+            "main": {
+              "gap": 6
+            },
+            "end": {
+              "gap": 6
+            },
+            "filters": {
+              "gap": 6
+            }
+          }
+        },
+        "desk": {
+          "description": "Desk: 16 above, 12 below and 12 between, no line under it: the header's line follows.",
+          "look": {
+            "container": {
+              "padding-block-start": 16,
+              "padding-block-end": 12,
+              "gap": 12,
+              "border-block-end-width": 0
+            },
+            "main": {
+              "gap": 12
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "A search and two filters",
+      "show": [
+        "count"
+      ],
+      "text": {
+        "count": "48 transactions"
+      },
+      "fill": {
+        "start": [
+          {
+            "component": "text-control",
+            "show": [
+              "shortcut"
+            ],
+            "picks": {
+              "kind": "search",
+              "filled": "placeholder"
+            },
+            "text": {
+              "value": "Search transactions",
+              "shortcut-text": "/"
+            }
+          },
+          {
+            "component": "filter-chip",
+            "show": [
+              "key"
+            ],
+            "text": {
+              "key": "Account",
+              "value": "Nubank card"
+            }
+          },
+          {
+            "component": "filter-chip",
+            "show": [
+              "key"
+            ],
+            "text": {
+              "key": "Month",
+              "value": "December"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "ghost",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "plus",
+            "text": {
+              "label": "Add filter"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "secondary",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "sliders-horizontal",
+            "text": {
+              "label": "View"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

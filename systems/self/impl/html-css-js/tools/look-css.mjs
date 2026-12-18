@@ -271,10 +271,18 @@ function placement(s, ctx, put) {
 
 /**
  * One column of a box's tracks. A fill column takes what is left and is the first to wrap; a hug column is as wide as
- * its widest cell. A repeated column is one per item of a list, its count written by the markup as --<list>-count; a
- * list the use does not give is drawn three times, so three is the count without it.
+ * its widest cell, or with a number of shares (`{ fill: 2 }`) takes that many shares of what is left. A repeated column
+ * is one per item of a list, its count written by the markup as --<list>-count; a list the use does not give is drawn
+ * three times, so three is the count without it. A shared repeat is as wide as its widest cell and takes a share too.
  */
-const trackCss = (t) => (t === "fill" ? "minmax(min-content, 1fr)" : t === "hug" ? "max-content" : `repeat(var(--${t.repeat}-count, 3), max-content)`);
+const trackCss = (t) =>
+  t === "fill"
+    ? "minmax(min-content, 1fr)"
+    : t === "hug"
+      ? "max-content"
+      : t.fill
+        ? `minmax(min-content, ${t.fill}fr)`
+        : `repeat(var(--${t.repeat}-count, 3), ${t.share ? "minmax(max-content, 1fr)" : "max-content"})`;
 
 function boxCss(s, ctx, put) {
   const { scope } = ctx;

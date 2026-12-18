@@ -28,7 +28,9 @@ const fillIn = (template, inputs) => template.replace(/\{([a-z][a-z0-9-]*)\}/g, 
  * A part that repeats over a list input is drawn once per item. An item that is a string is the words of the part, or
  * of the text parts directly in it. An item that is an object is, for a repeated component, a use of that component;
  * for a repeated box, its keys are an axis that repeats with that box (its value for this item), an input (a list for
- * a part that repeats inside it) or a part (its words in this item). A part that repeats over a list the use does not
+ * a part that repeats inside it) or a part (its words in this item, or for a slot what is placed in it: a list of
+ * uses and words; for an icon its glyph). An optional part an item gives words, a glyph or a fill is drawn for that
+ * item. A part that repeats over a list the use does not
  * give is drawn three times.
  *
  * Every number input is written as a custom property of the same name on the outermost part, which components.css
@@ -47,7 +49,8 @@ export function markup(name, use, env) {
   const states = [...(use.states ?? []), ...(use.state ? [use.state] : [])];
   const look = lookOf(def, { picks, states, ground: use.ground });
   const required = new Set([...axes.flatMap((ax) => ax.values[picks[ax.axis]]?.requires ?? []), ...(use.show ?? [])]);
-  const present = (p) => !p.optional || required.has(p.part);
+  // An optional part shows where the use asks for it, or where an item of a list gives it words or fills it.
+  const present = (p, sc = {}) => !p.optional || required.has(p.part) || sc.text?.[p.part] !== undefined || sc.fill?.[p.part] !== undefined || sc.glyphs?.[p.part] !== undefined;
   const iconOnly = axes.some((ax) => (ax.values[picks[ax.axis]]?.requires ?? []).some((r) => anatomy.find((p) => p.part === r)?.type === "icon"));
   const named = def["name-from"] === "context" ? anatomy.find((p) => p.type === "text")?.part : def["name-from"];
   const statesOn = (part) => Object.fromEntries(states.filter((s) => (def.states.find((x) => x.state === s)?.on ?? null) === (part === root ? null : part)).map((s) => [`data-${s}`, true]));
@@ -73,7 +76,7 @@ export function markup(name, use, env) {
   };
 
   // Lists whose length sets a count of columns: a part's columns repeat one per item.
-  const counted = [...new Set(Object.values(look).flatMap((s) => (Array.isArray(s?.columns?.tracks) ? s.columns.tracks.filter((t) => typeof t === "object").map((t) => t.repeat) : [])))];
+  const counted = [...new Set(Object.values(look).flatMap((s) => (Array.isArray(s?.columns?.tracks) ? s.columns.tracks.filter((t) => t?.repeat).map((t) => t.repeat) : [])))];
   const own = (p, extra = {}) => ({ "data-scope": name, "data-part": p.part, ...extra });
   const perAxis = (part) => axes.filter((ax) => ax.per === part);
   // One list can repeat several parts, as a table's columns repeat its header cells and its totals: an item gives the
@@ -83,10 +86,12 @@ export function markup(name, use, env) {
   // its own axes. A string item is `said`, the words of the part or of the text parts directly in it.
   const scopeOf = (x, item, sc) => {
     if (typeof item !== "object" || item === null) return { ...sc, said: String(item) };
-    const out = { text: { ...sc.text }, inputs: { ...sc.inputs }, per: {} };
+    const out = { text: { ...sc.text }, fill: { ...sc.fill }, glyphs: { ...sc.glyphs }, inputs: { ...sc.inputs }, per: {} };
     for (const [k, v] of Object.entries(item)) {
       if (perAxis(x.part).some((ax) => ax.axis === k) || sharesList(x, k)) out.per[k] = v;
       else if (def.inputs?.[k]) out.inputs[k] = v;
+      else if (anatomy.some((p) => p.part === k && p.type === "slot") && Array.isArray(v)) out.fill[k] = v;
+      else if (anatomy.some((p) => p.part === k && p.type === "icon")) out.glyphs[k] = v;
       else if (anatomy.some((p) => p.part === k)) out.text[k] = v;
       else throw new Error(`${name}: an item of ${x.repeat} gives ${k}, which is no axis of ${x.part}, input or part`);
     }
@@ -107,7 +112,7 @@ export function markup(name, use, env) {
     // `said` reaches only the part it was given to and the text parts directly in it.
     const passOn = (x) => (x.type === "text" ? sc : { ...sc, said: undefined });
     if (p.type === "box") {
-      const children = anatomy.filter((x) => x.in === p.part && present(x));
+      const children = anatomy.filter((x) => x.in === p.part && present(x, sc));
       const inside = children
         .flatMap((x) => {
           if (!x.repeat) return [draw(x, passOn(x))];
@@ -142,13 +147,13 @@ export function markup(name, use, env) {
     if (p.type === "slot") {
       // A slot that takes text says the words a use gives it, where nothing is placed in it.
       const said = sc.text?.[p.part] ?? use.text?.[p.part];
-      const items = use.fill?.[p.part] ?? (said !== undefined && p.accepts?.text ? [said] : undefined);
+      const items = sc.fill?.[p.part] ?? use.fill?.[p.part] ?? (said !== undefined && p.accepts?.text ? [said] : undefined);
       const inside = (items ?? []).map((item) => (typeof item === "string" ? esc(item) : item.component ? markup(item.component, item, inner) : "")).join("");
       const tag = inButton ? "span" : "div";
       return `<${tag}${attrs(own(p))}>${inside}</${tag}>`;
     }
     if (p.type === "text") return `<span${attrs(own(p, { dir: s.direction === "ltr" ? "ltr" : undefined, ...statesOn(p.part) }))}>${esc(words(p, s, sc))}</span>`;
-    if (p.type === "icon") return iconSvg(env.icons, (p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph, own(p));
+    if (p.type === "icon") return iconSvg(env.icons, sc.glyphs?.[p.part] ?? ((p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph), own(p));
     if (p.type === "line") return lineSvg(s, inputs, own(p));
     if (p.type === "component") {
       const content = s.content ?? p.content;

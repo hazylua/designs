@@ -26,6 +26,14 @@
         "on": { "description": "Chosen: the square in color-accent-fill with a check.", "look": { "box": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "mark": { "visible": true } } },
         "mixed": { "description": "Some of a group chosen: the square in color-accent-fill with a dash.", "look": { "box": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "mark": { "visible": true, "glyph": "minus" } } }
       }
+    },
+    {
+      "axis": "word",
+      "default": "shown",
+      "values": {
+        "shown": { "description": "With its label beside it." },
+        "hidden": { "description": "The square alone, its label read but not shown: a table row's checkbox, which the row's name explains.", "look": { "label": { "visible": false } } }
+      }
     }
   ],
   "states": [

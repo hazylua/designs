@@ -23,7 +23,7 @@ export function loadCatalog(root = defaultRoot) {
 export function svgNodes(svg) {
   const nodes = [];
   for (const m of svg.matchAll(/<(path|circle|line|rect|polyline|polygon|ellipse)\b([^>]*?)\/?>/g)) {
-    const attrs = Object.fromEntries([...m[2].matchAll(/([a-z-]+)="([^"]*)"/g)].map((a) => [a[1], /^-?\d+(\.\d+)?$/.test(a[2]) ? Number(a[2]) : a[2]]));
+    const attrs = Object.fromEntries([...m[2].matchAll(/([a-z][a-z0-9-]*)="([^"]*)"/g)].map((a) => [a[1], /^-?\d+(\.\d+)?$/.test(a[2]) ? Number(a[2]) : a[2]]));
     nodes.push([m[1], attrs]);
   }
   return nodes;

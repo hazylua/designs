@@ -844,7 +844,7 @@
           "$ref": "#/$defs/length"
         },
         "columns": {
-          "description": "Lays the box's children out in a grid of explicit cells instead of a row or a column, one child to a cell, in reading order. A number is that many columns of equal share; `min` is as many columns as fit, none narrower than the length; `input` takes the count from an integer input. `tracks` names each column in order, as a table's: `fill` takes the width left over and wraps its text before the others give way, `hug` is as wide as its widest cell, and `{ \"repeat\": <list input> }` is a `hug` column for each item of that list. `parent` makes the box one row of the grid that holds it: it spans every column and lays its own children in those columns, so cells in different rows line up.",
+          "description": "Lays the box's children out in a grid of explicit cells instead of a row or a column, one child to a cell, in reading order. A number is that many columns of equal share; `min` is as many columns as fit, none narrower than the length; `input` takes the count from an integer input. `tracks` names each column in order, as a table's: `fill` takes the width left over and wraps its text before the others give way, `hug` is as wide as its widest cell, and `{ \"repeat\": <list input> }` is a `hug` column for each item of that list, or with `\"share\": true` one that also takes a share of the width left over. `{ \"fill\": <n> }` is a `fill` column with n shares of the width left over. `parent` makes the box one row of the grid that holds it: it spans every column and lays its own children in those columns, so cells in different rows line up.",
           "anyOf": [
             {
               "type": "integer",
@@ -901,6 +901,24 @@
                         "properties": {
                           "repeat": {
                             "$ref": "#/$defs/inputName"
+                          },
+                          "share": {
+                            "type": "boolean",
+                            "description": "true: each of these columns is at least as wide as its widest cell and takes a share of the width left over, so the table can fill its frame."
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "fill"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "fill": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "This column's share of the width left over, against `fill` columns' 1."
                           }
                         }
                       }
@@ -1558,6 +1576,11 @@
             "description": "A use of the held component: its picks, inputs, show, state, text and holds."
           },
           "description": "For a held component that appears once, what it is drawn with beyond what its holder's look picks: its own choices, inputs, shown parts, state and words."
+        },
+        "glyph": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "For a component whose icon or glyph part shows what it stands for: that glyph, from the catalog."
         }
       }
     },
@@ -1566,10 +1589,14 @@
       "pattern": "^var:[a-z][a-z0-9-]*$"
     },
     "colorSource": {
-      "title": "a {color-…} token, \"ground\" or a var:",
+      "title": "a {color-…} token, \"transparent\", \"ground\" or a var:",
       "anyOf": [
         {
           "$ref": "#/$defs/colorRef"
+        },
+        {
+          "const": "transparent",
+          "description": "No color: a look that draws no line where another draws one."
         },
         {
           "const": "ground",
@@ -1990,6 +2017,11 @@
                   "$ref": "#/$defs/placed"
                 }
               }
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "description": "For a component whose icon or glyph part shows what it stands for: that glyph, from the catalog."
             }
           }
         },
