@@ -1083,14 +1083,18 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   }
   /** A component defined as data, drawn from its resolved cells: its largest axis down the side and its states across,
    *  or, when it has no states, its next axis across; the rest at their defaults in one table, then each of their other
-   *  values in a table of its own, the others still at their defaults. */
+   *  values in a table of its own, the others still at their defaults. A repeated part's axes (a table's row kinds)
+   *  are left to the examples, which choose them per item. */
   function drawn(c) {
-    const { axes } = c.data;
+    const axes = c.data.axes.filter((ax) => !ax.per);
     const bySize = [...axes].sort((x, y) => Object.keys(y.values).length - Object.keys(x.values).length);
     const rowAxis = bySize[0] ?? null;
     const rowValues = rowAxis ? Object.keys(rowAxis.values) : [c.name];
-    const stateNames = c.data.states.map((s) => s.state);
-    const colAxis = stateNames.length ? null : bySize[1] ?? null;
+    // A component with repeated parts is drawn at rest: its states are a row's or a header's, and the whole table drawn
+    // again for each made the page too large to serve.
+    const repeated = c.data.axes.some((ax) => ax.per);
+    const stateNames = repeated ? [] : c.data.states.map((s) => s.state);
+    const colAxis = stateNames.length || repeated ? null : bySize[1] ?? null;
     const columns = colAxis
       ? Object.keys(colAxis.values).map((v) => ({ label: v, picks: { [colAxis.axis]: v }, state: null }))
       : [null, ...stateNames].map((s) => ({ label: s ?? message("component.rest"), picks: {}, state: s }));
