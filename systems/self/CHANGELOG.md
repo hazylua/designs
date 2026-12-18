@@ -24,6 +24,7 @@ SELF Web draws SELF's frames. The workbench frame, the sidebar-led layout financ
 - **SELF Web's `patterns.css`,** in a new `self.patterns` layer between components and utilities, draws every frame pattern on `data-scope="<pattern>"` markup: the workbench frame, sign in and the chat extension's reading frame. What a frame's looks cannot say yet is written by its generator, `tools/patterns.mjs`: the window's height, a phone's safe areas, a stable scrollbar gutter, parts shown on one side of the window cut only, the sidebar as a Drawer (a native popover, opened by the Tab bar's More with no script), the Tab bar fixed to the bottom edge. The README shows the markup.
 - **Workbench frame parts:** `close`, the Drawer's close button in the sidebar's head; `phone-bar`, the bar under the window cut with `phone-wordmark` and a `phone-end` box holding the `phone-status` slot (the source's Dot and Sync now).
 - **Sign in** (`patterns/sign-in.json`), a frame: the wordmark over one Panel 360 wide at most, centered in the window, the panel roomier, its title at the title step and its submit button the panel's width at 40 high.
+- **Icons:** `history` and `key-round`.
 
 ## [29.0.0] - 2026-12-18
 
