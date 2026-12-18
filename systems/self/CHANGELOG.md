@@ -36,7 +36,7 @@ A Table is its own component with three looks on one markup: Ledger for reading,
 
 ### Changed
 
-- **The check** crosses a component's root axes with each repeated part's axes in turn rather than with every part's at once, since a part's axes set no vars and draw only that part.
+- **The check** crosses the other axes of a component with repeated parts with its first root axis only (a table's look), varying one root axis or one part's axes at a time, rather than every axis with every other: the table's axes crossed whole made over a million combinations. Its report keeps a part's choices at rest on the first ground, and resolving a look skips the values that need no substitution, so the whole check runs in about a second and a half.
 
 ## [28.1.0] - 2026-12-17
 

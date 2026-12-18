@@ -711,14 +711,21 @@ for (const { name, where, c } of loaded) {
   // Resolve every choice, state and ground (and, on the first ground, every condition), in the order the schema states.
   const unset = new Set();
   const resolveLook = (picks, active, ground, condition = null) => lookOf(c, { picks, states: active, ground, condition, unset });
-  // Axes chosen per repeated part set no vars and draw only that part's own cells, so each part's axes are crossed with
-  // the root's but not with another part's: a table's rows and its columns' headers vary apart.
+  // A component with repeated parts has too many axes to cross whole (a table's made over a million combinations). Its
+  // first root axis (a table's look) sets most of its vars, so every other axis, root or per part, is crossed with that
+  // one axis and varied one at a time: each choice is resolved under every look, and a part's axes, which set no vars
+  // and draw only that part, are never crossed with another part's.
   const cross = (axes, from = [{}]) => axes.reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), from);
   const defaults = Object.fromEntries(c.axes.map((ax) => [ax.axis, ax.default]));
   const rootSets = cross(c.axes.filter((ax) => !ax.per));
   const perParts = [...new Set(c.axes.filter((ax) => ax.per).map((ax) => ax.per))];
   const pickSets = perParts.length
-    ? perParts.flatMap((per, i) => cross(c.axes.filter((ax) => ax.per === per), rootSets.map((r) => ({ ...defaults, ...r }))).filter((pk) => i === 0 || c.axes.some((ax) => ax.per === per && pk[ax.axis] !== ax.default)))
+    ? (() => {
+        const [first, ...rest] = c.axes.filter((ax) => !ax.per);
+        const looks = cross(first ? [first] : [], [defaults]);
+        const alone = (axes) => looks.flatMap((pk) => cross(axes, [pk]).filter((x) => axes.some((ax) => x[ax.axis] !== ax.default)));
+        return [...looks, ...rest.flatMap((ax) => alone([ax])), ...perParts.flatMap((per) => alone(c.axes.filter((ax) => ax.per === per)))];
+      })()
     : rootSets;
   const cells = [
     ...c.grounds.flatMap((ground) => pickSets.flatMap((picks) => [null, ...stateNames].map((state) => ({ picks, state, ground, condition: null, parts: resolveLook(picks, state ? [state] : [], ground) })))),
@@ -841,12 +848,10 @@ for (const { name, where, c } of loaded) {
     }
   }
   current.ok = (current.ok ?? 0) + cells.length;
-  // The report keeps every choice of the root's axes, and each repeated part's choices only beside the first root
-  // axis and on the first ground: crossing a table's rows with all its root choices would print a report too large to
-  // read back.
-  const rootLater = c.axes.filter((ax) => !ax.per).slice(1);
+  // The report keeps every resolved choice of the root's axes, and each repeated part's choices at rest on the first
+  // ground: a table's rows in every state on every ground print a report too large to read back quickly.
   const perAxes = c.axes.filter((ax) => ax.per);
-  const reported = cells.filter((cell) => perAxes.every((ax) => cell.picks[ax.axis] === ax.default) || (cell.ground === c.grounds[0] && rootLater.every((ax) => cell.picks[ax.axis] === ax.default)));
+  const reported = cells.filter((cell) => perAxes.every((ax) => cell.picks[ax.axis] === ax.default) || (cell.ground === c.grounds[0] && cell.state === null));
   componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells: reported, examples });
 }
 
