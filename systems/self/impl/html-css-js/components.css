@@ -2846,7 +2846,7 @@
     align-items: stretch;
     justify-content: flex-start;
     flex: none;
-    overflow: hidden;
+    overflow: clip;
     inline-size: var(--meter-bar-inline-size);
     block-size: 8px;
     border-radius: 4px;
@@ -3301,6 +3301,8 @@
     white-space: nowrap;
     overflow: auto;
     text-overflow: clip;
+    padding-block: 0.25em;
+    margin-block: -0.25em;
     min-inline-size: 0;
     letter-spacing: calc(var(--tracking-type-small) * 1em);
     font-variant-ligatures: none;
@@ -3382,6 +3384,8 @@
     white-space: nowrap;
     overflow: auto;
     text-overflow: clip;
+    padding-block: 0.25em;
+    margin-block: -0.25em;
     min-inline-size: 0;
     letter-spacing: calc(var(--tracking-type-small) * 1em);
     font-variant-ligatures: none;
@@ -3416,7 +3420,7 @@
     --panel-container-border-inline-start-width: initial;
     --panel-container-border-start-end-radius: var(--size-radius-card);
     --panel-container-border-start-start-radius: var(--size-radius-card);
-    --panel-container-overflow: hidden;
+    --panel-container-overflow: clip;
     --panel-head-border-color: transparent;
     --panel-head-background-color: transparent;
     --panel-head-border-block-end-style: none;
@@ -3588,7 +3592,8 @@
     align-items: stretch;
     justify-content: flex-start;
     flex: none;
-    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: 0.25em;
     gap: 16px;
     padding-block-start: var(--panel-body-padding-block-start);
     padding-block-end: var(--panel-body-padding-block-end);
@@ -5092,6 +5097,7 @@
     --table-container-border-width: 1px;
     --table-container-background-color: var(--color-surface);
     --table-container-border-radius: var(--size-radius-card);
+    --table-container-overflow-clip-margin: 0px;
     --table-head-name-padding-block: 8px;
     --table-head-name-padding-inline-end: 12px;
     --table-head-name-padding-inline-start: 16px;
@@ -5120,7 +5126,7 @@
     align-items: stretch;
     justify-content: flex-start;
     flex: none;
-    overflow: hidden;
+    overflow: clip;
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--table-container-border-radius);
@@ -5141,6 +5147,7 @@
     border-inline-end-style: solid;
     border-inline-end-color: var(--color-border);
     overflow-x: auto;
+    overflow-clip-margin: var(--table-container-overflow-clip-margin);
   }
   :where([data-scope="table"][data-part="caption"]) {
     display: flex;
@@ -5685,6 +5692,7 @@
     --table-total-number-padding-inline: 8px;
   }
   :where([data-scope="table"][data-part="container"][data-frame="in-panel"]) {
+    --table-container-overflow-clip-margin: 0.25em;
     --table-container-border-radius: 0;
     --table-container-background-color: transparent;
     --table-container-border-width: 0;
@@ -5838,6 +5846,8 @@
     white-space: var(--text-control-value-white-space);
     overflow: var(--text-control-value-overflow);
     text-overflow: var(--text-control-value-text-overflow);
+    padding-block: 0.25em;
+    margin-block: -0.25em;
     min-inline-size: 0;
     letter-spacing: var(--text-control-value-size-tracking);
     font-variant-ligatures: var(--text-control-value-font-variant-ligatures);
@@ -6700,7 +6710,7 @@
     --work-grid-container-border-radius: var(--size-radius-card);
     --work-grid-container-gap: 1px;
     --work-grid-container-grid-template-columns: repeat(var(--columns, 3), minmax(max-content, 1fr));
-    --work-grid-container-overflow: hidden;
+    --work-grid-container-overflow: clip;
     display: grid;
     position: relative;
     grid-template-columns: var(--work-grid-container-grid-template-columns);
@@ -6801,7 +6811,7 @@
     align-items: stretch;
     justify-content: flex-start;
     flex: none;
-    overflow: hidden;
+    overflow: clip;
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--size-radius-card);
@@ -7315,5 +7325,10 @@
   }
   :where([data-scope="statusarea"][data-part="area"][data-closable="no"]) {
     --statusarea-close-visibility: hidden;
+  }
+
+  /* native controls that draw their own text */
+  :where(select[data-scope]) {
+    line-height: normal;
   }
 }

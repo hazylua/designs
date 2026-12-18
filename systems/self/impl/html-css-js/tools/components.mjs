@@ -470,6 +470,14 @@ const STILL = `  @media (prefers-reduced-motion: reduce) {
     }
   }`;
 
+/** Last in the layer, so it wins over any part's line height: Firefox clips a native select's
+ * text to its line box, and a line of 1em would cut descenders and accents. Chromium and Safari
+ * center the text in the box whatever the line height, so normal changes nothing there. */
+const NATIVE_TEXT = `  /* native controls that draw their own text */
+  :where(select[data-scope]) {
+    line-height: normal;
+  }`;
+
 /** components.css: every component the definition has, core first, then each extension. */
 export function componentsCss(defs, header) {
   const grounds = new Set(defs.flatMap((d) => d.grounds ?? []));
@@ -480,5 +488,5 @@ export function componentsCss(defs, header) {
     bodies.push(`  /* ${def.name} */\n${css}`);
     if (h) held.push(`  /* ${def.name}: where it places what it holds */\n${h}`);
   }
-  return `${header}${MOTION}\n\n@layer self.components {\n${RESET}\n${STILL}\n\n${bodies.join("\n\n")}\n\n${held.join("\n\n")}\n}\n`;
+  return `${header}${MOTION}\n\n@layer self.components {\n${RESET}\n${STILL}\n\n${bodies.join("\n\n")}\n\n${held.join("\n\n")}\n\n${NATIVE_TEXT}\n}\n`;
 }

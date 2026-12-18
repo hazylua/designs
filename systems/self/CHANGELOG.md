@@ -12,16 +12,20 @@ Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends 
 
 ## [28.1.0] - 2026-12-17
 
-Browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way.
+Browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way. A box that cuts what overflows it no longer cuts the descenders and accents of a 1em line.
 
 ### Added
 
 - **Platform marks** (STYLES.md, Shape): a component looks the same in every browser. The autofill tint, number steppers, a search field's clear button, Edge's second password reveal and clear buttons, Firefox's red glow on an invalid field and its dotted inner border on a focused button, the disclosure triangle, and Firefox's faded placeholder are taken off or drawn with SELF's values.
 - **SELF Web's base layer does this for every element with a `data-scope`,** and also sets `text-size-adjust: 100%`, keeps `hidden` hiding a component whatever its display, drops the tap highlight, keeps a fieldset inside its column and lets a textarea resize only vertically.
+- **Ink past a line** (STYLES.md, Shape): a line is 1em tall (Axiom 2), so its descenders and accents reach past its box; a box that cuts what overflows it leaves them whole.
 
 ### Changed
 
 - **SELF Web writes an inset ring of no width as no shadow.** Firefox drew specks at the rounded corners of every ghost, secondary and link button, from an inset shadow 0 wide in the text color.
+- **A line that scrolls has room for its ink.** A scroller cuts both axes, so the Text control's value, a Notice's detail and Output's text cut the bottoms of g, p and y and the tops of accented capitals in every browser. Each now has 0.25em of padding above and below, taken back by its margin, so it still measures 1em.
+- **A native select takes the normal line height.** Firefox cuts a select's text to its line box, so a select as a Text control's value lost its descenders. Chromium and Safari center the text whatever the line height, so nothing changes there.
+- **A box that clips writes `overflow: clip`, not `hidden`.** Hidden made a scroll container: focus could scroll what it cut out of place, against Axiom 1. A box without corners (a Panel's body) cuts 0.25em outside its padding, so text at its edge keeps its accents (Chromium and Firefox; Safari has no `overflow-clip-margin` yet and still cuts there).
 
 ## [28.0.0] - 2026-12-17
 

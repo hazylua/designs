@@ -131,6 +131,7 @@ export const INITIAL = {
   "line-height": "inherit",
   "white-space": "normal",
   "text-overflow": "clip",
+  "overflow-clip-margin": "0px",
   "text-decoration-line": "none",
   "text-underline-offset": "auto",
   "text-decoration-thickness": "auto",
@@ -314,7 +315,11 @@ function boxCss(s, ctx, put) {
   const fromContent = s.grow && s.scroll === "block" && ctx.parent?.direction === "column";
   put("flex", s.grow ? (fromContent ? "1 1 auto" : "1 1 0") : "none", "grow", ...(fromContent ? ["scroll"] : []));
   if (s.grow) put("min-inline-size", "0", "grow");
-  if (s.clip !== undefined) put("overflow", s.clip ? "hidden" : "visible", "clip");
+  // Clip, unlike hidden, makes no scroll container, so focus or find-in-page cannot scroll what
+  // it cuts. A box without corners cuts a little outside its padding box: a line is 1em tall
+  // (Axiom 2), so text at its edge has ink past it.
+  if (s.clip !== undefined) put("overflow", s.clip ? "clip" : "visible", "clip");
+  if (s.clip && s.radius === 0) put("overflow-clip-margin", "0.25em", "clip", "radius");
   if (s["text-size"]) put("font-size", refCss(s["text-size"], scope), "text-size");
   if (s.gap !== undefined) put("gap", lenCss(s.gap, scope), "gap");
   for (const axis of ["block", "inline"]) {
@@ -491,6 +496,12 @@ function textCss(s, ctx, put) {
     // axis visible.
     put("overflow", s.overflow === "truncate" ? "clip visible" : s.overflow === "scroll" ? "auto" : "visible", "overflow");
     put("text-overflow", s.overflow === "truncate" ? "ellipsis" : "clip", "overflow");
+    // A scroller clips both axes, so a scrolling line gets room for its ink above and below,
+    // taken back by its margin: the box still measures 1em to everything around it.
+    if (s.overflow === "scroll" && s.flow !== "paragraph") {
+      put("padding-block", "0.25em", "overflow");
+      put("margin-block", "-0.25em", "overflow");
+    }
     if (s.overflow !== "grow") put("min-inline-size", "0", "overflow");
   }
   if (s.decoration !== undefined) {
