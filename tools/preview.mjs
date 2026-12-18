@@ -585,11 +585,11 @@ function componentCatalogue(text) {
 
 /* ---------------------------------------------------------------- one system's page */
 /* ---------------------------------------------------------------- a resolved look in CSS */
-// Shared by the component drawings below and by tools/design-review, which draws whole resolved interfaces.
+// Shared by the component drawings below and by tools/adapters/html.mjs, which draws whole resolved interfaces.
 // A value in CSS: a reference becomes its variable, so a cell follows an adjusted token like everything else.
 const cssVar = (v) => `var(--${v.slice(1, -1)})`;
 const pct = (n) => `${Math.round(n * 10000) / 100}%`;
-// A resolved value (tools/design-review draws resolved interfaces with these) is written as itself: a dimension
+// A resolved value (the HTML adapter draws resolved interfaces with these) is written as itself: a dimension
 // { value, unit } as its CSS length, a color #rrggbb or #rrggbbaa as it is.
 const cssLen = (v) => (typeof v === "number" ? `${v}px` : v === "auto" ? "auto" : v && typeof v === "object" && v.unit ? `${v.value}${v.unit}` : cssVar(v));
 const cssColor = (v) => {
@@ -771,7 +771,7 @@ function resolveSystem(dir) {
  * examples are tooling, not definition, and importing them from one place lets Node reuse the module it loaded.
  * With `focus` ({ tokens: [names], components: [names], contrast: boolean }), it is a still drawing of only those
  * tokens' cards, those components and, with `contrast`, the contrast pairs: no controls, navigation or script, for a
- * tool that shows one candidate change (tools/design-review). `data` is what the check resolved, when the caller has it.
+ * tool that shows one change. `data` is what the check resolved, when the caller has it.
  */
 async function render(dir, { served = false, site = null, focus = null, data: resolved = null, examplesFrom = dir } = {}) {
   const system = basename(dir);
@@ -1843,7 +1843,7 @@ function serve(dirs, port) {
 }
 
 /* ---------------------------------------------------------------- run */
-// Imported (by tools/design-review), it only lends what it defines; run, it builds, serves or writes a site.
+// Imported (by the HTML adapter and other tools), it only lends what it defines; run, it builds, serves or writes a site.
 export { ROOM_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, writeImplementations, commitStatus, commitChanges, boxCss, textCss, glyph, cssColor };
 const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (main) {

@@ -36,6 +36,7 @@ A Table is its own component with three looks on one markup: Ledger for reading,
 
 ### Changed
 
+- **The design-review app is retired:** `tools/design-review/` and its workflow are removed, so the system's questions no longer have an MCP server; `node systems/self/tools/query.mjs` answers them as before. The app's last version is in the repository's history before this release.
 - **The check** crosses the other axes of a component with repeated parts with its first root axis only (a table's look), varying one root axis or one part's axes at a time, rather than every axis with every other: the table's axes crossed whole made over a million combinations. Its report keeps a part's choices at rest on the first ground, and resolving a look skips the values that need no substitution, so the whole check runs in about a second and a half.
 
 ## [28.1.0] - 2026-12-17

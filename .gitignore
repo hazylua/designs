@@ -28,5 +28,3 @@ tools/cloudflare/node_modules/
 tools/cloudflare/dist/
 tools/cloudflare/.wrangler/
 
-# Review sessions written by tools/design-review
-tools/design-review/history/
