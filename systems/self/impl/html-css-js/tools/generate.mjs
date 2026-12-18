@@ -13,9 +13,11 @@
 //   base.css         the page's text, ground and scrollbar, the text and ground set again in each scope that changes the tokens they use
 //   components.css   every component, from its file: its parts by data-scope and data-part, its axis values, states,
 //                    grounds and conditions, in the order a look resolves in
+//   patterns.css     every frame pattern (the workbench frame, sign in), drawn as a component is, then what its looks
+//                    cannot say yet (patterns.mjs)
 //   utilities.css    spacing and layout classes from the space rule: only the multiples it lists between components
 //   fonts.css        @font-face for each family and weight the components use, served from fonts/, font-display optional
-//   self-web.css       the layer order and the five files above in it
+//   self-web.css       the layer order and the six files above in it
 //   DESIGN_SYSTEM_VERSION  the SELF version these files implement
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -24,12 +26,13 @@ import { definitionFiles } from "../../../tools/definitions.mjs";
 import { spaceRule } from "../../../tools/space.mjs";
 import { componentsCss } from "./components.mjs";
 import { galleryHtml } from "./gallery.mjs";
+import { patternsCss } from "./patterns.mjs";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const systemRoot = resolve(here, "..", "..");
 
 /** The cascade layers, first to last: an app's own styles, outside any layer, come after all of them. */
-export const LAYERS = ["self.tokens", "self.base", "self.components", "self.utilities"];
+export const LAYERS = ["self.tokens", "self.base", "self.components", "self.patterns", "self.utilities"];
 
 const GENERIC_FAMILIES = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji"]);
 const isAlias = (v) => typeof v === "string" && /^\{[^{}.]+\}$/.test(v);
@@ -316,9 +319,15 @@ function componentsFile(root, version) {
   return componentsCss(defs, header("its components", version));
 }
 
+/** patterns.css: every frame the definition has, core first, then each extension. */
+function patternsFile(root, version) {
+  const defs = definitionFiles(root, "patterns").map((d) => read(root, d.file));
+  return patternsCss(defs, header("its frames", version));
+}
+
 /** self-web.css: the one file a page links. */
 function selfWebCss(version) {
-  return `${header("tokens, fonts, base, components and utilities in their layers", version)}/* Link this file. An app's own styles, outside any layer, come after SELF's. */\n@layer ${LAYERS.join(", ")};\n\n@import url("fonts.css");\n@import url("tokens.css");\n@import url("base.css");\n@import url("components.css");\n@import url("utilities.css");\n`;
+  return `${header("tokens, fonts, base, components, frames and utilities in their layers", version)}/* Link this file. An app's own styles, outside any layer, come after SELF's. */\n@layer ${LAYERS.join(", ")};\n\n@import url("fonts.css");\n@import url("tokens.css");\n@import url("base.css");\n@import url("components.css");\n@import url("patterns.css");\n@import url("utilities.css");\n`;
 }
 
 /** Every file this writes, as { path relative to the package: text }. */
@@ -328,6 +337,7 @@ export function generatedFiles(root = systemRoot) {
     "tokens.css": tokensCss(root, version),
     "base.css": baseCss(root, version),
     "components.css": componentsFile(root, version),
+    "patterns.css": patternsFile(root, version),
     "utilities.css": utilitiesCss(root, version),
     "fonts.css": fontsCss(root, version),
     "fonts-preload.html": fontsPreloadHtml(root, version),

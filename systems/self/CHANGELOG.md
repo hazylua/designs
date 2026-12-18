@@ -10,6 +10,21 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [30.0.0] - 2026-12-18
+
+SELF Web draws SELF's frames. The workbench frame, the sidebar-led layout finances drew by hand, is now `patterns.css`, written from `patterns/workbench-frame.json` like every component, so any app gets the same frame from the same markup. A new frame, Sign in, centers the wordmark over one panel. The workbench frame's values are now the ones finances was drawn with.
+
+### Breaking
+
+- **The workbench frame's parts are regrouped.** `navigation` sits in a new `nav-group` box (one per group of places, in a new `nav` box), and a group's name is the new `group-name` text in a `group-head` band 24 high, not a line in the slot. `status` sits in a new `side-foot` box, with a `foot-nav` box and its `foot-navigation` slot for settings and signing out under it. `actions` sits in a new `page-actions` box, 8 apart. `tab-bar` is held by `frame`, not `main`. Do: write an interface's group names as `group-name` texts, and fill the new slots where the screen has them.
+- **The workbench frame's measures changed** to the ones finances was drawn with: the sidebar's head is 56 high (was 72); the page's head is 80 high at least with 24 above the title (was 48, with the main's 24 above it), 16 under the window cut; the main has no padding above it; the title wraps instead of being cut; the sidebar scrolls when it is taller than the window. Do: nothing for an app that draws the frame with SELF Web; an app drawing it by hand takes the new measures.
+
+### Added
+
+- **SELF Web's `patterns.css`,** in a new `self.patterns` layer between components and utilities, draws every frame pattern on `data-scope="<pattern>"` markup: the workbench frame, sign in and the chat extension's reading frame. What a frame's looks cannot say yet is written by its generator, `tools/patterns.mjs`: the window's height, a phone's safe areas, a stable scrollbar gutter, parts shown on one side of the window cut only, the sidebar as a Drawer (a native popover, opened by the Tab bar's More with no script), the Tab bar fixed to the bottom edge. The README shows the markup.
+- **Workbench frame parts:** `close`, the Drawer's close button in the sidebar's head; `phone-bar`, the bar under the window cut with `phone-wordmark` and a `phone-end` box holding the `phone-status` slot (the source's Dot and Sync now).
+- **Sign in** (`patterns/sign-in.json`), a frame: the wordmark over one Panel 360 wide at most, centered in the window, the panel roomier, its title at the title step and its submit button the panel's width at 40 high.
+
 ## [29.0.0] - 2026-12-18
 
 A Table is its own component with three looks on one markup: Ledger for reading, Grid for editing in place, Desk for acting on one row at a time. Its rows, cells and header cells are its own parts in one grid of columns, and what sits around the rows is a set of small components: Table toolbar, Table footer, Table detail, Pagination and Category.
