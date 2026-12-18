@@ -157,6 +157,7 @@ const MESSAGES = {
   "summary.filter-chip": "Shows one filter in force, and removes it.",
   "summary.filter-menu": "Picks the values of one filter, applied together.",
   "summary.fieldset": "Groups related fields under one heading.",
+  "summary.link": "Goes somewhere, named in a few words of the text around it.",
   "summary.menu-item": "One choice in a menu.",
   "summary.menu": "Lists actions that open from a button.",
   "summary.meter": "Shows a share of a whole, such as disk used.",

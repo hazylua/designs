@@ -37,7 +37,19 @@ test("every component rule has no specificity, so the later of two looks wins as
   const selectors = [...layer.matchAll(/^ *([^@\s{}/][^{}\n]*?) *\{$/gm)].map((m) => m[1]);
   assert.ok(selectors.length > 300);
   for (const s of selectors) assert.match(s, /^:where\(.*\)(::after)?$/, s);
-  assert.doesNotMatch(layer, /margin[a-z-]*: (?!0;)/);
+  // The one margin is a scrolling line's, which takes back the room it gives its ink.
+  assert.doesNotMatch(layer, /(?<![a-z-])margin[a-z-]*: (?!0;|-0\.25em;)/);
+});
+
+test("a line that scrolls keeps its ink, and still measures 1em", () => {
+  const css = files["components.css"];
+  const rules = [...css.matchAll(/\{([^{}]*\n {4}overflow: auto;[^{}]*)\}/g)].map((m) => m[1]).filter((r) => /\n {4}line-height: 1;/.test(r));
+  assert.ok(rules.length > 0);
+  for (const r of rules) {
+    assert.match(r, /padding-block: 0\.25em;/);
+    assert.match(r, /margin-block: -0\.25em;/);
+  }
+  assert.match(css, /:where\(select\[data-scope\]\) \{\n\s*line-height: normal;/);
 });
 
 test("a side's own border width wins over the border's, whichever look gives which", () => {
