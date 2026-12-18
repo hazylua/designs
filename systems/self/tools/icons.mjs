@@ -23,7 +23,7 @@ export function loadCatalog(root = defaultRoot) {
 export function svgNodes(svg) {
   const nodes = [];
   for (const m of svg.matchAll(/<(path|circle|line|rect|polyline|polygon|ellipse)\b([^>]*?)\/?>/g)) {
-    const attrs = Object.fromEntries([...m[2].matchAll(/([a-z-]+)="([^"]*)"/g)].map((a) => [a[1], /^-?\d+(\.\d+)?$/.test(a[2]) ? Number(a[2]) : a[2]]));
+    const attrs = Object.fromEntries([...m[2].matchAll(/([a-z][a-z0-9-]*)="([^"]*)"/g)].map((a) => [a[1], /^-?\d+(\.\d+)?$/.test(a[2]) ? Number(a[2]) : a[2]]));
     nodes.push([m[1], attrs]);
   }
   return nodes;
@@ -37,6 +37,8 @@ export function catalogProblems(catalog) {
     if (!/^[a-z][a-z0-9-]*$/.test(name)) out.push(`icons/catalog.json: ${name} is not a lowercase hyphenated name`);
     if (g.source !== "lucide" && g.source !== "self") out.push(`icons/catalog.json ${name}: source is lucide or self`);
     if (!Array.isArray(g.nodes) || !g.nodes.length) out.push(`icons/catalog.json ${name}: draws nothing`);
+    // An element with no attributes draws nothing: a line read without x1/y1/x2/y2 vanished from three glyphs.
+    for (const [tag, attrs] of Array.isArray(g.nodes) ? g.nodes : []) if (!Object.keys(attrs ?? {}).length) out.push(`icons/catalog.json ${name}: a ${tag} has no attributes`);
   }
   return out;
 }
