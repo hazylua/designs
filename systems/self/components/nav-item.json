@@ -29,7 +29,7 @@
   "states": [
     { "state": "hover", "trigger": "pointer-over", "look": { "container": { "fill": "{color-surface-2}", "foreground": "{color-text}" } } },
     { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } },
-    { "state": "selected", "trigger": "declared", "look": { "container": { "fill": "{color-surface-2}", "foreground": "{color-text}", "border-inline-start-color": "{color-brand}" }, "icon": { "color": "{color-brand}" } }, "exposes": { "action": "aria-pressed", "destination": "aria-current" } }
+    { "state": "selected", "trigger": "declared", "look": { "container": { "fill": "{color-brand-tint}", "foreground": "{color-text}", "border-inline-start-color": "{color-brand}" }, "icon": { "color": "{color-brand}" } }, "exposes": { "action": "aria-pressed", "destination": "aria-current" } }
   ],
   "examples": [
     { "example": "Current, with an icon and a count", "state": "selected", "show": ["icon", "count"], "inputs": { "count": "1.284" }, "text": { "name": "Transactions" } },

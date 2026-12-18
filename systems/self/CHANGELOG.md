@@ -12,21 +12,29 @@ Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends 
 
 ## [28.1.0] - 2026-12-17
 
-Links get a component of their own, and browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way. A box that cuts what overflows it no longer cuts the descenders and accents of a 1em line.
+Links get a component of their own, Notices and the current navigation item take the shapes the review canvas drew, and browsers stop adding marks of their own to SELF's components. Firefox painted an autofilled password field yellow; now every browser keeps the field's ground and text color, and the other marks a browser adds on its own are taken off the same way. A box that cuts what overflows it no longer cuts the descenders and accents of a 1em line.
 
 ### Added
 
 - **Link**, a component for going somewhere in a few words: `tone` accent (in running text: the accent over a lighter line of it, 75%) or quiet (naming a row, a cell's figure or a place: the text's color over a `color-border-strong` line), an optional `external-link` glyph for a link that leaves the tool. Hover turns it `color-accent-hover` with a 2px line. Text parts take a `decoration-color`, and the check measures an underline in its own color as a line, 3:1 on its ground.
 - **Platform marks** (STYLES.md, Shape): a component looks the same in every browser. The autofill tint, number steppers, a search field's clear button, Edge's second password reveal and clear buttons, Firefox's red glow on an invalid field and its dotted inner border on a focused button, the disclosure triangle, and Firefox's faded placeholder are taken off or drawn with SELF's values.
 - **SELF Web's base layer does this for every element with a `data-scope`,** and also sets `text-size-adjust: 100%`, keeps `hidden` hiding a component whatever its display, drops the tap highlight, keeps a fieldset inside its column and lets a textarea resize only vertically.
+- **Segmented `size` sm,** 24 high with the meta type, for a choice in a panel's head beside small buttons, such as a chart's range (1M, 3M, All).
 - **Ink past a line** (STYLES.md, Shape): a line is 1em tall (Axiom 2), so its descenders and accents reach past its box; a box that cuts what overflows it leaves them whole.
 
 ### Changed
 
+- **A Notice is drawn as the review canvas drew it:** the tone's icon on its first line, its words beside it, and an optional Link at the inline-end (new `action` part) for the way onward. It has no rail any more, so its corners are all the card's; a title is 500 in the text color. Do: drop a Notice's `edge` and `bar` elements, put its words in the new `body` part, add the `icon`, and move a link out of the message into `action`. `size-rail-edge`, `size-rail-bar` and `size-notice-start` are no longer read by any component.
+- **The current Nav item is filled with the new `color-brand-tint`,** a light tint of the brand (the raised surface in dark mode), as the canvas drew it, so the place the reader is in reads at a glance. Brand (STYLES.md) allows the tint there and nowhere else.
+- **A secondary Button is filled with `color-surface`,** not `color-surface-2`, as the canvas drew it: white inside its hairline, so on a panel it no longer reads as a grey chip.
 - **SELF Web writes an inset ring of no width as no shadow.** Firefox drew specks at the rounded corners of every ghost, secondary and link button, from an inset shadow 0 wide in the text color.
 - **A line that scrolls has room for its ink.** A scroller cuts both axes, so the Text control's value, a Notice's detail and Output's text cut the bottoms of g, p and y and the tops of accented capitals in every browser. Each now has 0.25em of padding above and below, taken back by its margin, so it still measures 1em.
 - **A native select takes the normal line height.** Firefox cuts a select's text to its line box, so a select as a Text control's value lost its descenders. Chromium and Safari center the text whatever the line height, so nothing changes there.
 - **A box that clips writes `overflow: clip`, not `hidden`.** Hidden made a scroll container: focus could scroll what it cut out of place, against Axiom 1. A box without corners (a Panel's body) cuts 0.25em outside its padding, so text at its edge keeps its accents (Chromium and Firefox; Safari has no `overflow-clip-margin` yet and still cuts there).
+
+### Fixed
+
+- **circle-alert, monitor and sheet draw their lines again.** The catalog's reader dropped attributes with digits in their names (x1, y2), so each line came in empty and only the circle or frame was drawn. The check now names an element with no attributes.
 
 ## [28.0.0] - 2026-12-17
 

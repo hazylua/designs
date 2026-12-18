@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "notice",
-  "description": "A message in a tone, announced politely. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
+  "description": "A message in a tone, announced politely: an icon in the tone, the words, and at most one way onward at the end. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
   "semantics": {
     "display": {
       "role": "status",
@@ -17,24 +17,24 @@
     {
       "part": "container",
       "type": "box",
-      "description": "The frame: the card corner and the tone's tint, with no hairline unless it is a failure."
+      "description": "The frame: the card corner and the tone's tint, with no hairline unless it is a failure. The icon, the words and the action on one row."
     },
     {
-      "part": "edge",
-      "type": "box",
+      "part": "icon",
+      "type": "icon",
       "in": "container",
-      "description": "The rail as the inline-start edge, where the corner is small. Zero wide where the rail is a bar."
+      "description": "The tone's glyph, or one that names what the notice is about (a tag for categories), in the tone, on the first line."
     },
     {
-      "part": "bar",
+      "part": "body",
       "type": "box",
       "in": "container",
-      "description": "The rail as a rounded bar 12 from the edge, where the corner is large and a side border would become a crescent. Zero wide where the rail is the edge."
+      "description": "The words: title, message and detail, one under another."
     },
     {
       "part": "head",
       "type": "box",
-      "in": "container",
+      "in": "body",
       "description": "The title and the close button, on one line."
     },
     {
@@ -42,7 +42,7 @@
       "type": "text",
       "in": "head",
       "optional": true,
-      "description": "A failure's optional title."
+      "description": "A short title, when the message needs a line of its own."
     },
     {
       "part": "close",
@@ -58,13 +58,13 @@
     {
       "part": "message",
       "type": "text",
-      "in": "container",
+      "in": "body",
       "description": "The message in clear language. In conversation it starts with a keyword and ends with a fact."
     },
     {
       "part": "detail",
       "type": "text",
-      "in": "container",
+      "in": "body",
       "optional": true,
       "description": "Technical detail, on its own mono line."
     },
@@ -72,10 +72,21 @@
       "part": "retry",
       "type": "component",
       "component": "button",
-      "in": "container",
+      "in": "body",
       "optional": true,
       "content": "message:notice.retry",
       "description": "Try again, when there is a path."
+    },
+    {
+      "part": "action",
+      "type": "component",
+      "component": "link",
+      "in": "container",
+      "optional": true,
+      "picks": {
+        "tone": "accent"
+      },
+      "description": "Where to fix what it says, at the inline-end, on the first line."
     }
   ],
   "messages": {
@@ -84,19 +95,16 @@
   },
   "base": {
     "container": {
-      "direction": "column",
-      "align": "stretch",
+      "direction": "row",
+      "align": "start",
       "justify": "start",
       "width": "fill",
       "height": "hug",
-      "gap": 8,
+      "gap": 12,
       "padding-block": 12,
-      "padding-inline-start": "{size-notice-start}",
+      "padding-inline-start": 16,
       "padding-inline-end": 16,
-      "radius": {
-        "start-end": "{size-radius-card}",
-        "end-end": "{size-radius-card}"
-      },
+      "radius": "{size-radius-card}",
       "fill": {
         "mix": [
           "ground",
@@ -109,39 +117,26 @@
       "border-style": "solid",
       "border-color": "transparent"
     },
-    "edge": {
-      "position": "overlay",
-      "inset-inline-start": 0,
-      "inset-block-start": 0,
-      "inset-block-end": 0,
-      "direction": "column",
-      "align": "stretch",
-      "justify": "start",
-      "width": "{size-rail-edge}",
-      "height": "fill",
-      "radius": 0,
-      "fill": "var:rail",
-      "foreground": "var:rail",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent"
+    "icon": {
+      "size": 16,
+      "glyph": "info",
+      "color": "var:tone",
+      "mirror": false
     },
-    "bar": {
-      "position": "overlay",
-      "inset-inline-start": 12,
-      "inset-block-start": 8,
-      "inset-block-end": 8,
+    "body": {
       "direction": "column",
       "align": "stretch",
       "justify": "start",
-      "width": "{size-rail-bar}",
-      "height": "fill",
-      "radius": "full",
-      "fill": "var:rail",
-      "foreground": "var:rail",
+      "width": "fill",
+      "height": "hug",
+      "gap": 4,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
       "border-width": 0,
       "border-style": "none",
-      "border-color": "transparent"
+      "border-color": "transparent",
+      "grow": true
     },
     "head": {
       "direction": "row",
@@ -160,8 +155,8 @@
     "title": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
-      "weight": 600,
-      "color": "var:tone",
+      "weight": 500,
+      "color": "{color-text}",
       "flow": "line",
       "wrap": true,
       "overflow": "grow"
@@ -221,43 +216,61 @@
       "default": "neutral",
       "values": {
         "neutral": {
-          "description": "No state: color-surface-2, with a color-border-strong rail.",
+          "description": "No state: color-surface-2, its icon in color-text-muted.",
           "vars": {
-            "tone": "{color-text}",
-            "rail": "{color-border-strong}"
+            "tone": "{color-text-muted}"
           },
           "look": {
             "container": {
               "fill": "{color-surface-2}"
+            },
+            "icon": {
+              "glyph": "info"
             }
           }
         },
         "accent": {
           "description": "In progress, or emphasis.",
           "vars": {
-            "tone": "{color-accent}",
-            "rail": "{color-accent}"
+            "tone": "{color-accent}"
+          },
+          "look": {
+            "icon": {
+              "glyph": "info"
+            }
           }
         },
         "success": {
           "description": "Good.",
           "vars": {
-            "tone": "{color-success}",
-            "rail": "{color-success}"
+            "tone": "{color-success}"
+          },
+          "look": {
+            "icon": {
+              "glyph": "circle-check"
+            }
           }
         },
         "warning": {
           "description": "Needs attention.",
           "vars": {
-            "tone": "{color-warning}",
-            "rail": "{color-warning}"
+            "tone": "{color-warning}"
+          },
+          "look": {
+            "icon": {
+              "glyph": "triangle-alert"
+            }
           }
         },
         "danger": {
           "description": "Bad.",
           "vars": {
-            "tone": "{color-danger}",
-            "rail": "{color-danger}"
+            "tone": "{color-danger}"
+          },
+          "look": {
+            "icon": {
+              "glyph": "circle-alert"
+            }
           }
         }
       }
@@ -282,6 +295,19 @@
     }
   ],
   "examples": [
+    {
+      "example": "Information, with a way onward",
+      "picks": {
+        "tone": "accent"
+      },
+      "show": [
+        "action"
+      ],
+      "text": {
+        "message": "4 transactions have no category, so reports count them as No category.",
+        "action": "Categorize them"
+      }
+    },
     {
       "example": "A warning",
       "picks": {

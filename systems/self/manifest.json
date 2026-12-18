@@ -26,6 +26,7 @@
         "color-palette-accent-72",
         "color-palette-brand-53",
         "color-palette-brand-55",
+        "color-palette-brand-93",
         "color-palette-danger-38",
         "color-palette-danger-72",
         "color-palette-lua-37",
@@ -86,6 +87,11 @@
         "type": "color",
         "description": "\"lua\" in the wordmark, only outside an app, where there is no theme accent to follow.",
         "in": ["tokens.json"]
+      },
+      "color-brand-tint": {
+        "type": "color",
+        "description": "The fill of the current item of a Room's navigation: a light tint of the brand, the raised surface in dark mode. Never behind anything else.",
+        "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-danger": {"type":"color","description":"Bad; destructive.","in":["tokens/light.json","tokens/dark.json"]},
       "color-room": {
@@ -485,7 +491,7 @@
     {
       "name": "notice",
       "file": "components/notice.json",
-      "description": "A message in a tone, announced politely. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
+      "description": "A message in a tone, announced politely: an icon in the tone, the words, and at most one way onward at the end. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
       "axes": {
         "kind": {"default":"notice","values":["notice","failure"]},
         "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]}
@@ -553,6 +559,7 @@
       "axes": {
         "kind": {"default":"choices","values":["choices","links"]},
         "width": {"default":"hug","values":["hug","fill"]},
+        "size": {"default":"md","values":["md","sm"]},
         "chosen": {"default":"no","values":["no","yes"],"per":"option"}
       },
       "states": ["hover","focus","disabled"],
