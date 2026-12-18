@@ -2403,8 +2403,10 @@
     flex-direction: row;
     align-items: baseline;
     justify-content: flex-start;
-    flex: none;
+    flex: 0 1 auto;
+    min-inline-size: 0;
     gap: 2px;
+    max-inline-size: 100%;
     inline-size: fit-content;
     block-size: auto;
     border-radius: 2px;
@@ -2440,8 +2442,8 @@
   }
   :where([data-scope="link"][data-part="label"]) {
     color: inherit;
-    line-height: 1;
-    white-space: nowrap;
+    line-height: inherit;
+    white-space: normal;
     overflow: visible;
     text-overflow: clip;
     text-decoration-line: underline;

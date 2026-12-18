@@ -435,7 +435,7 @@
     {
       "name": "link",
       "file": "components/link.json",
-      "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type of the text around it and never wraps. It is underlined in every state, offset 2, so it never depends on its color alone: in the accent with a lighter line in running text, in the text's own color over a strong edge where it names a row. A link that leaves the tool ends with a glyph that says so.",
+      "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words wrap only where its place is narrower than they are. It is underlined in every state, offset 2, so it never depends on its color alone: in the accent with a lighter line in running text, in the text's own color over a strong edge where it names a row. A link that leaves the tool ends with a glyph that says so.",
       "axes": {"tone":{"default":"accent","values":["accent","quiet"]}},
       "states": ["hover","pressed","focus"],
       "grounds": ["color-bg","color-surface","color-surface-2"],

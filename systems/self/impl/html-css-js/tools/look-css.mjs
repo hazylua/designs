@@ -313,7 +313,11 @@ function boxCss(s, ctx, put) {
   // A part that grows down a column and scrolls in it starts from its content's height: from 0, a scroll container's
   // automatic minimum is 0 too, so in a column as tall as its content (a dialog's) it took no height at all.
   const fromContent = s.grow && s.scroll === "block" && ctx.parent?.direction === "column";
-  put("flex", s.grow ? (fromContent ? "1 1 auto" : "1 1 0") : "none", "grow", ...(fromContent ? ["scroll"] : []));
+  // A box that hugs its content but may be no wider than its place shrinks to it in a row too,
+  // instead of pushing past its holder's edge.
+  const shrinks = !s.grow && s.width === "hug" && s["max-width"] === "fill" && (s.position ?? "flow") === "flow";
+  put("flex", s.grow ? (fromContent ? "1 1 auto" : "1 1 0") : shrinks ? "0 1 auto" : "none", "grow", ...(fromContent ? ["scroll"] : []), ...(shrinks ? ["width", "max-width", "position"] : []));
+  if (shrinks) put("min-inline-size", "0", "max-width");
   if (s.grow) put("min-inline-size", "0", "grow");
   // Clip, unlike hidden, makes no scroll container, so focus or find-in-page cannot scroll what
   // it cuts. A box without corners cuts a little outside its padding box: a line is 1em tall
