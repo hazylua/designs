@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/patterns.schema.json",
   "name": "reading-column",
-  "description": "Content people read top to bottom, set in one column of a readable measure in the middle of the content area, with a wider breakout for a table or a chart that needs it.",
+  "description": "One centred column, 600 wide, for text and lists; a chart or table breaks out to 880 on the same axis, and the column picks up again under it.",
   "kind": "composition",
   "grounds": [
     "{color-bg}",
@@ -20,16 +20,32 @@
       "description": "The reading column, at most 600 wide, centered."
     },
     {
+      "part": "eyebrow",
+      "type": "text",
+      "in": "column",
+      "optional": true,
+      "description": "Where the page sits, over its heading."
+    },
+    {
+      "part": "heading",
+      "type": "text",
+      "in": "column",
+      "optional": true,
+      "description": "The page's heading."
+    },
+    {
       "part": "flow",
       "type": "slot",
       "in": "column",
       "accepts": {
         "components": [
-          "panel",
-          "notice",
-          "stat",
+          "description-list",
           "empty-state",
-          "link"
+          "link",
+          "notice",
+          "panel",
+          "stat",
+          "table"
         ],
         "text": "paragraph"
       },
@@ -48,15 +64,47 @@
       "in": "breakout",
       "accepts": {
         "components": [
-          "table",
           "chart",
-          "panel"
+          "panel",
+          "table"
         ],
         "patterns": [
           "verdict-table"
         ]
       },
       "description": "A table or a chart."
+    },
+    {
+      "part": "after",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "The column again, under the breakout."
+    },
+    {
+      "part": "after-heading",
+      "type": "text",
+      "in": "after",
+      "optional": true,
+      "description": "The section's heading."
+    },
+    {
+      "part": "after-flow",
+      "type": "slot",
+      "in": "after",
+      "accepts": {
+        "components": [
+          "panel",
+          "notice",
+          "stat",
+          "empty-state",
+          "link",
+          "table",
+          "description-list"
+        ],
+        "text": "paragraph"
+      },
+      "description": "Its text, panels and tables."
     }
   ],
   "base": {
@@ -89,9 +137,27 @@
       "max-width": 600,
       "gap": 16
     },
+    "eyebrow": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "heading": {
+      "font": "{font-sans}",
+      "size": "{size-type-headline}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
     "flow": {
       "font": "{font-sans}",
-      "size": "{size-type-body}",
+      "size": "{size-type-prose}",
       "weight": 400,
       "color": "current",
       "flow": "paragraph",
@@ -120,6 +186,39 @@
       "flow": "paragraph",
       "wrap": true,
       "overflow": "grow"
+    },
+    "after": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "max-width": 600,
+      "gap": 16
+    },
+    "after-heading": {
+      "font": "{font-sans}",
+      "size": "{size-type-title}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "after-flow": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
     }
   },
   "rules": [
@@ -129,17 +228,194 @@
   ],
   "examples": [
     {
-      "example": "A settings page with a wide table",
+      "example": "A month's report",
       "show": [
-        "breakout"
+        "eyebrow",
+        "heading",
+        "breakout",
+        "after",
+        "after-heading"
       ],
+      "text": {
+        "eyebrow": "Reports · December 2026",
+        "heading": "Where December went",
+        "after-heading": "Largest"
+      },
       "fill": {
         "flow": [
-          "Choose how the app looks and syncs."
+          "You spent 4.212,40 this month, 9% less than November. Groceries and eating out were most of it; subscriptions held steady at nine."
         ],
         "wide": [
           {
-            "component": "table"
+            "component": "panel",
+            "text": {
+              "title": "Spending by week"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "chart",
+                  "inputs": {
+                    "values": [
+                      420,
+                      550,
+                      380,
+                      710,
+                      490,
+                      620,
+                      350,
+                      790,
+                      580,
+                      440,
+                      660,
+                      520,
+                      740,
+                      400
+                    ],
+                    "ticks": [
+                      "800",
+                      "400",
+                      "0"
+                    ],
+                    "dates": [
+                      "1 Sep",
+                      "16 Dec"
+                    ]
+                  },
+                  "text": {
+                    "caption": "Spent each week, Sep to Dec."
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "after-flow": [
+          {
+            "component": "table",
+            "picks": {
+              "look": "ledger",
+              "frame": "in-panel",
+              "head": "hidden"
+            },
+            "text": {
+              "head-name-text": "Name"
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "Category"
+                },
+                {
+                  "head-text": "Amount",
+                  "column-align": "end"
+                }
+              ],
+              "rows": [
+                {
+                  "name-text": "Pão de Açúcar",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-1"
+                          },
+                          "text": {
+                            "label": "Groceries"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "187,34"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Uber",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-2"
+                          },
+                          "text": {
+                            "label": "Transport"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "23,90"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Salary",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-3"
+                          },
+                          "text": {
+                            "label": "Income"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "in"
+                          },
+                          "inputs": {
+                            "value": "8.500,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }

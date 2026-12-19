@@ -24,6 +24,10 @@
     "age": {
       "type": "text",
       "description": "When the saved copy was made, formatted in the locale."
+    },
+    "delay": {
+      "type": "text",
+      "description": "How soon a source waiting out the typing is asked, formatted in the locale: \"300 ms\"."
     }
   },
   "anatomy": [
@@ -201,6 +205,26 @@
           }
         }
       }
+    },
+    {
+      "axis": "word",
+      "default": "shown",
+      "values": {
+        "shown": {
+          "description": "Its word beside its mark."
+        },
+        "hidden": {
+          "description": "The mark alone, its word read and not shown: in a Source tab or the field's end, where a glance is enough and the room is short.",
+          "look": {
+            "container": {
+              "gap": 0
+            },
+            "text": {
+              "visible": false
+            }
+          }
+        }
+      }
     }
   ],
   "conditions": [
@@ -218,7 +242,7 @@
   ],
   "states": [],
   "messages": {
-    "source-status.waiting": "Waiting",
+    "source-status.waiting": "Starts in {delay}",
     "source-status.searching": "Searching…",
     "source-status.slow": "Still searching · {seconds}",
     "source-status.empty": "No matches",
@@ -261,6 +285,16 @@
       },
       "inputs": {
         "age": "09:14"
+      }
+    },
+    {
+      "example": "Mark alone",
+      "picks": {
+        "status": "slow",
+        "word": "hidden"
+      },
+      "inputs": {
+        "seconds": "4 s"
       }
     }
   ]

@@ -193,7 +193,12 @@
       "border-color": "transparent",
       "gap": 12,
       "grow": true,
-      "visible": false
+      "visible": false,
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-start": 12,
+      "inset-inline-end": 12
     },
     "bar": {
       "direction": "row",
@@ -236,12 +241,7 @@
           "description": "A place held for a result still on its way: bars where its name and figure will be, over the option's room, so the list keeps its height.",
           "look": {
             "bars": {
-              "visible": true,
-              "position": "overlay",
-              "inset-block-start": 0,
-              "inset-block-end": 0,
-              "inset-inline-start": 12,
-              "inset-inline-end": 12
+              "visible": true
             },
             "text": {
               "visible": false

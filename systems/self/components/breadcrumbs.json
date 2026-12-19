@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "breadcrumbs",
-  "description": "Where a page sits, as the path to it: each place above it a link, the page itself last, in the text color, separated by a chevron.",
+  "description": "Where a page sits, as the path to it: each place above it a link, the page itself last, in the text color, a slash before each. The page's name can open the places beside it.",
   "semantics": {
     "destination": {
       "role": "navigation"
@@ -35,13 +35,20 @@
       "part": "separator",
       "type": "icon",
       "in": "crumb",
-      "description": "A chevron before every place but the first; it mirrors."
+      "description": "A slash before every place, the first included where something stands before the path, such as the wordmark."
     },
     {
       "part": "crumb-text",
       "type": "text",
       "in": "crumb",
       "description": "The place's name."
+    },
+    {
+      "part": "siblings",
+      "type": "icon",
+      "in": "crumb",
+      "optional": true,
+      "description": "A chevron after the page's name where it opens the places beside it in a Menu."
     }
   ],
   "base": {
@@ -83,9 +90,8 @@
     },
     "separator": {
       "size": 12,
-      "color": "{color-text-muted}",
-      "glyph": "chevron-right",
-      "mirror": true
+      "color": "{color-border-strong}",
+      "glyph": "slash"
     },
     "crumb-text": {
       "font": "{font-sans}",
@@ -95,6 +101,11 @@
       "flow": "line",
       "wrap": false,
       "overflow": "truncate"
+    },
+    "siblings": {
+      "size": 12,
+      "color": "current",
+      "glyph": "chevron-down"
     }
   },
   "axes": [
@@ -104,7 +115,7 @@
       "per": "crumb",
       "values": {
         "first": {
-          "description": "The first place: no chevron before it.",
+          "description": "The first place, with nothing before the path: no slash.",
           "look": {
             "separator": {
               "visible": false
@@ -112,7 +123,7 @@
           }
         },
         "next": {
-          "description": "Any later place, a chevron before it."
+          "description": "Any later place, or the first after the wordmark: a slash before it."
         }
       }
     },

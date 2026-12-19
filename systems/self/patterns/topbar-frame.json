@@ -175,16 +175,742 @@
         "sidebar",
         "footer"
       ],
+      "holds": {
+        "topbar": {
+          "picks": {
+            "look": "command"
+          },
+          "show": [
+            "places",
+            "search",
+            "end",
+            "views"
+          ],
+          "fill": {
+            "brand": [
+              {
+                "component": "wordmark",
+                "picks": {
+                  "size": "meta"
+                },
+                "text": {
+                  "name": "finances"
+                }
+              }
+            ],
+            "places": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "ghost",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "text": {
+                  "label": "Personal"
+                },
+                "glyph": "chevrons-up-down"
+              }
+            ],
+            "search": [
+              {
+                "component": "text-control",
+                "picks": {
+                  "kind": "search",
+                  "filled": "placeholder",
+                  "width": "wide"
+                },
+                "show": [
+                  "icon",
+                  "shortcut"
+                ],
+                "text": {
+                  "value": "Search or run a command",
+                  "shortcut-text": "⌘K"
+                }
+              }
+            ],
+            "end": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "ghost",
+                  "size": "sm"
+                },
+                "show": [
+                  "icon"
+                ],
+                "text": {
+                  "label": "2m"
+                },
+                "glyph": "refresh-cw"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Notifications, 2 new"
+                },
+                "glyph": "bell"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Settings"
+                },
+                "glyph": "settings"
+              },
+              {
+                "component": "avatar",
+                "text": {
+                  "initial": "H"
+                },
+                "picks": {
+                  "size": "sm"
+                }
+              }
+            ],
+            "view-items": [
+              {
+                "component": "view-tab",
+                "state": "current",
+                "show": [
+                  "icon"
+                ],
+                "text": {
+                  "name": "Transactions"
+                },
+                "glyph": "list-filter"
+              },
+              {
+                "component": "view-tab",
+                "show": [
+                  "icon"
+                ],
+                "text": {
+                  "name": "Reports · Dec"
+                },
+                "glyph": "chart-column"
+              },
+              {
+                "component": "view-tab",
+                "show": [
+                  "icon",
+                  "unsaved"
+                ],
+                "text": {
+                  "name": "Rule: iFood"
+                },
+                "glyph": "sliders-horizontal"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "text": {
+                  "label": "New view"
+                },
+                "glyph": "plus"
+              }
+            ]
+          }
+        },
+        "sidebar": {
+          "picks": {
+            "look": "tree"
+          },
+          "show": [
+            "rail",
+            "rail-foot",
+            "search",
+            "foot"
+          ],
+          "fill": {
+            "rail-items": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Finances"
+                },
+                "glyph": "wallet",
+                "state": "selected"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Palette generator"
+                },
+                "glyph": "palette"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "myHistory"
+                },
+                "glyph": "history"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Composer"
+                },
+                "glyph": "message-square"
+              }
+            ],
+            "rail-end": [
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Help"
+                },
+                "glyph": "circle-help"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Settings"
+                },
+                "glyph": "settings"
+              },
+              {
+                "component": "avatar",
+                "text": {
+                  "initial": "H"
+                },
+                "picks": {
+                  "size": "sm"
+                }
+              }
+            ],
+            "head-content": [
+              "Finances",
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "text": {
+                  "label": "New"
+                },
+                "glyph": "plus"
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon",
+                  "size": "sm"
+                },
+                "text": {
+                  "label": "Hide the panel"
+                },
+                "glyph": "panel-left"
+              }
+            ],
+            "search-control": [
+              {
+                "component": "text-control",
+                "picks": {
+                  "kind": "search",
+                  "filled": "placeholder"
+                },
+                "show": [
+                  "icon"
+                ],
+                "text": {
+                  "value": "Filter"
+                }
+              }
+            ],
+            "places": [
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Accounts"
+                },
+                "picks": {
+                  "kind": "section",
+                  "open": "yes"
+                },
+                "show": [
+                  "chevron"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Itaú checking",
+                  "value": "12.430,22"
+                },
+                "picks": {
+                  "depth": "one"
+                },
+                "glyph": "landmark",
+                "show": [
+                  "icon",
+                  "value"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Nubank card",
+                  "value": "−2.118,40"
+                },
+                "picks": {
+                  "depth": "one"
+                },
+                "glyph": "credit-card",
+                "show": [
+                  "icon",
+                  "value"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Savings",
+                  "value": "31.004,90"
+                },
+                "picks": {
+                  "depth": "one"
+                },
+                "glyph": "piggy-bank",
+                "show": [
+                  "icon",
+                  "value"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Views"
+                },
+                "picks": {
+                  "kind": "section",
+                  "open": "yes"
+                },
+                "show": [
+                  "chevron"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "All transactions",
+                  "value": "1.284"
+                },
+                "picks": {
+                  "depth": "one"
+                },
+                "glyph": "list-filter",
+                "show": [
+                  "icon",
+                  "value"
+                ],
+                "state": "selected"
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Needs category",
+                  "value": "3"
+                },
+                "picks": {
+                  "depth": "one"
+                },
+                "glyph": "circle-help",
+                "show": [
+                  "icon",
+                  "value"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Subscriptions",
+                  "value": "9"
+                },
+                "picks": {
+                  "depth": "one"
+                },
+                "glyph": "repeat",
+                "show": [
+                  "icon",
+                  "value"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Transfers",
+                  "value": "41"
+                },
+                "picks": {
+                  "depth": "one"
+                },
+                "glyph": "arrow-left-right",
+                "show": [
+                  "icon",
+                  "value"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Reports"
+                },
+                "picks": {
+                  "kind": "section"
+                },
+                "show": [
+                  "chevron"
+                ]
+              },
+              {
+                "component": "tree-item",
+                "text": {
+                  "name": "Rules"
+                },
+                "picks": {
+                  "kind": "section"
+                },
+                "show": [
+                  "chevron"
+                ]
+              }
+            ],
+            "foot-content": [
+              {
+                "component": "dot",
+                "picks": {
+                  "tone": "success"
+                },
+                "text": {
+                  "label": "Organizze · 2m"
+                }
+              },
+              {
+                "component": "dot",
+                "picks": {
+                  "tone": "danger"
+                },
+                "text": {
+                  "label": "Itaú · failed 09:14"
+                }
+              }
+            ]
+          }
+        },
+        "footer": {
+          "show": [
+            "end-content"
+          ],
+          "fill": {
+            "start": [
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "Organizze · synced 2m"
+                },
+                "picks": {
+                  "tone": "success"
+                },
+                "show": [
+                  "mark"
+                ]
+              },
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "Itaú · 4m"
+                },
+                "picks": {
+                  "tone": "success"
+                },
+                "show": [
+                  "mark"
+                ]
+              }
+            ],
+            "end-content": [
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "1.284 rows"
+                }
+              },
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "?"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "keyboard"
+              },
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "Light"
+                },
+                "show": [
+                  "icon"
+                ],
+                "glyph": "sun"
+              },
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "SELF 29.1.0"
+                },
+                "picks": {
+                  "content": "technical"
+                }
+              }
+            ]
+          }
+        }
+      },
       "fill": {
         "content": [
           {
-            "component": "panel",
-            "text": {
-              "title": "Transactions"
+            "component": "table",
+            "picks": {
+              "look": "ledger"
             },
-            "fill": {
-              "content": [
-                "Today and the last 30 days."
+            "text": {
+              "head-name-text": "Description"
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "Category"
+                },
+                {
+                  "head-text": "Account"
+                },
+                {
+                  "head-text": "Status"
+                },
+                {
+                  "head-text": "Amount",
+                  "column-align": "end",
+                  "column-sort": "descending"
+                }
+              ],
+              "rows": [
+                {
+                  "name-text": "Pão de Açúcar",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-1"
+                          },
+                          "text": {
+                            "label": "Groceries"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Nubank card · 4021",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "dot",
+                          "picks": {
+                            "tone": "success"
+                          },
+                          "text": {
+                            "label": "Cleared"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "187,34"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Uber",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-2"
+                          },
+                          "text": {
+                            "label": "Transport"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Nubank card · 4021",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "dot",
+                          "picks": {
+                            "tone": "warning"
+                          },
+                          "text": {
+                            "label": "Pending"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "23,90"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Salary",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-3"
+                          },
+                          "text": {
+                            "label": "Income"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Itaú checking",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "dot",
+                          "picks": {
+                            "tone": "success"
+                          },
+                          "text": {
+                            "label": "Cleared"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "in"
+                          },
+                          "inputs": {
+                            "value": "8.500,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "kind": "total",
+                  "name-text": "Total",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "in"
+                          },
+                          "inputs": {
+                            "value": "8.288,76"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                }
               ]
             }
           }
@@ -196,16 +922,259 @@
       "show": [
         "footer"
       ],
+      "holds": {
+        "topbar": {
+          "show": [
+            "places",
+            "search",
+            "end"
+          ],
+          "fill": {
+            "brand": [
+              {
+                "component": "wordmark",
+                "picks": {
+                  "size": "meta"
+                },
+                "text": {
+                  "name": "finances"
+                }
+              }
+            ],
+            "places": [
+              {
+                "component": "breadcrumbs",
+                "inputs": {
+                  "crumbs": [
+                    {
+                      "crumb-text": "Money"
+                    },
+                    {
+                      "crumb-text": "Transactions",
+                      "current": "yes",
+                      "siblings": "chevron-down"
+                    }
+                  ]
+                }
+              }
+            ],
+            "search": [
+              {
+                "component": "text-control",
+                "picks": {
+                  "kind": "search",
+                  "filled": "placeholder",
+                  "width": "hug"
+                },
+                "show": [
+                  "icon",
+                  "shortcut"
+                ],
+                "text": {
+                  "value": "Search",
+                  "shortcut-text": "⌘K"
+                }
+              }
+            ],
+            "end": [
+              {
+                "component": "dot",
+                "picks": {
+                  "tone": "success"
+                },
+                "text": {
+                  "label": "Synced 2 min ago"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "icon"
+                },
+                "text": {
+                  "label": "Notifications"
+                },
+                "glyph": "bell"
+              },
+              {
+                "component": "avatar",
+                "text": {
+                  "initial": "H"
+                }
+              }
+            ]
+          }
+        },
+        "footer": {
+          "picks": {
+            "look": "columns"
+          },
+          "show": [
+            "top",
+            "about-control",
+            "end-content"
+          ],
+          "text": {
+            "about-text": "Tools and notes I build for myself, in the open."
+          },
+          "inputs": {
+            "columns": [
+              {
+                "column-title": "Projects",
+                "column-links": [
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "Finances"
+                    }
+                  },
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "SELF"
+                    }
+                  },
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "myHistory"
+                    }
+                  },
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "Userscripts"
+                    }
+                  }
+                ]
+              },
+              {
+                "column-title": "Tools",
+                "column-links": [
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "Palette generator"
+                    }
+                  },
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "SELF Web"
+                    }
+                  },
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "Agent instructions"
+                    }
+                  }
+                ]
+              },
+              {
+                "column-title": "Elsewhere",
+                "column-links": [
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "GitHub"
+                    }
+                  },
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "Email"
+                    }
+                  },
+                  {
+                    "component": "link",
+                    "picks": {
+                      "tone": "quiet"
+                    },
+                    "text": {
+                      "label": "RSS"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "fill": {
+            "brand": [
+              {
+                "component": "wordmark",
+                "picks": {
+                  "size": "title"
+                },
+                "text": {
+                  "name": "profile"
+                }
+              }
+            ],
+            "about-control": [
+              {
+                "component": "segmented",
+                "picks": {
+                  "size": "sm"
+                },
+                "inputs": {
+                  "options": [
+                    {
+                      "option-text": "System",
+                      "chosen": "yes"
+                    },
+                    "Light",
+                    "Dark"
+                  ]
+                }
+              }
+            ],
+            "start": [
+              "© 2026 hazylua · Code PolyForm NC 1.0.0 · Content CC BY-NC 4.0"
+            ],
+            "end-content": [
+              "Built with SELF 29.1.0"
+            ]
+          }
+        }
+      },
       "fill": {
         "content": [
           {
             "component": "panel",
             "text": {
-              "title": "About"
+              "title": "Where December went"
             },
             "fill": {
               "content": [
-                "A page of the site, in its reading column."
+                "You spent 4.212,40 this month, 9% less than November. Groceries and eating out were most of it; subscriptions held steady at nine."
               ]
             }
           }

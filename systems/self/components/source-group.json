@@ -55,6 +55,19 @@
         "text": "line"
       },
       "description": "Its options, or loading options while it is asked."
+    },
+    {
+      "part": "note",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "A line under its options that says what the state means for them, such as a failure's cause."
+    },
+    {
+      "part": "note-text",
+      "type": "text",
+      "in": "note",
+      "description": "The line."
     }
   ],
   "base": {
@@ -111,6 +124,30 @@
       "size": "{size-type-small}",
       "weight": 400,
       "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "note": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "padding-inline": 12,
+      "padding-block": 8
+    },
+    "note-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
       "flow": "line",
       "wrap": true,
       "overflow": "grow"

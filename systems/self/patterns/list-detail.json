@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/patterns.schema.json",
   "name": "list-detail",
-  "description": "A list and the item picked in it, side by side: the list keeps its place and its scroll while the detail beside it changes. Below the container cut the detail covers the list, as Inner navigation does.",
+  "description": "A list that keeps its place at the inline-start and the picked item open beside it, with its own head, tabs and fields. Below 640 the detail covers the list and Back returns.",
   "kind": "composition",
   "grounds": [
     "{color-bg}"
@@ -16,7 +16,27 @@
       "part": "list",
       "type": "box",
       "in": "area",
-      "description": "The list, 320 wide, with a line at its inline-end; it scrolls alone."
+      "description": "The list, 340 wide, with a line at its inline-end; it scrolls alone."
+    },
+    {
+      "part": "list-head",
+      "type": "box",
+      "in": "list",
+      "optional": true,
+      "description": "Over the list: its filter and the list's own actions."
+    },
+    {
+      "part": "list-tools",
+      "type": "slot",
+      "in": "list-head",
+      "accepts": {
+        "components": [
+          "text-control",
+          "button",
+          "segmented"
+        ]
+      },
+      "description": "The filter and its buttons."
     },
     {
       "part": "items",
@@ -41,17 +61,90 @@
       "description": "The picked item, taking the width left; it scrolls alone."
     },
     {
+      "part": "bar",
+      "type": "box",
+      "in": "detail",
+      "optional": true,
+      "description": "The detail's top line: Back and the item's id at the start, its actions at the end."
+    },
+    {
+      "part": "bar-start",
+      "type": "box",
+      "in": "bar",
+      "description": "Back and the id, at the start."
+    },
+    {
+      "part": "bar-start-content",
+      "type": "slot",
+      "in": "bar-start",
+      "accepts": {
+        "components": [
+          "button",
+          "breadcrumbs"
+        ],
+        "text": "line"
+      },
+      "description": "Back and the id."
+    },
+    {
+      "part": "bar-end",
+      "type": "box",
+      "in": "bar",
+      "description": "Its actions, at the end."
+    },
+    {
+      "part": "bar-end-content",
+      "type": "slot",
+      "in": "bar-end",
+      "accepts": {
+        "components": [
+          "button",
+          "menu"
+        ]
+      },
+      "description": "Its actions."
+    },
+    {
+      "part": "head",
+      "type": "box",
+      "in": "detail",
+      "optional": true,
+      "description": "The item's name and its figure."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "head",
+      "description": "The item's name."
+    },
+    {
+      "part": "figure",
+      "type": "slot",
+      "in": "head",
+      "accepts": {
+        "components": [
+          "amount",
+          "dot",
+          "chip"
+        ],
+        "text": "line"
+      },
+      "description": "Its figure, such as an amount, at the inline-end."
+    },
+    {
       "part": "content",
       "type": "slot",
       "in": "detail",
       "accepts": {
         "components": [
-          "panel",
-          "table",
           "chart",
-          "stat",
+          "description-list",
           "empty-state",
-          "notice"
+          "notice",
+          "panel",
+          "stat",
+          "table",
+          "tabs"
         ],
         "patterns": [
           "reading-column",
@@ -79,7 +172,7 @@
       "direction": "column",
       "align": "stretch",
       "justify": "start",
-      "width": 320,
+      "width": 340,
       "height": "fill",
       "radius": 0,
       "fill": "transparent",
@@ -88,10 +181,36 @@
       "border-style": "solid",
       "border-color": "{color-border}",
       "gap": 0,
-      "padding-block": 8,
-      "padding-inline": 8,
+      "padding-block": 0,
+      "padding-inline": 0,
       "border-inline-end-width": 1,
       "scroll": "block"
+    },
+    "list-head": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-block": 8,
+      "padding-inline": 8,
+      "border-block-end-width": 1
+    },
+    "list-tools": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
     },
     "items": {
       "font": "{font-sans}",
@@ -119,6 +238,99 @@
       "padding-inline": 24,
       "scroll": "block",
       "grow": true
+    },
+    "bar": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "bar-start": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "bar-start-content": {
+      "font": "{font-mono}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "bar-end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "bar-end-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "head": {
+      "direction": "row",
+      "align": "baseline",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-headline}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "figure": {
+      "font": "{font-sans}",
+      "size": "{size-type-headline}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
     },
     "content": {
       "font": "{font-sans}",
@@ -183,33 +395,235 @@
   ],
   "examples": [
     {
-      "example": "Accounts and the one picked",
+      "example": "Transactions, one picked",
       "state": "picked",
+      "show": [
+        "list-head",
+        "bar",
+        "head"
+      ],
+      "text": {
+        "title": "Pão de Açúcar"
+      },
       "fill": {
-        "items": [
+        "list-tools": [
           {
-            "component": "nav-item",
-            "state": "selected",
+            "component": "text-control",
+            "picks": {
+              "kind": "search",
+              "filled": "placeholder"
+            },
+            "show": [
+              "icon"
+            ],
             "text": {
-              "name": "Checking"
+              "value": "Filter 1.284"
             }
           },
           {
-            "component": "nav-item",
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
+            },
             "text": {
-              "name": "Savings"
+              "label": "Filter options"
+            },
+            "glyph": "list-filter"
+          }
+        ],
+        "items": [
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "Groceries · 16 Dec",
+              "value": "−187,34"
+            },
+            "state": "active"
+          },
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Uber",
+              "detail": "Transport · 16 Dec",
+              "value": "−23,90"
+            }
+          },
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Salary",
+              "detail": "Income · 16 Dec",
+              "value": "+8.500,00"
+            }
+          },
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Netflix",
+              "detail": "Subscriptions · 16 Dec",
+              "value": "−55,90"
+            }
+          },
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "iFood",
+              "detail": "Eating out · 16 Dec",
+              "value": "−64,50"
+            }
+          },
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Drogasil",
+              "detail": "Health · 16 Dec",
+              "value": "−42,17"
+            }
+          },
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Enel energia",
+              "detail": "Utilities · 16 Dec",
+              "value": "−231,08"
+            }
+          },
+          {
+            "component": "option",
+            "show": [
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Spotify",
+              "detail": "Subscriptions · 16 Dec",
+              "value": "−21,90"
+            }
+          }
+        ],
+        "bar-start-content": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
+            },
+            "text": {
+              "label": "Back"
+            },
+            "glyph": "chevron-left"
+          },
+          "tx_8f21"
+        ],
+        "bar-end-content": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "secondary",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "pencil",
+            "text": {
+              "label": "Edit"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
+            },
+            "text": {
+              "label": "More"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "figure": [
+          {
+            "component": "amount",
+            "picks": {
+              "flow": "out"
+            },
+            "inputs": {
+              "value": "187,34"
             }
           }
         ],
         "content": [
           {
-            "component": "panel",
-            "text": {
-              "title": "Checking"
+            "component": "tabs",
+            "inputs": {
+              "views": [
+                "Split",
+                "History"
+              ]
             },
-            "fill": {
-              "content": [
-                "Balance and the last 30 days."
+            "text": {
+              "current": "Details"
+            }
+          },
+          {
+            "component": "description-list",
+            "inputs": {
+              "rows": [
+                {
+                  "label": "Date",
+                  "value": "Tue 16 December 2026, 19:42"
+                },
+                {
+                  "label": "Account",
+                  "value": "Nubank card · 4021"
+                },
+                {
+                  "label": "Category",
+                  "value": "Groceries"
+                },
+                {
+                  "label": "Status",
+                  "value": "Cleared"
+                },
+                {
+                  "label": "Bank text",
+                  "value": "PAO DE ACUCAR-1234 SAO PAULO BR"
+                },
+                {
+                  "label": "Rule",
+                  "value": "Matched “PAO DE ACUCAR” → Groceries"
+                }
               ]
             }
           }

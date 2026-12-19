@@ -141,7 +141,8 @@
           "option",
           "source-group",
           "notice",
-          "link"
+          "link",
+          "empty-state"
         ],
         "text": "paragraph"
       },
@@ -468,11 +469,8 @@
   ],
   "examples": [
     {
-      "example": "Grouped by source",
+      "example": "Grouped by source, typing: one answered",
       "state": "open",
-      "show": [
-        "foot"
-      ],
       "text": {
         "value": "pão"
       },
@@ -480,9 +478,6 @@
         "results": [
           {
             "component": "source-group",
-            "show": [
-              "items"
-            ],
             "text": {
               "name": "Categories"
             },
@@ -501,25 +496,25 @@
               "items": [
                 {
                   "component": "option",
-                  "state": "active",
-                  "show": [
-                    "icon",
-                    "detail"
-                  ],
                   "text": {
                     "label": "Pão & bakery",
                     "detail": "Category · 14 this year"
                   },
-                  "glyph": "tag"
+                  "glyph": "tag",
+                  "show": [
+                    "icon",
+                    "detail"
+                  ],
+                  "state": "active"
                 }
               ]
-            }
+            },
+            "show": [
+              "items"
+            ]
           },
           {
             "component": "source-group",
-            "show": [
-              "items"
-            ],
             "text": {
               "name": "Transactions"
             },
@@ -543,12 +538,306 @@
                   }
                 }
               ]
-            }
+            },
+            "show": [
+              "items"
+            ]
           },
           {
             "component": "source-group",
             "text": {
               "name": "Organizze import"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "waiting"
+                  },
+                  "inputs": {
+                    "delay": "300 ms"
+                  }
+                }
+              ]
+            },
+            "show": []
+          }
+        ],
+        "foot-content": [
+          "1 of 3 sources answered",
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "↵"
+            }
+          },
+          "open"
+        ]
+      },
+      "show": [
+        "foot"
+      ]
+    },
+    {
+      "example": "Grouped by source, partial: one slow",
+      "state": "open",
+      "text": {
+        "value": "pão"
+      },
+      "fill": {
+        "results": [
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Categories"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "answered"
+                  },
+                  "inputs": {
+                    "count": "1"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão & bakery",
+                    "detail": "Category · 14 this year"
+                  },
+                  "glyph": "tag",
+                  "show": [
+                    "icon",
+                    "detail"
+                  ]
+                }
+              ]
+            },
+            "show": [
+              "items"
+            ]
+          },
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Transactions"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "answered"
+                  },
+                  "inputs": {
+                    "count": "3 of 41"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão de Açúcar",
+                    "detail": "16 Dec · Nubank card",
+                    "value": "−187,34"
+                  },
+                  "glyph": "shopping-cart",
+                  "show": [
+                    "icon",
+                    "detail",
+                    "value"
+                  ]
+                },
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão de Açúcar",
+                    "detail": "9 Dec · Nubank card",
+                    "value": "−92,10"
+                  },
+                  "glyph": "shopping-cart",
+                  "show": [
+                    "icon",
+                    "detail",
+                    "value"
+                  ]
+                },
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Show all 41 transactions"
+                  },
+                  "glyph": "ellipsis",
+                  "show": [
+                    "icon"
+                  ]
+                }
+              ]
+            },
+            "show": [
+              "items"
+            ]
+          },
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Organizze import"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "slow"
+                  },
+                  "inputs": {
+                    "seconds": "4 s"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "option",
+                  "picks": {
+                    "kind": "loading"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "items"
+            ]
+          }
+        ],
+        "foot-content": [
+          "2 of 3 answered",
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "esc"
+            }
+          },
+          "stop waiting"
+        ]
+      },
+      "show": [
+        "foot"
+      ]
+    },
+    {
+      "example": "Grouped by source, one failed",
+      "state": "open",
+      "text": {
+        "value": "pão"
+      },
+      "fill": {
+        "results": [
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Categories"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "answered"
+                  },
+                  "inputs": {
+                    "count": "1"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão & bakery",
+                    "detail": "Category · 14 this year"
+                  },
+                  "glyph": "tag",
+                  "show": [
+                    "icon",
+                    "detail"
+                  ]
+                }
+              ]
+            },
+            "show": [
+              "items"
+            ]
+          },
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Transactions"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "answered"
+                  },
+                  "inputs": {
+                    "count": "3 of 41"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão de Açúcar",
+                    "detail": "16 Dec · Nubank card",
+                    "value": "−187,34"
+                  },
+                  "glyph": "shopping-cart",
+                  "show": [
+                    "icon",
+                    "detail",
+                    "value"
+                  ]
+                },
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão de Açúcar",
+                    "detail": "9 Dec · Nubank card",
+                    "value": "−92,10"
+                  },
+                  "glyph": "shopping-cart",
+                  "show": [
+                    "icon",
+                    "detail",
+                    "value"
+                  ]
+                }
+              ]
+            },
+            "show": [
+              "items"
+            ]
+          },
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Organizze import",
+              "note-text": "Organizze timed out after 8 s. Results above are complete for this device."
             },
             "fill": {
               "state": [
@@ -565,23 +854,284 @@
                   }
                 }
               ]
-            }
+            },
+            "show": [
+              "note"
+            ]
           }
-        ],
-        "foot-content": [
-          "2 of 3 sources answered"
         ]
       }
     },
     {
-      "example": "Source tabs",
+      "example": "Grouped by source, offline",
+      "state": "open",
+      "text": {
+        "value": "pão"
+      },
+      "fill": {
+        "results": [
+          {
+            "component": "notice",
+            "picks": {
+              "tone": "warning"
+            },
+            "show": [
+              "title"
+            ],
+            "text": {
+              "title": "You're offline. Showing what this device saved.",
+              "message": "New matches will appear when you reconnect."
+            }
+          },
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Categories"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "answered"
+                  },
+                  "inputs": {
+                    "count": "1"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão & bakery",
+                    "detail": "Category · 14 this year"
+                  },
+                  "glyph": "tag",
+                  "show": [
+                    "icon",
+                    "detail"
+                  ]
+                }
+              ]
+            },
+            "show": [
+              "items"
+            ]
+          },
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Transactions"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "cached"
+                  },
+                  "inputs": {
+                    "age": "09:14"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "option",
+                  "text": {
+                    "label": "Pão de Açúcar",
+                    "detail": "16 Dec · Nubank card",
+                    "value": "−187,34"
+                  },
+                  "glyph": "shopping-cart",
+                  "show": [
+                    "icon",
+                    "detail",
+                    "value"
+                  ]
+                }
+              ]
+            },
+            "show": [
+              "items"
+            ]
+          },
+          {
+            "component": "source-group",
+            "text": {
+              "name": "Organizze import"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "offline"
+                  }
+                }
+              ]
+            },
+            "show": []
+          }
+        ]
+      }
+    },
+    {
+      "example": "Source tabs, typing: 1 of 3",
       "picks": {
         "look": "tabs"
       },
       "state": "open",
       "show": [
         "tabs",
-        "progress"
+        "progress",
+        "field-status",
+        "foot"
+      ],
+      "text": {
+        "value": "pão"
+      },
+      "inputs": {
+        "answered": 0.33
+      },
+      "fill": {
+        "field-status": [
+          "1/3"
+        ],
+        "tab-items": [
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "All"
+            },
+            "fill": {
+              "state": [
+                "1"
+              ]
+            },
+            "state": "current"
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Categories"
+            },
+            "fill": {
+              "state": [
+                "1"
+              ]
+            }
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Transactions"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "word": "hidden"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Organizze"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "status": "waiting",
+                    "word": "hidden"
+                  },
+                  "inputs": {
+                    "delay": "300 ms"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "results": [
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão & bakery",
+              "detail": "Category · 14 this year",
+              "source-text": "cat"
+            },
+            "glyph": "tag",
+            "show": [
+              "icon",
+              "detail",
+              "source"
+            ],
+            "state": "active"
+          },
+          {
+            "component": "option",
+            "picks": {
+              "kind": "loading"
+            }
+          },
+          {
+            "component": "option",
+            "picks": {
+              "kind": "loading"
+            }
+          }
+        ],
+        "foot-content": [
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "tab"
+            }
+          },
+          "next source",
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "↑↓"
+            }
+          },
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "↵"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Source tabs, ranked results",
+      "picks": {
+        "look": "tabs"
+      },
+      "state": "open",
+      "show": [
+        "tabs",
+        "progress",
+        "field-status",
+        "foot"
       ],
       "text": {
         "value": "pão"
@@ -590,10 +1140,180 @@
         "answered": 0.67
       },
       "fill": {
+        "field-status": [
+          "2/3"
+        ],
         "tab-items": [
           {
             "component": "source-tab",
-            "state": "current",
+            "text": {
+              "label": "All"
+            },
+            "fill": {
+              "state": [
+                "5"
+              ]
+            },
+            "state": "current"
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Categories"
+            },
+            "fill": {
+              "state": [
+                "1"
+              ]
+            }
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Transactions"
+            },
+            "fill": {
+              "state": [
+                "41"
+              ]
+            }
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Organizze"
+            },
+            "fill": {
+              "state": [
+                {
+                  "component": "source-status",
+                  "picks": {
+                    "word": "hidden"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "results": [
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "16 Dec · Nubank card",
+              "value": "−187,34",
+              "source-text": "tx"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value",
+              "source"
+            ],
+            "state": "active"
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão & bakery",
+              "detail": "Category · 14 this year",
+              "source-text": "cat"
+            },
+            "glyph": "tag",
+            "show": [
+              "icon",
+              "detail",
+              "source"
+            ]
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "9 Dec · Nubank card",
+              "value": "−92,10",
+              "source-text": "tx"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value",
+              "source"
+            ]
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão do Vale padaria",
+              "detail": "6 Dec · Itaú debit",
+              "value": "−18,50",
+              "source-text": "tx"
+            },
+            "glyph": "coffee",
+            "show": [
+              "icon",
+              "detail",
+              "value",
+              "source"
+            ]
+          }
+        ],
+        "foot-content": [
+          "Ranked across sources",
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "↑↓"
+            }
+          },
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "↵"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Source tabs, failed tab open",
+      "picks": {
+        "look": "tabs"
+      },
+      "state": "open",
+      "show": [
+        "tabs",
+        "progress",
+        "field-status"
+      ],
+      "text": {
+        "value": "pão"
+      },
+      "inputs": {
+        "answered": 1
+      },
+      "fill": {
+        "field-status": [
+          {
+            "component": "source-status",
+            "picks": {
+              "status": "failed",
+              "word": "hidden"
+            }
+          },
+          "2/3"
+        ],
+        "tab-items": [
+          {
+            "component": "source-tab",
             "text": {
               "label": "All"
             },
@@ -617,48 +1337,133 @@
           {
             "component": "source-tab",
             "text": {
+              "label": "Transactions"
+            },
+            "fill": {
+              "state": [
+                "41"
+              ]
+            }
+          },
+          {
+            "component": "source-tab",
+            "text": {
               "label": "Organizze"
             },
             "fill": {
               "state": [
                 {
-                  "component": "source-status"
+                  "component": "source-status",
+                  "picks": {
+                    "status": "failed",
+                    "word": "hidden"
+                  }
                 }
+              ]
+            },
+            "state": "current",
+            "picks": {
+              "tone": "danger"
+            }
+          }
+        ],
+        "results": [
+          {
+            "component": "notice",
+            "picks": {
+              "tone": "danger"
+            },
+            "show": [
+              "title",
+              "action"
+            ],
+            "text": {
+              "title": "Organizze didn't answer.",
+              "message": "It timed out after 8 seconds. Other sources are fine.",
+              "action": "Retry"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Source tabs, empty everywhere",
+      "picks": {
+        "look": "tabs"
+      },
+      "state": "open",
+      "show": [
+        "tabs",
+        "progress",
+        "field-status"
+      ],
+      "text": {
+        "value": "pãozinho"
+      },
+      "inputs": {
+        "answered": 1
+      },
+      "fill": {
+        "field-status": [
+          "3/3"
+        ],
+        "tab-items": [
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "All"
+            },
+            "fill": {
+              "state": [
+                "0"
+              ]
+            },
+            "state": "current"
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Categories"
+            },
+            "fill": {
+              "state": [
+                "0"
+              ]
+            }
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Transactions"
+            },
+            "fill": {
+              "state": [
+                "0"
+              ]
+            }
+          },
+          {
+            "component": "source-tab",
+            "text": {
+              "label": "Organizze"
+            },
+            "fill": {
+              "state": [
+                "0"
               ]
             }
           }
         ],
         "results": [
           {
-            "component": "option",
-            "state": "active",
+            "component": "empty-state",
             "show": [
-              "icon",
-              "detail",
-              "value",
-              "source"
+              "message"
             ],
             "text": {
-              "label": "Pão de Açúcar",
-              "detail": "16 Dec · Nubank card",
-              "value": "−187,34",
-              "source-text": "tx"
-            },
-            "glyph": "shopping-cart"
-          },
-          {
-            "component": "option",
-            "show": [
-              "icon",
-              "detail",
-              "source"
-            ],
-            "text": {
-              "label": "Pão & bakery",
-              "detail": "Category · 14 this year",
-              "source-text": "cat"
-            },
-            "glyph": "tag"
+              "title": "Nothing matches “pãozinho”",
+              "message": "All three sources answered. Try fewer letters, or search by amount."
+            }
           }
         ]
       }
@@ -680,29 +1485,286 @@
         "field-status": [
           {
             "component": "source-status",
-            "inputs": {
-              "count": ""
+            "picks": {
+              "word": "hidden"
+            }
+          }
+        ],
+        "results": [
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão & bakery",
+              "detail": "Category · 14 this year"
+            },
+            "glyph": "tag",
+            "show": [
+              "icon",
+              "detail"
+            ],
+            "picks": {
+              "freshness": "stale"
+            }
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "16 Dec · Nubank card",
+              "value": "−187,34"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ],
+            "picks": {
+              "freshness": "stale"
+            }
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "9 Dec · Nubank card",
+              "value": "−92,10"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ],
+            "picks": {
+              "freshness": "stale"
             }
           }
         ],
         "shown-content": [
           "Showing results for “pã” while “pão” loads"
+        ]
+      }
+    },
+    {
+      "example": "Status in the field, streaming, new marked",
+      "picks": {
+        "look": "inline"
+      },
+      "state": "open",
+      "show": [
+        "field-status"
+      ],
+      "text": {
+        "value": "pão"
+      },
+      "fill": {
+        "field-status": [
+          {
+            "component": "source-status",
+            "picks": {
+              "word": "hidden"
+            }
+          },
+          "2 of 3"
         ],
         "results": [
           {
             "component": "option",
-            "picks": {
-              "freshness": "stale"
-            },
-            "show": [
-              "icon",
-              "detail"
-            ],
             "text": {
               "label": "Pão & bakery",
               "detail": "Category · 14 this year"
             },
-            "glyph": "tag"
+            "glyph": "tag",
+            "show": [
+              "icon",
+              "detail"
+            ]
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "16 Dec · Nubank card",
+              "value": "−187,34"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ],
+            "picks": {
+              "freshness": "new"
+            }
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "9 Dec · Nubank card",
+              "value": "−92,10"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ]
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão do Vale padaria",
+              "detail": "6 Dec · Itaú debit",
+              "value": "−18,50"
+            },
+            "glyph": "coffee",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ]
+          },
+          {
+            "component": "option",
+            "picks": {
+              "kind": "loading"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Status in the field, done, one failed",
+      "picks": {
+        "look": "inline"
+      },
+      "state": "open",
+      "show": [
+        "field-status"
+      ],
+      "text": {
+        "value": "pão"
+      },
+      "fill": {
+        "field-status": [
+          {
+            "component": "source-status",
+            "picks": {
+              "status": "failed",
+              "word": "hidden"
+            }
+          }
+        ],
+        "results": [
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão & bakery",
+              "detail": "Category · 14 this year"
+            },
+            "glyph": "tag",
+            "show": [
+              "icon",
+              "detail"
+            ]
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "16 Dec · Nubank card",
+              "value": "−187,34"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ]
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "9 Dec · Nubank card",
+              "value": "−92,10"
+            },
+            "glyph": "shopping-cart",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ]
+          },
+          {
+            "component": "option",
+            "text": {
+              "label": "Pão do Vale padaria",
+              "detail": "6 Dec · Itaú debit",
+              "value": "−18,50"
+            },
+            "glyph": "coffee",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ]
+          },
+          {
+            "component": "notice",
+            "picks": {
+              "tone": "danger"
+            },
+            "show": [
+              "action"
+            ],
+            "text": {
+              "message": "Organizze import didn't answer, so older matches may be missing.",
+              "action": "Retry"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Status in the field, empty, one failed",
+      "picks": {
+        "look": "inline"
+      },
+      "state": "open",
+      "show": [
+        "field-status"
+      ],
+      "text": {
+        "value": "pãozinho"
+      },
+      "fill": {
+        "field-status": [
+          {
+            "component": "source-status",
+            "picks": {
+              "status": "failed",
+              "word": "hidden"
+            }
+          }
+        ],
+        "results": [
+          {
+            "component": "notice",
+            "picks": {
+              "tone": "neutral"
+            },
+            "show": [
+              "title",
+              "action"
+            ],
+            "text": {
+              "title": "No matches in Categories or Transactions",
+              "message": "Organizze import failed, so this may be incomplete.",
+              "action": "Retry"
+            }
           }
         ]
       }

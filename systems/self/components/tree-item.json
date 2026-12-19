@@ -45,9 +45,15 @@
       "description": "What the place is."
     },
     {
+      "part": "text",
+      "type": "box",
+      "in": "container",
+      "description": "Holds the name and takes the room the row leaves, so the figure sits at the inline-end."
+    },
+    {
       "part": "name",
       "type": "text",
-      "in": "container",
+      "in": "text",
       "description": "Its name."
     },
     {
@@ -110,6 +116,21 @@
       "overflow": "grow",
       "numeric": "tabular",
       "direction": "ltr"
+    },
+    "text": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true,
+      "min-width": 0
     }
   },
   "axes": [

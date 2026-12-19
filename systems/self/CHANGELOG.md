@@ -25,11 +25,22 @@ The frame of a tool gets its other bands: a Topbar, a Sidebar and a Footer, each
 - **Nav item** gains `size` lg (36 high, a card's rounding, for a workspace sidebar) and `word` hidden (the icon only, for a rail).
 - **Patterns:** Topbar frame (a Topbar, an optional Sidebar, the content and a Footer), and three compositions for the content: Reading column (600 wide, breaking out to 880), List and detail (the detail covers the list under its container cut) and Panel grid (Stats, a wide band, then panels as many columns as fit).
 - **Brand** marks one more place: the current View tab, along its top edge.
-- **Icons:** `bell`, `coffee`, `cloud-off`, `credit-card`, `file-text`, `history`, `keyboard`, `mail`, `message-square`, `palette`, `panel-left`, `piggy-bank`, `target` and `wifi-off`.
+- **Avatar,** a person as their initial on a round tile in the brand's tint, `size` sm, md or lg, for the account in a Topbar or at a Sidebar's foot.
+- **Sidebar** holds the account at its foot (`account`: an Avatar, a name and a button) and gains `width` closed (the panel takes no room).
+- **Menu** gets a header that names the level (`title`), the path from the third level (`path`) and a close button for a sheet (`close`); Back is optional. **Menu item** can carry a Category's mark (`mark`) and a check for the value already chosen (`chosen` yes). A submenu `beside` its item now opens at its inline-end, level with it: anchored layers take `side` inline-end.
+- **Breadcrumbs** separate places with a slash in a strong edge and can open the current page's siblings (`siblings`, a chevron).
+- **Category** gains `word` hidden, the mark alone; **Source status** gains `word` hidden, for a Source tab or the field's end, and says when a waiting source will ask (`delay`). **Source group** has a `note` under its options. **Table** gains `head` hidden, for a short list in a panel. **Text control** gains `width` wide (360).
+- **Patterns** have more of the screen: Panel grid a page head (title, range, main action) and a `pair` of a wide panel beside a narrow one, two columns to one; Reading column an eyebrow, a heading and the column again under the breakout (`after`); List and detail a filter over the list (`list-head`), the detail's top line (`bar`: Back, the id, its actions) and its head (name and figure). The list is 340 wide.
+- **SELF Web draws patterns with parts** into `components.css`, the same way it draws components, and the preview site has a Patterns page for each.
+- **Examples follow the design document they came from.** Every new component's and pattern's examples are the layout-and-navigation canvas's own: the same looks, states, widths and content. An example can give a `window` width, drawn in a window that wide; a pattern's example can hold its components' uses (`holds`) and give words (`text`).
+- **Icons:** `bell`, `coffee`, `cloud-off`, `credit-card`, `file-text`, `history`, `keyboard`, `mail`, `message-square`, `palette`, `panel-left`, `piggy-bank`, `receipt`, `slash`, `store`, `target` and `wifi-off`.
 
 ### Changed
 
 - **SELF Web starts every component in its own case.** A component placed in a slot set in capitals, such as a Tree item among a Sidebar's group names, took the capitals; a button escaped them only by the platform's default. Each component's outermost part now sets `text-transform: none` unless it sets capitals itself.
+- **A Menu's layer no longer scrolls;** a long level pages instead, so a submenu beside it is never clipped by its parent.
+- **An Option's loading bars lie over its room** instead of in the row, so an answered option's figure sits at the row's end.
+- **SELF Web shows an optional box** when a part inside it is given words, as a Segmented option's count is.
 - **The gallery draws a band across the window,** a component whose width fills its place and which answers to the window's width (Topbar, Footer), one drawing to a row, and anything else of the frame (Sidebar) in wide cells. The cascade test draws a window condition in a window narrower than its cut. The bundle test reads each element's values against one list of longhands, and has 10 minutes, as the gallery grew.
 
 ## [29.0.0] - 2026-12-18

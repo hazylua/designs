@@ -481,6 +481,16 @@ const NATIVE_TEXT = `  /* native controls that draw their own text */
     line-height: normal;
   }`;
 
+/**
+ * A pattern with parts, read as a component so it is drawn the same way: its scope is its name, its parts are boxes,
+ * slots and the components it holds, and a state with a look is one the app declares on its outermost part, as
+ * data-<state>. A pattern has no axes, no semantics of its own and no words; what it holds brings those.
+ */
+export function patternAsDef(pattern) {
+  const states = (pattern.states ?? []).filter((s) => s.look).map((s) => ({ state: s.state, trigger: "declared", look: s.look }));
+  return { name: pattern.name, description: pattern.description, grounds: pattern.grounds, anatomy: pattern.anatomy, base: pattern.base ?? {}, conditions: pattern.conditions, states, examples: pattern.examples, pattern: true };
+}
+
 /** components.css: every component the definition has, core first, then each extension. */
 export function componentsCss(defs, header) {
   const grounds = new Set(defs.flatMap((d) => d.grounds ?? []));

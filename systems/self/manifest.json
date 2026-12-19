@@ -281,9 +281,18 @@
       "surfaces": {"layer":"room"}
     },
     {
+      "name": "avatar",
+      "file": "components/avatar.json",
+      "description": "A person or an account, as the initial of its name on a round tile in the brand's tint. Its name is read, not shown; a list beside it says it in words.",
+      "axes": {"size":{"default":"md","values":["sm","md","lg"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
       "name": "breadcrumbs",
       "file": "components/breadcrumbs.json",
-      "description": "Where a page sits, as the path to it: each place above it a link, the page itself last, in the text color, separated by a chevron.",
+      "description": "Where a page sits, as the path to it: each place above it a link, the page itself last, in the text color, a slash before each. The page's name can open the places beside it.",
       "axes": {"place":{"default":"next","values":["first","next"],"per":"crumb"},"current":{"default":"no","values":["no","yes"],"per":"crumb"}},
       "states": ["crumb-hover","crumb-focus"],
       "grounds": ["color-bg","color-surface"],
@@ -316,7 +325,8 @@
       "description": "A category: its color, which is the series it has in every chart, and its name. Four shapes for four densities: a dot beside the words, a tinted chip, a hairline pill, or a tile with the category's glyph for a roomy row's lead.",
       "axes": {
         "series": {"default":"none","values":["none","series-1","series-2","series-3","series-4","series-5","series-6"]},
-        "kind": {"default":"dot","values":["dot","chip","pill","tile"]}
+        "kind": {"default":"dot","values":["dot","chip","pill","tile"]},
+        "word": {"default":"shown","values":["shown","hidden"]}
       },
       "states": [],
       "grounds": ["color-bg","color-surface","color-surface-2"],
@@ -491,10 +501,14 @@
       "name": "menu-item",
       "file": "components/menu-item.json",
       "description": "One choice in a Menu, full width: an optional icon, its name, an optional current value and, where it leads to more, a chevron at the inline-end. It acts, goes somewhere, opens a submenu beside it or drills into one in place. Hover and focus step its fill; nothing changes its size.",
-      "axes": {"leads":{"default":"nowhere","values":["nowhere","submenu","drill"]},"tone":{"default":"neutral","values":["neutral","danger"]}},
+      "axes": {
+        "leads": {"default":"nowhere","values":["nowhere","submenu","drill"]},
+        "tone": {"default":"neutral","values":["neutral","danger"]},
+        "chosen": {"default":"no","values":["no","yes"]}
+      },
       "states": ["hover","focus","expanded","disabled"],
       "grounds": ["color-surface"],
-      "slots": []
+      "slots": ["mark"]
     },
     {
       "name": "menu",
@@ -508,7 +522,7 @@
       },
       "states": ["back-hover","back-focus","open"],
       "grounds": ["color-bg","color-surface"],
-      "slots": ["trigger","filter-control","items","pager-control"],
+      "slots": ["trigger","close-control","filter-control","items","pager-control"],
       "surfaces": {"layer":"room"}
     },
     {
@@ -531,7 +545,7 @@
       "axes": {"size":{"default":"md","values":["md","lg"]},"word":{"default":"shown","values":["shown","hidden"]}},
       "states": ["hover","focus","selected"],
       "grounds": ["color-bg","color-surface"],
-      "slots": []
+      "slots": ["mark"]
     },
     {
       "name": "notice",
@@ -633,10 +647,10 @@
       "name": "sidebar",
       "file": "components/sidebar.json",
       "description": "The Room at a tool's inline-start: its head, an optional search, its places and, at its foot, the status. Three looks: a Grouped list of Nav items, an App rail beside a tree of the app's places, and a Workspace sidebar with a switcher at its head and larger rows. Each can shrink to a rail of icons.",
-      "axes": {"look":{"default":"list","values":["list","tree","workspace"]},"width":{"default":"open","values":["open","rail"]}},
+      "axes": {"look":{"default":"list","values":["list","tree","workspace"]},"width":{"default":"open","values":["open","rail","closed"]}},
       "states": [],
       "grounds": ["color-bg"],
-      "slots": ["rail-items","rail-end","head-content","search-control","places","foot-content"]
+      "slots": ["rail-items","rail-end","head-content","search-control","places","foot-content","account-content"]
     },
     {
       "name": "slider",
@@ -660,7 +674,10 @@
       "name": "source-status",
       "file": "components/source-status.json",
       "description": "Where one source of an Autocomplete's results stands: waiting to be asked, searching, slow, answered with a count, empty, failed, or showing a saved copy. Each state has its own words and mark, so none looks like another.",
-      "axes": {"status":{"default":"searching","values":["waiting","searching","slow","answered","empty","failed","cached","offline"]}},
+      "axes": {
+        "status": {"default":"searching","values":["waiting","searching","slow","answered","empty","failed","cached","offline"]},
+        "word": {"default":"shown","values":["shown","hidden"]}
+      },
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -802,6 +819,7 @@
       "axes": {
         "look": {"default":"ledger","values":["ledger","grid","desk"]},
         "frame": {"default":"framed","values":["framed","in-panel"]},
+        "head": {"default":"shown","values":["shown","hidden"]},
         "lead": {"default":"none","values":["none","check","number","tile"]},
         "end": {"default":"none","values":["none","actions"]},
         "name-sort": {"default":"none","values":["none","ascending","descending"]},
@@ -838,7 +856,7 @@
         "content": {"default":"text","values":["text","technical"]},
         "filled": {"default":"value","values":["value","placeholder"]},
         "sensitive": {"default":"no","values":["no","yes"]},
-        "width": {"default":"fill","values":["fill","hug"]}
+        "width": {"default":"fill","values":["fill","hug","wide"]}
       },
       "states": ["hover","focus","invalid","disabled"],
       "grounds": ["color-bg","color-surface"],
@@ -1021,9 +1039,9 @@
       "name": "list-detail",
       "file": "patterns/list-detail.json",
       "kind": "composition",
-      "description": "A list and the item picked in it, side by side: the list keeps its place and its scroll while the detail beside it changes. Below the container cut the detail covers the list, as Inner navigation does.",
+      "description": "A list that keeps its place at the inline-start and the picked item open beside it, with its own head, tabs and fields. Below 640 the detail covers the list and Back returns.",
       "grounds": ["color-bg"],
-      "regions": ["items","content"],
+      "regions": ["list-tools","items","bar-start-content","bar-end-content","figure","content"],
       "states": ["empty","picked"],
       "surfaces": {"detail":"desk"}
     },
@@ -1049,9 +1067,9 @@
       "name": "panel-grid",
       "file": "patterns/panel-grid.json",
       "kind": "composition",
-      "description": "An overview of several things at once: a row of Stats on top, then panels in a grid as many columns wide as fit, with a wide band for the one that needs the whole width.",
+      "description": "An overview of several things at once: a page head with its range and main action, a row of Stats, a wide chart beside a narrow list, then a band across the whole width for a table. Every cell in a row takes the row's height.",
       "grounds": ["color-bg"],
-      "regions": ["stat-items","wide-content","panels"],
+      "regions": ["actions","stat-items","pair-main","pair-side","wide-content","panels"],
       "states": []
     },
     {
@@ -1085,9 +1103,9 @@
       "name": "reading-column",
       "file": "patterns/reading-column.json",
       "kind": "composition",
-      "description": "Content people read top to bottom, set in one column of a readable measure in the middle of the content area, with a wider breakout for a table or a chart that needs it.",
+      "description": "One centred column, 600 wide, for text and lists; a chart or table breaks out to 880 on the same axis, and the column picks up again under it.",
       "grounds": ["color-bg","color-surface"],
-      "regions": ["flow","wide"],
+      "regions": ["flow","wide","after-flow"],
       "states": []
     },
     {

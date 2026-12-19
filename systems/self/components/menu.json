@@ -80,13 +80,14 @@
       "type": "box",
       "in": "layer",
       "optional": true,
-      "description": "In a drill-in menu below its top level: one way back, above a hairline."
+      "description": "Above the items, over a hairline: in a drill-in menu below its top level, the one way back; in a sheet, the level's name and a close button."
     },
     {
       "part": "back",
       "type": "box",
       "in": "header",
-      "description": "Goes back one level; its name is the item drilled into, a single crumb and never a trail."
+      "description": "Goes back one level; its name is the item drilled into, a single crumb and never a trail.",
+      "optional": true
     },
     {
       "part": "back-glyph",
@@ -99,6 +100,39 @@
       "type": "text",
       "in": "back",
       "description": "The name of the item this level came from."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "header",
+      "optional": true,
+      "description": "The level's name where there is no way back, as a sheet's first step names the row it acts on."
+    },
+    {
+      "part": "path",
+      "type": "text",
+      "in": "header",
+      "optional": true,
+      "description": "From the third level on, the levels drilled through, in muted words under the way back."
+    },
+    {
+      "part": "close",
+      "type": "box",
+      "in": "header",
+      "optional": true,
+      "description": "A sheet's close button, at the header's inline-end."
+    },
+    {
+      "part": "close-control",
+      "type": "slot",
+      "in": "close",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "button"
+        ]
+      },
+      "description": "The close button."
     },
     {
       "part": "filter",
@@ -151,7 +185,8 @@
       "accepts": {
         "components": [
           "pagination",
-          "chip"
+          "chip",
+          "button"
         ]
       },
       "description": "The Pagination's previous and next, and a key Chip."
@@ -200,7 +235,7 @@
       "border-style": "solid",
       "border-color": "{color-border-strong}",
       "shadow": "{shadow-pop}",
-      "scroll": "block",
+      "scroll": "none",
       "visible": false
     },
     "grab": {
@@ -365,6 +400,50 @@
       "flow": "line",
       "wrap": false,
       "overflow": "grow"
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate",
+      "align": "center"
+    },
+    "path": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "close": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-inline-end": 0
+    },
+    "close-control": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
     }
   },
   "axes": [
@@ -380,6 +459,10 @@
           "look": {
             "container": {
               "width": "fill"
+            },
+            "layer": {
+              "side": "inline-end",
+              "offset": 4
             }
           }
         }
@@ -395,7 +478,8 @@
         "drilled": {
           "description": "A level reached by drilling in: the header names the item it came from and takes it back; the layer keeps its place and its inline-start edge.",
           "requires": [
-            "header"
+            "header",
+            "back"
           ]
         }
       }
@@ -426,6 +510,10 @@
             },
             "grab": {
               "visible": true
+            },
+            "container": {
+              "width": "fill",
+              "align": "stretch"
             }
           }
         }
@@ -538,116 +626,105 @@
   ],
   "examples": [
     {
-      "example": "Opened from a button",
+      "example": "Drill-in pages, page 1: the row menu",
       "state": "open",
       "fill": {
         "trigger": [
           {
             "component": "button",
             "picks": {
-              "variant": "ghost"
+              "variant": "icon"
             },
             "text": {
-              "label": "Actions"
-            }
+              "label": "Row actions"
+            },
+            "glyph": "ellipsis"
           }
         ],
         "items": [
           {
             "component": "menu-item",
             "text": {
-              "label": "Duplicate"
-            }
-          },
-          {
-            "component": "menu-item",
-            "picks": {
-              "leads": "submenu"
+              "label": "Edit",
+              "value": "E"
             },
-            "text": {
-              "label": "Export as"
-            }
+            "glyph": "pencil",
+            "show": [
+              "icon",
+              "value"
+            ]
           },
           {
             "component": "menu-item",
+            "text": {
+              "label": "Duplicate"
+            },
+            "glyph": "copy",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Move to category"
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "glyph": "tag",
+            "show": [
+              "icon"
+            ],
+            "state": "hover"
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Move to account"
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "glyph": "landmark",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Mark as refund"
+            },
+            "glyph": "undo-2",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Delete"
+            },
             "picks": {
               "tone": "danger"
             },
-            "text": {
-              "label": "Delete view"
-            }
+            "glyph": "trash-2",
+            "show": [
+              "icon"
+            ]
           }
         ]
       }
     },
     {
-      "example": "With a submenu open",
-      "state": "open",
-      "fill": {
-        "trigger": [
-          {
-            "component": "button",
-            "picks": {
-              "variant": "ghost"
-            },
-            "text": {
-              "label": "Actions"
-            }
-          }
-        ],
-        "items": [
-          {
-            "component": "menu-item",
-            "text": {
-              "label": "Duplicate"
-            }
-          },
-          {
-            "component": "menu",
-            "picks": {
-              "attach": "beside"
-            },
-            "state": "open",
-            "fill": {
-              "trigger": [
-                {
-                  "component": "menu-item",
-                  "picks": {
-                    "leads": "submenu"
-                  },
-                  "state": "expanded",
-                  "text": {
-                    "label": "Export as"
-                  }
-                }
-              ],
-              "items": [
-                {
-                  "component": "menu-item",
-                  "text": {
-                    "label": "CSV"
-                  }
-                },
-                {
-                  "component": "menu-item",
-                  "text": {
-                    "label": "JSON"
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "example": "Drilled in one level",
+      "example": "Drill-in pages, page 2 replaces it",
       "state": "open",
       "picks": {
         "level": "drilled"
       },
       "text": {
-        "back-text": "Mode"
+        "back-text": "Move to category"
       },
       "fill": {
         "trigger": [
@@ -657,68 +734,9 @@
               "variant": "icon"
             },
             "text": {
-              "label": "Menu"
-            }
-          }
-        ],
-        "items": [
-          {
-            "component": "menu-item",
-            "text": {
-              "label": "Light"
-            }
-          },
-          {
-            "component": "menu-item",
-            "text": {
-              "label": "Dark"
-            }
-          },
-          {
-            "component": "menu-item",
-            "text": {
-              "label": "Same as the system"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "example": "A long level, a page at a time",
-      "state": "open",
-      "show": [
-        "filter",
-        "pager"
-      ],
-      "text": {
-        "pager-text": "1–8 of 16"
-      },
-      "fill": {
-        "trigger": [
-          {
-            "component": "menu-item",
-            "picks": {
-              "leads": "submenu"
+              "label": "Row actions"
             },
-            "state": "expanded",
-            "text": {
-              "label": "Move to category"
-            }
-          }
-        ],
-        "filter-control": [
-          {
-            "component": "text-control",
-            "picks": {
-              "kind": "search",
-              "filled": "placeholder"
-            },
-            "show": [
-              "icon"
-            ],
-            "text": {
-              "value": "Filter 16 categories"
-            }
+            "glyph": "ellipsis"
           }
         ],
         "items": [
@@ -726,19 +744,1443 @@
             "component": "menu-item",
             "text": {
               "label": "Groceries"
-            }
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Groceries"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ],
+            "state": "hover"
           },
           {
             "component": "menu-item",
             "text": {
               "label": "Eating out"
-            }
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-5",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Eating out"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
           },
           {
             "component": "menu-item",
             "text": {
               "label": "Transport"
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-3",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Transport"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Subscriptions"
+            },
+            "picks": {
+              "chosen": "yes"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-4",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Subscriptions"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Health"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-3",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Health"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Utilities"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-6",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Utilities"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "New category"
+            },
+            "glyph": "plus",
+            "show": [
+              "icon"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Drill-in pages, page 3, with the path",
+      "state": "open",
+      "picks": {
+        "level": "drilled"
+      },
+      "show": [
+        "path"
+      ],
+      "text": {
+        "back-text": "Groceries",
+        "path": "Move to category › Groceries"
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Row actions"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Groceries"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Groceries"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ],
+            "state": "hover"
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Supermarket"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Supermarket"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Street market"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Street market"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Bakery"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Bakery"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Butcher"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Butcher"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Flyout with pages, page 1",
+      "state": "open",
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Row actions"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Edit",
+              "value": "E"
+            },
+            "glyph": "pencil",
+            "show": [
+              "icon",
+              "value"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Duplicate"
+            },
+            "glyph": "copy",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu",
+            "picks": {
+              "attach": "beside"
+            },
+            "state": "open",
+            "show": [
+              "filter",
+              "pager"
+            ],
+            "text": {
+              "pager-text": "1–8 of 16"
+            },
+            "fill": {
+              "trigger": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Move to category"
+                  },
+                  "picks": {
+                    "leads": "submenu"
+                  },
+                  "glyph": "tag",
+                  "show": [
+                    "icon"
+                  ],
+                  "state": "expanded"
+                }
+              ],
+              "filter-control": [
+                {
+                  "component": "text-control",
+                  "picks": {
+                    "kind": "search",
+                    "filled": "placeholder"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "text": {
+                    "value": "Filter 16 categories"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Groceries"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-1",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Groceries"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ],
+                  "state": "hover"
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Eating out"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-5",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Eating out"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Transport"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-3",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Transport"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Subscriptions"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-4",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Subscriptions"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Health"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-3",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Health"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Utilities"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-6",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Utilities"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Shopping"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-5",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Shopping"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Travel"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-1",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Travel"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                }
+              ],
+              "pager-control": [
+                {
+                  "component": "chip",
+                  "picks": {
+                    "content": "technical"
+                  },
+                  "text": {
+                    "label": "PgDn"
+                  }
+                },
+                {
+                  "component": "pagination",
+                  "picks": {
+                    "edge": "first"
+                  }
+                }
+              ]
             }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Move to account"
+            },
+            "picks": {
+              "leads": "submenu"
+            },
+            "glyph": "landmark",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Mark as refund"
+            },
+            "glyph": "undo-2",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Delete"
+            },
+            "picks": {
+              "tone": "danger"
+            },
+            "glyph": "trash-2",
+            "show": [
+              "icon"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Flyout with pages, page 2",
+      "state": "open",
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Row actions"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Edit",
+              "value": "E"
+            },
+            "glyph": "pencil",
+            "show": [
+              "icon",
+              "value"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Duplicate"
+            },
+            "glyph": "copy",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu",
+            "picks": {
+              "attach": "beside"
+            },
+            "state": "open",
+            "show": [
+              "filter",
+              "pager"
+            ],
+            "text": {
+              "pager-text": "9–16 of 16"
+            },
+            "fill": {
+              "trigger": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Move to category"
+                  },
+                  "picks": {
+                    "leads": "submenu"
+                  },
+                  "glyph": "tag",
+                  "show": [
+                    "icon"
+                  ],
+                  "state": "expanded"
+                }
+              ],
+              "filter-control": [
+                {
+                  "component": "text-control",
+                  "picks": {
+                    "kind": "search",
+                    "filled": "placeholder"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "text": {
+                    "value": "Filter 16 categories"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Education"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-5",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Education"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Gifts"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-5",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Gifts"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Home"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-6",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Home"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ],
+                  "state": "hover"
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Pets"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-4",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Pets"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Insurance"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-3",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Insurance"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Taxes"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-6",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Taxes"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Fees"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-5",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Fees"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Income"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-5",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Income"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                }
+              ],
+              "pager-control": [
+                {
+                  "component": "chip",
+                  "picks": {
+                    "content": "technical"
+                  },
+                  "text": {
+                    "label": "PgUp"
+                  }
+                },
+                {
+                  "component": "pagination",
+                  "picks": {
+                    "edge": "last"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Move to account"
+            },
+            "picks": {
+              "leads": "submenu"
+            },
+            "glyph": "landmark",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Mark as refund"
+            },
+            "glyph": "undo-2",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Delete"
+            },
+            "picks": {
+              "tone": "danger"
+            },
+            "glyph": "trash-2",
+            "show": [
+              "icon"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Flyout with pages, typing filters across pages",
+      "state": "open",
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Row actions"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Edit",
+              "value": "E"
+            },
+            "glyph": "pencil",
+            "show": [
+              "icon",
+              "value"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Duplicate"
+            },
+            "glyph": "copy",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu",
+            "picks": {
+              "attach": "beside"
+            },
+            "state": "open",
+            "show": [
+              "filter",
+              "pager"
+            ],
+            "text": {
+              "pager-text": "3 of 16"
+            },
+            "fill": {
+              "trigger": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Move to category"
+                  },
+                  "picks": {
+                    "leads": "submenu"
+                  },
+                  "glyph": "tag",
+                  "show": [
+                    "icon"
+                  ],
+                  "state": "expanded"
+                }
+              ],
+              "filter-control": [
+                {
+                  "component": "text-control",
+                  "picks": {
+                    "kind": "search",
+                    "filled": "value"
+                  },
+                  "show": [
+                    "icon"
+                  ],
+                  "text": {
+                    "value": "su"
+                  }
+                }
+              ],
+              "items": [
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Supermarket"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-1",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Supermarket"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ],
+                  "state": "hover"
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Subscriptions"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-4",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Subscriptions"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                },
+                {
+                  "component": "menu-item",
+                  "text": {
+                    "label": "Street market"
+                  },
+                  "fill": {
+                    "mark": [
+                      {
+                        "component": "category",
+                        "picks": {
+                          "series": "series-1",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Street market"
+                        }
+                      }
+                    ]
+                  },
+                  "show": [
+                    "mark"
+                  ]
+                }
+              ],
+              "pager-control": []
+            }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Move to account"
+            },
+            "picks": {
+              "leads": "submenu"
+            },
+            "glyph": "landmark",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Mark as refund"
+            },
+            "glyph": "undo-2",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Delete"
+            },
+            "picks": {
+              "tone": "danger"
+            },
+            "glyph": "trash-2",
+            "show": [
+              "icon"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Sheet steps, step 1",
+      "window": 390,
+      "state": "open",
+      "picks": {
+        "present": "sheet"
+      },
+      "show": [
+        "steps",
+        "header",
+        "title",
+        "close"
+      ],
+      "text": {
+        "title": "Pão de Açúcar"
+      },
+      "inputs": {
+        "steps": [
+          {
+            "current": "yes"
+          },
+          {},
+          {}
+        ]
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Row actions"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "close-control": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
+            },
+            "text": {
+              "label": "Close"
+            },
+            "glyph": "x"
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Edit"
+            },
+            "glyph": "pencil",
+            "show": [
+              "icon"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Move to category",
+              "value": "Groceries"
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "glyph": "tag",
+            "show": [
+              "icon",
+              "value"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Move to account",
+              "value": "Nubank"
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "glyph": "landmark",
+            "show": [
+              "icon",
+              "value"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Mark as refund"
+            },
+            "glyph": "undo-2",
+            "show": [
+              "icon"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Sheet steps, step 2, paged by 5",
+      "window": 390,
+      "state": "open",
+      "picks": {
+        "present": "sheet",
+        "level": "drilled"
+      },
+      "show": [
+        "steps",
+        "close",
+        "pager"
+      ],
+      "text": {
+        "back-text": "Move to category",
+        "pager-text": "1–5 of 16"
+      },
+      "inputs": {
+        "steps": [
+          {},
+          {
+            "current": "yes"
+          },
+          {}
+        ]
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Row actions"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "close-control": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
+            },
+            "text": {
+              "label": "Close"
+            },
+            "glyph": "x"
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Groceries"
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Groceries"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Eating out"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-5",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Eating out"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Transport"
+            },
+            "picks": {
+              "leads": "drill"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-3",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Transport"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Subscriptions"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-4",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Subscriptions"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Health"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-3",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Health"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
           }
         ],
         "pager-control": [
@@ -752,20 +2194,25 @@
       }
     },
     {
-      "example": "A sheet, two levels in",
+      "example": "Sheet steps, step 3",
+      "window": 390,
       "state": "open",
       "picks": {
         "present": "sheet",
         "level": "drilled"
       },
       "show": [
-        "steps"
+        "steps",
+        "close",
+        "pager"
       ],
       "text": {
-        "back-text": "Move to category"
+        "back-text": "Groceries",
+        "pager-text": "Swipe right to go back"
       },
       "inputs": {
         "steps": [
+          {},
           {},
           {
             "current": "yes"
@@ -780,25 +2227,130 @@
               "variant": "icon"
             },
             "text": {
-              "label": "Actions"
+              "label": "Row actions"
             },
             "glyph": "ellipsis"
+          }
+        ],
+        "close-control": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
+            },
+            "text": {
+              "label": "Close"
+            },
+            "glyph": "x"
           }
         ],
         "items": [
           {
             "component": "menu-item",
-            "picks": {
-              "leads": "drill"
-            },
             "text": {
               "label": "Groceries"
-            }
+            },
+            "picks": {
+              "chosen": "yes"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Groceries"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
           },
           {
             "component": "menu-item",
             "text": {
-              "label": "Eating out"
+              "label": "Supermarket"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Supermarket"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Street market"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Street market"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Bakery"
+            },
+            "fill": {
+              "mark": [
+                {
+                  "component": "category",
+                  "picks": {
+                    "series": "series-1",
+                    "word": "hidden"
+                  },
+                  "text": {
+                    "label": "Bakery"
+                  }
+                }
+              ]
+            },
+            "show": [
+              "mark"
+            ]
+          }
+        ],
+        "pager-control": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "primary",
+              "size": "sm"
+            },
+            "text": {
+              "label": "Done"
             }
           }
         ]

@@ -383,7 +383,7 @@
   "states": [],
   "examples": [
     {
-      "example": "Status line",
+      "example": "Status line, at rest",
       "show": [
         "end-content"
       ],
@@ -391,28 +391,98 @@
         "start": [
           {
             "component": "status-item",
+            "text": {
+              "label": "Organizze · synced 2m"
+            },
             "picks": {
               "tone": "success"
             },
             "show": [
               "mark"
-            ],
+            ]
+          },
+          {
+            "component": "status-item",
             "text": {
-              "label": "Organizze · synced 2m"
+              "label": "Itaú · 4m"
+            },
+            "picks": {
+              "tone": "success"
+            },
+            "show": [
+              "mark"
+            ]
+          }
+        ],
+        "end-content": [
+          {
+            "component": "status-item",
+            "text": {
+              "label": "1.284 rows"
             }
           },
           {
             "component": "status-item",
-            "picks": {
-              "tone": "danger"
+            "text": {
+              "label": "?"
             },
             "show": [
               "icon"
             ],
+            "glyph": "keyboard"
+          },
+          {
+            "component": "status-item",
             "text": {
-              "label": "Itaú failed 09:14 · Retry"
+              "label": "Light"
             },
-            "glyph": "circle-alert"
+            "show": [
+              "icon"
+            ],
+            "glyph": "sun"
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "SELF 29.1.0"
+            },
+            "picks": {
+              "content": "technical"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Status line, three rows selected",
+      "show": [
+        "end-content"
+      ],
+      "fill": {
+        "start": [
+          {
+            "component": "status-item",
+            "text": {
+              "label": "Organizze · synced 2m"
+            },
+            "picks": {
+              "tone": "success"
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "Itaú · 4m"
+            },
+            "picks": {
+              "tone": "success"
+            },
+            "show": [
+              "mark"
+            ]
           }
         ],
         "end-content": [
@@ -420,22 +490,118 @@
             "component": "status-item",
             "text": {
               "label": "3 selected · −267,14"
-            }
-          },
-          {
-            "component": "status-item",
+            },
             "picks": {
               "content": "technical"
             },
+            "state": "hover"
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "?"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "keyboard"
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "Light"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "sun"
+          },
+          {
+            "component": "status-item",
             "text": {
               "label": "SELF 29.1.0"
+            },
+            "picks": {
+              "content": "technical"
             }
           }
         ]
       }
     },
     {
-      "example": "Columns",
+      "example": "Status line, Itaú failed to sync",
+      "show": [
+        "end-content"
+      ],
+      "fill": {
+        "start": [
+          {
+            "component": "status-item",
+            "text": {
+              "label": "Organizze · synced 2m"
+            },
+            "picks": {
+              "tone": "success"
+            },
+            "show": [
+              "mark"
+            ]
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "Itaú failed 09:14 · Retry"
+            },
+            "picks": {
+              "tone": "danger"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "circle-alert"
+          }
+        ],
+        "end-content": [
+          {
+            "component": "status-item",
+            "text": {
+              "label": "1.284 rows"
+            }
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "?"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "keyboard"
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "Light"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "sun"
+          },
+          {
+            "component": "status-item",
+            "text": {
+              "label": "SELF 29.1.0"
+            },
+            "picks": {
+              "content": "technical"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Columns, desktop",
       "picks": {
         "look": "columns"
       },
@@ -478,6 +644,15 @@
                 "text": {
                   "label": "myHistory"
                 }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Userscripts"
+                }
               }
             ]
           },
@@ -499,13 +674,22 @@
                   "tone": "quiet"
                 },
                 "text": {
-                  "label": "Userscripts"
+                  "label": "SELF Web"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Agent instructions"
                 }
               }
             ]
           },
           {
-            "column-title": "About",
+            "column-title": "Elsewhere",
             "column-links": [
               {
                 "component": "link",
@@ -522,7 +706,16 @@
                   "tone": "quiet"
                 },
                 "text": {
-                  "label": "License"
+                  "label": "Email"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "RSS"
                 }
               }
             ]
@@ -533,6 +726,9 @@
         "brand": [
           {
             "component": "wordmark",
+            "picks": {
+              "size": "title"
+            },
             "text": {
               "name": "profile"
             }
@@ -565,7 +761,168 @@
       }
     },
     {
-      "example": "One line",
+      "example": "Columns, phone",
+      "window": 390,
+      "picks": {
+        "look": "columns"
+      },
+      "show": [
+        "top",
+        "about-control",
+        "end-content"
+      ],
+      "text": {
+        "about-text": "Tools and notes I build for myself, in the open."
+      },
+      "inputs": {
+        "columns": [
+          {
+            "column-title": "Projects",
+            "column-links": [
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Finances"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "SELF"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "myHistory"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Userscripts"
+                }
+              }
+            ]
+          },
+          {
+            "column-title": "Tools",
+            "column-links": [
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Palette generator"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "SELF Web"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Agent instructions"
+                }
+              }
+            ]
+          },
+          {
+            "column-title": "Elsewhere",
+            "column-links": [
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "GitHub"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Email"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "RSS"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "fill": {
+        "brand": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "title"
+            },
+            "text": {
+              "name": "profile"
+            }
+          }
+        ],
+        "about-control": [
+          {
+            "component": "segmented",
+            "picks": {
+              "size": "sm"
+            },
+            "inputs": {
+              "options": [
+                {
+                  "option-text": "System",
+                  "chosen": "yes"
+                },
+                "Light",
+                "Dark"
+              ]
+            }
+          }
+        ],
+        "start": [
+          "© 2026 hazylua · Code PolyForm NC 1.0.0 · Content CC BY-NC 4.0"
+        ],
+        "end-content": [
+          "Built with SELF 29.1.0"
+        ]
+      }
+    },
+    {
+      "example": "One line, desktop, under a page's content",
       "picks": {
         "look": "line"
       },
@@ -592,14 +949,108 @@
             "text": {
               "label": "Licence"
             }
+          },
+          {
+            "component": "link",
+            "picks": {
+              "tone": "quiet"
+            },
+            "text": {
+              "label": "Status"
+            }
           }
         ],
         "end-content": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "ghost",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "Top"
+            },
+            "glyph": "arrow-up"
+          },
           "SELF 29.1.0",
           {
             "component": "button",
             "picks": {
-              "variant": "icon"
+              "variant": "icon",
+              "size": "sm"
+            },
+            "text": {
+              "label": "Dark mode"
+            },
+            "glyph": "moon"
+          }
+        ]
+      }
+    },
+    {
+      "example": "One line, phone",
+      "window": 390,
+      "picks": {
+        "look": "line"
+      },
+      "show": [
+        "end-content"
+      ],
+      "fill": {
+        "start": [
+          "© 2026 hazylua",
+          {
+            "component": "link",
+            "picks": {
+              "tone": "quiet"
+            },
+            "text": {
+              "label": "Source"
+            }
+          },
+          {
+            "component": "link",
+            "picks": {
+              "tone": "quiet"
+            },
+            "text": {
+              "label": "Licence"
+            }
+          },
+          {
+            "component": "link",
+            "picks": {
+              "tone": "quiet"
+            },
+            "text": {
+              "label": "Status"
+            }
+          }
+        ],
+        "end-content": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "ghost",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "Top"
+            },
+            "glyph": "arrow-up"
+          },
+          "SELF 29.1.0",
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
             },
             "text": {
               "label": "Dark mode"

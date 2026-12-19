@@ -1168,6 +1168,26 @@
       }
     },
     {
+      "axis": "head",
+      "default": "shown",
+      "values": {
+        "shown": {
+          "description": "Headers over the columns."
+        },
+        "hidden": {
+          "description": "No header line: a short list whose columns say what they are, such as a name, its category and an amount. The headers are not drawn or read, so each column has to say what it holds on its own.",
+          "look": {
+            "head": {
+              "visible": false,
+              "height": 0,
+              "clip": true,
+              "border-block-end-width": 0
+            }
+          }
+        }
+      }
+    },
+    {
       "axis": "lead",
       "default": "none",
       "values": {

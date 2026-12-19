@@ -593,7 +593,7 @@
                   "table": {
                     "component": "table",
                     "file": "components/table.json",
-                    "picks": {"look":"ledger","frame":"framed","lead":"none","end":"none","name-sort":"none"},
+                    "picks": {"look":"ledger","frame":"framed","head":"shown","lead":"none","end":"none","name-sort":"none"},
                     "ground": {"value":"#ffffff","token":"color-surface","via":["color-palette-neutral-100"]},
                     "parts": {
                       "container": {

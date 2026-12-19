@@ -1194,6 +1194,13 @@
           "type": "boolean",
           "description": "Takes the space its row or column leaves over."
         },
+        "side": {
+          "enum": [
+            "block-end",
+            "inline-end"
+          ],
+          "description": "For an anchored part: the side of its anchor it lies against. `block-end`, the default, below it, its inline-start edge on the anchor's; `inline-end` beside it, its block-start edge on the anchor's, as a submenu opens beside its item. It mirrors."
+        },
         "offset": {
           "$ref": "#/$defs/length",
           "description": "For an anchored part: the gap between it and its anchor."
@@ -1572,6 +1579,11 @@
             }
           },
           "description": "What the example places in its slots."
+        },
+        "window": {
+          "type": "integer",
+          "minimum": 240,
+          "description": "The width of the window the example is drawn in, in px, as a phone's (390): conditions on the window's width apply to it. Absent, the page's own window."
         },
         "holds": {
           "type": "object",
