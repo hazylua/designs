@@ -30,7 +30,7 @@ The frame of a tool gets its other bands: a Topbar, a Sidebar and a Footer, each
 ### Changed
 
 - **SELF Web starts every component in its own case.** A component placed in a slot set in capitals, such as a Tree item among a Sidebar's group names, took the capitals; a button escaped them only by the platform's default. Each component's outermost part now sets `text-transform: none` unless it sets capitals itself.
-- **The gallery draws a band across the window,** a component whose width fills its place and which answers to the window's width (Topbar, Footer), one drawing to a row, and anything else of the frame (Sidebar) in wide cells. The cascade test draws a window condition in a window narrower than its cut.
+- **The gallery draws a band across the window,** a component whose width fills its place and which answers to the window's width (Topbar, Footer), one drawing to a row, and anything else of the frame (Sidebar) in wide cells. The cascade test draws a window condition in a window narrower than its cut. The bundle test reads each element's values against one list of longhands, and has 10 minutes, as the gallery grew.
 
 ## [29.0.0] - 2026-12-18
 
