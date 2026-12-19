@@ -10,6 +10,28 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [29.1.0] - 2026-12-19
+
+The frame of a tool gets its other bands: a Topbar, a Sidebar and a Footer, each in three looks, and a Topbar frame that holds them, for a site or a tool whose places fit in a bar. Three layouts for the content, a Menu that pages long levels and can rise as a sheet, and an Autocomplete that asks several sources at once and says where each stands.
+
+### Added
+
+- **Topbar,** the band across the top of a tool, in the Room: `look` crumbs (a Breadcrumb bar, 48 high), command (a 40 high Command bar with a command search in the middle and a row of open views under it) or tiers (the product's sections on top and the page's own tier, its title, views and actions, under them). Under the window cut the middle goes.
+- **Sidebar,** the Room at a tool's inline-start: `look` list (Nav items under group names), tree (an app rail of areas beside a tree of the area's places) or workspace (a Workspace switcher at its head and larger rows), and `width` open or rail (56 wide, icons only).
+- **Footer,** the band at the foot: `look` status (a 28 high status line of Status items, pinned to the window), columns (a site's columns of links, the wordmark and a bar with the license and version) or line (one line under the content).
+- **Components for them:** Breadcrumbs, View tab (an open view, with a dot for unsaved work and a close button; the current one carries `color-brand` along its top edge), Status item, Tree item (a section that folds or a place, inset by depth, with a figure at the end) and Workspace switcher.
+- **Autocomplete,** a field that asks several sources at once: `look` grouped (one Source group per source), tabs (Source tabs over one ranked list, with a progress line under the field) or inline (the sources' state in the field, the last answer stale until the next lands). With **Option**, **Source status** (waiting, searching, slow, answered, empty, failed, cached, offline), **Source tab** and **Source group**.
+- **Menu** pages a long level: a `filter` above the items and a `pager` below them ("1–8 of 23", previous and next). Its new `present` axis rises it as a `sheet` from the window's foot on touch, with a handle and a dot for each level drilled through (`steps`).
+- **Nav item** gains `size` lg (36 high, a card's rounding, for a workspace sidebar) and `word` hidden (the icon only, for a rail).
+- **Patterns:** Topbar frame (a Topbar, an optional Sidebar, the content and a Footer), and three compositions for the content: Reading column (600 wide, breaking out to 880), List and detail (the detail covers the list under its container cut) and Panel grid (Stats, a wide band, then panels as many columns as fit).
+- **Brand** marks one more place: the current View tab, along its top edge.
+- **Icons:** `bell`, `coffee`, `cloud-off`, `credit-card`, `file-text`, `history`, `keyboard`, `mail`, `message-square`, `palette`, `panel-left`, `piggy-bank`, `target` and `wifi-off`.
+
+### Changed
+
+- **SELF Web starts every component in its own case.** A component placed in a slot set in capitals, such as a Tree item among a Sidebar's group names, took the capitals; a button escaped them only by the platform's default. Each component's outermost part now sets `text-transform: none` unless it sets capitals itself.
+- **The gallery draws a band across the window,** a component whose width fills its place and which answers to the window's width (Topbar, Footer), one drawing to a row, and anything else of the frame (Sidebar) in wide cells. The cascade test draws a window condition in a window narrower than its cut.
+
 ## [29.0.0] - 2026-12-18
 
 A Table is its own component with three looks on one markup: Ledger for reading, Grid for editing in place, Desk for acting on one row at a time. Its rows, cells and header cells are its own parts in one grid of columns, and what sits around the rows is a set of small components: Table toolbar, Table footer, Table detail, Pagination and Category.

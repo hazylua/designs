@@ -1,0 +1,179 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "breadcrumbs",
+  "description": "Where a page sits, as the path to it: each place above it a link, the page itself last, in the text color, separated by a chevron.",
+  "semantics": {
+    "destination": {
+      "role": "navigation"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "crumbs": {
+      "type": "list",
+      "description": "The places from the top to the page itself."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The path, in reading order."
+    },
+    {
+      "part": "crumb",
+      "type": "box",
+      "in": "container",
+      "repeat": "crumbs",
+      "description": "One place on the path; a link, except the page itself."
+    },
+    {
+      "part": "separator",
+      "type": "icon",
+      "in": "crumb",
+      "description": "A chevron before every place but the first; it mirrors."
+    },
+    {
+      "part": "crumb-text",
+      "type": "text",
+      "in": "crumb",
+      "description": "The place's name."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 4,
+      "wrap": false
+    },
+    "crumb": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": 24,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 4,
+      "padding-inline": 4,
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "separator": {
+      "size": 12,
+      "color": "{color-text-muted}",
+      "glyph": "chevron-right",
+      "mirror": true
+    },
+    "crumb-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    }
+  },
+  "axes": [
+    {
+      "axis": "place",
+      "default": "next",
+      "per": "crumb",
+      "values": {
+        "first": {
+          "description": "The first place: no chevron before it.",
+          "look": {
+            "separator": {
+              "visible": false
+            }
+          }
+        },
+        "next": {
+          "description": "Any later place, a chevron before it."
+        }
+      }
+    },
+    {
+      "axis": "current",
+      "default": "no",
+      "per": "crumb",
+      "values": {
+        "no": {
+          "description": "A place above the page: a link, muted."
+        },
+        "yes": {
+          "description": "The page itself: in the text color, not a link.",
+          "look": {
+            "crumb": {
+              "foreground": "{color-text}",
+              "cursor": "default"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "crumb-hover",
+      "trigger": "pointer-over",
+      "on": "crumb",
+      "look": {
+        "crumb": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "crumb-focus",
+      "trigger": "focus-visible",
+      "on": "crumb",
+      "look": {
+        "crumb": {
+          "ring-width": 2
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "A page two places deep",
+      "inputs": {
+        "crumbs": [
+          {
+            "crumb-text": "Money",
+            "place": "first"
+          },
+          {
+            "crumb-text": "Transactions",
+            "current": "yes"
+          }
+        ]
+      }
+    }
+  ]
+}

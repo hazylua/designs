@@ -91,7 +91,9 @@ test("components.css draws every component as its resolved look", { timeout: 900
         // A condition on the container's width is met in a narrower one.
         const width = when["container-below"] !== undefined ? when["container-below"] - 100 : 600;
         writeFileSync(page, `<!doctype html><html lang="en"><head><link rel="stylesheet" href="${pathToFileURL(join(pkg, "self-web.css")).href}"><style>@layer self.components {${reset}} .case{display:grid;gap:8px;inline-size:${width}px}</style></head><body>${html}</body></html>`);
-        const context = await browser.newContext(when.pointer === "coarse" ? { hasTouch: true, isMobile: true } : {});
+        // A condition on the window's width is met in a narrower window.
+        const viewport = when["window-below"] !== undefined ? { viewport: { width: when["window-below"] - 100, height: 800 } } : {};
+        const context = await browser.newContext({ ...viewport, ...(when.pointer === "coarse" ? { hasTouch: true, isMobile: true } : {}) });
         const tab = await context.newPage();
         await tab.emulateMedia({ reducedMotion: when["reduced-motion"] ? "reduce" : "no-preference", forcedColors: when["forced-colors"] ? "active" : "none" });
         await tab.goto(pathToFileURL(page).href);

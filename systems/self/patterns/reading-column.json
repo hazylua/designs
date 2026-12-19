@@ -1,0 +1,148 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "reading-column",
+  "description": "Content people read top to bottom, set in one column of a readable measure in the middle of the content area, with a wider breakout for a table or a chart that needs it.",
+  "kind": "composition",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "area",
+      "type": "box",
+      "description": "The content area's width; the column sits in its middle."
+    },
+    {
+      "part": "column",
+      "type": "box",
+      "in": "area",
+      "description": "The reading column, at most 600 wide, centered."
+    },
+    {
+      "part": "flow",
+      "type": "slot",
+      "in": "column",
+      "accepts": {
+        "components": [
+          "panel",
+          "notice",
+          "stat",
+          "empty-state",
+          "link"
+        ],
+        "text": "paragraph"
+      },
+      "description": "What is read in order: headings, paragraphs, panels, notices."
+    },
+    {
+      "part": "breakout",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "A wider band, at most 880, for the one piece that needs the room; the text around it stays in the column."
+    },
+    {
+      "part": "wide",
+      "type": "slot",
+      "in": "breakout",
+      "accepts": {
+        "components": [
+          "table",
+          "chart",
+          "panel"
+        ],
+        "patterns": [
+          "verdict-table"
+        ]
+      },
+      "description": "A table or a chart."
+    }
+  ],
+  "base": {
+    "area": {
+      "direction": "column",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 24
+    },
+    "column": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "max-width": 600,
+      "gap": 16
+    },
+    "flow": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "breakout": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "max-width": 880
+    },
+    "wide": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "rules": [
+    "proximity",
+    "compact-and-exact",
+    "data-is-set-as-data"
+  ],
+  "examples": [
+    {
+      "example": "A settings page with a wide table",
+      "show": [
+        "breakout"
+      ],
+      "fill": {
+        "flow": [
+          "Choose how the app looks and syncs."
+        ],
+        "wide": [
+          {
+            "component": "table"
+          }
+        ]
+      }
+    }
+  ]
+}

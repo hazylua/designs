@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "menu",
-  "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level.",
+  "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level. A long level shows a page of items at a time, with a filter above them and a pager below; on touch the menu is a sheet from the window's foot, its levels shown as steps.",
   "semantics": {
     "action": {
       "role": "menu",
@@ -23,6 +23,12 @@
     "{color-bg}",
     "{color-surface}"
   ],
+  "inputs": {
+    "steps": {
+      "type": "list",
+      "description": "In a sheet, the levels drilled through, the current one last."
+    }
+  },
   "anatomy": [
     {
       "part": "container",
@@ -44,9 +50,30 @@
     },
     {
       "part": "layer",
-      "type": "box", "surface": "room",
+      "type": "box",
+      "surface": "room",
       "in": "container",
       "description": "The menu's layer, anchored to its trigger."
+    },
+    {
+      "part": "grab",
+      "type": "box",
+      "in": "layer",
+      "description": "A sheet's handle, at its top edge."
+    },
+    {
+      "part": "steps",
+      "type": "box",
+      "in": "layer",
+      "optional": true,
+      "description": "In a sheet, a dot per level drilled through, the current one longer."
+    },
+    {
+      "part": "step",
+      "type": "box",
+      "in": "steps",
+      "repeat": "steps",
+      "description": "One level."
     },
     {
       "part": "header",
@@ -74,6 +101,25 @@
       "description": "The name of the item this level came from."
     },
     {
+      "part": "filter",
+      "type": "box",
+      "in": "layer",
+      "optional": true,
+      "description": "A field above a long level's items that filters every page of them at once; the pager goes while it holds text."
+    },
+    {
+      "part": "filter-control",
+      "type": "slot",
+      "in": "filter",
+      "accepts": {
+        "components": [
+          "text-control"
+        ]
+      },
+      "max": 1,
+      "description": "A Text control of the search kind."
+    },
+    {
       "part": "items",
       "type": "slot",
       "in": "layer",
@@ -84,6 +130,31 @@
         ]
       },
       "description": "The items, in order; a submenu is a Menu placed here, its opener a menu item."
+    },
+    {
+      "part": "pager",
+      "type": "box",
+      "in": "layer",
+      "optional": true,
+      "description": "Under a long level's items: which items show, of how many, and the way to the next page."
+    },
+    {
+      "part": "pager-text",
+      "type": "text",
+      "in": "pager",
+      "description": "Which items show, of how many, such as 1–8 of 16."
+    },
+    {
+      "part": "pager-control",
+      "type": "slot",
+      "in": "pager",
+      "accepts": {
+        "components": [
+          "pagination",
+          "chip"
+        ]
+      },
+      "description": "The Pagination's previous and next, and a key Chip."
     }
   ],
   "base": {
@@ -131,6 +202,49 @@
       "shadow": "{shadow-pop}",
       "scroll": "block",
       "visible": false
+    },
+    "grab": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 36,
+      "height": 4,
+      "radius": 2,
+      "fill": "{color-border-strong}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "align-self": "center",
+      "visible": false
+    },
+    "steps": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 4,
+      "padding-block": 4
+    },
+    "step": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 6,
+      "height": 6,
+      "radius": 3,
+      "fill": "{color-border-strong}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
     },
     "header": {
       "direction": "column",
@@ -183,9 +297,69 @@
       "wrap": false,
       "overflow": "truncate"
     },
+    "filter": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "padding-block-end": 4,
+      "border-block-end-width": 1
+    },
+    "filter-control": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
     "items": {
       "font": "{font-sans}",
       "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "pager": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 32,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-block-start": 4,
+      "padding-inline-start": 8,
+      "border-block-start-width": 1
+    },
+    "pager-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate",
+      "numeric": "tabular"
+    },
+    "pager-control": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
       "weight": 400,
       "color": "current",
       "flow": "line",
@@ -223,6 +397,56 @@
           "requires": [
             "header"
           ]
+        }
+      }
+    },
+    {
+      "axis": "present",
+      "default": "float",
+      "values": {
+        "float": {
+          "description": "A layer floating from its trigger."
+        },
+        "sheet": {
+          "description": "On touch and under the container cut: a sheet rising from the window's foot, the window's width, its top corners rounded, with a handle above its items and the levels drilled through as steps; the page beneath takes the scrim. It drills in, never opens beside.",
+          "look": {
+            "layer": {
+              "width": "fill",
+              "max-width": "fill",
+              "radius": {
+                "start-start": 16,
+                "start-end": 16
+              },
+              "border-width": 0,
+              "border-block-start-width": 1,
+              "border-color": "{color-border}",
+              "padding-block": 8,
+              "padding-inline": 8,
+              "gap": 4
+            },
+            "grab": {
+              "visible": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "current",
+      "default": "no",
+      "per": "step",
+      "values": {
+        "no": {
+          "description": "A level passed through: a dot."
+        },
+        "yes": {
+          "description": "The level shown: a longer bar in the text color.",
+          "look": {
+            "step": {
+              "width": 16,
+              "fill": "{color-text}"
+            }
+          }
         }
       }
     }
@@ -454,6 +678,127 @@
             "component": "menu-item",
             "text": {
               "label": "Same as the system"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "A long level, a page at a time",
+      "state": "open",
+      "show": [
+        "filter",
+        "pager"
+      ],
+      "text": {
+        "pager-text": "1–8 of 16"
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "menu-item",
+            "picks": {
+              "leads": "submenu"
+            },
+            "state": "expanded",
+            "text": {
+              "label": "Move to category"
+            }
+          }
+        ],
+        "filter-control": [
+          {
+            "component": "text-control",
+            "picks": {
+              "kind": "search",
+              "filled": "placeholder"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "value": "Filter 16 categories"
+            }
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Groceries"
+            }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Eating out"
+            }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Transport"
+            }
+          }
+        ],
+        "pager-control": [
+          {
+            "component": "pagination",
+            "picks": {
+              "edge": "first"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "A sheet, two levels in",
+      "state": "open",
+      "picks": {
+        "present": "sheet",
+        "level": "drilled"
+      },
+      "show": [
+        "steps"
+      ],
+      "text": {
+        "back-text": "Move to category"
+      },
+      "inputs": {
+        "steps": [
+          {},
+          {
+            "current": "yes"
+          }
+        ]
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Actions"
+            },
+            "glyph": "ellipsis"
+          }
+        ],
+        "items": [
+          {
+            "component": "menu-item",
+            "picks": {
+              "leads": "drill"
+            },
+            "text": {
+              "label": "Groceries"
+            }
+          },
+          {
+            "component": "menu-item",
+            "text": {
+              "label": "Eating out"
             }
           }
         ]

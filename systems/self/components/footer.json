@@ -1,0 +1,613 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "footer",
+  "description": "The band at the foot of a tool or a page, in the Room. Three looks: a Status line of Status items pinned to a tool's window, Columns of links at the foot of a site's page, and One line under the content.",
+  "semantics": {
+    "display": {
+      "role": "group"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "inputs": {
+    "columns": {
+      "type": "list",
+      "description": "The columns of links, each with its name."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The footer, a hairline above it."
+    },
+    {
+      "part": "top",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The site's name and words, then its links in columns."
+    },
+    {
+      "part": "about",
+      "type": "box",
+      "in": "top",
+      "description": "The wordmark, a line about the site and the mode."
+    },
+    {
+      "part": "brand",
+      "type": "slot",
+      "in": "about",
+      "accepts": {
+        "components": [
+          "wordmark"
+        ]
+      },
+      "max": 1,
+      "description": "The Wordmark."
+    },
+    {
+      "part": "about-text",
+      "type": "text",
+      "in": "about",
+      "description": "One line about the site."
+    },
+    {
+      "part": "about-control",
+      "type": "slot",
+      "in": "about",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "segmented"
+        ]
+      },
+      "max": 1,
+      "description": "The mode, as a Segmented."
+    },
+    {
+      "part": "column",
+      "type": "box",
+      "in": "top",
+      "repeat": "columns",
+      "description": "A column of links under its name."
+    },
+    {
+      "part": "column-title",
+      "type": "text",
+      "in": "column",
+      "description": "The column's name."
+    },
+    {
+      "part": "column-links",
+      "type": "slot",
+      "in": "column",
+      "accepts": {
+        "components": [
+          "link"
+        ]
+      },
+      "description": "Its Links, one to a line."
+    },
+    {
+      "part": "bar",
+      "type": "box",
+      "in": "container",
+      "description": "The line: what starts it and what ends it."
+    },
+    {
+      "part": "start",
+      "type": "slot",
+      "in": "bar",
+      "accepts": {
+        "components": [
+          "status-item",
+          "link",
+          "button",
+          "chip"
+        ],
+        "text": "line"
+      },
+      "description": "Status items, or the copyright and links."
+    },
+    {
+      "part": "end",
+      "type": "box",
+      "in": "bar",
+      "description": "What ends the line, at the inline-end."
+    },
+    {
+      "part": "end-content",
+      "type": "slot",
+      "in": "end",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "status-item",
+          "link",
+          "button",
+          "chip",
+          "segmented"
+        ],
+        "text": "line"
+      },
+      "description": "Status items, the version and the mode."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "{color-room}",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-start-width": 1
+    },
+    "top": {
+      "direction": "row",
+      "align": "start",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 40,
+      "wrap": true
+    },
+    "about": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": 320,
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "max-width": "fill"
+    },
+    "brand": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "about-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "about-control": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "column": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "min-width": 140
+    },
+    "column-title": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 600,
+      "color": "{color-text}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "column-links": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "bar": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 28,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 0,
+      "padding-inline": 4,
+      "wrap": true
+    },
+    "start": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 0,
+      "grow": true
+    },
+    "end-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "look",
+      "default": "status",
+      "values": {
+        "status": {
+          "description": "Status line: 28 high, pinned to the window's foot, its Status items side by side at the meta size, a failing source's in the danger color."
+        },
+        "columns": {
+          "description": "Columns: the site's name, a line about it and the mode, then its links in columns, and the copyright, licences and version on a last line over a hairline. It wraps below the container cut.",
+          "look": {
+            "container": {
+              "gap": 40,
+              "padding-block-start": 40,
+              "padding-block-end": 24,
+              "padding-inline": 40
+            },
+            "bar": {
+              "height": "hug",
+              "gap": 16,
+              "padding-inline": 0,
+              "padding-block-start": 16,
+              "border-style": "solid",
+              "border-color": "{color-border}",
+              "border-block-start-width": 1
+            },
+            "end": {
+              "gap": 16
+            }
+          },
+          "requires": [
+            "top"
+          ]
+        },
+        "line": {
+          "description": "One line: under the content, in its column, on no fill: the copyright, a few links, then the version and the mode at the end; it wraps to two lines, centered, below the container cut.",
+          "look": {
+            "container": {
+              "fill": "transparent"
+            },
+            "bar": {
+              "height": "hug",
+              "gap": 16,
+              "padding-block": 16,
+              "padding-inline": 0
+            },
+            "start": {
+              "size": "{size-type-small}"
+            },
+            "end": {
+              "gap": 8
+            },
+            "end-content": {
+              "size": "{size-type-small}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "narrow",
+      "when": {
+        "container-below": 512
+      },
+      "look": {
+        "top": {
+          "gap": 24
+        },
+        "end": {
+          "justify": "start"
+        }
+      }
+    },
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "top": {
+          "direction": "column",
+          "align": "stretch",
+          "gap": 24
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Status line",
+      "show": [
+        "end-content"
+      ],
+      "fill": {
+        "start": [
+          {
+            "component": "status-item",
+            "picks": {
+              "tone": "success"
+            },
+            "show": [
+              "mark"
+            ],
+            "text": {
+              "label": "Organizze · synced 2m"
+            }
+          },
+          {
+            "component": "status-item",
+            "picks": {
+              "tone": "danger"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "Itaú failed 09:14 · Retry"
+            },
+            "glyph": "circle-alert"
+          }
+        ],
+        "end-content": [
+          {
+            "component": "status-item",
+            "text": {
+              "label": "3 selected · −267,14"
+            }
+          },
+          {
+            "component": "status-item",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "SELF 29.1.0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Columns",
+      "picks": {
+        "look": "columns"
+      },
+      "show": [
+        "top",
+        "about-control",
+        "end-content"
+      ],
+      "text": {
+        "about-text": "Tools and notes I build for myself, in the open."
+      },
+      "inputs": {
+        "columns": [
+          {
+            "column-title": "Projects",
+            "column-links": [
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Finances"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "SELF"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "myHistory"
+                }
+              }
+            ]
+          },
+          {
+            "column-title": "Tools",
+            "column-links": [
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Palette generator"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "Userscripts"
+                }
+              }
+            ]
+          },
+          {
+            "column-title": "About",
+            "column-links": [
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "GitHub"
+                }
+              },
+              {
+                "component": "link",
+                "picks": {
+                  "tone": "quiet"
+                },
+                "text": {
+                  "label": "License"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "fill": {
+        "brand": [
+          {
+            "component": "wordmark",
+            "text": {
+              "name": "profile"
+            }
+          }
+        ],
+        "about-control": [
+          {
+            "component": "segmented",
+            "picks": {
+              "size": "sm"
+            },
+            "inputs": {
+              "options": [
+                {
+                  "option-text": "System",
+                  "chosen": "yes"
+                },
+                "Light",
+                "Dark"
+              ]
+            }
+          }
+        ],
+        "start": [
+          "© 2026 hazylua · Code PolyForm NC 1.0.0 · Content CC BY-NC 4.0"
+        ],
+        "end-content": [
+          "Built with SELF 29.1.0"
+        ]
+      }
+    },
+    {
+      "example": "One line",
+      "picks": {
+        "look": "line"
+      },
+      "show": [
+        "end-content"
+      ],
+      "fill": {
+        "start": [
+          "© 2026 hazylua",
+          {
+            "component": "link",
+            "picks": {
+              "tone": "quiet"
+            },
+            "text": {
+              "label": "Source"
+            }
+          },
+          {
+            "component": "link",
+            "picks": {
+              "tone": "quiet"
+            },
+            "text": {
+              "label": "Licence"
+            }
+          }
+        ],
+        "end-content": [
+          "SELF 29.1.0",
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Dark mode"
+            },
+            "glyph": "moon"
+          }
+        ]
+      }
+    }
+  ]
+}

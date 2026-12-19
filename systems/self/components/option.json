@@ -1,0 +1,373 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "option",
+  "description": "One result in an Autocomplete's list: a glyph for its kind, its name with an optional line under it, an optional figure and the source it came from. It can be stale, while a newer query is still asked, or new, the moment it lands.",
+  "semantics": {
+    "action": {
+      "role": "option",
+      "keys": {
+        "Enter": "activate"
+      }
+    }
+  },
+  "name-from": "label",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The option, a rail at its inline-start."
+    },
+    {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "What kind of thing it is."
+    },
+    {
+      "part": "text",
+      "type": "box",
+      "in": "container",
+      "description": "Its name over its detail."
+    },
+    {
+      "part": "label",
+      "type": "text",
+      "in": "text",
+      "description": "Its name."
+    },
+    {
+      "part": "detail",
+      "type": "text",
+      "in": "text",
+      "optional": true,
+      "description": "One line about it, such as a date and an account."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "container",
+      "optional": true,
+      "description": "A figure, such as an amount, at the inline-end."
+    },
+    {
+      "part": "source",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "Which source it came from, in a hairline frame, where results from several are mixed."
+    },
+    {
+      "part": "source-text",
+      "type": "text",
+      "in": "source",
+      "description": "The source's short name."
+    },
+    {
+      "part": "bars",
+      "type": "box",
+      "in": "container",
+      "description": "While loading: two bars where its name and figure will be, so the list keeps its height."
+    },
+    {
+      "part": "bar",
+      "type": "box",
+      "in": "bars",
+      "description": "Where its name will be."
+    },
+    {
+      "part": "bar-end",
+      "type": "box",
+      "in": "bars",
+      "description": "Where its figure will be."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "transparent",
+      "gap": 8,
+      "min-height": 36,
+      "padding-block": 6,
+      "padding-inline": 12,
+      "border-inline-start-width": 2,
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "icon": {
+      "size": 16,
+      "color": "{color-text-muted}"
+    },
+    "text": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 4,
+      "grow": true
+    },
+    "label": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "detail": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "value": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr"
+    },
+    "source": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "padding-inline": 4
+    },
+    "source-text": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "bars": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "grow": true,
+      "visible": false
+    },
+    "bar": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": {
+        "fraction": 0.5
+      },
+      "height": 8,
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-surface-2}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "bar-end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 48,
+      "height": 8,
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-surface-2}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    }
+  },
+  "axes": [
+    {
+      "axis": "kind",
+      "default": "option",
+      "values": {
+        "option": {
+          "description": "A result."
+        },
+        "loading": {
+          "description": "A place held for a result still on its way: bars where its name and figure will be, over the option's room, so the list keeps its height.",
+          "look": {
+            "bars": {
+              "visible": true,
+              "position": "overlay",
+              "inset-block-start": 0,
+              "inset-block-end": 0,
+              "inset-inline-start": 12,
+              "inset-inline-end": 12
+            },
+            "text": {
+              "visible": false
+            },
+            "icon": {
+              "visible": false
+            },
+            "value": {
+              "visible": false
+            },
+            "source": {
+              "visible": false
+            },
+            "container": {
+              "cursor": "default"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "freshness",
+      "default": "current",
+      "values": {
+        "current": {
+          "description": "The answer to what is typed."
+        },
+        "stale": {
+          "description": "An answer to what was typed before, shown faded until the new one lands, and not chosen.",
+          "look": {
+            "container": {
+              "opacity": "{opacity-faded}",
+              "cursor": "default"
+            }
+          }
+        },
+        "new": {
+          "description": "Just landed: a success rail at its start for a moment.",
+          "look": {
+            "container": {
+              "border-inline-start-color": "{color-success}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "look": {
+        "container": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    },
+    {
+      "state": "active",
+      "trigger": "declared",
+      "exposes": "aria-selected",
+      "look": {
+        "container": {
+          "fill": {
+            "alpha": [
+              "{color-accent}",
+              0.12
+            ]
+          },
+          "border-inline-start-color": "{color-accent}"
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "A transaction",
+      "state": "active",
+      "show": [
+        "icon",
+        "detail",
+        "value"
+      ],
+      "text": {
+        "label": "Pão de Açúcar",
+        "detail": "16 Dec · Nubank card",
+        "value": "−187,34"
+      },
+      "glyph": "shopping-cart"
+    },
+    {
+      "example": "From a named source",
+      "show": [
+        "icon",
+        "detail",
+        "source"
+      ],
+      "text": {
+        "label": "Pão & bakery",
+        "detail": "Category · 14 this year",
+        "source-text": "cat"
+      },
+      "glyph": "tag"
+    },
+    {
+      "example": "Stale",
+      "picks": {
+        "freshness": "stale"
+      },
+      "show": [
+        "icon",
+        "detail",
+        "value"
+      ],
+      "text": {
+        "label": "Pão de Açúcar",
+        "detail": "9 Dec · Nubank card",
+        "value": "−92,10"
+      },
+      "glyph": "shopping-cart"
+    },
+    {
+      "example": "Loading",
+      "picks": {
+        "kind": "loading"
+      }
+    }
+  ]
+}

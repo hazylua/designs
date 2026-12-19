@@ -1,0 +1,220 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "list-detail",
+  "description": "A list and the item picked in it, side by side: the list keeps its place and its scroll while the detail beside it changes. Below the container cut the detail covers the list, as Inner navigation does.",
+  "kind": "composition",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "area",
+      "type": "box",
+      "description": "The region both share."
+    },
+    {
+      "part": "list",
+      "type": "box",
+      "in": "area",
+      "description": "The list, 320 wide, with a line at its inline-end; it scrolls alone."
+    },
+    {
+      "part": "items",
+      "type": "slot",
+      "in": "list",
+      "accepts": {
+        "components": [
+          "nav-item",
+          "tree-item",
+          "option",
+          "table",
+          "text-control"
+        ]
+      },
+      "description": "The rows: Nav items, Tree items, Options or a Table."
+    },
+    {
+      "part": "detail",
+      "type": "box",
+      "in": "area",
+      "surface": "desk",
+      "description": "The picked item, taking the width left; it scrolls alone."
+    },
+    {
+      "part": "content",
+      "type": "slot",
+      "in": "detail",
+      "accepts": {
+        "components": [
+          "panel",
+          "table",
+          "chart",
+          "stat",
+          "empty-state",
+          "notice"
+        ],
+        "patterns": [
+          "reading-column",
+          "form"
+        ]
+      },
+      "description": "What the detail shows."
+    }
+  ],
+  "base": {
+    "area": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "list": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": 320,
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 0,
+      "padding-block": 8,
+      "padding-inline": 8,
+      "border-inline-end-width": 1,
+      "scroll": "block"
+    },
+    "items": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "detail": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16,
+      "padding-block": 16,
+      "padding-inline": 24,
+      "scroll": "block",
+      "grow": true
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "conditions": [
+    {
+      "condition": "narrow",
+      "when": {
+        "container-below": 640
+      },
+      "look": {
+        "list": {
+          "width": "fill",
+          "border-inline-end-width": 0
+        },
+        "detail": {
+          "position": "overlay",
+          "inset-block-start": 0,
+          "inset-block-end": 0,
+          "inset-inline-start": 0,
+          "inset-inline-end": 0,
+          "fill": "{color-bg}"
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "empty",
+      "description": "Nothing picked: the detail holds an Empty state that says what to pick."
+    },
+    {
+      "state": "picked",
+      "description": "An item picked: it is marked in the list and its detail shows beside it, or over the list below the cut."
+    }
+  ],
+  "relations": [
+    {
+      "from": "items",
+      "verb": "controls",
+      "to": "detail",
+      "on": "press"
+    },
+    {
+      "from": "detail",
+      "verb": "returns-focus-to",
+      "to": "items",
+      "on": "close"
+    }
+  ],
+  "rules": [
+    "nothing-shifts",
+    "container-cut",
+    "everyone-reaches-everything"
+  ],
+  "examples": [
+    {
+      "example": "Accounts and the one picked",
+      "state": "picked",
+      "fill": {
+        "items": [
+          {
+            "component": "nav-item",
+            "state": "selected",
+            "text": {
+              "name": "Checking"
+            }
+          },
+          {
+            "component": "nav-item",
+            "text": {
+              "name": "Savings"
+            }
+          }
+        ],
+        "content": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Checking"
+            },
+            "fill": {
+              "content": [
+                "Balance and the last 30 days."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

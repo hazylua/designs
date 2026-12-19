@@ -1,0 +1,183 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "source-group",
+  "description": "The results of one source in an Autocomplete, under a header that names the source and says where it stands. A source still asked holds loading options, so nothing jumps when it answers.",
+  "semantics": {
+    "display": {
+      "role": "group"
+    }
+  },
+  "name-from": "name",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The group."
+    },
+    {
+      "part": "header",
+      "type": "box",
+      "in": "container",
+      "description": "The source's name and its state, a hairline above it."
+    },
+    {
+      "part": "name",
+      "type": "text",
+      "in": "header",
+      "description": "The source's name."
+    },
+    {
+      "part": "state",
+      "type": "slot",
+      "in": "header",
+      "accepts": {
+        "components": [
+          "source-status",
+          "link"
+        ],
+        "text": "line"
+      },
+      "description": "Its Source status, and a Link to retry a failed one."
+    },
+    {
+      "part": "items",
+      "type": "slot",
+      "in": "container",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "option"
+        ],
+        "text": "line"
+      },
+      "description": "Its options, or loading options while it is asked."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "header": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "width": "fill",
+      "height": 28,
+      "radius": 0,
+      "fill": "{color-surface-2}",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-inline": 12,
+      "border-block-start-width": 1
+    },
+    "name": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 500,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "state": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
+    },
+    "items": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    {
+      "example": "Answered",
+      "show": [
+        "items"
+      ],
+      "text": {
+        "name": "Transactions"
+      },
+      "fill": {
+        "state": [
+          {
+            "component": "source-status",
+            "picks": {
+              "status": "answered"
+            },
+            "inputs": {
+              "count": "3 of 41"
+            }
+          }
+        ],
+        "items": [
+          {
+            "component": "option",
+            "show": [
+              "icon",
+              "detail",
+              "value"
+            ],
+            "text": {
+              "label": "Pão de Açúcar",
+              "detail": "16 Dec · Nubank card",
+              "value": "−187,34"
+            },
+            "glyph": "shopping-cart"
+          }
+        ]
+      }
+    },
+    {
+      "example": "Failed",
+      "text": {
+        "name": "Organizze import"
+      },
+      "fill": {
+        "state": [
+          {
+            "component": "source-status",
+            "picks": {
+              "status": "failed"
+            }
+          },
+          {
+            "component": "link",
+            "text": {
+              "label": "Retry"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

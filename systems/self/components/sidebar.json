@@ -1,0 +1,792 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "sidebar",
+  "description": "The Room at a tool's inline-start: its head, an optional search, its places and, at its foot, the status. Three looks: a Grouped list of Nav items, an App rail beside a tree of the app's places, and a Workspace sidebar with a switcher at its head and larger rows. Each can shrink to a rail of icons.",
+  "semantics": {
+    "destination": {
+      "role": "navigation"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The sidebar, a hairline facing the Desk."
+    },
+    {
+      "part": "rail",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "A rail of hazylua's apps, before the panel."
+    },
+    {
+      "part": "rail-items",
+      "type": "slot",
+      "in": "rail",
+      "accepts": {
+        "components": [
+          "button"
+        ]
+      },
+      "description": "The apps, one icon Button each, the current one pressed."
+    },
+    {
+      "part": "rail-end",
+      "type": "slot",
+      "in": "rail",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "button"
+        ]
+      },
+      "description": "Help, settings and the account, at the rail's foot."
+    },
+    {
+      "part": "panel",
+      "type": "box",
+      "in": "container",
+      "description": "The head, the search, the places and the foot."
+    },
+    {
+      "part": "head",
+      "type": "box",
+      "in": "panel",
+      "description": "The tool's name at the top, at the page head's height."
+    },
+    {
+      "part": "head-content",
+      "type": "slot",
+      "in": "head",
+      "accepts": {
+        "components": [
+          "wordmark",
+          "chip",
+          "workspace-switcher",
+          "button"
+        ],
+        "text": "line"
+      },
+      "description": "The Wordmark and a version Chip, a Workspace switcher, or the panel's title and its buttons."
+    },
+    {
+      "part": "search",
+      "type": "box",
+      "in": "panel",
+      "optional": true,
+      "description": "A search over the places."
+    },
+    {
+      "part": "search-control",
+      "type": "slot",
+      "in": "search",
+      "accepts": {
+        "components": [
+          "text-control",
+          "button"
+        ]
+      },
+      "max": 1,
+      "description": "A Text control of the search kind, or a button that opens the search."
+    },
+    {
+      "part": "navigation",
+      "type": "box",
+      "in": "panel",
+      "description": "The places, which scroll when they outgrow the sidebar."
+    },
+    {
+      "part": "places",
+      "type": "slot",
+      "in": "navigation",
+      "accepts": {
+        "components": [
+          "nav-item",
+          "tree-item",
+          "button"
+        ],
+        "text": "line"
+      },
+      "description": "Nav items or Tree items; a line of text between them heads a group, in capitals."
+    },
+    {
+      "part": "foot",
+      "type": "box",
+      "in": "panel",
+      "optional": true,
+      "description": "The status, a hairline above it."
+    },
+    {
+      "part": "foot-content",
+      "type": "slot",
+      "in": "foot",
+      "accepts": {
+        "components": [
+          "sync-status",
+          "status-item",
+          "notice",
+          "button",
+          "workspace-switcher"
+        ],
+        "text": "line"
+      },
+      "description": "The Sync status or a Status item per source, a Notice when a source fails, and the account."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "hug",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-room}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-inline-end-width": 1
+    },
+    "rail": {
+      "direction": "column",
+      "align": "center",
+      "justify": "space-between",
+      "width": 48,
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-surface-2}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "padding-block": 8,
+      "border-inline-end-width": 1
+    },
+    "rail-items": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "rail-end": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "panel": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": 248,
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "head": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 56,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "padding-inline": 16
+    },
+    "head-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "search": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "padding-inline": 4,
+      "padding-block-end": 4
+    },
+    "search-control": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "navigation": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 2,
+      "padding-block": 4,
+      "padding-inline": 8,
+      "scroll": "block",
+      "grow": true
+    },
+    "places": {
+      "font": "{font-mono}",
+      "size": "{size-type-overline}",
+      "weight": 500,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate",
+      "case": "upper",
+      "tracking": 0.06
+    },
+    "foot": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-block": 12,
+      "padding-inline": 12,
+      "border-block-start-width": 1
+    },
+    "foot-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "look",
+      "default": "list",
+      "values": {
+        "list": {
+          "description": "Grouped list: 248 wide, the wordmark and the version at its head, Nav items under group names, the status at its foot."
+        },
+        "tree": {
+          "description": "App rail and tree: a 48 rail of apps on color-surface-2, then a 240 panel with its title and buttons over a hairline, and the app's places as Tree items, which fold.",
+          "look": {
+            "panel": {
+              "width": 240
+            },
+            "head": {
+              "height": 40,
+              "padding-inline": 12,
+              "border-style": "solid",
+              "border-color": "{color-border}",
+              "border-block-end-width": 1
+            },
+            "search": {
+              "padding-block": 8,
+              "padding-inline": 0
+            },
+            "navigation": {
+              "padding-inline": 4,
+              "gap": 0
+            },
+            "foot": {
+              "padding-block": 8,
+              "gap": 6
+            }
+          },
+          "requires": [
+            "rail"
+          ]
+        },
+        "workspace": {
+          "description": "Workspace: a Workspace switcher at its head, the main action under it, larger rows, and the foot without a hairline, the panel inset by 8.",
+          "look": {
+            "panel": {
+              "width": 256,
+              "padding-block": 8,
+              "padding-inline": 8
+            },
+            "head": {
+              "height": "hug",
+              "padding-inline": 0
+            },
+            "search": {
+              "padding-inline": 0,
+              "padding-block": 8
+            },
+            "navigation": {
+              "padding-inline": 0
+            },
+            "foot": {
+              "border-block-start-width": 0,
+              "padding-inline": 0,
+              "padding-block-end": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "width",
+      "default": "open",
+      "values": {
+        "open": {
+          "description": "Open, at its look's width."
+        },
+        "rail": {
+          "description": "Shrunk to a rail of icons: the panel 56 wide, its places' names read and not shown, each with a tooltip naming it; the search and the foot's words go, and the foot keeps only its marks.",
+          "look": {
+            "panel": {
+              "width": 56,
+              "clip": true
+            },
+            "head": {
+              "padding-inline": 0,
+              "justify": "center"
+            },
+            "search": {
+              "visible": false
+            },
+            "navigation": {
+              "padding-inline": 8,
+              "align": "center"
+            },
+            "foot": {
+              "padding-inline": 8,
+              "align": "center"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "container": {
+          "visible": false
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Grouped list",
+      "show": [
+        "search",
+        "foot"
+      ],
+      "fill": {
+        "head-content": [
+          {
+            "component": "wordmark",
+            "text": {
+              "name": "finances"
+            }
+          },
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "29.1"
+            }
+          }
+        ],
+        "search-control": [
+          {
+            "component": "text-control",
+            "picks": {
+              "kind": "search",
+              "filled": "placeholder"
+            },
+            "show": [
+              "icon",
+              "shortcut"
+            ],
+            "text": {
+              "value": "Search",
+              "shortcut-text": "⌘K"
+            }
+          }
+        ],
+        "places": [
+          "Money",
+          {
+            "component": "nav-item",
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Overview"
+            },
+            "glyph": "layout-dashboard"
+          },
+          {
+            "component": "nav-item",
+            "state": "selected",
+            "inputs": {
+              "count": "1.284"
+            },
+            "show": [
+              "icon",
+              "count"
+            ],
+            "text": {
+              "name": "Transactions"
+            },
+            "glyph": "arrow-left-right"
+          },
+          "Analysis",
+          {
+            "component": "nav-item",
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Reports"
+            },
+            "glyph": "chart-column"
+          }
+        ],
+        "foot-content": [
+          {
+            "component": "sync-status",
+            "text": {
+              "source": "Organizze",
+              "age": "Synced 2 minutes ago"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "App rail and tree",
+      "picks": {
+        "look": "tree"
+      },
+      "show": [
+        "rail",
+        "search",
+        "foot"
+      ],
+      "fill": {
+        "rail-items": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "state": "selected",
+            "text": {
+              "label": "Finances"
+            },
+            "glyph": "wallet"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Designs"
+            },
+            "glyph": "palette"
+          }
+        ],
+        "head-content": [
+          "Finances",
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "New view"
+            },
+            "glyph": "plus"
+          }
+        ],
+        "search-control": [
+          {
+            "component": "text-control",
+            "picks": {
+              "kind": "search",
+              "filled": "placeholder"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "value": "Filter"
+            }
+          }
+        ],
+        "places": [
+          {
+            "component": "tree-item",
+            "picks": {
+              "kind": "section",
+              "open": "yes"
+            },
+            "show": [
+              "chevron"
+            ],
+            "text": {
+              "name": "Accounts"
+            }
+          },
+          {
+            "component": "tree-item",
+            "picks": {
+              "depth": "one"
+            },
+            "show": [
+              "icon",
+              "value"
+            ],
+            "text": {
+              "name": "Itaú checking",
+              "value": "12.430,22"
+            },
+            "glyph": "landmark"
+          },
+          {
+            "component": "tree-item",
+            "picks": {
+              "depth": "one"
+            },
+            "state": "selected",
+            "show": [
+              "icon",
+              "value"
+            ],
+            "text": {
+              "name": "All transactions",
+              "value": "1.284"
+            },
+            "glyph": "list-filter"
+          }
+        ],
+        "foot-content": [
+          {
+            "component": "status-item",
+            "picks": {
+              "tone": "success"
+            },
+            "show": [
+              "mark"
+            ],
+            "text": {
+              "label": "Organizze · 2m"
+            }
+          },
+          {
+            "component": "status-item",
+            "picks": {
+              "tone": "danger"
+            },
+            "show": [
+              "mark"
+            ],
+            "text": {
+              "label": "Itaú · failed 09:14"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Workspace",
+      "picks": {
+        "look": "workspace"
+      },
+      "show": [
+        "search",
+        "foot"
+      ],
+      "fill": {
+        "head-content": [
+          {
+            "component": "workspace-switcher",
+            "show": [
+              "detail"
+            ],
+            "text": {
+              "tile-text": "h",
+              "name": "hazylua",
+              "detail": "Personal · 4 accounts"
+            }
+          }
+        ],
+        "search-control": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "primary"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "New transaction"
+            },
+            "glyph": "plus"
+          }
+        ],
+        "places": [
+          {
+            "component": "nav-item",
+            "picks": {
+              "size": "lg"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Overview"
+            },
+            "glyph": "layout-dashboard"
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "size": "lg"
+            },
+            "state": "selected",
+            "inputs": {
+              "count": "3 new"
+            },
+            "show": [
+              "icon",
+              "count"
+            ],
+            "text": {
+              "name": "Transactions"
+            },
+            "glyph": "arrow-left-right"
+          },
+          "Pinned",
+          {
+            "component": "nav-item",
+            "picks": {
+              "size": "lg"
+            },
+            "text": {
+              "name": "Groceries"
+            }
+          }
+        ],
+        "foot-content": [
+          {
+            "component": "notice",
+            "picks": {
+              "tone": "danger"
+            },
+            "text": {
+              "message": "Itaú didn't sync. Last worked at 09:14."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Shrunk to a rail",
+      "picks": {
+        "width": "rail"
+      },
+      "fill": {
+        "head-content": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Expand the sidebar"
+            },
+            "glyph": "panel-left"
+          }
+        ],
+        "places": [
+          {
+            "component": "nav-item",
+            "picks": {
+              "word": "hidden"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Overview"
+            },
+            "glyph": "layout-dashboard"
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "word": "hidden"
+            },
+            "state": "selected",
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Transactions"
+            },
+            "glyph": "arrow-left-right"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "topbar-frame",
+  "description": "The frame of a site or a tool led by its top bar: a Topbar across the top, an optional Sidebar under it at the inline-start, the content beside it, which scrolls alone, and a Footer across the foot. Use it where the workbench frame's sidebar-led shape doesn't fit: a site people read, or a tool whose places fit in a bar.",
+  "kind": "frame",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "frame",
+      "type": "box",
+      "description": "The whole screen, on color-bg: the top bar, the body and the footer, top to bottom."
+    },
+    {
+      "part": "topbar",
+      "type": "component",
+      "in": "frame",
+      "component": "topbar",
+      "description": "The Topbar, full width, at the top; it stays while the body scrolls."
+    },
+    {
+      "part": "body",
+      "type": "box",
+      "in": "frame",
+      "description": "The Sidebar and the content side by side, taking the height between the top bar and the footer."
+    },
+    {
+      "part": "sidebar",
+      "type": "component",
+      "in": "body",
+      "component": "sidebar",
+      "optional": true,
+      "description": "The Sidebar, full height of the body, for a tool with more places than the top bar holds. A Drawer below the window cut."
+    },
+    {
+      "part": "main",
+      "type": "box",
+      "in": "body",
+      "surface": "desk",
+      "description": "The content area. It scrolls alone; the top bar, the sidebar and a status footer stay."
+    },
+    {
+      "part": "content",
+      "type": "slot",
+      "in": "main",
+      "accepts": {
+        "components": [
+          "panel",
+          "notice",
+          "statusarea",
+          "stat",
+          "table",
+          "chart",
+          "work-area",
+          "empty-state",
+          "work-grid",
+          "bulk-bar"
+        ],
+        "patterns": [
+          "reading-column",
+          "list-detail",
+          "panel-grid",
+          "verdict-table",
+          "threshold",
+          "ranges-and-filters",
+          "form"
+        ]
+      },
+      "description": "The screen's content: a reading column, a list and its detail, a grid of panels, or panels on their own."
+    },
+    {
+      "part": "footer",
+      "type": "component",
+      "in": "frame",
+      "component": "footer",
+      "optional": true,
+      "description": "The Footer across the foot: a status line in a tool, which stays; the site's columns or a single line on a site, at the end of the content."
+    }
+  ],
+  "base": {
+    "frame": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-bg}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "body": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "main": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 24,
+      "padding-block-start": 24,
+      "padding-block-end": 40,
+      "padding-inline": 24,
+      "scroll": "block",
+      "grow": true
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "conditions": [
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "main": {
+          "gap": 16,
+          "padding-block-start": 16,
+          "padding-block-end": 24,
+          "padding-inline": 16
+        },
+        "sidebar": {
+          "visible": false
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "topbar",
+      "verb": "labels",
+      "to": "main"
+    }
+  ],
+  "rules": [
+    "nothing-shifts",
+    "quiet-surfaces",
+    "compact-and-exact",
+    "brand-places",
+    "wordmark-as-title"
+  ],
+  "examples": [
+    {
+      "example": "A tool with a command bar, a tree and a status line",
+      "show": [
+        "sidebar",
+        "footer"
+      ],
+      "fill": {
+        "content": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Transactions"
+            },
+            "fill": {
+              "content": [
+                "Today and the last 30 days."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "A site with breadcrumbs and a footer of columns",
+      "show": [
+        "footer"
+      ],
+      "fill": {
+        "content": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "About"
+            },
+            "fill": {
+              "content": [
+                "A page of the site, in its reading column."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -329,6 +329,9 @@ export function componentCss(def, built) {
     }
     if (r.part === root) {
       decls.unshift(...rest);
+      // Capitals are a slot's choice for its own text: a component placed in that slot starts in its own case, as a
+      // button does by the platform's default and a link would not.
+      if (!decls.some(([k]) => k === "text-transform")) decls.push(["text-transform", "none"]);
       if (containerQuery) decls.push(["container", `self-${scope} / inline-size`]);
     }
     if (!decls.length) continue;

@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "29.0.0",
+  "version": "29.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -271,6 +271,25 @@
       "slots": []
     },
     {
+      "name": "autocomplete",
+      "file": "components/autocomplete.json",
+      "description": "A field that suggests as the person types, asking several sources at once and saying where each stands: waiting, searching, slow, answered, empty, failed or offline. Three looks: Grouped by source, Source tabs over one ranked list, and Status in the field, with the last answer shown stale until the next lands.",
+      "axes": {"look":{"default":"grouped","values":["grouped","tabs","inline"]}},
+      "states": ["hover","focus","open"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["field-status","tab-items","shown-content","results","foot-content"],
+      "surfaces": {"layer":"room"}
+    },
+    {
+      "name": "breadcrumbs",
+      "file": "components/breadcrumbs.json",
+      "description": "Where a page sits, as the path to it: each place above it a link, the page itself last, in the text color, separated by a chevron.",
+      "axes": {"place":{"default":"next","values":["first","next"],"per":"crumb"},"current":{"default":"no","values":["no","yes"],"per":"crumb"}},
+      "states": ["crumb-hover","crumb-focus"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
       "name": "bulk-bar",
       "file": "components/bulk-bar.json",
       "description": "What can be done to the rows chosen in a table: how many are chosen, the actions, and a button that clears the choice. It takes the place of the table's toolbar when the first row is chosen and stays in view while the table scrolls, so choosing never moves a row; it goes when the choice is cleared. Without script, the choice is a form whose actions are its submit buttons.",
@@ -451,6 +470,15 @@
       "surfaces": {"layer":"room"}
     },
     {
+      "name": "footer",
+      "file": "components/footer.json",
+      "description": "The band at the foot of a tool or a page, in the Room. Three looks: a Status line of Status items pinned to a tool's window, Columns of links at the foot of a site's page, and One line under the content.",
+      "axes": {"look":{"default":"status","values":["status","columns","line"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["brand","about-control","column-links","start","end-content"]
+    },
+    {
       "name": "link",
       "file": "components/link.json",
       "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words wrap only where its place is narrower than they are. It is underlined in every state, offset 2, so it never depends on its color alone: in the accent with a lighter line in running text, in the text's own color over a strong edge where it names a row. A link that leaves the tool ends with a glyph that says so.",
@@ -471,11 +499,16 @@
     {
       "name": "menu",
       "file": "components/menu.json",
-      "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level.",
-      "axes": {"attach":{"default":"below","values":["below","beside"]},"level":{"default":"top","values":["top","drilled"]}},
+      "description": "A list of choices that floats over the page from the component that opens it: a button, or a menu item for a submenu. Arrow keys move through its items, Escape and a press outside close it, and focus returns to its opener. A drill-in menu replaces its items in place and names, in its header, the item it came from, which takes it back one level. A long level shows a page of items at a time, with a filter above them and a pager below; on touch the menu is a sheet from the window's foot, its levels shown as steps.",
+      "axes": {
+        "attach": {"default":"below","values":["below","beside"]},
+        "level": {"default":"top","values":["top","drilled"]},
+        "present": {"default":"float","values":["float","sheet"]},
+        "current": {"default":"no","values":["no","yes"],"per":"step"}
+      },
       "states": ["back-hover","back-focus","open"],
       "grounds": ["color-bg","color-surface"],
-      "slots": ["trigger","items"],
+      "slots": ["trigger","filter-control","items","pager-control"],
       "surfaces": {"layer":"room"}
     },
     {
@@ -495,7 +528,7 @@
       "name": "nav-item",
       "file": "components/nav-item.json",
       "description": "One item in a Room's navigation, full width at the control height: an optional icon, its name and an optional count at the inline-end, a rail at the start. The current item takes the brand's mark, its rail and icon in color-brand (Brand). Hover and selection change its fill, rail and text color, never its size or weight.",
-      "axes": {},
+      "axes": {"size":{"default":"md","values":["md","lg"]},"word":{"default":"shown","values":["shown","hidden"]}},
       "states": ["hover","focus","selected"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -509,6 +542,15 @@
         "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]}
       },
       "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "option",
+      "file": "components/option.json",
+      "description": "One result in an Autocomplete's list: a glyph for its kind, its name with an optional line under it, an optional figure and the source it came from. It can be stale, while a newer query is still asked, or new, the moment it lands.",
+      "axes": {"kind":{"default":"option","values":["option","loading"]},"freshness":{"default":"current","values":["current","stale","new"]}},
+      "states": ["hover","active"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },
@@ -588,6 +630,15 @@
       "slots": []
     },
     {
+      "name": "sidebar",
+      "file": "components/sidebar.json",
+      "description": "The Room at a tool's inline-start: its head, an optional search, its places and, at its foot, the status. Three looks: a Grouped list of Nav items, an App rail beside a tree of the app's places, and a Workspace sidebar with a switcher at its head and larger rows. Each can shrink to a rail of icons.",
+      "axes": {"look":{"default":"list","values":["list","tree","workspace"]},"width":{"default":"open","values":["open","rail"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["rail-items","rail-end","head-content","search-control","places","foot-content"]
+    },
+    {
       "name": "slider",
       "file": "components/slider.json",
       "description": "A value along a range: an outlined track, a square thumb and the exact value beside it in mono. Its ring shows whatever lies beneath, the track cut away behind it.",
@@ -595,6 +646,33 @@
       "states": ["focus","disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
+    },
+    {
+      "name": "source-group",
+      "file": "components/source-group.json",
+      "description": "The results of one source in an Autocomplete, under a header that names the source and says where it stands. A source still asked holds loading options, so nothing jumps when it answers.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["state","items"]
+    },
+    {
+      "name": "source-status",
+      "file": "components/source-status.json",
+      "description": "Where one source of an Autocomplete's results stands: waiting to be asked, searching, slow, answered with a count, empty, failed, or showing a saved copy. Each state has its own words and mark, so none looks like another.",
+      "axes": {"status":{"default":"searching","values":["waiting","searching","slow","answered","empty","failed","cached","offline"]}},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "source-tab",
+      "file": "components/source-tab.json",
+      "description": "One source in an Autocomplete's row of tabs, or All: its name, then its count or its Source status. The current tab is raised; a failed source's is in the danger color.",
+      "axes": {"tone":{"default":"neutral","values":["neutral","danger"]}},
+      "states": ["hover","focus","current"],
+      "grounds": ["color-surface-2","color-bg"],
+      "slots": ["state"]
     },
     {
       "name": "spark",
@@ -617,6 +695,18 @@
       },
       "states": ["stale"],
       "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "status-item",
+      "file": "components/status-item.json",
+      "description": "One segment of a Footer's status line: a fact about the tool, such as a source's sync, what is chosen and its sum, or the version, and the button that opens more about it. A mark or a glyph leads it; a tone says when it needs attention.",
+      "axes": {
+        "tone": {"default":"neutral","values":["neutral","success","warning","danger"]},
+        "content": {"default":"text","values":["text","technical"]}
+      },
+      "states": ["hover","focus"],
+      "grounds": ["color-bg","color-surface-2"],
       "slots": []
     },
     {
@@ -764,6 +854,28 @@
       "slots": []
     },
     {
+      "name": "topbar",
+      "file": "components/topbar.json",
+      "description": "The band across the top of a tool, in the Room: the wordmark, where the reader is, a search, and what applies everywhere at the inline-end. Three looks: a Breadcrumb bar, a Command bar with a row of open views under it, and Two tiers, the sections on top and the page's own head under them.",
+      "axes": {"look":{"default":"crumbs","values":["crumbs","command","tiers"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["brand","places","search","end","view-items","page-views","page-actions"]
+    },
+    {
+      "name": "tree-item",
+      "file": "components/tree-item.json",
+      "description": "One row of a Sidebar's tree: a section that folds, or a place in it with an icon and an optional figure at the end, such as an account's balance or a view's count.",
+      "axes": {
+        "kind": {"default":"item","values":["item","section"]},
+        "depth": {"default":"top","values":["top","one","two"]},
+        "open": {"default":"no","values":["no","yes"]}
+      },
+      "states": ["hover","focus","selected"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
       "name": "upload",
       "file": "components/upload.json",
       "description": "The platform's file chooser filling a dotted box. Solid color-accent under the pointer and in focus; solid color-success with a 12% tint once loaded, with the file's name and size in mono. Dropping a file works at the baseline.",
@@ -780,6 +892,15 @@
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": ["content"]
+    },
+    {
+      "name": "view-tab",
+      "file": "components/view-tab.json",
+      "description": "One open view in a Topbar's row of views: what it shows, a dot while it holds unsaved work, and a button that closes it. The current one sits on the sheet, the brand along its top edge.",
+      "axes": {},
+      "states": ["hover","focus","close-hover","close-focus","current"],
+      "grounds": ["color-bg","color-surface-2"],
+      "slots": []
     },
     {
       "name": "wordmark",
@@ -816,6 +937,15 @@
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": ["tiles"]
+    },
+    {
+      "name": "workspace-switcher",
+      "file": "components/workspace-switcher.json",
+      "description": "The workspace a tool is showing, at the head of a Sidebar: its initial on a tile, its name and a line about it, and a chevron that opens the others in a Menu.",
+      "axes": {},
+      "states": ["hover","focus","expanded"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
     },
     {
       "name": "composer",
@@ -888,6 +1018,16 @@
       "surfaces": {"detail":"desk"}
     },
     {
+      "name": "list-detail",
+      "file": "patterns/list-detail.json",
+      "kind": "composition",
+      "description": "A list and the item picked in it, side by side: the list keeps its place and its scroll while the detail beside it changes. Below the container cut the detail covers the list, as Inner navigation does.",
+      "grounds": ["color-bg"],
+      "regions": ["items","content"],
+      "states": ["empty","picked"],
+      "surfaces": {"detail":"desk"}
+    },
+    {
       "name": "live-data",
       "file": "patterns/live-data.json",
       "kind": "behavior",
@@ -903,6 +1043,15 @@
       "description": "How a table gives up width: secondary columns hide first, under the container cut of the table's own width; shorter labels are separate catalog messages, never cut words; a name drops a prefix its group row already shows.",
       "grounds": [],
       "regions": [],
+      "states": []
+    },
+    {
+      "name": "panel-grid",
+      "file": "patterns/panel-grid.json",
+      "kind": "composition",
+      "description": "An overview of several things at once: a row of Stats on top, then panels in a grid as many columns wide as fit, with a wide band for the one that needs the whole width.",
+      "grounds": ["color-bg"],
+      "regions": ["stat-items","wide-content","panels"],
       "states": []
     },
     {
@@ -933,6 +1082,15 @@
       "states": []
     },
     {
+      "name": "reading-column",
+      "file": "patterns/reading-column.json",
+      "kind": "composition",
+      "description": "Content people read top to bottom, set in one column of a readable measure in the middle of the content area, with a wider breakout for a table or a chart that needs it.",
+      "grounds": ["color-bg","color-surface"],
+      "regions": ["flow","wide"],
+      "states": []
+    },
+    {
       "name": "request-states",
       "file": "patterns/request-states.json",
       "kind": "behavior",
@@ -949,6 +1107,16 @@
       "grounds": ["color-bg","color-surface"],
       "regions": [],
       "states": ["recommended","moved"]
+    },
+    {
+      "name": "topbar-frame",
+      "file": "patterns/topbar-frame.json",
+      "kind": "frame",
+      "description": "The frame of a site or a tool led by its top bar: a Topbar across the top, an optional Sidebar under it at the inline-start, the content beside it, which scrolls alone, and a Footer across the foot. Use it where the workbench frame's sidebar-led shape doesn't fit: a site people read, or a tool whose places fit in a bar.",
+      "grounds": ["color-bg"],
+      "regions": ["content"],
+      "states": [],
+      "surfaces": {"main":"desk"}
     },
     {
       "name": "verdict-table",

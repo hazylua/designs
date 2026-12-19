@@ -1,0 +1,231 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "panel-grid",
+  "description": "An overview of several things at once: a row of Stats on top, then panels in a grid as many columns wide as fit, with a wide band for the one that needs the whole width.",
+  "kind": "composition",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "area",
+      "type": "box",
+      "description": "The region the grid fills."
+    },
+    {
+      "part": "stats",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "One row of Stats, as many columns as fit, none narrower than 200."
+    },
+    {
+      "part": "stat-items",
+      "type": "slot",
+      "in": "stats",
+      "accepts": {
+        "components": [
+          "stat"
+        ]
+      },
+      "description": "The Stats."
+    },
+    {
+      "part": "wide",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "A band across every column, for a chart over time or a table."
+    },
+    {
+      "part": "wide-content",
+      "type": "slot",
+      "in": "wide",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "panel",
+          "chart",
+          "table"
+        ]
+      },
+      "description": "The wide panel."
+    },
+    {
+      "part": "grid",
+      "type": "box",
+      "in": "area",
+      "description": "The panels, as many columns as fit, none narrower than 320; every cell in a row takes the row's height."
+    },
+    {
+      "part": "panels",
+      "type": "slot",
+      "in": "grid",
+      "accepts": {
+        "components": [
+          "panel",
+          "empty-state",
+          "notice"
+        ],
+        "patterns": [
+          "verdict-table"
+        ]
+      },
+      "description": "The panels."
+    }
+  ],
+  "base": {
+    "area": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16
+    },
+    "stats": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "columns": {
+        "min": 200
+      },
+      "gap": 16
+    },
+    "stat-items": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "wide": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "wide-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "grid": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "columns": {
+        "min": 320
+      },
+      "gap": 16
+    },
+    "panels": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "rules": [
+    "proximity",
+    "help-the-decision",
+    "container-cut"
+  ],
+  "examples": [
+    {
+      "example": "A money overview",
+      "show": [
+        "stats",
+        "wide"
+      ],
+      "fill": {
+        "stat-items": [
+          {
+            "component": "stat"
+          },
+          {
+            "component": "stat"
+          },
+          {
+            "component": "stat"
+          }
+        ],
+        "wide-content": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Balance"
+            },
+            "fill": {
+              "content": [
+                "The last 12 months."
+              ]
+            }
+          }
+        ],
+        "panels": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Spending"
+            },
+            "fill": {
+              "content": [
+                "By category."
+              ]
+            }
+          },
+          {
+            "component": "panel",
+            "text": {
+              "title": "Usually by now"
+            },
+            "fill": {
+              "content": [
+                "Bills due this week."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -443,7 +443,7 @@ const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
 // The distances between components: the space rule's `between` multiples, in px.
 const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
 // STYLES.md, Brand: the components that may name color-brand.
-const BRAND_PLACES = ["nav-item", "tab", "panel", "tab-bar-item"];
+const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 // A relation joins two parts, or a part and the whole (`self`) or what opened it (`opener`); returns-focus-to has a
