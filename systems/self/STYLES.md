@@ -8,7 +8,7 @@ Names in `code` are design tokens, whose values are in [tokens.json](tokens.json
 
 ## Summary
 
-This system makes sleek, dense working tools that look like precise instruments and tell the truth. Two surfaces give it its shape: the Desk, opaque, where the work is read and changed, and the Room around it, the sidebar and menus, drawn as frosted glass. Every screen has one lead, and everything else steps back. Blue-grey neutrals, hairlines, small rounding, three weights, labels in sentence case, figures in the sans with tabular digits, a serif for page titles and five tones give it its look, with indigo as the one color of action and one warm brand hue marking where the reader is. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
+This system makes sleek, dense working tools that look like precise instruments and tell the truth. Two surfaces give it its shape: the Desk, opaque, where the work is read and changed, and the Room around it, the sidebar and menus, drawn as frosted glass. Every screen has one lead, and everything else steps back. Warm stone neutrals like paper, hairlines, small rounding, three weights, labels in sentence case, figures in the sans with tabular digits, a serif for page titles and five tones give it its look, with ink as the mark of action and one ember brand hue marking where the reader is. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
 
 ## 1. Philosophy
 
@@ -51,7 +51,7 @@ Universal principles hold for any interface built this way. Self's own principle
 
 **Exact**
 
-10. **Quiet ground, clear signals.** The Desk is flat; the Room's glass is the only material, and it never holds data; gradients SHOULD be rare. Every pixel that is not grey says something: an action or information in indigo, a state in green, amber or red, each in a hue of its own, a series, or the brand. `color-brand` marks where the reader is, on the current item of the navigation, the current tab and the screen's lead panel, and means nothing else. Small flair MAY appear when it says something; a glow is off by default. *Test: the screen reads as greys with ink; every other color is an action, information, a state, a series or the brand, and the brand marks only where the reader is.*
+10. **Quiet ground, clear signals.** The Desk is flat; the Room's glass is the only material, and it never holds data; gradients SHOULD be rare. Every pixel that is not grey or ink says something: an action or information in ink, a state in green, amber or red, each in a hue of its own, a series, or the brand. `color-brand` marks where the reader is, on the current item of the navigation, the current tab and the screen's lead panel, and means nothing else. Small flair MAY appear when it says something; a glow is off by default. *Test: the screen reads as greys with ink; every other color is an action, information, a state, a series or the brand, and the brand marks only where the reader is.*
 11. **Desk and Room.** Every region is the Desk or the Room. The Desk holds the work, opaque, and separates by surface step and hairline. The Room frames it: top bar, sidebar, footer, a menu or a popover, drawn as glass that blurs what passes beneath, with a hairline facing the Desk and no shadow. A layer takes the surface of what it holds. A container the same color as what it sits on has a dotted edge. *Test: point at any region and name its surface; data never sits on glass without its own opaque sheet, and every edge is visible at a glance.*
 12. **Compact and exact.** Small rounding, few sizes, three weights. A title is larger or heavier than what it heads. Weight follows the role and never the state: 400 to read, 500 to press or scan (a button, a tab, a field's label, a column head, a figure), 600 for a title at `size-type-title` or under, where size alone cannot lead; so choosing never changes a width. A label that names a value is in sentence case in the sans; capitals are only for wayfinding, a navigation group or an eyebrow, in mono at `size-type-overline`. Neighbors share a height, things on a line share a center, and text of different sizes shares a baseline. Things in a column share an edge: in a list of labelled values the labels take the width of the longest, so every value starts on one edge whatever its label's length, and numbers end on one. *Test: nothing under `size-type-meta` but wayfinding in capitals; no state changes a weight; neighbors at one height, a mixed row on one center, and a column of labelled values on one edge.*
 13. **Data is set as data.** Money, quantities, counts, dates and times are set in the sans with tabular digits, so a column of them lines up and a figure reads as a word. Ids, hashes, hosts, URLs, paths, versions, tickers, codes, commands, log lines and text copied as it came from another system, such as a bank's description, are mono. Every value is left-to-right and isolated; prose and names are neither. *Test: a value never reorders inside a right-to-left sentence, and a column of amounts ends on one edge.*
@@ -63,30 +63,30 @@ Universal principles hold for any interface built this way. Self's own principle
 
 Colors are set only by a theme. A theme defines every value below for light and dark, and changes nothing else. Theme and mode are separate choices; mode is light, dark or system. `neutral` is the default and only theme.
 
-Every color comes from the palette generator, and none is picked by hand. [palettes.json](palettes.json) states Self's palettes, each made from a source color or derived from another, and gives each color token a palette and a tone for each mode. Every tone a token uses is a token of its own, `color-palette-<palette>-<tone>`, and each color below is an alias to one. To change a color, change `palettes.json` and generate the tokens again; the values below follow. The primary is the brand haze, and the neutrals carry a trace of its blue, a little more for muted text and strong edges. The accent is indigo, a palette of its own, so action and information never read as text. Success, warning and danger each keep a hue band of their own, unharmonized, so the three never drift toward one another. `color-brand` has a palette of its own, held apart from danger and warning by the palette generator's distinct check. `color-scrim` and the shadow color are black with transparency, outside the palettes.
+Every color comes from the palette generator, and none is picked by hand. [palettes.json](palettes.json) states Self's palettes, each made from a source color or derived from another, and gives each color token a palette and a tone for each mode. Every tone a token uses is a token of its own, `color-palette-<palette>-<tone>`, and each color below is an alias to one. To change a color, change `palettes.json` and generate the tokens again; the values below follow. The palette is Ember and ink. The primary is a warm stone, and the neutrals carry a trace of it, so the ground reads as paper rather than a blue-gray, a little more for muted text and strong edges. The accent is ink, a palette of its own: near-black in light mode and near-white in dark, so an action is a firm mark rather than a color, and color is left to the brand, the states and the charts. Links are always underlined, so ink links never depend on color. The brand is ember. Success, warning and danger each keep a hue band of their own, unharmonized, so the three never drift toward one another. `color-brand` has a palette of its own, held apart from danger and warning by the palette generator's distinct check. `color-scrim` and the shadow color are black with transparency, outside the palettes.
 
 | Token | Role | Light | Dark |
 |---|---|---|---|
-| `color-bg` | Ground: what the page rests on | `#f0f4f8` | `#070c0e` |
-| `color-surface` | Sheet: where content is read | `#ffffff` | `#13181b` |
-| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#edf1f5` | `#1d2225` |
-| `color-border` | Hairline that separates | `#d9dde1` | `#2c3134` |
-| `color-border-strong` | Control outlines, dotted edges | `#7d888f` | `#6c767d` |
-| `color-text` | Main text | `#1b2023` | `#e7ebef` |
-| `color-text-muted` | Secondary text; nothing lighter exists | `#5a656b` | `#a2adb4` |
-| `color-accent` | Link, selection, progress, information, focus ring | `#4259c9` | `#7f94ff` |
-| `color-accent-hover` | Accent under the pointer | `#344cbc` | `#9cacff` |
-| `color-accent-fill` | A filled action: the primary button, a checked box or switch, a chosen day. Equal to the accent in light; deeper in dark, so white reads on it | `#4259c9` | `#5269d9` |
-| `color-accent-fill-hover` | The filled action under the pointer | `#344cbc` | `#4a61d1` |
-| `color-accent-contrast` | Text and marks on the filled action | `#ffffff` | `#ffffff` |
-| `color-success` | Good | `#146c3b` | `#8bdea1` |
-| `color-warning` | Needs attention | `#7f5e00` | `#fbcb63` |
-| `color-danger` | Bad; destructive | `#b21421` | `#ff928b` |
-| `color-brand-haze` | "hazy" and "://" in the wordmark | `#5b6771` | `#cad6e1` |
-| `color-brand` | The brand's warm hue: where the reader is (Brand), never text or state | `#c96107` | `#d0660f` |
-| `color-brand-tint` | The current navigation item's fill: a light tint of the brand, the raised surface in dark mode | `#ffe6d9` | `#1d2225` |
-| `color-room` | The Room's tint: its opaque fill, and its glass at `opacity-room` (Desk and Room) | `#f0f4f8` | `#070c0e` |
-| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#009393 #a58900 #ab5bc3 #649029 #c34b85 #4f8fbf` | `#3fb3b3 #c7a92c #bf6dd7 #82b146 #ea6aa5 #68a6d8` |
+| `color-bg` | Ground: what the page rests on | `#f5f0e9` | `#0c0b08` |
+| `color-surface` | Sheet: where content is read | `#ffffff` | `#191714` |
+| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#f0eae3` | `#23211d` |
+| `color-border` | Hairline that separates | `#e1dcd5` | `#32302c` |
+| `color-border-strong` | Control outlines, dotted edges | `#8b867a` | `#797469` |
+| `color-text` | Main text | `#211f1b` | `#f0eae3` |
+| `color-text-muted` | Secondary text; nothing lighter exists | `#625e53` | `#b1ab9e` |
+| `color-accent` | Link, selection, progress, information, focus ring | `#221f1b` | `#f2eae3` |
+| `color-accent-hover` | Accent under the pointer | `#0d0b07` | `#ffffff` |
+| `color-accent-fill` | A filled action: the primary button, a checked box or switch, a chosen day. Equal to the accent: ink, with the sheet's color on it | `#221f1b` | `#f2eae3` |
+| `color-accent-fill-hover` | The filled action under the pointer | `#33302b` | `#d8d0ca` |
+| `color-accent-contrast` | Text and marks on the filled action | `#ffffff` | `#1a1713` |
+| `color-success` | Good | `#2c6a3d` | `#99dba4` |
+| `color-warning` | Needs attention | `#805600` | `#ffc876` |
+| `color-danger` | Bad; destructive | `#ad1f38` | `#ff9197` |
+| `color-brand-haze` | "hazy" and "://" in the wordmark | `#494642` | `#a8a396` |
+| `color-brand` | The brand's warm hue: where the reader is (Brand), never text or state | `#d35911` | `#da5e17` |
+| `color-brand-tint` | The current navigation item's fill: a light tint of the brand, the raised surface in dark mode | `#ffe6dc` | `#23211d` |
+| `color-room` | The Room's tint: its opaque fill, and its glass at `opacity-room` (Desk and Room) | `#f5f0e9` | `#0c0b08` |
+| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#418f96 #a47e21 #8d6dba #64903f #bb5383 #5e8db7` | `#63afb6 #cfa545 #a07fce #83b05b #e171a2 #76a5d0` |
 | `color-scrim` | Behind a modal layer | Black 45% | Black 45% |
 
 - **Tones** are neutral, accent, success, warning and danger, with no others and no synonyms. A tone is a word, not a token: its color is the token `color-<tone>` (`color-accent`, `color-success`, `color-warning`, `color-danger`), and neutral has no color of its own (see Tint). The words shown belong to the app. A toned component with no tone is neutral.
