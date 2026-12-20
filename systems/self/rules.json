@@ -513,12 +513,15 @@
     },
     {
       "id": "hairline-under-head",
-      "title": "A hairline parts the first item from the head",
+      "title": "The same hairline parts the first item from the head",
       "section": "principles",
       "level": "must",
       "scope": "self",
       "quote": "Where hairlines part a frame's items, one also parts the first item from the frame's head",
       "verified": {
+        "checks": [
+          "components.head-line"
+        ],
         "review": true
       },
       "idea": "exact"

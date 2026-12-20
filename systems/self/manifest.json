@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "30.1.0",
+  "version": "31.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -1238,7 +1238,7 @@
     {"id":"container-cut","title":"Prefer the container cut","level":"should","scope":"self"},
     {"id":"no-idioms","title":"No idioms","level":"should","scope":"universal"},
     {"id":"rounding-never-nests","title":"Rounded frames never nest","level":"must","scope":"self"},
-    {"id":"hairline-under-head","title":"A hairline parts the first item from the head","level":"must","scope":"self"},
+    {"id":"hairline-under-head","title":"The same hairline parts the first item from the head","level":"must","scope":"self"},
     {"id":"every-key-shown","title":"Shown keys are all the keys","level":"must","scope":"universal"}
   ],
   "schemas": {
