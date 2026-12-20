@@ -460,7 +460,7 @@
       "foreground": "{color-text-muted}",
       "border-width": 0,
       "border-style": "solid",
-      "border-color": "{color-border-strong}",
+      "border-color": "{color-border}",
       "border-block-end-width": 1,
       "columns": "parent"
     },
@@ -962,7 +962,7 @@
       "default": "ledger",
       "values": {
         "ledger": {
-          "description": "Ledger: hairline rows 40 high, their text at the body size, a strong line under the header, and the 3px rail of color-accent on a chosen row. For reading and checking values.",
+          "description": "Ledger: hairline rows 40 high, their text at the body size, the same hairline under the header, and the 3px rail of color-accent on a chosen row. For reading and checking values.",
           "vars": {
             "column-line": "transparent",
             "hover-fill": "{color-surface-2}",
@@ -1098,9 +1098,6 @@
             "focus-rail": "{color-accent}"
           },
           "look": {
-            "head": {
-              "border-color": "{color-border}"
-            },
             "head-lead": {
               "min-height": 40
             },

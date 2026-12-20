@@ -10,6 +10,15 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [31.0.0] - 2026-12-20
+
+The line under a table's header is the hairline between its rows in every look, and a check keeps every head that way.
+
+### Breaking
+
+- **Table:** the line under the header (`head`) is `color-border`, the rows' hairline, in every look. Ledger and Grid drew it in `color-border-strong`. Do: draw the header's bottom edge in `color-border`; an app on SELF Web gets it from the new `components.css`.
+- **Rule (Space says what belongs together):** the line that parts the first item from a frame's head is the same hairline that parts its items, never heavier or darker; a stronger line marks only an end, such as a total row. The check `components.head-line` fails when a part named `head`, `header` or `…-head` draws a line under it wider than 1 or in a color other than `color-border`, in any look, state, ground or condition. Do: give any head you draw by hand the items' hairline.
+
 ## [30.1.0] - 2026-12-20
 
 A second Sign in frame for a tool that asks only a password: a command line instead of a card, with a new Prompt component that SELF Web draws.

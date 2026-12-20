@@ -72,6 +72,7 @@ const CHECKS = {
   "components.brand": "only the navigation item, the tab, the panel, the prompt and a sign-in prompt's command mark name color-brand",
   "components.proximity": "a frame's padding is at least the gap it holds",
   "components.rounding": "in every example, a framed component placed against a rounded frame's edge is not rounded itself",
+  "components.head-line": "the line under a component's or pattern's head is the hairline between its items: 1 wide in color-border, in every look and state",
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
   "components.contrast": "every text, icon and line of a component meets its contrast minimum on what lies under it",
   "components.icons": "every glyph a component, pattern or interface names is in icons/catalog.json",
@@ -1290,6 +1291,41 @@ current.ok = patterns.size + interfaceFiles.length;
   };
   for (const { where, c } of loaded) for (const ex of c.examples ?? []) walk(c, ex, `${where}: example "${ex.example}"`);
   for (const { where, p } of patterns.values()) for (const ex of p.examples ?? []) walk(p, ex, `${where}: example "${ex.example}"`);
+}
+
+// STYLES.md, Space says what belongs together: the line that parts the first item from a frame's head is the same
+// hairline that parts its items, never a heavier one. A head is a part named head, header or <something>-head; every
+// look that sets the line under it (a choice, a state, a ground, a condition) draws it 1 wide in color-border.
+{
+  const isHead = (part) => /^(head|header|[a-z]+-head)$/.test(part);
+  const lineUnder = (st) => ({
+    width: st["border-block-end-width"] ?? st["border-width"],
+    color: st["border-block-end-color"] ?? st["border-color"],
+  });
+  const looksOf = (def) => [
+    ["base", def.base],
+    ...(def.axes ?? []).flatMap((ax) =>
+      Object.entries(ax.values).flatMap(([v, value]) => [
+        [`${ax.axis} ${v}`, value.look],
+        ...Object.entries(value.states ?? {}).map(([s, look]) => [`${ax.axis} ${v} when ${s}`, look]),
+        ...Object.entries(value["on-ground"] ?? {}).flatMap(([g, on]) => [[`${ax.axis} ${v} on ${g}`, on.look], ...Object.entries(on.states ?? {}).map(([s, look]) => [`${ax.axis} ${v} on ${g} when ${s}`, look])]),
+      ]),
+    ),
+    ...(def.conditions ?? []).map((x) => [`condition ${x.condition}`, x.look]),
+    ...(def.states ?? []).map((s) => [`state ${s.state}`, s.look]),
+  ];
+  const defs = [...loaded.map(({ where, c }) => ({ where, def: c })), ...[...patterns.values()].map(({ where, p }) => ({ where, def: p }))];
+  for (const { where, def } of defs) {
+    const looks = looksOf(def);
+    for (const head of (def.anatomy ?? []).map((a) => a.part).filter(isHead)) {
+      const lines = looks.filter(([, look]) => look?.[head]).map(([label, look]) => [label, lineUnder(look[head])]);
+      if (!lines.some(([, l]) => typeof l.width === "number" && l.width > 0)) continue;
+      for (const [label, { width, color }] of lines) {
+        if (typeof width === "number" && width > 1) fail(`${where}: ${label} draws the line under ${head} ${width} wide; it is the items' hairline, 1 wide`);
+        if (color !== undefined && color !== "transparent" && color !== "{color-border}") fail(`${where}: ${label} draws the line under ${head} in ${color}; it is the items' hairline, in {color-border}, never heavier`);
+      }
+    }
+  }
 }
 
 /* ---------------------------------------------------------------- resolution */
