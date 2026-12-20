@@ -1106,6 +1106,16 @@
               "content": "technical"
             },
             "text": {
+              "label": "← →"
+            }
+          },
+          "next or back page",
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
               "label": "↑↓"
             }
           },
@@ -1262,6 +1272,16 @@
         ],
         "foot-content": [
           "Ranked across sources",
+          {
+            "component": "chip",
+            "picks": {
+              "content": "technical"
+            },
+            "text": {
+              "label": "← →"
+            }
+          },
+          "next or back page",
           {
             "component": "chip",
             "picks": {
