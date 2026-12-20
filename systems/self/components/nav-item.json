@@ -15,6 +15,7 @@
     { "part": "container", "type": "box", "description": "The item, a transparent rail at its inline-start." },
     { "part": "lead", "type": "box", "in": "container", "description": "Its icon and name." },
     { "part": "icon", "type": "icon", "in": "lead", "optional": true, "description": "What it is, from the catalog." },
+    { "part": "mark", "type": "slot", "in": "lead", "optional": true, "max": 1, "accepts": { "components": ["category"] }, "description": "A mark in place of the icon, such as a pinned view's category dot." },
     { "part": "name", "type": "text", "in": "lead", "description": "What it is." },
     { "part": "count", "type": "text", "in": "container", "optional": true, "description": "How many things it holds, at the inline-end." }
   ],
@@ -22,10 +23,28 @@
     "container": { "direction": "row", "align": "center", "justify": "space-between", "width": "fill", "height": "{size-control-h}", "gap": 8, "padding-block": 0, "padding-inline-start": 8, "padding-inline-end": 8, "radius": { "start-end": "{size-radius-ctl}", "end-end": "{size-radius-ctl}" }, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "solid", "border-color": "transparent", "border-inline-start-width": "{size-rail}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
     "lead": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "grow": true },
     "icon": { "size": 16, "color": "current", "mirror": false },
+    "mark": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" },
     "name": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
     "count": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{count}" }
   },
-  "axes": [],
+  "axes": [
+    {
+      "axis": "size",
+      "default": "md",
+      "values": {
+        "md": { "description": "At the control height, in a Grouped list or the Workbench frame's sidebar." },
+        "lg": { "description": "Larger, 36 high with the card's rounding, in a Workspace sidebar.", "look": { "container": { "height": 36, "radius": { "start-end": "{size-radius-card}", "end-end": "{size-radius-card}" } } } }
+      }
+    },
+    {
+      "axis": "word",
+      "default": "shown",
+      "values": {
+        "shown": { "description": "Its name shown beside its icon." },
+        "hidden": { "description": "In a sidebar shrunk to a rail: its icon alone, centered, its name read and not shown, and shown in a tooltip under the pointer or focus; its count goes.", "look": { "container": { "justify": "center", "padding-inline-start": 0, "padding-inline-end": 0 }, "lead": { "justify": "center", "width": "hug" }, "name": { "visible": false }, "count": { "visible": false } } }
+      }
+    }
+  ],
   "states": [
     { "state": "hover", "trigger": "pointer-over", "look": { "container": { "fill": "{color-surface-2}", "foreground": "{color-text}" } } },
     { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } },
@@ -33,6 +52,8 @@
   ],
   "examples": [
     { "example": "Current, with an icon and a count", "state": "selected", "show": ["icon", "count"], "inputs": { "count": "1.284" }, "text": { "name": "Transactions" } },
-    { "example": "With an icon", "show": ["icon"], "text": { "name": "Reports" } }
+    { "example": "With an icon", "show": ["icon"], "text": { "name": "Reports" } },
+    { "example": "Larger, in a Workspace sidebar", "picks": { "size": "lg" }, "show": ["icon"], "text": { "name": "Overview" } },
+    { "example": "In a sidebar shrunk to a rail", "picks": { "word": "hidden" }, "state": "selected", "show": ["icon"], "text": { "name": "Transactions" } }
   ]
 }

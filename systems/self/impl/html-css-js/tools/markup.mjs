@@ -50,7 +50,9 @@ export function markup(name, use, env) {
   const look = lookOf(def, { picks, states, ground: use.ground });
   const required = new Set([...axes.flatMap((ax) => ax.values[picks[ax.axis]]?.requires ?? []), ...(use.show ?? [])]);
   // An optional part shows where the use asks for it, or where an item of a list gives it words or fills it.
-  const present = (p, sc = {}) => !p.optional || required.has(p.part) || sc.text?.[p.part] !== undefined || sc.fill?.[p.part] !== undefined || sc.glyphs?.[p.part] !== undefined;
+  // An optional box shows too where an item gives words to a part inside it, as a count's badge for its number.
+  const given = (part, sc) => sc.text?.[part] !== undefined || sc.fill?.[part] !== undefined || sc.glyphs?.[part] !== undefined || anatomy.some((x) => x.in === part && given(x.part, sc));
+  const present = (p, sc = {}) => !p.optional || required.has(p.part) || given(p.part, sc);
   const iconOnly = axes.some((ax) => (ax.values[picks[ax.axis]]?.requires ?? []).some((r) => anatomy.find((p) => p.part === r)?.type === "icon"));
   const named = def["name-from"] === "context" ? anatomy.find((p) => p.type === "text")?.part : def["name-from"];
   const statesOn = (part) => Object.fromEntries(states.filter((s) => (def.states.find((x) => x.state === s)?.on ?? null) === (part === root ? null : part)).map((s) => [`data-${s}`, true]));

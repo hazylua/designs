@@ -11,7 +11,7 @@
 //                    context of each modifier in tokens.resolver.json, as a data attribute (data-mode="dark",
 //                    data-density="roomy"), and data-mode="system" following the reader's setting
 //   base.css         the page's text, ground and scrollbar, the text and ground set again in each scope that changes the tokens they use
-//   components.css   every component, from its file: its parts by data-scope and data-part, its axis values, states,
+//   components.css   every component, and every pattern with parts, from its file: its parts by data-scope and data-part, its axis values, states,
 //                    grounds and conditions, in the order a look resolves in
 //   utilities.css    spacing and layout classes from the space rule: only the multiples it lists between components
 //   fonts.css        @font-face for each family and weight the components use, served from fonts/, font-display optional
@@ -22,7 +22,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { spaceRule } from "../../../tools/space.mjs";
-import { componentsCss } from "./components.mjs";
+import { componentsCss, patternAsDef } from "./components.mjs";
 import { galleryHtml } from "./gallery.mjs";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -312,8 +312,10 @@ function fontsPreloadHtml(root, version) {
 
 /** components.css: every component the definition has, core first, then each extension. */
 function componentsFile(root, version) {
+  // Then each pattern with parts, drawn as a component is: a frame or a composition laid out by its own scope.
   const defs = definitionFiles(root, "components").map((d) => read(root, d.file));
-  return componentsCss(defs, header("its components", version));
+  const patterns = definitionFiles(root, "patterns").map((d) => read(root, d.file)).filter((p) => p.anatomy).map(patternAsDef);
+  return componentsCss([...defs, ...patterns], header("its components and patterns", version));
 }
 
 /** self-web.css: the one file a page links. */

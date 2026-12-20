@@ -16,7 +16,7 @@ const pkg = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // for that load (font-display: optional), not on the rules.
 const LAYOUT = /^(display|inline-size|block-size|width|height|inset-|top|bottom|left|right|min-|max-|perspective-origin|transform-origin|grid-template-(rows|columns))/;
 
-test("self-web.min.css draws every component as self-web.css does", { timeout: 300_000 }, async () => {
+test("self-web.min.css draws every component as self-web.css does", { timeout: 600_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), "self-web-bundle-"));
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
@@ -35,18 +35,24 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 3
         }
         return document.querySelectorAll("main *").length;
       });
-      // Read in slices: every longhand of every element of the page at once outgrows the renderer.
+      // Read in slices: every longhand of every element of the page at once outgrows the renderer. Each element comes
+      // back as its values alone, in the order of one list of longhands, so a slice is a fraction of the size of
+      // objects keyed by name.
+      const keys = await tab.evaluate(() => [...getComputedStyle(document.body)]);
       const out = [];
-      for (let from = 0; from < count; from += 1000)
+      for (let from = 0; from < count; from += 2000)
         out.push(
           ...(await tab.evaluate(
-            ([from]) =>
-              [...document.querySelectorAll("main *")].slice(from, from + 1000).map((el) => {
+            ([from, keys]) => {
+              const known = new Set(keys);
+              return [...document.querySelectorAll("main *")].slice(from, from + 2000).map((el) => {
                 const s = getComputedStyle(el);
-                return Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)]));
-              }),
-            [from],
-          )),
+                // Custom properties a component sets on its own parts are read by name, as they come.
+                return [keys.map((k) => s.getPropertyValue(k)), [...s].filter((k) => !known.has(k)).map((k) => [k, s.getPropertyValue(k)])];
+              });
+            },
+            [from, keys],
+          )).map(([values, own]) => ({ ...Object.fromEntries(keys.map((k, i) => [k, values[i]])), ...Object.fromEntries(own) })),
         );
       await tab.close();
       return out;

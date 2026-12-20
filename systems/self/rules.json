@@ -496,6 +496,44 @@
       "verified": {
         "review": true
       }
+    },
+    {
+      "id": "rounding-never-nests",
+      "title": "Rounded frames never nest",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "Rounded frames never nest",
+      "verified": {
+        "checks": [
+          "components.rounding"
+        ],
+        "review": true
+      }
+    },
+    {
+      "id": "hairline-under-head",
+      "title": "A hairline parts the first item from the head",
+      "section": "principles",
+      "level": "must",
+      "scope": "self",
+      "quote": "Where hairlines part a frame's items, one also parts the first item from the frame's head",
+      "verified": {
+        "review": true
+      },
+      "idea": "exact"
+    },
+    {
+      "id": "every-key-shown",
+      "title": "Shown keys are all the keys",
+      "section": "principles",
+      "level": "must",
+      "scope": "universal",
+      "quote": "where a surface shows its keys, every key it answers to, paging included",
+      "verified": {
+        "review": true
+      },
+      "idea": "unassuming"
     }
   ]
 }

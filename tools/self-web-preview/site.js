@@ -35,3 +35,18 @@ for (const group of document.querySelectorAll("[data-preference]")) {
     choose(options[to], true);
   });
 }
+
+// A drawing at a window's width is a page of its own: it takes this page's mode and density, and the frame grows to
+// what it draws.
+const atWidth = [...document.querySelectorAll("iframe.at-width-frame")];
+const fitFrame = (frame) => {
+  const doc = frame.contentDocument;
+  if (!doc?.documentElement) return;
+  for (const name of ["mode", "density"]) doc.documentElement.setAttribute(`data-${name}`, document.documentElement.getAttribute(`data-${name}`));
+  frame.style.blockSize = `${doc.documentElement.scrollHeight}px`;
+};
+for (const frame of atWidth) {
+  frame.addEventListener("load", () => fitFrame(frame));
+  fitFrame(frame);
+}
+new MutationObserver(() => atWidth.forEach(fitFrame)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-density"] });

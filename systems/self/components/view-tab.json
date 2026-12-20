@@ -1,0 +1,256 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "view-tab",
+  "description": "One open view in a Topbar's row of views: what it shows, a dot while it holds unsaved work, and a button that closes it. The current one sits on the sheet, the brand along its top edge.",
+  "semantics": {
+    "destination": {
+      "role": "link",
+      "keys": {
+        "Enter": "activate"
+      }
+    }
+  },
+  "name-from": "name",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The view: a link to it, a hairline at its inline-end."
+    },
+    {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "What kind of view it is."
+    },
+    {
+      "part": "name",
+      "type": "text",
+      "in": "container",
+      "description": "What it shows."
+    },
+    {
+      "part": "unsaved",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "A dot while it holds work not yet saved; its name says so to assistive technology."
+    },
+    {
+      "part": "unsaved-text",
+      "type": "text",
+      "in": "unsaved",
+      "description": "Unsaved changes, read and not shown."
+    },
+    {
+      "part": "close",
+      "type": "box",
+      "in": "container",
+      "description": "Closes the view."
+    },
+    {
+      "part": "close-icon",
+      "type": "icon",
+      "in": "close",
+      "description": "A cross."
+    },
+    {
+      "part": "close-text",
+      "type": "text",
+      "in": "close",
+      "description": "Close the view, read and not shown."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": 32,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 8,
+      "padding-inline-start": 12,
+      "padding-inline-end": 4,
+      "border-inline-end-width": 1,
+      "border-block-start-width": 2,
+      "border-block-start-color": "transparent",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "icon": {
+      "size": 16,
+      "color": "current"
+    },
+    "name": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 500,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "unsaved": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 6,
+      "height": 6,
+      "radius": 3,
+      "fill": "{color-accent}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "unsaved-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "visible": false,
+      "content": "message:view-tab.unsaved"
+    },
+    "close": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 24,
+      "height": 24,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "close-icon": {
+      "size": 12,
+      "color": "current",
+      "glyph": "x"
+    },
+    "close-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "visible": false,
+      "content": "message:view-tab.close"
+    }
+  },
+  "axes": [],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "look": {
+        "container": {
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "container": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "close-hover",
+      "trigger": "pointer-over",
+      "on": "close",
+      "look": {
+        "close": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "close-focus",
+      "trigger": "focus-visible",
+      "on": "close",
+      "look": {
+        "close": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "current",
+      "trigger": "declared",
+      "exposes": "aria-current",
+      "look": {
+        "container": {
+          "fill": "{color-surface}",
+          "foreground": "{color-text}",
+          "border-block-start-color": "{color-brand}"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "close",
+      "verb": "closes",
+      "to": "self",
+      "on": "press"
+    }
+  ],
+  "messages": {
+    "view-tab.unsaved": "Unsaved changes",
+    "view-tab.close": "Close the view"
+  },
+  "examples": [
+    {
+      "example": "Current",
+      "state": "current",
+      "show": [
+        "icon"
+      ],
+      "text": {
+        "name": "Transactions"
+      },
+      "glyph": "list-filter"
+    },
+    {
+      "example": "With unsaved work",
+      "show": [
+        "unsaved"
+      ],
+      "text": {
+        "name": "Rule: iFood"
+      }
+    }
+  ]
+}

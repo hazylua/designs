@@ -184,7 +184,7 @@ export const DRAWN = {
     "border-block-start-color", "border-block-end-color", "border-inline-start-color", "border-inline-end-color", "ring-width", "ring-offset", "ring-color",
     "inset-ring-width", "inset-ring-color", "opacity", "shadow", "cursor", "hit-min", "transition", "effect", "effect-color", "effect-duration", "effect-spread",
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "align-self",
-    "text-size", "clip", "grow", "offset", "span",
+    "text-size", "clip", "grow", "offset", "side", "span",
   ]),
   text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
   icon: new Set(["size", "color", "visible", "glyph", "mirror"]),
@@ -249,8 +249,12 @@ function placement(s, ctx, put) {
     // A layer of its own against the part before it: below its anchor, over what follows.
     put("position", "absolute", ...P);
     put("z-index", "10", ...P);
-    if (s["inset-block-start"] === undefined) put("inset-block-start", `calc(100% + ${lenCss(s.offset ?? 0, ctx.scope)})`, "position", "offset");
-    if (s["inset-inline-start"] === undefined && s["inset-inline-end"] === undefined) put("inset-inline-start", "0", ...P);
+    // Below its anchor, or beside it at the inline-end, as a submenu opens beside its item.
+    const beside = s.side === "inline-end";
+    const along = beside ? "inset-inline-start" : "inset-block-start";
+    const across = beside ? "inset-block-start" : "inset-inline-start";
+    if (s[along] === undefined) put(along, `calc(100% + ${lenCss(s.offset ?? 0, ctx.scope)})`, "position", "offset", "side");
+    if (s[across] === undefined && s[beside ? "inset-block-end" : "inset-inline-end"] === undefined) put(across, "0", "position", "side");
   } else if (pos === "page") {
     // Over the whole page.
     put("position", "fixed", ...P);

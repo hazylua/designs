@@ -162,6 +162,26 @@
             }
           },
           "description": "What it places in each region."
+        },
+        "holds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "A use of the held component: its picks, inputs, show, state, text, fill and holds."
+          },
+          "description": "For a component part of the pattern, what it is drawn with: its own choices, inputs, shown parts, state, words and fills."
+        },
+        "text": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Words for the pattern's own text parts."
+        },
+        "window": {
+          "type": "integer",
+          "minimum": 240,
+          "description": "The width of the window the example is drawn in, in px, as a phone's (390): conditions on the window's width apply to it. Absent, the page's own window."
         }
       }
     }

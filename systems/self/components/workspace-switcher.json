@@ -1,0 +1,191 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "workspace-switcher",
+  "description": "The workspace a tool is showing, at the head of a Sidebar: its initial on a tile, its name and a line about it, and a chevron that opens the others in a Menu.",
+  "semantics": {
+    "action": {
+      "role": "button",
+      "keys": {
+        "Enter": "activate",
+        "Space": "activate"
+      }
+    }
+  },
+  "name-from": "name",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The switcher, a button."
+    },
+    {
+      "part": "tile",
+      "type": "box",
+      "in": "container",
+      "description": "The workspace's initial on the filled action's color."
+    },
+    {
+      "part": "tile-text",
+      "type": "text",
+      "in": "tile",
+      "description": "Its initial."
+    },
+    {
+      "part": "text",
+      "type": "box",
+      "in": "container",
+      "description": "Its name over the line about it."
+    },
+    {
+      "part": "name",
+      "type": "text",
+      "in": "text",
+      "description": "Its name."
+    },
+    {
+      "part": "detail",
+      "type": "text",
+      "in": "text",
+      "optional": true,
+      "description": "One line about it, such as how many accounts it holds."
+    },
+    {
+      "part": "chevron",
+      "type": "icon",
+      "in": "container",
+      "description": "Opens the other workspaces."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": "{size-radius-card}",
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "padding-block": 8,
+      "padding-inline": 8,
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "tile": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 32,
+      "height": 32,
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-accent-fill}",
+      "foreground": "{color-accent-contrast}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "tile-text": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "text": {
+      "direction": "column",
+      "align": "start",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 4,
+      "grow": true
+    },
+    "name": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "detail": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "chevron": {
+      "size": 16,
+      "color": "{color-text-muted}",
+      "glyph": "chevrons-up-down"
+    }
+  },
+  "axes": [],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "look": {
+        "container": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "container": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "expanded",
+      "trigger": "declared",
+      "exposes": "aria-expanded",
+      "look": {
+        "container": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "A personal workspace",
+      "show": [
+        "detail"
+      ],
+      "text": {
+        "tile-text": "h",
+        "name": "hazylua",
+        "detail": "Personal · 4 accounts"
+      }
+    }
+  ]
+}
