@@ -10,6 +10,18 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [30.1.0] - 2026-12-20
+
+A second Sign in frame for a tool that asks only a password: a command line instead of a card, with a new Prompt component that SELF Web draws.
+
+### Added
+
+- **Prompt** (`components/prompt.json`), a command line that asks for one value and takes it on Enter: a chevron in `color-brand`, the value in the mono, a reveal button when the value is secret (`sensitive`, yes by default) and a small secondary button that submits, after the Enter key's glyph. 40 high, with the Text control's outline, hover, focus, invalid and disabled states.
+- **Sign in prompt** (`patterns/sign-in-prompt.json`), a frame: the wordmark at the display step as the screen's title, the command it waits on in the mono after a dollar sign in `color-brand`, one Prompt, a Notice when the last try failed and a line on what happens next, in a column 440 wide at most, over a status line (Footer, look status) at the window's foot. SELF Web gives the screen the window's height and keeps it clear of a phone's notch and home indicator. The README shows the markup.
+- **Wordmark** `size` display, at `size-type-display`, for the Sign in prompt's title.
+- **Brand:** a Prompt's mark, and the dollar sign before a Sign in prompt's command, mark where the reader types, so they may take `color-brand`. The check allows those two places and no others.
+- **Icons:** `corner-down-left`, `dollar-sign`.
+
 ## [30.0.0] - 2026-12-20
 
 The workbench frame is drawn whole by SELF Web, as finances draws it, so any app gets the same frame from the same markup. It holds the Sidebar component instead of parts of its own, gains the phone's bar and the Tab bar beside the content, and a new frame, Sign in, centers the wordmark over one panel.

@@ -1,0 +1,362 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "sign-in-prompt",
+  "description": "The frame of a screen shown before a person is known, as a command line: the tool's wordmark at the display step, the command it waits on, one Prompt and a line on what happens next, in a column centered in the window, over a status line at the window's foot. No card: the prompt is the screen's only control.",
+  "kind": "frame",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "screen",
+      "type": "box",
+      "description": "The whole window, on color-bg: the column, then the status line at the foot."
+    },
+    {
+      "part": "column",
+      "type": "box",
+      "in": "screen",
+      "description": "The wordmark, the command and the prompt, 440 wide at most, centered in the space over the foot, their starts lined up."
+    },
+    {
+      "part": "wordmark",
+      "type": "component",
+      "in": "column",
+      "component": "wordmark",
+      "picks": {
+        "size": "display"
+      },
+      "description": "The tool's name and its link home, at the display step."
+    },
+    {
+      "part": "ask",
+      "type": "box",
+      "in": "column",
+      "description": "The command line, the prompt and what follows it, 8 apart."
+    },
+    {
+      "part": "command",
+      "type": "box",
+      "in": "ask",
+      "description": "The command the screen waits on: its mark, then its words."
+    },
+    {
+      "part": "command-mark",
+      "type": "icon",
+      "in": "command",
+      "description": "The command line's mark, a shell's dollar sign in the brand color; never read out."
+    },
+    {
+      "part": "command-text",
+      "type": "text",
+      "in": "command",
+      "description": "The command in a few words, as the screen's heading."
+    },
+    {
+      "part": "prompt",
+      "type": "component",
+      "in": "ask",
+      "component": "prompt",
+      "description": "The one value the screen asks for, as a Prompt."
+    },
+    {
+      "part": "content",
+      "type": "slot",
+      "in": "ask",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "notice"
+        ]
+      },
+      "description": "A Notice under the prompt when the last try failed."
+    },
+    {
+      "part": "hint",
+      "type": "text",
+      "in": "ask",
+      "optional": true,
+      "description": "One line on what happens next, such as how many tries are left."
+    },
+    {
+      "part": "foot",
+      "type": "component",
+      "in": "screen",
+      "component": "footer",
+      "picks": {
+        "look": "status"
+      },
+      "description": "The status line: what the tool can say before it knows who is there, such as its address and the time."
+    }
+  ],
+  "base": {
+    "screen": {
+      "direction": "column",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-bg}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "column": {
+      "direction": "column",
+      "align": "start",
+      "justify": "center",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "max-width": 440,
+      "gap": 24,
+      "padding-block": 40,
+      "padding-inline": 16,
+      "grow": true
+    },
+    "ask": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "command": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "command-mark": {
+      "size": 12,
+      "glyph": "dollar-sign",
+      "color": "{color-brand}",
+      "mirror": false
+    },
+    "command-text": {
+      "font": "{font-mono}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "hint": {
+      "font": "{font-mono}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "rules": [
+    "wordmark-as-title",
+    "nothing-shifts",
+    "quiet-surfaces"
+  ],
+  "examples": [
+    {
+      "example": "Signing in with a password",
+      "show": [
+        "hint"
+      ],
+      "text": {
+        "command-text": "unlock finances",
+        "hint": "Password only. Five wrong tries pause sign-in for 15 minutes."
+      },
+      "holds": {
+        "wordmark": {
+          "text": {
+            "name": "finances"
+          }
+        },
+        "prompt": {
+          "text": {
+            "value": "•••••••••••••"
+          },
+          "holds": {
+            "reveal": {
+              "glyph": "eye",
+              "text": {
+                "label": "Show"
+              }
+            },
+            "action": {
+              "show": [
+                "icon"
+              ],
+              "glyph": "corner-down-left"
+            }
+          }
+        },
+        "foot": {
+          "picks": {
+            "look": "status"
+          },
+          "show": [
+            "end-content"
+          ],
+          "fill": {
+            "start": [
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "Signed out"
+                },
+                "picks": {
+                  "tone": "neutral"
+                },
+                "show": [
+                  "mark"
+                ]
+              },
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "hazylua.dev"
+                }
+              }
+            ],
+            "end-content": [
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "Sun 20 Dec 2026 · 05:12"
+                },
+                "picks": {
+                  "content": "technical"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "example": "After a wrong password",
+      "show": [
+        "hint",
+        "content"
+      ],
+      "text": {
+        "command-text": "unlock finances",
+        "hint": "4 tries left before sign-in pauses for 15 minutes."
+      },
+      "holds": {
+        "wordmark": {
+          "text": {
+            "name": "finances"
+          }
+        },
+        "prompt": {
+          "state": "invalid",
+          "text": {
+            "value": "•••••••"
+          },
+          "holds": {
+            "reveal": {
+              "glyph": "eye",
+              "text": {
+                "label": "Show"
+              }
+            },
+            "action": {
+              "show": [
+                "icon"
+              ],
+              "glyph": "corner-down-left"
+            }
+          }
+        },
+        "foot": {
+          "picks": {
+            "look": "status"
+          },
+          "show": [
+            "end-content"
+          ],
+          "fill": {
+            "start": [
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "Signed out"
+                },
+                "picks": {
+                  "tone": "neutral"
+                },
+                "show": [
+                  "mark"
+                ]
+              },
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "hazylua.dev"
+                }
+              }
+            ],
+            "end-content": [
+              {
+                "component": "status-item",
+                "text": {
+                  "label": "Sun 20 Dec 2026 · 05:12"
+                },
+                "picks": {
+                  "content": "technical"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "fill": {
+        "content": [
+          {
+            "component": "notice",
+            "picks": {
+              "tone": "danger"
+            },
+            "text": {
+              "message": "That password is not right."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

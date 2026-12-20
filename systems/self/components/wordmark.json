@@ -25,6 +25,7 @@
       "default": "title",
       "values": {
         "title": { "description": "At the inline-start of a workbench header.", "look": { "hazy": { "size": "{size-type-title}" }, "lua": { "size": "{size-type-title}" }, "scheme": { "size": "{size-type-title}" }, "name": { "size": "{size-type-title}" } } },
+        "display": { "description": "The whole screen's title, as a Sign in prompt's.", "look": { "hazy": { "size": "{size-type-display}" }, "lua": { "size": "{size-type-display}" }, "scheme": { "size": "{size-type-display}" }, "name": { "size": "{size-type-display}" } } },
         "meta": { "description": "Above the centered title of a reading frame.", "look": { "hazy": { "size": "{size-type-meta}" }, "lua": { "size": "{size-type-meta}" }, "scheme": { "size": "{size-type-meta}" }, "name": { "size": "{size-type-meta}" } } }
       }
     }

@@ -140,6 +140,19 @@ const MECHANICS = {
     block-size: 40px;
   }`;
   },
+  "sign-in-prompt": (def) => {
+    const s = def.name;
+    const p = (n) => `:where(${part(s, n)})`;
+    return `  /* sign-in-prompt: what its looks cannot say yet */
+  :where(body:has(> ${part(s, "screen")})) {
+    margin: 0;
+  }
+  /* The window's height, so the status line sits at its foot; clear of a phone's notch and home indicator. */
+  ${p("screen")} {
+    min-block-size: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }`;
+  },
 };
 
 /** The rules of every frame that has some, in the definition's order. */

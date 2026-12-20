@@ -69,7 +69,7 @@ const CHECKS = {
   "components.spacing": "a component's spacing is on the space scale",
   "components.weights": "a state never changes a weight, and 600 is never set above size-type-title",
   "components.case": "capitals only at size-type-overline, and size-type-overline only in capitals",
-  "components.brand": "only the navigation item, the tab and the panel name color-brand",
+  "components.brand": "only the navigation item, the tab, the panel, the prompt and a sign-in prompt's command mark name color-brand",
   "components.proximity": "a frame's padding is at least the gap it holds",
   "components.rounding": "in every example, a framed component placed against a rounded frame's edge is not rounded itself",
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
@@ -444,7 +444,7 @@ const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
 // The distances between components: the space rule's `between` multiples, in px.
 const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
 // STYLES.md, Brand: the components that may name color-brand.
-const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item"];
+const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 // A relation joins two parts, or a part and the whole (`self`) or what opened it (`opener`); returns-focus-to has a
@@ -671,7 +671,7 @@ for (const { name, where, c } of loaded) {
       }
     }
   }
-  // STYLES.md, Brand: color-brand marks where the reader is, on the current navigation item, the current tab and the lead
+  // STYLES.md, Brand: color-brand marks where the reader is, on the current navigation item, the current tab, a Prompt's mark and the lead
   // panel, and nowhere else.
   if (!BRAND_PLACES.includes(c.name) && JSON.stringify(c).includes("{color-brand}")) problem(`names {color-brand}, which only ${BRAND_PLACES.join(", ")} may: it marks where the reader is`);
   // STYLES.md, Space says what belongs together: a frame's padding is at least the gap inside it.
@@ -1071,6 +1071,8 @@ for (const { where, c } of loaded) for (const ex of c.examples ?? []) for (const
 // A pattern's own looks lay out its parts on the surfaces; every other color comes from the components it holds.
 const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-room}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
 const PATTERN_INKS = new Set(["current", "{color-text}", "{color-text-muted}", "{color-success}", "{color-warning}", "{color-danger}", "{color-border}", "{color-border-strong}"]);
+// STYLES.md, Brand: the one pattern part that may name color-brand, the mark before a Sign in prompt's command.
+const BRAND_PATTERN_PARTS = { "sign-in-prompt": ["command-mark"] };
 for (const { where, p } of patterns.values()) {
   const problem = (m) => fail(`${where}: ${m}`);
   const parts = {};
@@ -1104,7 +1106,7 @@ for (const { where, p } of patterns.values()) {
     // A pattern's gap lies between components, so it is one of the four distances between them, never an inside one.
     if (typeof style.gap === "number" && style.gap !== 0 && !BETWEEN.includes(style.gap)) problem(`${label}, ${name}: gap ${style.gap} lies between components, which sit ${BETWEEN.join(", ")} apart`);
     for (const prop of ["fill"]) if (style[prop] !== undefined && !PATTERN_FILLS.has(style[prop])) problem(`${label}, ${name}: fill ${JSON.stringify(style[prop])} is not a surface; a pattern lays out on surfaces and leaves other colors to its components`);
-    for (const prop of ["foreground", "color", "border-color", "border-block-start-color", "border-block-end-color"]) if (style[prop] !== undefined && style[prop] !== "transparent" && !PATTERN_INKS.has(style[prop])) problem(`${label}, ${name}: ${prop} ${JSON.stringify(style[prop])} is not a text, status or border color`);
+    for (const prop of ["foreground", "color", "border-color", "border-block-start-color", "border-block-end-color"]) if (style[prop] !== undefined && style[prop] !== "transparent" && !PATTERN_INKS.has(style[prop]) && !(style[prop] === "{color-brand}" && BRAND_PATTERN_PARTS[p.name]?.includes(name))) problem(`${label}, ${name}: ${prop} ${JSON.stringify(style[prop])} is not a text, status or border color`);
     const said = String(style.content ?? "").match(/^message:(.+)$/)?.[1];
     if (said && !(p.messages ?? {})[said]) problem(`${label}, ${name} says message ${said}, which messages does not hold`);
     const held = x.type === "component" ? byName.get(x.component) : null;

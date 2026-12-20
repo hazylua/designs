@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "30.0.0",
+  "version": "30.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -612,6 +612,15 @@
       "surfaces": {"layer":"room"}
     },
     {
+      "name": "prompt",
+      "file": "components/prompt.json",
+      "description": "A command line that asks for one value and takes it on Enter: a mark in the brand color, the value in the mono, and its submit button at the inline-end showing the key. For a screen whose whole question is one value, such as a password.",
+      "axes": {"sensitive":{"default":"yes","values":["yes","no"]}},
+      "states": ["hover","focus","invalid","disabled"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
       "name": "radio-group",
       "file": "components/radio-group.json",
       "description": "One choice from a few options, all shown, under a legend: Radios in a column, 8 apart, one chosen. Arrow keys move the choice; Tab enters and leaves the group. For more than about six options, a select.",
@@ -924,7 +933,7 @@
       "name": "wordmark",
       "file": "components/wordmark.json",
       "description": "The tool's identity and its link home: `hazy`, `lua`, `://` and the tool's name as four runs of text, never an image, never translated, mirrored or split across lines.",
-      "axes": {"size":{"default":"title","values":["title","meta"]}},
+      "axes": {"size":{"default":"title","values":["title","display","meta"]}},
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -1120,6 +1129,15 @@
       "grounds": [],
       "regions": [],
       "states": ["initial","loading","success","empty","failed","updating"]
+    },
+    {
+      "name": "sign-in-prompt",
+      "file": "patterns/sign-in-prompt.json",
+      "kind": "frame",
+      "description": "The frame of a screen shown before a person is known, as a command line: the tool's wordmark at the display step, the command it waits on, one Prompt and a line on what happens next, in a column centered in the window, over a status line at the window's foot. No card: the prompt is the screen's only control.",
+      "grounds": ["color-bg"],
+      "regions": ["content"],
+      "states": []
     },
     {
       "name": "sign-in",
