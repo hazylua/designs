@@ -212,6 +212,23 @@
       }
     },
     {
+      "axis": "frame",
+      "default": "framed",
+      "values": {
+        "framed": {
+          "description": "Its own rounded frame, on the ground or inset in a panel's body."
+        },
+        "flush": {
+          "description": "A band across the edge of what holds it, such as the top of a field's suggestions: square, so no rounded corner sits inside another.",
+          "look": {
+            "container": {
+              "radius": 0
+            }
+          }
+        }
+      }
+    },
+    {
       "axis": "tone",
       "default": "neutral",
       "values": {

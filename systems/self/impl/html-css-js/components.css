@@ -4751,6 +4751,7 @@
   :where([data-scope="notice"][data-part="container"]) {
     --notice-container-border-color: transparent;
     --notice-container-background-color: color-mix(in srgb, var(--self-ground-fill), var(--notice-tone) 12%);
+    --notice-container-border-radius: var(--size-radius-card);
     --notice-tone: var(--color-text-muted);
     display: flex;
     position: relative;
@@ -4765,7 +4766,7 @@
     padding-inline-end: 16px;
     inline-size: 100%;
     block-size: auto;
-    border-radius: var(--size-radius-card);
+    border-radius: var(--notice-container-border-radius);
     background-color: var(--notice-container-background-color);
     --self-ground: inherit;
     --self-ground-fill: inherit;
@@ -4892,6 +4893,9 @@
   }
   :where([data-scope="notice"][data-part="container"][data-kind="failure"]) {
     --notice-container-border-color: var(--color-danger);
+  }
+  :where([data-scope="notice"][data-part="container"][data-frame="flush"]) {
+    --notice-container-border-radius: 0;
   }
   :where([data-scope="notice"][data-part="container"]:is([data-tone="neutral"], :not([data-tone]))) {
     --notice-container-background-color: var(--color-surface-2);

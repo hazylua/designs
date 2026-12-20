@@ -873,7 +873,8 @@
           {
             "component": "notice",
             "picks": {
-              "tone": "warning"
+              "tone": "warning",
+              "frame": "flush"
             },
             "show": [
               "title"
@@ -1391,7 +1392,8 @@
           {
             "component": "notice",
             "picks": {
-              "tone": "danger"
+              "tone": "danger",
+              "frame": "flush"
             },
             "show": [
               "title",
@@ -1735,7 +1737,8 @@
           {
             "component": "notice",
             "picks": {
-              "tone": "danger"
+              "tone": "danger",
+              "frame": "flush"
             },
             "show": [
               "action"
@@ -1774,7 +1777,8 @@
           {
             "component": "notice",
             "picks": {
-              "tone": "neutral"
+              "tone": "neutral",
+              "frame": "flush"
             },
             "show": [
               "title",

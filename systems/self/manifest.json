@@ -552,6 +552,7 @@
       "description": "A message in a tone, announced politely: an icon in the tone, the words, and at most one way onward at the end. As a failure it is the danger tone with a full border, announced at once, and always closable; it stays where it happened until closed.",
       "axes": {
         "kind": {"default":"notice","values":["notice","failure"]},
+        "frame": {"default":"framed","values":["framed","flush"]},
         "tone": {"default":"neutral","values":["neutral","accent","success","warning","danger"]}
       },
       "states": [],
