@@ -145,11 +145,60 @@ The rules follow the order a look resolves in: the base, each axis value, each l
 
 ### Not drawn yet
 
-- Behavior. Nothing opens, closes or moves by itself: menus, the popover, the dialog, the drawer, tabs and the slider need a script, and an app sets the states and ARIA attributes itself.
+- Behavior. Nothing opens, closes or moves by itself: menus, the popover, the dialog, a drawer other than the workbench frame's, tabs and the slider need a script, and an app sets the states and ARIA attributes itself.
 - A submenu beside its menu. SELF states where it goes only in words, so SELF Web draws it below its opener, inside its menu's layer, which clips it.
 - `enter` (how a box arrives) and `reserve` (the room text keeps for its longest value). The generator stops at any other look property it does not draw.
 - `derive` rules, which choose an axis value from a component's inputs (a meter's tone from its value): the app chooses the value and writes the attribute.
 - Lines in charts and sparks are SVG drawn by the markup from the values it is given, so an axis value that changes a line's stroke does not change a line already drawn.
+
+## Frames
+
+`components.css` draws every pattern with parts as it draws a component: its parts by `data-scope="<pattern>"` and `data-part="<part>"`, and each component it holds with `data-held="<pattern>.<part>"`. A frame is a whole screen, and some of what makes it one is not a look yet; [tools/frames.mjs](tools/frames.mjs) writes that, by pattern, after every component: the window's height, a phone's safe areas, a stable scrollbar gutter, the parts shown on one side of the window cut only (the Drawer's close button, the phone's bar, the Tab bar), the Sidebar as a Drawer (a native popover, so it opens and closes with no script), the Tab bar fixed to the bottom edge, and sign in's roomier panel and full-width submit button.
+
+The workbench frame:
+
+```html
+<html lang="en" data-mode="system" data-density="compact">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<body>
+<div data-scope="workbench-frame" data-part="frame">
+  <!-- A Sidebar, look list: the wordmark and the Drawer's close button in its head-content, the places, the foot -->
+  <div data-scope="sidebar" data-part="container" data-look="list" data-held="workbench-frame.sidebar" id="sidebar" popover>
+    …
+    <button data-scope="button" data-part="container" data-variant="icon" type="button" popovertarget="sidebar" popovertargetaction="hide" aria-label="Close">…</button>
+    …
+  </div>
+  <header data-scope="workbench-frame" data-part="phone-bar">
+    <a data-scope="wordmark" data-part="container" data-size="title" data-held="workbench-frame.phone-wordmark" href="/">…</a>
+    <div data-scope="workbench-frame" data-part="phone-end"><!-- Dot, Sync now --></div>
+  </header>
+  <main data-scope="workbench-frame" data-part="main">
+    <div data-scope="workbench-frame" data-part="page-head">
+      <div data-scope="workbench-frame" data-part="heading">
+        <h1 data-scope="workbench-frame" data-part="title">Overview</h1>
+        <p data-scope="workbench-frame" data-part="description">December 2026</p>
+      </div>
+      <div data-scope="workbench-frame" data-part="page-actions"><!-- Buttons --></div>
+    </div>
+    <!-- Panels -->
+  </main>
+  <nav data-scope="tab-bar" data-part="container" data-held="workbench-frame.tab-bar">
+    <div data-scope="tab-bar" data-part="items">
+      <!-- Tab bar items; the last opens the Sidebar -->
+      <button data-scope="tab-bar-item" data-part="container" type="button" popovertarget="sidebar">…</button>
+    </div>
+  </nav>
+</div>
+```
+
+Sign in:
+
+```html
+<main data-scope="sign-in" data-part="screen">
+  <a data-scope="wordmark" data-part="container" data-size="title" data-held="sign-in.wordmark" href="/">…</a>
+  <div data-scope="sign-in" data-part="card"><!-- one Panel with the form --></div>
+</main>
+```
 
 ## Change
 

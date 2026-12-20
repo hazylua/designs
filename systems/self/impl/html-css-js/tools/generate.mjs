@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { spaceRule } from "../../../tools/space.mjs";
 import { componentsCss, patternAsDef } from "./components.mjs";
+import { frameMechanics } from "./frames.mjs";
 import { galleryHtml } from "./gallery.mjs";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -314,8 +315,9 @@ function fontsPreloadHtml(root, version) {
 function componentsFile(root, version) {
   // Then each pattern with parts, drawn as a component is: a frame or a composition laid out by its own scope.
   const defs = definitionFiles(root, "components").map((d) => read(root, d.file));
-  const patterns = definitionFiles(root, "patterns").map((d) => read(root, d.file)).filter((p) => p.anatomy).map(patternAsDef);
-  return componentsCss([...defs, ...patterns], header("its components and patterns", version));
+  const patterns = definitionFiles(root, "patterns").map((d) => read(root, d.file)).filter((p) => p.anatomy);
+  // Last, what a frame's looks cannot say yet (frames.mjs).
+  return componentsCss([...defs, ...patterns.map(patternAsDef)], header("its components and patterns", version), frameMechanics(patterns));
 }
 
 /** self-web.css: the one file a page links. */

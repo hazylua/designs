@@ -1,0 +1,114 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "sign-in",
+  "description": "The frame of a screen shown before a person is known: the tool's wordmark over one panel that asks who they are, centered in the window. Nothing else is on the screen, so the panel's title takes the title step and its one action the full width.",
+  "kind": "frame",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "screen",
+      "type": "box",
+      "description": "The whole window, on color-bg, with the wordmark and the card centered in it."
+    },
+    {
+      "part": "wordmark",
+      "type": "component",
+      "in": "screen",
+      "component": "wordmark",
+      "picks": {
+        "size": "title"
+      },
+      "description": "The tool's name and its link home."
+    },
+    {
+      "part": "card",
+      "type": "box",
+      "surface": "desk",
+      "in": "screen",
+      "description": "The column the panel takes, 360 wide at most."
+    },
+    {
+      "part": "content",
+      "type": "slot",
+      "in": "card",
+      "accepts": {
+        "components": [
+          "panel",
+          "notice"
+        ],
+        "patterns": [
+          "form"
+        ]
+      },
+      "description": "One Panel holding the sign-in form; its submit button takes the panel's width."
+    }
+  ],
+  "base": {
+    "screen": {
+      "direction": "column",
+      "align": "center",
+      "justify": "center",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "{color-bg}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 24,
+      "padding-block": 40,
+      "padding-inline": 16
+    },
+    "card": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "max-width": 360
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "rules": [
+    "wordmark-as-title",
+    "nothing-shifts",
+    "quiet-surfaces"
+  ],
+  "examples": [
+    {
+      "example": "Signing in with a password",
+      "fill": {
+        "content": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Sign in"
+            },
+            "fill": {
+              "content": [
+                "Password"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

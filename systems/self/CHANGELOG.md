@@ -10,6 +10,23 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [30.0.0] - 2026-12-20
+
+The workbench frame is drawn whole by SELF Web, as finances draws it, so any app gets the same frame from the same markup. It holds the Sidebar component instead of parts of its own, gains the phone's bar and the Tab bar beside the content, and a new frame, Sign in, centers the wordmark over one panel.
+
+### Breaking
+
+- **The workbench frame holds a Sidebar** (look list) as its `sidebar` part, in place of its own `side-top`, `side-head`, `wordmark`, `version`, `navigation` and `status` parts. Do: draw the sidebar as a Sidebar held with `data-held="workbench-frame.sidebar"`: the wordmark in its `head-content`, the places and group names in `places`, the status and the last places in `foot-content`; an interface's `status` goes to the page's `actions` or the Sidebar.
+- **`actions` sits in a new `page-actions` box,** 8 apart, and `tab-bar` is held by `frame`, not `main`. Do: wrap the page's actions in `page-actions` and place the Tab bar after `main`.
+- **The workbench frame's measures changed** to the ones finances is drawn with: the page's head is 80 high at least with 24 above the title (was 48, with the main's 24 above it), 16 under the window cut; the main has no padding above it; the title wraps instead of being cut. Do: nothing for an app that draws the frame with SELF Web; an app drawing it by hand takes the new measures.
+
+### Added
+
+- **Workbench frame parts:** `phone-bar`, the bar under the window cut with `phone-wordmark` and a `phone-end` box holding `phone-status` (the source's Dot and Sync now).
+- **SELF Web draws what a frame's looks cannot say yet** (`tools/frames.mjs`, after every component in `components.css`): the window's height, a phone's safe areas, a stable scrollbar gutter, parts shown on one side of the window cut only, the Sidebar as a Drawer (a native popover, opened by the Tab bar's More with no script, with the close button in its head), the Tab bar fixed to the bottom edge. The README shows the markup.
+- **Sign in** (`patterns/sign-in.json`), a frame: the wordmark over one Panel 360 wide at most, centered in the window, the panel roomier, its title at the title step and its submit button the panel's width at 40 high.
+- **Icons:** `key-round`.
+
 ## [29.1.0] - 2026-12-19
 
 The frame of a tool gets its other bands: a Topbar, a Sidebar and a Footer, each in three looks, and a Topbar frame that holds them, for a site or a tool whose places fit in a bar. Three layouts for the content, a Menu that pages long levels and can rise as a sheet, and an Autocomplete that asks several sources at once and says where each stands.
