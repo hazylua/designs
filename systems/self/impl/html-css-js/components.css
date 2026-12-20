@@ -11945,6 +11945,7 @@
   :where([data-scope="work-grid"][data-part="container"]) {
     --work-grid-container-border-width: 1px;
     --work-grid-container-background-image: none;
+    --work-grid-container-border-block-start-width: initial;
     --work-grid-container-border-radius: var(--size-radius-card);
     --work-grid-container-gap: 1px;
     --work-grid-container-grid-template-columns: repeat(var(--columns, 3), minmax(max-content, 1fr));
@@ -11966,7 +11967,7 @@
     --self-ground-fill: inherit;
     gap: var(--work-grid-container-gap);
     color: var(--color-text);
-    border-block-start-width: var(--work-grid-container-border-width);
+    border-block-start-width: var(--work-grid-container-border-block-start-width, var(--work-grid-container-border-width));
     border-block-start-style: solid;
     border-block-start-color: color-mix(in srgb, var(--color-surface), var(--color-border) 50%);
     border-block-end-width: var(--work-grid-container-border-width);
@@ -11999,6 +12000,7 @@
     --work-grid-container-overflow-clip-margin: 0.25em;
     --work-grid-container-border-radius: 0;
     --work-grid-container-border-width: 0;
+    --work-grid-container-border-block-start-width: 1px;
   }
   :where([data-scope="work-grid"][data-part="container"][data-gutter="hatched"]) {
     --work-grid-container-overflow: visible;
