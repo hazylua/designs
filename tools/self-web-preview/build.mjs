@@ -661,7 +661,9 @@ function definitionPage(name) {
   // A layer (a menu, a field's suggestions): three to a row.
   // A layer whose submenu opens beside its item needs room for both: two to a row.
   const beside = JSON.stringify(def.axes ?? []).includes('"inline-end"');
-  const rows = isPattern || (placed && PLACES.get(name) !== "side") ? 1 : placed || wide || beside ? 2 : layered(def) ? 3 : null;
+  // Columns that line up across rows (a table's) need the row's whole width, or the grid scrolls inside its tile.
+  const tracked = Object.values(def.base ?? {}).some((st) => st?.columns?.tracks);
+  const rows = isPattern || tracked || (placed && PLACES.get(name) !== "side") ? 1 : placed || wide || beside ? 2 : layered(def) ? 3 : null;
   const drawing = (use) => `<div class="drawing${layered(def) ? " drawing--layer" : ""}${beside ? " drawing--beside" : ""}">${inWindow(name, markup(name, use, env))}</div>`;
   const tile = (caption, use) =>
     `<p class="eyebrow" dir="ltr">${esc(caption)}</p>${use.window ? atWidth(use.window, inWindow(name, markup(name, use, env)), "../", caption) : drawing(use)}`;

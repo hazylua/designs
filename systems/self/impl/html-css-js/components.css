@@ -672,9 +672,18 @@
 
   /* bulk-bar */
   :where([data-scope="bulk-bar"][data-part="container"]) {
-    display: inline-flex;
-    position: sticky;
-    inset-block-end: 16px;
+    --bulk-bar-container-border-color: var(--color-border-strong);
+    --bulk-bar-container-border-width: 1px;
+    --bulk-bar-container-self-shadow: var(--shadow-pop);
+    --bulk-bar-container-border-block-end-width: initial;
+    --bulk-bar-container-border-radius: var(--size-radius-card);
+    --bulk-bar-container-display: inline-flex;
+    --bulk-bar-container-inline-size: fit-content;
+    --bulk-bar-container-inset-block-end: 16px;
+    --bulk-bar-container-position: sticky;
+    display: var(--bulk-bar-container-display);
+    position: var(--bulk-bar-container-position);
+    inset-block-end: var(--bulk-bar-container-inset-block-end);
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
@@ -685,26 +694,26 @@
     padding-block-end: 8px;
     padding-inline-start: 16px;
     padding-inline-end: 8px;
-    inline-size: fit-content;
+    inline-size: var(--bulk-bar-container-inline-size);
     block-size: auto;
-    border-radius: var(--size-radius-card);
+    border-radius: var(--bulk-bar-container-border-radius);
     background-color: var(--color-surface);
     --self-ground: color-surface;
     --self-ground-fill: var(--color-surface);
     color: var(--color-text);
-    border-block-start-width: 1px;
+    border-block-start-width: var(--bulk-bar-container-border-width);
     border-block-start-style: solid;
-    border-block-start-color: var(--color-border-strong);
-    border-block-end-width: 1px;
+    border-block-start-color: var(--bulk-bar-container-border-color);
+    border-block-end-width: var(--bulk-bar-container-border-block-end-width, var(--bulk-bar-container-border-width));
     border-block-end-style: solid;
-    border-block-end-color: var(--color-border-strong);
-    border-inline-start-width: 1px;
+    border-block-end-color: var(--bulk-bar-container-border-color);
+    border-inline-start-width: var(--bulk-bar-container-border-width);
     border-inline-start-style: solid;
-    border-inline-start-color: var(--color-border-strong);
-    border-inline-end-width: 1px;
+    border-inline-start-color: var(--bulk-bar-container-border-color);
+    border-inline-end-width: var(--bulk-bar-container-border-width);
     border-inline-end-style: solid;
-    border-inline-end-color: var(--color-border-strong);
-    box-shadow: var(--shadow-pop), 0 0 #0000;
+    border-inline-end-color: var(--bulk-bar-container-border-color);
+    box-shadow: var(--bulk-bar-container-self-shadow), 0 0 #0000;
     text-transform: none;
   }
   :where([data-scope="bulk-bar"][data-part="count"]) {
@@ -732,6 +741,17 @@
     text-overflow: clip;
     letter-spacing: calc(var(--tracking-type-body) * 1em);
     font-variant-ligatures: normal;
+  }
+  :where([data-scope="bulk-bar"][data-part="container"][data-frame="flush"]) {
+    --bulk-bar-container-display: flex;
+    --bulk-bar-container-position: relative;
+    --bulk-bar-container-inset-block-end: 0;
+    --bulk-bar-container-inline-size: 100%;
+    --bulk-bar-container-border-radius: 0;
+    --bulk-bar-container-border-width: 0;
+    --bulk-bar-container-border-color: var(--color-border);
+    --bulk-bar-container-border-block-end-width: 1px;
+    --bulk-bar-container-self-shadow: 0 0 #0000;
   }
 
   /* button */

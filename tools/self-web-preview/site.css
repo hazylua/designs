@@ -92,6 +92,6 @@ body.at-width { background: transparent; }
 /* A sidebar takes the window's height: its own height fills its place, which a window that grows with its content
    leaves open, so the row's stretch decides it. The one place the site touches a component's size. */
 .window--side > [data-scope] { block-size: auto; }
-/* A pattern's examples take the row's width, not their drawing's (a work grid sizes its tracks to the widest tile): a
-   frame or a wide composition then fits the window and its own regions scroll, as on a screen of that width. */
-[data-scope="work-grid"][data-part="container"]:has(.window--pattern) { --work-grid-container-grid-template-columns: minmax(0, 1fr); }
+/* Examples share the row's width, not their drawings' (a work grid sizes its tracks to the widest tile): a frame, a
+   table or a wide composition then fits the page and its own regions scroll, as on a screen of that width. */
+[data-scope="work-grid"][data-part="container"][data-frame="in-panel"]:not([data-flow="fit"]) { --work-grid-container-grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); }

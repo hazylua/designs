@@ -301,7 +301,7 @@
       "name": "bulk-bar",
       "file": "components/bulk-bar.json",
       "description": "What can be done to the rows chosen in a table: how many are chosen, the actions, and a button that clears the choice. It takes the place of the table's toolbar when the first row is chosen and stays in view while the table scrolls, so choosing never moves a row; it goes when the choice is cleared. Without script, the choice is a form whose actions are its submit buttons.",
-      "axes": {},
+      "axes": {"frame":{"default":"floating","values":["floating","flush"]}},
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": ["actions"]
@@ -1208,7 +1208,10 @@
     {"id":"glow-breathes","title":"Glow may breathe","level":"may","scope":"self"},
     {"id":"wordmark-as-title","title":"The wordmark as the whole title","level":"may","scope":"self"},
     {"id":"container-cut","title":"Prefer the container cut","level":"should","scope":"self"},
-    {"id":"no-idioms","title":"No idioms","level":"should","scope":"universal"}
+    {"id":"no-idioms","title":"No idioms","level":"should","scope":"universal"},
+    {"id":"rounding-never-nests","title":"Rounded frames never nest","level":"must","scope":"self"},
+    {"id":"hairline-under-head","title":"A hairline parts the first item from the head","level":"must","scope":"self"},
+    {"id":"every-key-shown","title":"Shown keys are all the keys","level":"must","scope":"universal"}
   ],
   "schemas": {
     "components": "schemas/components.schema.json",

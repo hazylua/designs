@@ -71,6 +71,7 @@ const CHECKS = {
   "components.case": "capitals only at size-type-overline, and size-type-overline only in capitals",
   "components.brand": "only the navigation item, the tab and the panel name color-brand",
   "components.proximity": "a frame's padding is at least the gap it holds",
+  "components.rounding": "in every example, a framed component placed against a rounded frame's edge is not rounded itself",
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
   "components.contrast": "every text, icon and line of a component meets its contrast minimum on what lies under it",
   "components.icons": "every glyph a component, pattern or interface names is in icons/catalog.json",
@@ -1237,6 +1238,56 @@ current.ok = patterns.size + interfaceFiles.length;
       if (a.surface === "room" && a.type === "box" && fill !== "{color-room}" && fill !== "transparent") fail(`${where}: ${a.part} is a Room, so its fill is {color-room} or transparent, not ${JSON.stringify(fill)}`);
     }
   }
+}
+
+// STYLES.md, Radius: rounded frames never nest. In every example, a component placed in a slot whose nearest framed box
+// is rounded, with no padding between them on some side, has no rounding of its own when it is framed itself.
+{
+  const zero = (v) => v === undefined || v === 0 || v === "0";
+  const framedLook = (st) => (typeof st?.["border-width"] === "number" && st["border-width"] > 0) || (st?.fill !== undefined && st.fill !== "transparent");
+  // A definition's base with each axis's chosen (or default) value laid over it; states and conditions aside.
+  const lookAt = (def, picks = {}) => {
+    const look = Object.fromEntries(Object.entries(def.base ?? {}).map(([k, v]) => [k, { ...v }]));
+    for (const ax of def.axes ?? []) {
+      const v = ax.values[picks[ax.axis] ?? ax.default];
+      for (const [part, st] of Object.entries(v?.look ?? {})) look[part] = { ...(look[part] ?? {}), ...st };
+    }
+    return look;
+  };
+  const defOf = (item) => (item.component !== undefined ? byName.get(item.component) : patterns.get(item.pattern)?.p);
+  // The nearest framed box around a slot, and whether every side between them is padded.
+  const frameAround = (def, look, slot) => {
+    const parts = partsOf(def.anatomy);
+    const pad = { "block-start": 0, "block-end": 0, "inline-start": 0, "inline-end": 0 };
+    for (let at = parts[slot]?.in; at; at = parts[at]?.in) {
+      const st = look[at] ?? {};
+      for (const side of Object.keys(pad)) {
+        const axis = side.split("-")[0];
+        const v = st[`padding-${side}`] ?? st[`padding-${axis}`];
+        if (typeof v === "number") pad[side] += v;
+      }
+      if (parts[at]?.type === "box" && framedLook(st)) return { part: at, rounded: !zero(st.radius), touches: Object.values(pad).some((v) => v === 0) };
+    }
+    return null;
+  };
+  const walk = (def, use, where) => {
+    const look = lookAt(def, use.picks);
+    for (const [slot, items] of Object.entries(use.fill ?? {})) {
+      const frame = frameAround(def, look, slot);
+      for (const [i, item] of items.entries()) {
+        if (typeof item !== "object" || item === null) continue;
+        const inner = defOf(item);
+        if (!inner) continue;
+        const root = (inner.anatomy ?? []).find((a) => !a.in)?.part;
+        const st = lookAt(inner, item.picks)[root] ?? {};
+        if (frame?.rounded && frame.touches && framedLook(st) && !zero(st.radius))
+          fail(`${where} > ${slot}[${i}]: ${item.component ?? item.pattern} is rounded and framed against ${def.name}'s rounded ${frame.part}; rounded frames never nest, so give it a square, flush choice`);
+        walk(inner, item, `${where} > ${slot}[${i}]`);
+      }
+    }
+  };
+  for (const { where, c } of loaded) for (const ex of c.examples ?? []) walk(c, ex, `${where}: example "${ex.example}"`);
+  for (const { where, p } of patterns.values()) for (const ex of p.examples ?? []) walk(p, ex, `${where}: example "${ex.example}"`);
 }
 
 /* ---------------------------------------------------------------- resolution */

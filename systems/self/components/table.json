@@ -4859,6 +4859,9 @@
         "toolbar": [
           {
             "component": "bulk-bar",
+            "picks": {
+              "frame": "flush"
+            },
             "text": {
               "count": "2 selected",
               "clear": "Clear"
