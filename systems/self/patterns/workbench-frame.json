@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/patterns.schema.json",
   "name": "workbench-frame",
-  "description": "The frame of a tool people work in, led by its sidebar: the wordmark at the sidebar's head, the navigation below it and the status at its foot; beside it the content, which scrolls alone under the page's head, its title, actions and views. There is no top bar and no footer.",
+  "description": "The frame of a tool people work in, led by its Sidebar: the wordmark at its head, the places in groups and the status at its foot; beside it the content, which scrolls alone under the page's head, its title, actions and views. There is no top bar and no footer. Under the window cut it is one column that scrolls as a page, under a bar with the wordmark and the status, with the places in a Tab bar along the bottom edge and the Sidebar as a Drawer.",
   "kind": "frame",
   "grounds": [
     "{color-bg}"
@@ -14,27 +14,25 @@
     },
     {
       "part": "sidebar",
-      "type": "box",
-      "surface": "room",
-      "in": "frame",
-      "description": "The Room at the inline-start, full height: its head and navigation at the top, the status at its foot. A Drawer below the window cut."
-    },
-    {
-      "part": "side-top",
-      "type": "box",
-      "in": "sidebar",
-      "description": "The wordmark and the navigation."
-    },
-    {
-      "part": "side-head",
-      "type": "box",
-      "in": "side-top",
-      "description": "The wordmark and the version, at the height of the page's head."
-    },
-    {
-      "part": "wordmark",
       "type": "component",
-      "in": "side-head",
+      "in": "frame",
+      "component": "sidebar",
+      "picks": {
+        "look": "list"
+      },
+      "description": "The Room at the inline-start, full height: the wordmark in its head, the places in groups under overline names, the status at its foot. A Drawer below the window cut, opened from the Tab bar's last item; its head then holds a close button."
+    },
+    {
+      "part": "phone-bar",
+      "type": "box",
+      "in": "frame",
+      "optional": true,
+      "description": "Below the window cut only: the wordmark and, at the inline-end, the status; it scrolls away with the page."
+    },
+    {
+      "part": "phone-wordmark",
+      "type": "component",
+      "in": "phone-bar",
       "component": "wordmark",
       "picks": {
         "size": "title"
@@ -42,51 +40,31 @@
       "description": "The tool's name and its link home."
     },
     {
-      "part": "version",
-      "type": "component",
-      "in": "side-head",
-      "component": "chip",
-      "picks": {
-        "content": "technical"
-      },
+      "part": "phone-end",
+      "type": "box",
+      "in": "phone-bar",
       "optional": true,
-      "description": "The version, in tools people return to; it opens the release notes."
+      "description": "The status at the bar's inline-end."
     },
     {
-      "part": "navigation",
+      "part": "phone-status",
       "type": "slot",
-      "in": "side-top",
-      "optional": true,
+      "in": "phone-end",
       "accepts": {
         "components": [
-          "nav-item"
-        ],
-        "text": "line"
-      },
-      "description": "The screen's places, one Nav item each, the current one marked by the brand; a line of text between them heads a group, in capitals."
-    },
-    {
-      "part": "status",
-      "type": "slot",
-      "in": "sidebar",
-      "optional": true,
-      "accepts": {
-        "components": [
-          "sync-status",
           "dot",
-          "statusarea",
           "button"
-        ],
-        "text": "line"
+        ]
       },
-      "description": "Where the data comes from and how fresh it is, with its action, at the sidebar's foot."
+      "description": "The source's state as a Dot and Sync now as an icon button.",
+      "optional": true
     },
     {
       "part": "main",
       "type": "box",
       "surface": "desk",
       "in": "frame",
-      "description": "The content area. It scrolls alone; the sidebar stays."
+      "description": "The content area. It scrolls alone; the sidebar stays. Below the window cut the page scrolls instead."
     },
     {
       "part": "page-head",
@@ -114,10 +92,16 @@
       "description": "One line under the title: the range or the source the screen shows."
     },
     {
-      "part": "actions",
-      "type": "slot",
+      "part": "page-actions",
+      "type": "box",
       "in": "page-head",
       "optional": true,
+      "description": "The actions, 8 apart, wrapping under the title when there is no room."
+    },
+    {
+      "part": "actions",
+      "type": "slot",
+      "in": "page-actions",
       "accepts": {
         "components": [
           "button",
@@ -125,7 +109,8 @@
           "dot"
         ]
       },
-      "description": "The screen's actions, at the inline-end."
+      "description": "The screen's actions, at the inline-end.",
+      "optional": true
     },
     {
       "part": "tabs",
@@ -164,10 +149,10 @@
     {
       "part": "tab-bar",
       "type": "component",
-      "in": "main",
+      "in": "frame",
       "component": "tab-bar",
       "optional": true,
-      "description": "Below the window cut, the sidebar's places along the bottom edge; the sidebar opens from its last item as a Drawer."
+      "description": "Below the window cut, the places used most along the bottom edge; its last item, More, opens the sidebar as a Drawer."
     }
   ],
   "base": {
@@ -184,28 +169,30 @@
       "border-style": "none",
       "border-color": "transparent"
     },
-    "sidebar": {
-      "direction": "column",
-      "align": "stretch",
+    "phone-bar": {
+      "direction": "row",
+      "align": "center",
       "justify": "space-between",
-      "width": 240,
-      "height": "fill",
+      "width": "fill",
+      "height": "hug",
       "radius": 0,
-      "fill": "{color-room}",
+      "fill": "{color-surface}",
       "foreground": "current",
       "border-width": 0,
       "border-style": "solid",
       "border-color": "{color-border}",
-      "border-inline-end-width": 1,
+      "min-height": 52,
       "gap": 16,
-      "padding-block-end": 8,
-      "padding-inline": 8
+      "padding-block": 8,
+      "padding-inline-start": 16,
+      "padding-inline-end": 8,
+      "border-block-end-width": 1
     },
-    "side-top": {
-      "direction": "column",
-      "align": "stretch",
+    "phone-end": {
+      "direction": "row",
+      "align": "center",
       "justify": "start",
-      "width": "fill",
+      "width": "hug",
       "height": "hug",
       "radius": 0,
       "fill": "transparent",
@@ -213,41 +200,15 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "gap": 16
+      "gap": 8
     },
-    "side-head": {
-      "direction": "row",
-      "align": "center",
-      "justify": "start",
-      "width": "fill",
-      "height": 72,
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 8,
-      "padding-inline": 8
-    },
-    "navigation": {
-      "font": "{font-mono}",
-      "size": "{size-type-overline}",
-      "weight": 500,
-      "color": "{color-text-muted}",
-      "flow": "line",
-      "wrap": false,
-      "overflow": "truncate",
-      "case": "upper",
-      "tracking": 0.06
-    },
-    "status": {
+    "phone-status": {
       "font": "{font-sans}",
       "size": "{size-type-small}",
       "weight": 400,
-      "color": "{color-text-muted}",
+      "color": "current",
       "flow": "line",
-      "wrap": true,
+      "wrap": false,
       "overflow": "grow"
     },
     "main": {
@@ -263,7 +224,6 @@
       "border-style": "none",
       "border-color": "transparent",
       "gap": 24,
-      "padding-block-start": 24,
       "padding-block-end": 40,
       "padding-inline": 24,
       "scroll": "block",
@@ -281,8 +241,9 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "min-height": 48,
+      "min-height": 80,
       "gap": 16,
+      "padding-block-start": 24,
       "wrap": true
     },
     "heading": {
@@ -306,8 +267,8 @@
       "weight": 400,
       "color": "current",
       "flow": "line",
-      "wrap": false,
-      "overflow": "truncate"
+      "wrap": true,
+      "overflow": "grow"
     },
     "description": {
       "font": "{font-sans}",
@@ -317,6 +278,21 @@
       "flow": "line",
       "wrap": true,
       "overflow": "grow"
+    },
+    "page-actions": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "wrap": true
     },
     "actions": {
       "font": "{font-sans}",
@@ -344,14 +320,20 @@
         "window-below": 1024
       },
       "look": {
+        "frame": {
+          "direction": "column",
+          "height": "hug"
+        },
         "main": {
           "gap": 16,
-          "padding-block-start": 16,
-          "padding-block-end": 24,
-          "padding-inline": 16
+          "padding-block-end": 40,
+          "padding-inline": 16,
+          "scroll": "none",
+          "height": "hug"
         },
-        "sidebar": {
-          "visible": false
+        "page-head": {
+          "min-height": 0,
+          "padding-block-start": 16
         }
       }
     }
@@ -380,23 +362,89 @@
     {
       "example": "A tool with one panel",
       "show": [
-        "navigation",
-        "status"
+        "page-actions",
+        "actions"
       ],
-      "fill": {
-        "navigation": [
-          "Money",
-          {
-            "component": "nav-item",
-            "state": "selected",
-            "text": {
-              "name": "Overview"
-            }
+      "holds": {
+        "sidebar": {
+          "picks": {
+            "look": "list"
           },
+          "show": [
+            "foot"
+          ],
+          "fill": {
+            "head-content": [
+              {
+                "component": "wordmark",
+                "picks": {
+                  "size": "title"
+                },
+                "text": {
+                  "name": "finances"
+                }
+              }
+            ],
+            "places": [
+              {
+                "component": "nav-item",
+                "text": {
+                  "name": "Overview"
+                },
+                "glyph": "layout-dashboard",
+                "show": [
+                  "icon"
+                ],
+                "state": "selected"
+              },
+              {
+                "component": "nav-item",
+                "text": {
+                  "name": "Transactions"
+                },
+                "glyph": "arrow-left-right",
+                "show": [
+                  "icon"
+                ]
+              },
+              "Reports",
+              {
+                "component": "nav-item",
+                "text": {
+                  "name": "Cash flow"
+                },
+                "glyph": "chart-column",
+                "show": [
+                  "icon"
+                ]
+              }
+            ],
+            "foot-content": [
+              {
+                "component": "sync-status",
+                "text": {
+                  "source": "Organizze",
+                  "age": "Synced 2 minutes ago",
+                  "action": "Sync now"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "text": {
+        "title": "Overview"
+      },
+      "fill": {
+        "actions": [
           {
-            "component": "nav-item",
+            "component": "button",
+            "picks": {
+              "variant": "secondary",
+              "size": "sm"
+            },
             "text": {
-              "name": "Transactions"
+              "label": "Export"
             }
           }
         ],
@@ -412,9 +460,6 @@
               ]
             }
           }
-        ],
-        "status": [
-          "Synced 2 minutes ago"
         ]
       }
     }

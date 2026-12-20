@@ -492,7 +492,7 @@ export function patternAsDef(pattern) {
 }
 
 /** components.css: every component the definition has, core first, then each extension. */
-export function componentsCss(defs, header) {
+export function componentsCss(defs, header, after = "") {
   const grounds = new Set(defs.flatMap((d) => d.grounds ?? []));
   const bodies = [];
   const held = [];
@@ -501,5 +501,5 @@ export function componentsCss(defs, header) {
     bodies.push(`  /* ${def.name} */\n${css}`);
     if (h) held.push(`  /* ${def.name}: where it places what it holds */\n${h}`);
   }
-  return `${header}${MOTION}\n\n@layer self.components {\n${RESET}\n${STILL}\n\n${bodies.join("\n\n")}\n\n${held.join("\n\n")}\n\n${NATIVE_TEXT}\n}\n`;
+  return `${header}${MOTION}\n\n@layer self.components {\n${RESET}\n${STILL}\n\n${bodies.join("\n\n")}\n\n${held.join("\n\n")}\n\n${after ? `${after}\n\n` : ""}${NATIVE_TEXT}\n}\n`;
 }
