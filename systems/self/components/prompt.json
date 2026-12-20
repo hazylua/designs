@@ -1,0 +1,249 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "prompt",
+  "description": "A command line that asks for one value and takes it on Enter: a mark in the brand color, the value in the mono, and its submit button at the inline-end showing the key. For a screen whose whole question is one value, such as a password.",
+  "semantics": {
+    "action": {
+      "role": "textbox",
+      "keys": {
+        "Enter": "activate"
+      }
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "messages": {
+    "prompt.reveal": "Show",
+    "prompt.action": "Enter"
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The line's box: its outline, its fill and its hit area, which is its box."
+    },
+    {
+      "part": "mark",
+      "type": "icon",
+      "in": "container",
+      "description": "The prompt's mark, a chevron in the brand color; never read out."
+    },
+    {
+      "part": "entry",
+      "type": "box",
+      "in": "container",
+      "description": "The room the value takes: what the mark and the buttons leave."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "entry",
+      "description": "What was typed, in the mono."
+    },
+    {
+      "part": "reveal",
+      "type": "component",
+      "component": "button",
+      "in": "container",
+      "optional": true,
+      "picks": {
+        "variant": "icon",
+        "size": "sm"
+      },
+      "content": "message:prompt.reveal",
+      "description": "Shows a sensitive value."
+    },
+    {
+      "part": "action",
+      "type": "component",
+      "component": "button",
+      "in": "container",
+      "picks": {
+        "variant": "secondary",
+        "size": "sm"
+      },
+      "description": "Submits the value: its words and the Enter key's glyph after them.",
+      "content": "message:prompt.action"
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "{size-target-min}",
+      "gap": 8,
+      "padding-block": 0,
+      "padding-inline-start": 12,
+      "padding-inline-end": 8,
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border-strong}",
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "opacity": 1,
+      "cursor": "text",
+      "transition": "{duration-fast}"
+    },
+    "mark": {
+      "size": 16,
+      "glyph": "chevron-right",
+      "color": "{color-brand}",
+      "mirror": true
+    },
+    "entry": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "value": {
+      "font": "{font-mono}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "scroll"
+    }
+  },
+  "axes": [
+    {
+      "axis": "sensitive",
+      "default": "yes",
+      "values": {
+        "yes": {
+          "description": "A secret, such as a password: its dots set apart, and a reveal button before the action.",
+          "requires": [
+            "reveal"
+          ],
+          "look": {
+            "value": {
+              "tracking": 0.2
+            }
+          }
+        },
+        "no": {
+          "description": "A value anyone may see, such as a name to look up."
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "look": {
+        "container": {
+          "border-color": "{color-text-muted}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "container": {
+          "border-color": "{color-accent}",
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "invalid",
+      "trigger": "declared",
+      "exposes": "aria-invalid",
+      "look": {
+        "container": {
+          "border-color": "{color-danger}"
+        }
+      }
+    },
+    {
+      "state": "disabled",
+      "trigger": "declared",
+      "exposes": "aria-disabled",
+      "blocks": [
+        "activate"
+      ],
+      "suppresses": [
+        "hover"
+      ],
+      "contrast": "exempt",
+      "look": {
+        "container": {
+          "opacity": "{opacity-disabled}",
+          "cursor": "not-allowed"
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "touch",
+      "when": {
+        "pointer": "coarse"
+      },
+      "look": {
+        "value": {
+          "size": "{size-type-prose}"
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "A password",
+      "text": {
+        "value": "•••••••••••••"
+      },
+      "holds": {
+        "reveal": {
+          "glyph": "eye",
+          "text": {
+            "label": "Show"
+          }
+        },
+        "action": {
+          "show": [
+            "icon"
+          ],
+          "glyph": "corner-down-left"
+        }
+      }
+    },
+    {
+      "example": "A name to look up",
+      "picks": {
+        "sensitive": "no"
+      },
+      "text": {
+        "value": "organizze"
+      },
+      "holds": {
+        "action": {
+          "show": [
+            "icon"
+          ],
+          "glyph": "corner-down-left"
+        }
+      }
+    }
+  ]
+}

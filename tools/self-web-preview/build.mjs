@@ -178,6 +178,7 @@ const MESSAGES = {
   "summary.pagination": "Moves a long table a page at a time.",
   "summary.panel": "Frames one region of a tool under a title.",
   "summary.popover": "Explains something in a few words, opened on demand.",
+  "summary.prompt": "Asks for one value on a command line and takes it on Enter.",
   "summary.radio-group": "Picks one of a few options, all shown.",
   "summary.radio": "One option of a radio group.",
   "summary.segmented": "Switches between a few views or ranges.",

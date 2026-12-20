@@ -153,7 +153,7 @@ The rules follow the order a look resolves in: the base, each axis value, each l
 
 ## Frames
 
-`components.css` draws every pattern with parts as it draws a component: its parts by `data-scope="<pattern>"` and `data-part="<part>"`, and each component it holds with `data-held="<pattern>.<part>"`. A frame is a whole screen, and some of what makes it one is not a look yet; [tools/frames.mjs](tools/frames.mjs) writes that, by pattern, after every component: the window's height, a phone's safe areas, a stable scrollbar gutter, the parts shown on one side of the window cut only (the Drawer's close button, the phone's bar, the Tab bar), the Sidebar as a Drawer (a native popover, so it opens and closes with no script), the Tab bar fixed to the bottom edge, and sign in's roomier panel and full-width submit button.
+`components.css` draws every pattern with parts as it draws a component: its parts by `data-scope="<pattern>"` and `data-part="<part>"`, and each component it holds with `data-held="<pattern>.<part>"`. A frame is a whole screen, and some of what makes it one is not a look yet; [tools/frames.mjs](tools/frames.mjs) writes that, by pattern, after every component: the window's height, a phone's safe areas, a stable scrollbar gutter, the parts shown on one side of the window cut only (the Drawer's close button, the phone's bar, the Tab bar), the Sidebar as a Drawer (a native popover, so it opens and closes with no script), the Tab bar fixed to the bottom edge, sign in's roomier panel and full-width submit button, and the sign in prompt's window height and safe areas.
 
 The workbench frame:
 
@@ -198,6 +198,32 @@ Sign in:
   <a data-scope="wordmark" data-part="container" data-size="title" data-held="sign-in.wordmark" href="/">…</a>
   <div data-scope="sign-in" data-part="card"><!-- one Panel with the form --></div>
 </main>
+```
+
+Sign in prompt:
+
+```html
+<div data-scope="sign-in-prompt" data-part="screen">
+  <main data-scope="sign-in-prompt" data-part="column">
+    <a data-scope="wordmark" data-part="container" data-size="display" data-held="sign-in-prompt.wordmark" href="/">…</a>
+    <form data-scope="sign-in-prompt" data-part="ask" method="post">
+      <div data-scope="sign-in-prompt" data-part="command">
+        <svg data-scope="sign-in-prompt" data-part="command-mark" aria-hidden="true">…</svg>
+        <h1 data-scope="sign-in-prompt" data-part="command-text">unlock finances</h1>
+      </div>
+      <div data-scope="prompt" data-part="container" data-held="sign-in-prompt.prompt">
+        <svg data-scope="prompt" data-part="mark" aria-hidden="true">…</svg>
+        <div data-scope="prompt" data-part="entry">
+          <input data-scope="prompt" data-part="value" type="password" name="password" aria-label="Password" />
+        </div>
+        <button data-scope="button" data-part="container" data-variant="secondary" data-size="sm" data-held="prompt.action" type="submit">…</button>
+      </div>
+      <!-- a Notice when the last try failed -->
+      <p data-scope="sign-in-prompt" data-part="hint">…</p>
+    </form>
+  </main>
+  <footer data-scope="footer" data-part="container" data-look="status" data-held="sign-in-prompt.foot">…</footer>
+</div>
 ```
 
 ## Change
