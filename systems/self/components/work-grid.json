@@ -18,6 +18,24 @@
   },
   "axes": [
     {
+      "axis": "frame",
+      "default": "framed",
+      "values": {
+        "framed": {
+          "description": "In its own hairline frame with a frame's rounding."
+        },
+        "in-panel": {
+          "description": "Filling a Panel's flush body, which frames it: no frame or rounding of its own, so no rounded edge sits inside another.",
+          "look": {
+            "container": {
+              "border-width": 0,
+              "radius": 0
+            }
+          }
+        }
+      }
+    },
+    {
       "axis": "gutter",
       "default": "lines",
       "values": {

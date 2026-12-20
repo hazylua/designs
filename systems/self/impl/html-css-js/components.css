@@ -11949,6 +11949,7 @@
     --work-grid-container-gap: 1px;
     --work-grid-container-grid-template-columns: repeat(var(--columns, 3), minmax(max-content, 1fr));
     --work-grid-container-overflow: clip;
+    --work-grid-container-overflow-clip-margin: 0px;
     display: grid;
     position: relative;
     grid-template-columns: var(--work-grid-container-grid-template-columns);
@@ -11977,6 +11978,7 @@
     border-inline-end-width: var(--work-grid-container-border-width);
     border-inline-end-style: solid;
     border-inline-end-color: color-mix(in srgb, var(--color-surface), var(--color-border) 50%);
+    overflow-clip-margin: var(--work-grid-container-overflow-clip-margin);
     background-image: var(--work-grid-container-background-image);
     text-transform: none;
   }
@@ -11992,6 +11994,11 @@
     text-overflow: clip;
     letter-spacing: calc(var(--tracking-type-body) * 1em);
     font-variant-ligatures: normal;
+  }
+  :where([data-scope="work-grid"][data-part="container"][data-frame="in-panel"]) {
+    --work-grid-container-overflow-clip-margin: 0.25em;
+    --work-grid-container-border-radius: 0;
+    --work-grid-container-border-width: 0;
   }
   :where([data-scope="work-grid"][data-part="container"][data-gutter="hatched"]) {
     --work-grid-container-overflow: visible;

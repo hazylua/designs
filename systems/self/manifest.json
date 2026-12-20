@@ -951,7 +951,11 @@
       "name": "work-grid",
       "file": "components/work-grid.json",
       "description": "Tiles laid out on an explicit grid, every cell drawn: no padding inside, and soft lines between the tiles instead of a frame around each. It sets things side by side to compare them without stacking frames.",
-      "axes": {"gutter":{"default":"lines","values":["lines","hatched"]},"flow":{"default":"fixed","values":["fixed","fit"]}},
+      "axes": {
+        "frame": {"default":"framed","values":["framed","in-panel"]},
+        "gutter": {"default":"lines","values":["lines","hatched"]},
+        "flow": {"default":"fixed","values":["fixed","fit"]}
+      },
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": ["tiles"]

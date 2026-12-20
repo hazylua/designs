@@ -283,8 +283,9 @@ const chip = (label, { technical = false, tone } = {}) =>
   `<span ${part("chip", "container")}${technical ? ' data-content="technical"' : ""}${tone ? ` data-tone="${tone}"` : ""}><span ${part("chip", "label")}${technical ? ' dir="ltr"' : ""}>${esc(label)}</span></span>`;
 
 /** A Work grid of tiles: `fit` fills the row with tiles at least 192 wide, otherwise `columns` columns. */
-const workGrid = (tiles, { columns, fill } = {}) =>
-  `<div ${part("work-grid", "container")}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
+// In a Panel a work grid is square and borderless (frame in-panel): rounded frames never nest.
+const workGrid = (tiles, { columns, fill, inPanel } = {}) =>
+  `<div ${part("work-grid", "container")}${inPanel ? ' data-frame="in-panel"' : ""}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
     .map((t) => `<div ${part("work-grid-tile", "container")}${fill ? ` data-fill="${fill}"` : ""} role="group"><div ${part("work-grid-tile", "content")}>${t}</div></div>`)
     .join("")}</div></div>`;
 
@@ -562,7 +563,7 @@ function layoutPage() {
       `<p class="eyebrow">${esc(text("layout.grid"))}</p><div class="grid cols-3 gap-2 sample">${[1, 2, 3, 4, 5, 6].map((n) => box(String(n))).join("")}</div>`,
       `<p class="eyebrow">${esc(text("layout.grow"))}</p><div class="row gap-2 sample">${box("1")}<span class="sample-box grow">2</span>${box("3")}</div>`,
     ],
-    { columns: 2 },
+    { columns: 2, inPanel: true },
   );
   const content = [
     panel(text("layout.scale"), `<div class="stack gap-2">${scale.join("")}<p class="words">${esc(text("layout.inside", { values: space.inside.join(", ") }))}</p></div>`),
@@ -664,7 +665,7 @@ function definitionPage(name) {
   const drawing = (use) => `<div class="drawing${layered(def) ? " drawing--layer" : ""}${beside ? " drawing--beside" : ""}">${inWindow(name, markup(name, use, env))}</div>`;
   const tile = (caption, use) =>
     `<p class="eyebrow" dir="ltr">${esc(caption)}</p>${use.window ? atWidth(use.window, inWindow(name, markup(name, use, env)), "../", caption) : drawing(use)}`;
-  const grid = (tiles) => workGrid(tiles, rows ? { columns: rows } : {});
+  const grid = (tiles) => workGrid(tiles, { inPanel: true, ...(rows ? { columns: rows } : {}) });
   const cells = isPattern ? (def.examples ?? []).map((ex) => ({ caption: ex.example, use: ex })) : cellsOf(def);
   const examples = (def.examples ?? []).map((ex) => tile(ex.example, ex));
   // cellsOf gives the examples, then each axis value, then each state, in that order and with those captions.
