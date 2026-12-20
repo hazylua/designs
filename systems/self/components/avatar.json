@@ -1,0 +1,113 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "avatar",
+  "description": "A person or an account, as the initial of its name on a round tile in the brand's tint. Its name is read, not shown; a list beside it says it in words.",
+  "semantics": {
+    "display": {
+      "role": "img"
+    }
+  },
+  "name-from": "initial",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The round tile."
+    },
+    {
+      "part": "initial",
+      "type": "text",
+      "in": "container",
+      "description": "The first letter of the name, in capitals."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 28,
+      "height": 28,
+      "radius": 14,
+      "fill": "{color-brand-tint}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "initial": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "size",
+      "default": "md",
+      "values": {
+        "sm": {
+          "description": "24, in a dense bar or a rail.",
+          "look": {
+            "container": {
+              "width": 24,
+              "height": 24,
+              "radius": 12
+            }
+          }
+        },
+        "md": {
+          "description": "28, in a bar."
+        },
+        "lg": {
+          "description": "32, in a roomy bar or a sidebar's head.",
+          "look": {
+            "container": {
+              "width": 32,
+              "height": 32,
+              "radius": 16
+            },
+            "initial": {
+              "size": "{size-type-small}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "In a bar",
+      "text": {
+        "initial": "H"
+      }
+    },
+    {
+      "example": "Small, in a rail",
+      "picks": {
+        "size": "sm"
+      },
+      "text": {
+        "initial": "H"
+      }
+    },
+    {
+      "example": "Large",
+      "picks": {
+        "size": "lg"
+      },
+      "text": {
+        "initial": "Y"
+      }
+    }
+  ]
+}

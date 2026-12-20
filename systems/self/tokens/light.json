@@ -2,7 +2,7 @@
   "$description": "The light mode of the neutral theme: every color, each an alias to a palette tone in tokens.json, written from palettes.json. tokens.resolver.json applies it over tokens.json.",
   "color-bg": {
     "$type": "color",
-    "$value": "{color-palette-neutral-96}",
+    "$value": "{color-palette-neutral-95}",
     "$description": "Ground: what the page rests on."
   },
   "color-surface": {
@@ -12,7 +12,7 @@
   },
   "color-surface-2": {
     "$type": "color",
-    "$value": "{color-palette-neutral-95}",
+    "$value": "{color-palette-neutral-93}",
     "$description": "Fill within a sheet: title bands, hover, tracks, neutral chips."
   },
   "color-border": {
@@ -32,27 +32,27 @@
   },
   "color-text-muted": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-42}",
+    "$value": "{color-palette-neutral-variant-40}",
     "$description": "Secondary text; nothing lighter exists."
   },
   "color-accent": {
     "$type": "color",
-    "$value": "{color-palette-accent-42}",
+    "$value": "{color-palette-accent-12}",
     "$description": "Link, selection, progress, primary action, focus ring."
   },
   "color-accent-hover": {
     "$type": "color",
-    "$value": "{color-palette-accent-37}",
+    "$value": "{color-palette-accent-3}",
     "$description": "Accent under the pointer."
   },
   "color-accent-fill": {
     "$type": "color",
-    "$value": "{color-palette-accent-42}",
-    "$description": "The filled action: a primary button, a checked box or switch, a chosen day. Text and marks on it are color-accent-contrast. Equal to color-accent in light; in dark a deeper indigo, so white reads on it."
+    "$value": "{color-palette-accent-12}",
+    "$description": "The filled action: a primary button, a checked box or switch, a chosen day. Text and marks on it are color-accent-contrast. Equal to color-accent in both modes: ink, near-black in light and near-white in dark."
   },
   "color-accent-fill-hover": {
     "$type": "color",
-    "$value": "{color-palette-accent-37}",
+    "$value": "{color-palette-accent-20}",
     "$description": "color-accent-fill under the pointer."
   },
   "color-accent-contrast": {
@@ -67,7 +67,7 @@
   },
   "color-warning": {
     "$type": "color",
-    "$value": "{color-palette-warning-42}",
+    "$value": "{color-palette-warning-40}",
     "$description": "Needs attention."
   },
   "color-danger": {
@@ -77,7 +77,7 @@
   },
   "color-brand-haze": {
     "$type": "color",
-    "$value": "{color-palette-primary-43}",
+    "$value": "{color-palette-neutral-30}",
     "$description": "\"hazy\" and \"://\" in the wordmark."
   },
   "color-brand": {
@@ -97,7 +97,7 @@
   },
   "color-series-2": {
     "$type": "color",
-    "$value": "{color-palette-series-2-58}",
+    "$value": "{color-palette-series-2-55}",
     "$description": "Chart identity 2 of 6, in this fixed order. Identity, never state."
   },
   "color-series-3": {

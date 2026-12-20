@@ -19,6 +19,7 @@ import { spaceRule } from "../../systems/self/tools/space.mjs";
 import { catalogue, cellsOf, layered } from "../../systems/self/impl/html-css-js/tools/gallery.mjs";
 import { cssValue, fontFaces, LAYERS, resolved } from "../../systems/self/impl/html-css-js/tools/generate.mjs";
 import { iconSvg, markup } from "../../systems/self/impl/html-css-js/tools/markup.mjs";
+import { patternAsDef } from "../../systems/self/impl/html-css-js/tools/components.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "..", "..");
@@ -47,6 +48,15 @@ const MESSAGES = {
   "view.layout": "Space and layout",
   "view.components": "Components",
   "view.icons": "Icons",
+  "view.patterns": "Patterns",
+  "patterns.eyebrow": "components.css",
+  "patterns.title": "Patterns",
+  "patterns.lead": "SELF's frames and compositions with parts, drawn by components.css as it draws a component: each pattern is a scope of its own, its regions holding the components an example places there.",
+  "patterns.list": "All patterns",
+  "patterns.kind.frame": "Frames",
+  "patterns.kind.composition": "Compositions",
+  "patterns.kind.behavior": "Behaviors",
+  "window.title": "Transactions",
   "overview.eyebrow": "SELF {version} · @hazylua/self-web",
   "overview.title": "SELF Web",
   "overview.lead": "SELF in plain HTML and CSS: its tokens as custom properties, its fonts, the page's text and ground, spacing and layout classes, and every component, all written from SELF's definition. This site is drawn with the package alone.",
@@ -217,6 +227,10 @@ const read = (file) => JSON.parse(readFileSync(join(system, file), "utf8"));
 const version = readFileSync(join(system, "VERSION"), "utf8").trim();
 const componentFiles = definitionFiles(system, "components");
 const defs = new Map(componentFiles.map((d) => [d.name, read(d.file)]));
+// Each pattern with parts, drawn as SELF Web draws it: as a component of its own scope.
+const patternFiles = definitionFiles(system, "patterns").filter((d) => read(d.file).anatomy);
+const patterns = new Map(patternFiles.map((d) => [d.name, read(d.file)]));
+for (const [n, p] of patterns) defs.set(n, patternAsDef(p));
 const icons = read("icons/catalog.json");
 const env = { defs, icons };
 const tokens = resolved(system);
@@ -269,8 +283,9 @@ const chip = (label, { technical = false, tone } = {}) =>
   `<span ${part("chip", "container")}${technical ? ' data-content="technical"' : ""}${tone ? ` data-tone="${tone}"` : ""}><span ${part("chip", "label")}${technical ? ' dir="ltr"' : ""}>${esc(label)}</span></span>`;
 
 /** A Work grid of tiles: `fit` fills the row with tiles at least 192 wide, otherwise `columns` columns. */
-const workGrid = (tiles, { columns, fill } = {}) =>
-  `<div ${part("work-grid", "container")}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
+// In a Panel a work grid is square and borderless (frame in-panel): rounded frames never nest.
+const workGrid = (tiles, { columns, fill, inPanel } = {}) =>
+  `<div ${part("work-grid", "container")}${inPanel ? ' data-frame="in-panel"' : ""}${columns ? ` style="--columns: ${columns}"` : ' data-flow="fit"'} role="group"><div ${part("work-grid", "tiles")}>${tiles
     .map((t) => `<div ${part("work-grid-tile", "container")}${fill ? ` data-fill="${fill}"` : ""} role="group"><div ${part("work-grid-tile", "content")}>${t}</div></div>`)
     .join("")}</div></div>`;
 
@@ -302,6 +317,7 @@ const VIEWS = [
   { id: "type", path: "type.html" },
   { id: "layout", path: "layout.html" },
   { id: "components", path: "components/index.html" },
+  { id: "patterns", path: "patterns/index.html" },
   { id: "icons", path: "icons.html" },
 ];
 
@@ -386,7 +402,7 @@ const hostedAt = `https://hazylua.dev/designs/systems/self/impl/html-css-js/${ve
 
 function overview() {
   const stats = [
-    [text("overview.components"), defs.size],
+    [text("overview.components"), componentFiles.length],
     [text("overview.tokens"), tokenNames.length],
     [text("overview.tones"), paletteTokens.length],
     [text("overview.icons"), Object.keys(icons.glyphs).length],
@@ -547,7 +563,7 @@ function layoutPage() {
       `<p class="eyebrow">${esc(text("layout.grid"))}</p><div class="grid cols-3 gap-2 sample">${[1, 2, 3, 4, 5, 6].map((n) => box(String(n))).join("")}</div>`,
       `<p class="eyebrow">${esc(text("layout.grow"))}</p><div class="row gap-2 sample">${box("1")}<span class="sample-box grow">2</span>${box("3")}</div>`,
     ],
-    { columns: 2 },
+    { columns: 2, inPanel: true },
   );
   const content = [
     panel(text("layout.scale"), `<div class="stack gap-2">${scale.join("")}<p class="words">${esc(text("layout.inside", { values: space.inside.join(", ") }))}</p></div>`),
@@ -587,14 +603,72 @@ function indented(html) {
   return lines.join("\n");
 }
 
-function componentPage(name) {
+/**
+ * Where SELF's frame with a top bar places a component it holds: across the top, beside the content or across the
+ * foot. Such a component is drawn in a window, with the content it frames sketched in grey, so it is seen where it
+ * goes.
+ */
+const PLACES = (() => {
+  const frame = patterns.get("topbar-frame");
+  const out = new Map();
+  if (!frame) return out;
+  let seenBody = false;
+  for (const p of frame.anatomy) {
+    if (p.part === "body") seenBody = true;
+    if (p.type !== "component") continue;
+    out.set(p.component, p.in === "frame" ? (seenBody ? "foot" : "top") : "side");
+  }
+  return out;
+})();
+
+/** Grey lines standing for content: what a frame or a bar frames, which the drawing is not about. */
+const ghost = (n = 4) => `<div class="ghost" aria-hidden="true">${[70, 92, 54, 80, 66, 88].slice(0, n).map((w) => `<i style="inline-size: ${w}%"></i>`).join("")}</div>`;
+
+/** A drawing in its window: a frame component where the frame puts it, a pattern filling the window. */
+function inWindow(name, html) {
+  const place = PLACES.get(name);
+  // A frame, or a composition that fills its height, takes a window of a screen's height edge to edge; a composition
+  // that hugs sits on the page's ground with the page's inset, as in a screen.
+  if (patterns.has(name)) {
+    const p = patterns.get(name);
+    const fills = Object.values(p.base ?? {})[0]?.height === "fill";
+    return `<div class="window window--pattern${p.kind === "composition" && !fills ? " window--composition" : ""}">${html}</div>`;
+  }
+  if (place === "top") return `<div class="window window--top">${html}<div class="window-content">${ghost()}</div></div>`;
+  if (place === "foot") return `<div class="window window--foot"><div class="window-content">${ghost(3)}</div>${html}</div>`;
+  if (place === "side") return `<div class="window window--side">${html}<div class="window-content"><p class="window-title">${esc(text("window.title"))}</p>${ghost(8)}</div></div>`;
+  return html;
+}
+
+/**
+ * A drawing at a window's width (an example's `window`): its own document in a frame that wide, so the conditions on
+ * the window's width apply to it as they would on a phone. site.js sizes the frame to what it draws and gives it the
+ * page's mode and density.
+ */
+function atWidth(width, html, prefix, caption) {
+  const doc = `<!doctype html><html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact"><head><meta charset="utf-8"><link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}site.css"></head><body class="at-width">${html}</body></html>`;
+  return `<iframe class="at-width-frame" style="inline-size: ${width}px" title="${esc(caption)}" srcdoc="${esc(doc)}"></iframe>`;
+}
+
+/** The page of one component or one pattern: its examples, axes, states, anatomy and markup. */
+function definitionPage(name) {
   const def = defs.get(name);
+  const isPattern = patterns.has(name);
   const root = def.anatomy.find((p) => !p.in).part;
   const wide = def.base?.[root]?.width === "fill";
-  const drawing = (use) => `<div class="drawing${layered(def) ? " drawing--layer" : ""}">${markup(name, use, env)}</div>`;
-  const tile = (caption, use) => `<p class="eyebrow" dir="ltr">${esc(caption)}</p>${drawing(use)}`;
-  const grid = (tiles) => workGrid(tiles, wide ? { columns: 2 } : {});
-  const cells = cellsOf(def);
+  // A band across the window, or a pattern, takes the row; a frame part beside the content takes half of it.
+  const placed = isPattern || PLACES.has(name);
+  // A layer (a menu, a field's suggestions): three to a row.
+  // A layer whose submenu opens beside its item needs room for both: two to a row.
+  const beside = JSON.stringify(def.axes ?? []).includes('"inline-end"');
+  // Columns that line up across rows (a table's) need the row's whole width, or the grid scrolls inside its tile.
+  const tracked = Object.values(def.base ?? {}).some((st) => st?.columns?.tracks);
+  const rows = isPattern || tracked || (placed && PLACES.get(name) !== "side") ? 1 : placed || wide || beside ? 2 : layered(def) ? 3 : null;
+  const drawing = (use) => `<div class="drawing${layered(def) ? " drawing--layer" : ""}${beside ? " drawing--beside" : ""}">${inWindow(name, markup(name, use, env))}</div>`;
+  const tile = (caption, use) =>
+    `<p class="eyebrow" dir="ltr">${esc(caption)}</p>${use.window ? atWidth(use.window, inWindow(name, markup(name, use, env)), "../", caption) : drawing(use)}`;
+  const grid = (tiles) => workGrid(tiles, { inPanel: true, ...(rows ? { columns: rows } : {}) });
+  const cells = isPattern ? (def.examples ?? []).map((ex) => ({ caption: ex.example, use: ex })) : cellsOf(def);
   const examples = (def.examples ?? []).map((ex) => tile(ex.example, ex));
   // cellsOf gives the examples, then each axis value, then each state, in that order and with those captions.
   const rest = cells.slice(examples.length);
@@ -605,7 +679,7 @@ function componentPage(name) {
       mine.map((c, i) => tile(`${values[i]}${values[i] === ax.default ? ` ${text("components.default")}` : ""}`, c.use)),
     )}</div>`;
   });
-  const states = (def.states ?? []).map((s, i) => tile(text("components.state", { state: s.state }), rest[i].use));
+  const states = isPattern ? [] : (def.states ?? []).map((s, i) => tile(text("components.state", { state: s.state }), rest[i].use));
   const anatomy = descriptionList(
     def.anatomy.map((p) => {
       const where = p.in ? text("components.partIn", { type: p.type, parent: p.in }) : text("components.part", { type: p.type });
@@ -620,8 +694,34 @@ function componentPage(name) {
     panel(text("components.anatomy"), anatomy),
     panel(text("components.markup"), `<div class="stack gap-4"><p class="words">${esc(text("components.markupWords"))}</p><pre class="code" tabindex="0"><code>${esc(indented(markup(name, first, env)))}</code></pre></div>`),
   ].filter(Boolean);
+  if (isPattern) {
+    const kind = patterns.get(name).kind;
+    return page({ path: `patterns/${name}.html`, view: "patterns", title: titleOf(name), eyebrow: text(`patterns.kind.${kind}`), lead: def.description ?? "", content: sections.join("\n"), sidebar: patternNav(name, "../") });
+  }
   const path = `components/${name}.html`;
   return page({ path, view: "components", title: titleOf(name), eyebrow: groupOf.get(name), lead: def.description ?? "", content: sections.join("\n"), sidebar: componentNav(name, "../") });
+}
+
+/** The patterns SELF Web draws, by kind: frames, compositions, then behaviors with parts. */
+const patternGroups = ["frame", "composition", "behavior"]
+  .map((kind) => ({ kind, names: [...patterns.values()].filter((p) => p.kind === kind).map((p) => p.name) }))
+  .filter((g) => g.names.length);
+
+/** The sidebar of the pattern pages: a Nav item per pattern, under its kind. */
+const patternNav = (current, prefix) =>
+  `<nav class="stack gap-4" aria-label="${esc(text("patterns.list"))}">${patternGroups
+    .map(
+      (g) => `<div class="stack gap-2"><p class="eyebrow px-2">${esc(text(`patterns.kind.${g.kind}`))}</p><ul class="stack" role="list">${g.names
+        .map((n) => `<li>${navItem(`${prefix}patterns/${n}.html`, titleOf(n), n === current)}</li>`)
+        .join("")}</ul></div>`,
+    )
+    .join("")}</nav>`;
+
+/** The patterns, by kind, each a name that opens its page and its description's first sentence. */
+function patternsIndex() {
+  const item = (n) => `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words((patterns.get(n).description ?? "").split(/(?<=\.)\s/)[0])}</p></li>`;
+  const content = patternGroups.map((g) => panel(text(`patterns.kind.${g.kind}`), `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
+  return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), lead: text("patterns.lead"), content, sidebar: patternNav(null, "../") });
 }
 
 /**
@@ -650,6 +750,7 @@ function iconsPage() {
 const out = resolve(process.argv[2] ?? join(here, "dist"));
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "components"), { recursive: true });
+mkdirSync(join(out, "patterns"), { recursive: true });
 // The current release, built by SELF Web's own build, which stops when a file is older than the definition.
 execFileSync(process.execPath, [join(impl, "tools", "build.mjs"), join(out, "self-web")], { stdio: "inherit" });
 const pages = {
@@ -660,7 +761,9 @@ const pages = {
   "layout.html": layoutPage(),
   "icons.html": iconsPage(),
   "components/index.html": componentsIndex(),
-  ...Object.fromEntries([...defs.keys()].map((n) => [`components/${n}.html`, componentPage(n)])),
+  ...Object.fromEntries(componentFiles.map((d) => [`components/${d.name}.html`, definitionPage(d.name)])),
+  "patterns/index.html": patternsIndex(),
+  ...Object.fromEntries([...patterns.keys()].map((n) => [`patterns/${n}.html`, definitionPage(n)])),
 };
 for (const [path, html] of Object.entries(pages)) writeFileSync(join(out, path), html);
 for (const f of ["site.css", "site.js"]) writeFileSync(join(out, f), readFileSync(join(here, f), "utf8"));

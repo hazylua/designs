@@ -1,4 +1,4 @@
-// Builds what a page links instead of self-web.css: one file holding the six self-web.css imports, in its order, with
+// Builds what a page links instead of self-web.css: one file holding the five self-web.css imports, in its order, with
 // comments and spare whitespace taken out, and the font files beside it. Tooling, not part of the definition: plain
 // Node 20 or later, no dependencies.
 //

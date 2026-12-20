@@ -1,0 +1,282 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "tree-item",
+  "description": "One row of a Sidebar's tree: a section that folds, or a place in it with an icon and an optional figure at the end, such as an account's balance or a view's count.",
+  "semantics": {
+    "destination": {
+      "role": "link",
+      "keys": {
+        "Enter": "activate"
+      }
+    },
+    "action": {
+      "role": "button",
+      "keys": {
+        "Enter": "activate",
+        "Space": "activate",
+        "ArrowRight": "open",
+        "ArrowLeft": "close"
+      }
+    }
+  },
+  "name-from": "name",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The row, indented by its depth."
+    },
+    {
+      "part": "chevron",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "Whether a section is open; it mirrors."
+    },
+    {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "What the place is."
+    },
+    {
+      "part": "text",
+      "type": "box",
+      "in": "container",
+      "description": "Holds the name and takes the room the row leaves, so the figure sits at the inline-end."
+    },
+    {
+      "part": "name",
+      "type": "text",
+      "in": "text",
+      "description": "Its name."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "container",
+      "optional": true,
+      "description": "A figure about it, at the inline-end."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 28,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 6,
+      "padding-inline-start": 4,
+      "padding-inline-end": 8,
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "chevron": {
+      "size": 12,
+      "color": "{color-text-muted}",
+      "glyph": "chevron-right",
+      "mirror": true
+    },
+    "icon": {
+      "size": 16,
+      "color": "{color-text-muted}"
+    },
+    "name": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "value": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular",
+      "direction": "ltr"
+    },
+    "text": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true,
+      "min-width": 0
+    }
+  },
+  "axes": [
+    {
+      "axis": "kind",
+      "default": "item",
+      "values": {
+        "item": {
+          "description": "A place."
+        },
+        "section": {
+          "description": "A section that folds: its name muted at the meta size, 500.",
+          "look": {
+            "name": {
+              "size": "{size-type-meta}",
+              "weight": 500
+            },
+            "container": {
+              "foreground": "{color-text-muted}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "depth",
+      "default": "top",
+      "values": {
+        "top": {
+          "description": "At the top of the tree."
+        },
+        "one": {
+          "description": "Inside a section.",
+          "look": {
+            "container": {
+              "padding-inline-start": 24
+            }
+          }
+        },
+        "two": {
+          "description": "Two levels in.",
+          "look": {
+            "container": {
+              "padding-inline-start": 40
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "open",
+      "default": "no",
+      "values": {
+        "no": {
+          "description": "Folded: the chevron points along the line."
+        },
+        "yes": {
+          "description": "Open: the chevron points down.",
+          "look": {
+            "chevron": {
+              "glyph": "chevron-down"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "look": {
+        "container": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "container": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "selected",
+      "trigger": "declared",
+      "exposes": "aria-selected",
+      "look": {
+        "container": {
+          "fill": {
+            "alpha": [
+              "{color-accent}",
+              0.12
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "A section, open",
+      "picks": {
+        "kind": "section",
+        "open": "yes"
+      },
+      "show": [
+        "chevron"
+      ],
+      "text": {
+        "name": "Accounts"
+      }
+    },
+    {
+      "example": "An account with its balance",
+      "picks": {
+        "depth": "one"
+      },
+      "show": [
+        "icon",
+        "value"
+      ],
+      "text": {
+        "name": "Itaú checking",
+        "value": "12.430,22"
+      },
+      "glyph": "landmark"
+    },
+    {
+      "example": "The current view",
+      "picks": {
+        "depth": "one"
+      },
+      "state": "selected",
+      "show": [
+        "icon",
+        "value"
+      ],
+      "text": {
+        "name": "All transactions",
+        "value": "1.284"
+      },
+      "glyph": "list-filter"
+    }
+  ]
+}

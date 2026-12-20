@@ -2,7 +2,7 @@
 
 SELF in plain HTML, CSS and JavaScript. Its stylesheets are written from SELF's definition in [../../](../../README.md) by [tools/generate.mjs](tools/generate.mjs), never by hand, so a value changes in SELF and nowhere else. Its version is the SELF version it implements, in [package.json](package.json) and [DESIGN_SYSTEM_VERSION](DESIGN_SYSTEM_VERSION).
 
-It draws SELF's tokens, fonts, the page's text and ground, spacing and layout classes, every component and its frames (the workbench frame and sign in), as still looks: nothing behaves yet (see [Not drawn yet](#not-drawn-yet)).
+It draws SELF's tokens, fonts, the page's text and ground, spacing and layout classes, and every component, as still looks: nothing behaves yet (see [Not drawn yet](#not-drawn-yet)).
 
 ## Use
 
@@ -13,7 +13,7 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 <link rel="stylesheet" href="self-web.css">
 ```
 
-`self-web.css` loads the other six files with `@import`. `pnpm build` writes them as one minified file, `dist/self-web.min.css`, with `dist/fonts/` beside it, for a page to link instead. An app gets the files one of three ways:
+`self-web.css` loads the other five files with `@import`. `pnpm build` writes them as one minified file, `dist/self-web.min.css`, with `dist/fonts/` beside it, for a page to link instead. An app gets the files one of three ways:
 
 - **Link them from hazylua.dev.** [hazylua.dev/designs/systems/self/impl/html-css-js/](https://hazylua.dev/designs/systems/self/impl/html-css-js/) lists them. `…/html-css-js/self-web.min.css` is the current release and changes with each one; `…/html-css-js/<version>/self-web.min.css` holds one release, never changes, and is cached for good. Any site may load the fonts beside them, which a browser fetches with CORS. The site's deploy builds each release from its tag ([tools/cloudflare/self-web.mjs](../../../../tools/cloudflare/self-web.mjs)), so the files go live when a release reaches main.
 - **Install the package** `@hazylua/self-web` from GitHub's npm registry, below.
@@ -21,7 +21,7 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 
 ### The package
 
-Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the six files it loads, `fonts/`, `dist/self-web.min.css` with its fonts, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
+Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the five files it loads, `fonts/`, `dist/self-web.min.css` with its fonts, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
 
 The package takes this repository's visibility, so it is private, and GitHub's registry asks for a token even to install a public package. In the app, an `.npmrc` sends the scope to GitHub with a token from the environment:
 
@@ -36,13 +36,12 @@ On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:
 
 | File | Holds |
 |---|---|
-| [self-web.css](self-web.css) | The layer order, then the six files below |
+| [self-web.css](self-web.css) | The layer order, then the five files below |
 | [tokens.css](tokens.css) | Every token as a custom property with its SELF name (`color-bg` is `--color-bg`), typed with `@property` where CSS has a type for it, so a value of the wrong kind is dropped instead of drawn |
 | [fonts.css](fonts.css) | `@font-face` for each family and weight SELF's components use, served from [fonts/](fonts), `font-display: optional` |
 | [fonts-preload.html](fonts-preload.html) | A `<link rel="preload">` per face in the latin subset, to put in a page's `<head>` so a cold visit has every face by first paint and `font-display: optional` never skips one. Its paths are relative to this folder; rewrite the prefix where the fonts are served from elsewhere |
 | [base.css](base.css) | The page's text and ground: `color-text` on `color-bg` in `font-sans` at the density's base size |
 | [components.css](components.css) | Every component in SELF, core and extensions, on the markup below |
-| [patterns.css](patterns.css) | SELF's frames, the workbench frame and sign in, on the markup under [Frames](#frames) |
 | [utilities.css](utilities.css) | Spacing and layout classes |
 
 ### Mode and density
@@ -56,7 +55,7 @@ A mode scope paints its own ground and sets its text color again, because an inh
 
 ### Layers
 
-`self.tokens`, `self.base`, `self.components`, `self.patterns`, `self.utilities`, in that order. A frame's placement of what it holds beats the component's own; a utility beats a component's own spacing; an app's unlayered CSS beats all of them.
+`self.tokens`, `self.base`, `self.components`, `self.utilities`, in that order. A utility beats a component's own spacing; an app's unlayered CSS beats all of them.
 
 ### Spacing and layout
 
@@ -146,75 +145,11 @@ The rules follow the order a look resolves in: the base, each axis value, each l
 
 ### Not drawn yet
 
-- Behavior. Nothing opens, closes or moves by itself: menus, the popover, the dialog, a drawer other than the workbench frame's, tabs and the slider need a script, and an app sets the states and ARIA attributes itself.
+- Behavior. Nothing opens, closes or moves by itself: menus, the popover, the dialog, the drawer, tabs and the slider need a script, and an app sets the states and ARIA attributes itself.
 - A submenu beside its menu. SELF states where it goes only in words, so SELF Web draws it below its opener, inside its menu's layer, which clips it.
 - `enter` (how a box arrives) and `reserve` (the room text keeps for its longest value). The generator stops at any other look property it does not draw.
 - `derive` rules, which choose an axis value from a component's inputs (a meter's tone from its value): the app chooses the value and writes the attribute.
 - Lines in charts and sparks are SVG drawn by the markup from the values it is given, so an axis value that changes a line's stroke does not change a line already drawn.
-
-## Frames
-
-A frame is the outermost layout of a screen, from SELF's `patterns/`: [tools/patterns.mjs](tools/patterns.mjs) draws each frame pattern as a component is drawn, its parts by `data-scope="<pattern>"` and `data-part="<part>"` and each component it holds with `data-held="<pattern>.<part>"`, then adds what its looks cannot say yet (below). A part that groups others, such as a navigation group, is one element per group.
-
-The workbench frame, a sidebar beside the content; under the window cut a bar on top, a Tab bar along the bottom and the sidebar as a Drawer opened by More:
-
-```html
-<html lang="en" data-mode="system" data-density="compact">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<body>
-<div data-scope="workbench-frame" data-part="frame">
-  <aside data-scope="workbench-frame" data-part="sidebar" id="sidebar" popover>
-    <div data-scope="workbench-frame" data-part="side-top">
-      <div data-scope="workbench-frame" data-part="side-head">
-        <a data-scope="wordmark" data-part="container" data-size="title" data-held="workbench-frame.wordmark" href="/">…</a>
-        <button data-scope="button" data-part="container" data-variant="icon" data-held="workbench-frame.close" type="button" popovertarget="sidebar" popovertargetaction="hide" aria-label="Close">…</button>
-      </div>
-      <nav data-scope="workbench-frame" data-part="nav">
-        <div data-scope="workbench-frame" data-part="nav-group"><!-- Nav items --></div>
-        <div data-scope="workbench-frame" data-part="nav-group">
-          <div data-scope="workbench-frame" data-part="group-head"><p data-scope="workbench-frame" data-part="group-name">Reports</p></div>
-          <!-- Nav items -->
-        </div>
-      </nav>
-    </div>
-    <div data-scope="workbench-frame" data-part="side-foot">
-      <!-- Sync status -->
-      <div data-scope="workbench-frame" data-part="foot-nav"><!-- Settings, Sign out as Nav items --></div>
-    </div>
-  </aside>
-  <header data-scope="workbench-frame" data-part="phone-bar">
-    <a data-scope="wordmark" data-part="container" data-size="title" data-held="workbench-frame.phone-wordmark" href="/">…</a>
-    <div data-scope="workbench-frame" data-part="phone-end"><!-- Dot, Sync now --></div>
-  </header>
-  <main data-scope="workbench-frame" data-part="main">
-    <div data-scope="workbench-frame" data-part="page-head">
-      <div data-scope="workbench-frame" data-part="heading">
-        <h1 data-scope="workbench-frame" data-part="title">Overview</h1>
-        <p data-scope="workbench-frame" data-part="description">December 2026</p>
-      </div>
-      <div data-scope="workbench-frame" data-part="page-actions"><!-- Buttons --></div>
-    </div>
-    <!-- Panels -->
-  </main>
-  <nav data-scope="tab-bar" data-part="container" data-held="workbench-frame.tab-bar">
-    <div data-scope="tab-bar" data-part="items">
-      <!-- Tab bar items; the last opens the sidebar -->
-      <button data-scope="tab-bar-item" data-part="container" type="button" popovertarget="sidebar">…</button>
-    </div>
-  </nav>
-</div>
-```
-
-Sign in, the wordmark over one Panel in the middle of the window:
-
-```html
-<main data-scope="sign-in" data-part="screen">
-  <a data-scope="wordmark" data-part="container" data-size="title" data-held="sign-in.wordmark" href="/">…</a>
-  <div data-scope="sign-in" data-part="card"><!-- one Panel with the form --></div>
-</main>
-```
-
-What a frame's looks cannot say yet is written in `tools/patterns.mjs`, by pattern: the window's height, the safe areas of a phone's notch and home indicator, a stable scrollbar gutter, the parts shown on one side of the window cut only (the close button, the phone's bar, the Tab bar), the sidebar as a Drawer (a native popover, so it opens and closes with no script), the Tab bar fixed to the bottom edge, and sign in's roomier panel and full-width submit button. A frame with no such rules is drawn from its looks alone.
 
 ## Change
 

@@ -1,0 +1,301 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "source-status",
+  "description": "Where one source of an Autocomplete's results stands: waiting to be asked, searching, slow, answered with a count, empty, failed, or showing a saved copy. Each state has its own words and mark, so none looks like another.",
+  "semantics": {
+    "display": {
+      "role": "status"
+    }
+  },
+  "name-from": "text",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "count": {
+      "type": "text",
+      "description": "How many results the source answered with, formatted in the locale: \"3 of 41\"."
+    },
+    "seconds": {
+      "type": "text",
+      "description": "How long a slow source has been asked, formatted in the locale."
+    },
+    "age": {
+      "type": "text",
+      "description": "When the saved copy was made, formatted in the locale."
+    },
+    "delay": {
+      "type": "text",
+      "description": "How soon a source waiting out the typing is asked, formatted in the locale: \"300 ms\"."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The state, its mark before its words."
+    },
+    {
+      "part": "spinner",
+      "type": "box",
+      "in": "container",
+      "description": "Turns while the source is being asked, and only then."
+    },
+    {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "description": "The state's glyph."
+    },
+    {
+      "part": "text",
+      "type": "text",
+      "in": "container",
+      "description": "The state in words."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 6
+    },
+    "spinner": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": 12,
+      "height": 12,
+      "radius": 6,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 2,
+      "border-style": "solid",
+      "border-color": "current",
+      "border-block-start-color": "transparent",
+      "effect": "spin",
+      "visible": false
+    },
+    "icon": {
+      "size": 12,
+      "color": "current",
+      "glyph": "clock"
+    },
+    "text": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
+    }
+  },
+  "axes": [
+    {
+      "axis": "status",
+      "default": "searching",
+      "values": {
+        "waiting": {
+          "description": "Not asked yet, while the person types: a clock and its word, with no motion.",
+          "look": {
+            "text": {
+              "content": "message:source-status.waiting"
+            }
+          }
+        },
+        "searching": {
+          "description": "Asked, no answer yet: the spinner turns.",
+          "look": {
+            "spinner": {
+              "visible": true
+            },
+            "icon": {
+              "visible": false
+            },
+            "text": {
+              "content": "message:source-status.searching"
+            }
+          }
+        },
+        "slow": {
+          "description": "No answer after 3 seconds: the spinner keeps turning, in the warning color, and the words say how long.",
+          "look": {
+            "spinner": {
+              "visible": true
+            },
+            "icon": {
+              "visible": false
+            },
+            "container": {
+              "foreground": "{color-warning}"
+            },
+            "text": {
+              "content": "message:source-status.slow"
+            }
+          }
+        },
+        "answered": {
+          "description": "Answered: how many results it holds, with no mark.",
+          "look": {
+            "icon": {
+              "visible": false
+            },
+            "text": {
+              "content": "{count}"
+            }
+          }
+        },
+        "empty": {
+          "description": "Answered with nothing.",
+          "look": {
+            "icon": {
+              "visible": false
+            },
+            "text": {
+              "content": "message:source-status.empty"
+            }
+          }
+        },
+        "failed": {
+          "description": "Failed or timed out: a circle with a mark and its word, in the danger color.",
+          "look": {
+            "icon": {
+              "glyph": "circle-alert"
+            },
+            "container": {
+              "foreground": "{color-danger}"
+            },
+            "text": {
+              "content": "message:source-status.failed"
+            }
+          }
+        },
+        "cached": {
+          "description": "Offline: showing the copy saved on the device, and when it was saved.",
+          "look": {
+            "icon": {
+              "glyph": "cloud-off"
+            },
+            "text": {
+              "content": "message:source-status.cached"
+            }
+          }
+        },
+        "offline": {
+          "description": "Offline, with no saved copy: it needs a connection.",
+          "look": {
+            "icon": {
+              "glyph": "wifi-off"
+            },
+            "text": {
+              "content": "message:source-status.offline"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "word",
+      "default": "shown",
+      "values": {
+        "shown": {
+          "description": "Its word beside its mark."
+        },
+        "hidden": {
+          "description": "The mark alone, its word read and not shown: in a Source tab or the field's end, where a glance is enough and the room is short.",
+          "look": {
+            "container": {
+              "gap": 0
+            },
+            "text": {
+              "visible": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "still",
+      "when": {
+        "reduced-motion": true
+      },
+      "look": {
+        "spinner": {
+          "effect": "none"
+        }
+      }
+    }
+  ],
+  "states": [],
+  "messages": {
+    "source-status.waiting": "Starts in {delay}",
+    "source-status.searching": "Searching…",
+    "source-status.slow": "Still searching · {seconds}",
+    "source-status.empty": "No matches",
+    "source-status.failed": "Failed",
+    "source-status.cached": "Saved copy, {age}",
+    "source-status.offline": "Needs a connection"
+  },
+  "examples": [
+    {
+      "example": "Searching"
+    },
+    {
+      "example": "Answered",
+      "picks": {
+        "status": "answered"
+      },
+      "inputs": {
+        "count": "3 of 41"
+      }
+    },
+    {
+      "example": "Slow",
+      "picks": {
+        "status": "slow"
+      },
+      "inputs": {
+        "seconds": "4 s"
+      }
+    },
+    {
+      "example": "Failed",
+      "picks": {
+        "status": "failed"
+      }
+    },
+    {
+      "example": "A saved copy",
+      "picks": {
+        "status": "cached"
+      },
+      "inputs": {
+        "age": "09:14"
+      }
+    },
+    {
+      "example": "Mark alone",
+      "picks": {
+        "status": "slow",
+        "word": "hidden"
+      },
+      "inputs": {
+        "seconds": "4 s"
+      }
+    }
+  ]
+}

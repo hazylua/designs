@@ -1,0 +1,968 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "topbar",
+  "description": "The band across the top of a tool, in the Room: the wordmark, where the reader is, a search, and what applies everywhere at the inline-end. Three looks: a Breadcrumb bar, a Command bar with a row of open views under it, and Two tiers, the sections on top and the page's own head under them.",
+  "semantics": {
+    "display": {
+      "role": "group"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The band, a hairline under it."
+    },
+    {
+      "part": "bar",
+      "type": "box",
+      "in": "container",
+      "description": "The first line: the wordmark, the places, the search and the end."
+    },
+    {
+      "part": "brand",
+      "type": "slot",
+      "in": "bar",
+      "accepts": {
+        "components": [
+          "wordmark"
+        ]
+      },
+      "max": 1,
+      "description": "The tool's Wordmark, its link home."
+    },
+    {
+      "part": "places",
+      "type": "slot",
+      "in": "bar",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "breadcrumbs",
+          "tab",
+          "button"
+        ]
+      },
+      "description": "Where the reader is: Breadcrumbs, or the tool's sections as Tabs."
+    },
+    {
+      "part": "middle",
+      "type": "box",
+      "in": "bar",
+      "description": "The room left over, holding the search."
+    },
+    {
+      "part": "search",
+      "type": "slot",
+      "in": "middle",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "text-control",
+          "button"
+        ]
+      },
+      "max": 1,
+      "description": "A search, a Text control of the search kind, or a button that opens one."
+    },
+    {
+      "part": "end",
+      "type": "slot",
+      "in": "bar",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "button",
+          "sync-status",
+          "status-item",
+          "chip",
+          "dot",
+          "menu",
+          "avatar"
+        ]
+      },
+      "description": "What applies everywhere: the sync, notifications, settings and the account."
+    },
+    {
+      "part": "views",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The open views, one View tab each, under the bar."
+    },
+    {
+      "part": "view-items",
+      "type": "slot",
+      "in": "views",
+      "accepts": {
+        "components": [
+          "view-tab",
+          "button"
+        ]
+      },
+      "description": "The View tabs, and a button that opens a new one."
+    },
+    {
+      "part": "page",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The page's own head under the sections: its title, its views and its actions."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "page",
+      "description": "The page's title, its top heading; on a phone the views alone say where the reader is.",
+      "optional": true
+    },
+    {
+      "part": "page-views",
+      "type": "slot",
+      "in": "page",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "segmented"
+        ]
+      },
+      "max": 1,
+      "description": "The page's views, as a Segmented of links."
+    },
+    {
+      "part": "page-end",
+      "type": "box",
+      "in": "page",
+      "description": "The page's actions, at the inline-end."
+    },
+    {
+      "part": "page-actions",
+      "type": "slot",
+      "in": "page-end",
+      "optional": true,
+      "accepts": {
+        "components": [
+          "button",
+          "date-range",
+          "segmented"
+        ]
+      },
+      "description": "The Date range and the page's main action."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "{color-room}",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-end-width": 1
+    },
+    "bar": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 48,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 12,
+      "padding-inline": 16
+    },
+    "brand": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "places": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "middle": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "search": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "end": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "views": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 32,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "padding-inline-start": 8,
+      "border-block-start-width": 1
+    },
+    "view-items": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "page": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 64,
+      "radius": 0,
+      "fill": "{color-surface}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 16,
+      "padding-inline": 24,
+      "border-block-start-width": 1,
+      "wrap": true
+    },
+    "title": {
+      "font": "{font-display}",
+      "size": "{size-type-headline}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "page-views": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "page-end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "grow": true
+    },
+    "page-actions": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "look",
+      "default": "crumbs",
+      "values": {
+        "crumbs": {
+          "description": "Breadcrumb bar: one line 48 high, the Breadcrumbs after the wordmark and the search at the end, beside the rest."
+        },
+        "command": {
+          "description": "Command bar: a dense line 40 high with the search in its middle, which also runs commands, and a row of open views under it.",
+          "look": {
+            "bar": {
+              "height": 40,
+              "gap": 8,
+              "padding-inline-start": 12,
+              "padding-inline-end": 8
+            },
+            "middle": {
+              "justify": "center",
+              "max-width": 480
+            }
+          },
+          "requires": [
+            "views"
+          ]
+        },
+        "tiers": {
+          "description": "Two tiers: the sections as Tabs in a line 56 high, the brand's underline on the current one, then the page's title, its views and its actions on the sheet under it.",
+          "look": {
+            "bar": {
+              "height": 56,
+              "gap": 24,
+              "padding-inline": 24
+            }
+          },
+          "requires": [
+            "page"
+          ]
+        }
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "bar": {
+          "padding-inline": 8,
+          "gap": 8
+        },
+        "page": {
+          "height": "hug",
+          "padding-block": 12,
+          "padding-inline": 16
+        },
+        "views": {
+          "padding-inline-start": 0
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "Breadcrumb bar, desktop",
+      "show": [
+        "places",
+        "search",
+        "end"
+      ],
+      "fill": {
+        "brand": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "meta"
+            },
+            "text": {
+              "name": "finances"
+            }
+          }
+        ],
+        "places": [
+          {
+            "component": "breadcrumbs",
+            "inputs": {
+              "crumbs": [
+                {
+                  "crumb-text": "Money"
+                },
+                {
+                  "crumb-text": "Transactions",
+                  "current": "yes",
+                  "siblings": "chevron-down"
+                }
+              ]
+            }
+          }
+        ],
+        "search": [
+          {
+            "component": "text-control",
+            "picks": {
+              "kind": "search",
+              "filled": "placeholder",
+              "width": "hug"
+            },
+            "show": [
+              "icon",
+              "shortcut"
+            ],
+            "text": {
+              "value": "Search",
+              "shortcut-text": "⌘K"
+            }
+          }
+        ],
+        "end": [
+          {
+            "component": "dot",
+            "picks": {
+              "tone": "success"
+            },
+            "text": {
+              "label": "Synced 2 min ago"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Notifications"
+            },
+            "glyph": "bell"
+          },
+          {
+            "component": "avatar",
+            "text": {
+              "initial": "H"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Breadcrumb bar, phone",
+      "window": 390,
+      "show": [
+        "places",
+        "end"
+      ],
+      "fill": {
+        "places": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Open navigation"
+            },
+            "glyph": "menu"
+          },
+          {
+            "component": "breadcrumbs",
+            "inputs": {
+              "crumbs": [
+                {
+                  "crumb-text": "Finances",
+                  "place": "first"
+                },
+                {
+                  "crumb-text": "Transactions",
+                  "current": "yes"
+                }
+              ]
+            }
+          }
+        ],
+        "end": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Search"
+            },
+            "glyph": "search"
+          },
+          {
+            "component": "avatar",
+            "text": {
+              "initial": "H"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Command bar with tabs, desktop",
+      "picks": {
+        "look": "command"
+      },
+      "show": [
+        "places",
+        "search",
+        "end",
+        "views"
+      ],
+      "fill": {
+        "brand": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "meta"
+            },
+            "text": {
+              "name": "finances"
+            }
+          }
+        ],
+        "places": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "ghost",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "Personal"
+            },
+            "glyph": "chevrons-up-down"
+          }
+        ],
+        "search": [
+          {
+            "component": "text-control",
+            "picks": {
+              "kind": "search",
+              "filled": "placeholder",
+              "width": "wide"
+            },
+            "show": [
+              "icon",
+              "shortcut"
+            ],
+            "text": {
+              "value": "Search or run a command",
+              "shortcut-text": "⌘K"
+            }
+          }
+        ],
+        "end": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "ghost",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "2m"
+            },
+            "glyph": "refresh-cw"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Notifications, 2 new"
+            },
+            "glyph": "bell"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Settings"
+            },
+            "glyph": "settings"
+          },
+          {
+            "component": "avatar",
+            "text": {
+              "initial": "H"
+            },
+            "picks": {
+              "size": "sm"
+            }
+          }
+        ],
+        "view-items": [
+          {
+            "component": "view-tab",
+            "state": "current",
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Transactions"
+            },
+            "glyph": "list-filter"
+          },
+          {
+            "component": "view-tab",
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Reports · Dec"
+            },
+            "glyph": "chart-column"
+          },
+          {
+            "component": "view-tab",
+            "show": [
+              "icon",
+              "unsaved"
+            ],
+            "text": {
+              "name": "Rule: iFood"
+            },
+            "glyph": "sliders-horizontal"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon",
+              "size": "sm"
+            },
+            "text": {
+              "label": "New view"
+            },
+            "glyph": "plus"
+          }
+        ]
+      }
+    },
+    {
+      "example": "Command bar with tabs, phone",
+      "window": 390,
+      "picks": {
+        "look": "command"
+      },
+      "show": [
+        "end",
+        "views"
+      ],
+      "fill": {
+        "brand": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "meta"
+            },
+            "text": {
+              "name": "finances"
+            }
+          }
+        ],
+        "end": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Search or run a command"
+            },
+            "glyph": "search"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Notifications, 2 new"
+            },
+            "glyph": "bell"
+          },
+          {
+            "component": "avatar",
+            "text": {
+              "initial": "H"
+            },
+            "picks": {
+              "size": "sm"
+            }
+          }
+        ],
+        "view-items": [
+          {
+            "component": "view-tab",
+            "state": "current",
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "name": "Transactions"
+            },
+            "glyph": "list-filter"
+          },
+          {
+            "component": "view-tab",
+            "text": {
+              "name": "Reports · Dec"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Two tiers, desktop",
+      "picks": {
+        "look": "tiers"
+      },
+      "show": [
+        "places",
+        "end",
+        "page",
+        "title",
+        "page-views",
+        "page-actions"
+      ],
+      "text": {
+        "title": "Transactions"
+      },
+      "fill": {
+        "brand": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "meta"
+            },
+            "text": {
+              "name": "finances"
+            }
+          }
+        ],
+        "places": [
+          {
+            "component": "tab",
+            "text": {
+              "label": "Overview"
+            }
+          },
+          {
+            "component": "tab",
+            "text": {
+              "label": "Transactions"
+            },
+            "state": "current"
+          },
+          {
+            "component": "tab",
+            "text": {
+              "label": "Reports"
+            }
+          },
+          {
+            "component": "tab",
+            "text": {
+              "label": "Budgets"
+            }
+          },
+          {
+            "component": "tab",
+            "text": {
+              "label": "Settings"
+            }
+          }
+        ],
+        "end": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Search"
+            },
+            "glyph": "search"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Notifications"
+            },
+            "glyph": "bell"
+          },
+          {
+            "component": "avatar",
+            "text": {
+              "initial": "H"
+            },
+            "picks": {
+              "size": "lg"
+            }
+          }
+        ],
+        "page-views": [
+          {
+            "component": "segmented",
+            "picks": {
+              "size": "sm"
+            },
+            "inputs": {
+              "options": [
+                {
+                  "option-text": "All",
+                  "chosen": "yes"
+                },
+                {
+                  "option-text": "Needs category",
+                  "option-count-text": "3"
+                },
+                "Recurring"
+              ]
+            }
+          }
+        ],
+        "page-actions": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "secondary"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "December 2026"
+            },
+            "glyph": "calendar"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "primary"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "Add transaction"
+            },
+            "glyph": "plus"
+          }
+        ]
+      }
+    },
+    {
+      "example": "Two tiers, phone",
+      "window": 390,
+      "picks": {
+        "look": "tiers"
+      },
+      "show": [
+        "end",
+        "page",
+        "page-views"
+      ],
+      "text": {
+        "title": "Transactions"
+      },
+      "fill": {
+        "brand": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "meta"
+            },
+            "text": {
+              "name": "finances"
+            }
+          }
+        ],
+        "end": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "primary",
+              "size": "sm"
+            },
+            "show": [
+              "icon"
+            ],
+            "text": {
+              "label": "Add"
+            },
+            "glyph": "plus"
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "text": {
+              "label": "Menu"
+            },
+            "glyph": "menu"
+          }
+        ],
+        "page-views": [
+          {
+            "component": "segmented",
+            "picks": {
+              "size": "sm"
+            },
+            "inputs": {
+              "options": [
+                {
+                  "option-text": "All",
+                  "chosen": "yes"
+                },
+                {
+                  "option-text": "Needs category",
+                  "option-count-text": "3"
+                },
+                "Recurring",
+                "Transfers"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

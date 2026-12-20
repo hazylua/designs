@@ -1,0 +1,218 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "status-item",
+  "description": "One segment of a Footer's status line: a fact about the tool, such as a source's sync, what is chosen and its sum, or the version, and the button that opens more about it. A mark or a glyph leads it; a tone says when it needs attention.",
+  "semantics": {
+    "action": {
+      "role": "button",
+      "keys": {
+        "Enter": "activate",
+        "Space": "activate"
+      }
+    },
+    "display": {
+      "role": "status"
+    }
+  },
+  "name-from": "label",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface-2}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The segment, a button the height of the line."
+    },
+    {
+      "part": "mark",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "A dot in the tone."
+    },
+    {
+      "part": "icon",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "What it is about, from the catalog."
+    },
+    {
+      "part": "label",
+      "type": "text",
+      "in": "container",
+      "description": "What it says."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": 28,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 6,
+      "padding-inline": 8,
+      "ring-width": 0,
+      "ring-offset": 2,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "mark": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 6,
+      "height": 6,
+      "radius": 3,
+      "fill": "{color-border-strong}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "icon": {
+      "size": 12,
+      "color": "current"
+    },
+    "label": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow",
+      "numeric": "tabular"
+    }
+  },
+  "axes": [
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": {
+          "description": "No state: its mark in a strong edge.",
+          "look": {
+            "mark": {
+              "fill": "{color-border-strong}"
+            }
+          }
+        },
+        "success": {
+          "description": "Good: its mark in the success color.",
+          "look": {
+            "mark": {
+              "fill": "{color-success}"
+            }
+          }
+        },
+        "warning": {
+          "description": "Needs attention: its mark and words in the warning color.",
+          "look": {
+            "mark": {
+              "fill": "{color-warning}"
+            },
+            "container": {
+              "foreground": "{color-warning}"
+            }
+          }
+        },
+        "danger": {
+          "description": "Bad: its mark and words in the danger color.",
+          "look": {
+            "mark": {
+              "fill": "{color-danger}"
+            },
+            "container": {
+              "foreground": "{color-danger}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "content",
+      "default": "text",
+      "values": {
+        "text": {
+          "description": "Words, in the sans."
+        },
+        "technical": {
+          "description": "A version, a path or a code, in the mono.",
+          "look": {
+            "label": {
+              "font": "{font-mono}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "look": {
+        "container": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "look": {
+        "container": {
+          "ring-width": 2
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "A source in sync",
+      "picks": {
+        "tone": "success"
+      },
+      "show": [
+        "mark"
+      ],
+      "text": {
+        "label": "Organizze · synced 2m"
+      }
+    },
+    {
+      "example": "A failed source",
+      "picks": {
+        "tone": "danger"
+      },
+      "show": [
+        "icon"
+      ],
+      "text": {
+        "label": "Itaú failed 09:14 · Retry"
+      },
+      "glyph": "circle-alert"
+    },
+    {
+      "example": "The version",
+      "picks": {
+        "content": "technical"
+      },
+      "text": {
+        "label": "SELF 29.1.0"
+      }
+    }
+  ]
+}

@@ -35,6 +35,19 @@
       "description": "A 16px glyph at the inline-start, decorative."
     },
     {
+      "part": "mark",
+      "type": "slot",
+      "in": "container",
+      "optional": true,
+      "max": 1,
+      "accepts": {
+        "components": [
+          "category"
+        ]
+      },
+      "description": "A mark in place of the icon, such as a category's dot."
+    },
+    {
       "part": "name",
       "type": "box",
       "in": "container",
@@ -52,6 +65,13 @@
       "in": "container",
       "optional": true,
       "description": "The current value of what it opens, muted, such as the chosen mode."
+    },
+    {
+      "part": "check",
+      "type": "icon",
+      "in": "container",
+      "optional": true,
+      "description": "A check at the inline-end on the chosen value."
     },
     {
       "part": "chevron",
@@ -126,6 +146,20 @@
       "glyph": "chevron-right",
       "color": "{color-text-muted}",
       "mirror": true
+    },
+    "mark": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "check": {
+      "size": 16,
+      "color": "{color-accent}",
+      "glyph": "check"
     }
   },
   "axes": [
@@ -184,6 +218,21 @@
               "foreground": "{color-danger}"
             }
           }
+        }
+      }
+    },
+    {
+      "axis": "chosen",
+      "default": "no",
+      "values": {
+        "no": {
+          "description": "Not the current value."
+        },
+        "yes": {
+          "description": "The current value of what the menu sets: a check at the end.",
+          "requires": [
+            "check"
+          ]
         }
       }
     }

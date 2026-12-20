@@ -224,6 +224,26 @@
           }
         }
       }
+    },
+    {
+      "axis": "word",
+      "default": "shown",
+      "values": {
+        "shown": {
+          "description": "Its name beside its mark."
+        },
+        "hidden": {
+          "description": "The mark alone, its name read and not shown: beside a Menu item or a Nav item that says the name.",
+          "look": {
+            "container": {
+              "gap": 0
+            },
+            "label": {
+              "visible": false
+            }
+          }
+        }
+      }
     }
   ],
   "states": [],

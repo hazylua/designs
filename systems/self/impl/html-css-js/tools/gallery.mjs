@@ -72,6 +72,7 @@ const STYLE = `  /* The page's own frame, outside SELF's layers, drawn with SELF
   .group { border-block-start: 1px solid var(--color-border); padding-block-start: calc(8 * var(--size-space)); }
   .cells { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
   .cells--wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+  .cells--band { grid-template-columns: 1fr; }
   /* A drawing holds what it draws: a layer placed against the page or its anchor stays inside it. */
   .drawing { contain: layout; display: flex; align-items: flex-start; min-block-size: 48px; }
   .drawing--layer { min-block-size: 280px; }
@@ -101,7 +102,11 @@ export function galleryHtml(root, version) {
   const component = (name, group) => {
     const def = defs.get(name);
     const root = def.anatomy.find((p) => !p.in).part;
-    const wide = def.base?.[root]?.width === "fill";
+    // A part of the window's frame, such as a top bar or a sidebar, answers to the window's width: a band across it
+    // takes a row to itself, and anything else of the frame a wide cell.
+    const framing = (def.conditions ?? []).some((c) => c.when["window-below"] !== undefined);
+    const band = framing && def.base?.[root]?.width === "fill";
+    const wide = framing || def.base?.[root]?.width === "fill";
     const cells = cellsOf(def)
       .map((c) => `<li class="stack gap-2"><p class="label">${esc(c.caption)}</p><div class="drawing${layered(def) ? " drawing--layer" : ""}">${markup(name, c.use, env)}</div></li>`)
       .join("\n        ");
@@ -111,7 +116,7 @@ export function galleryHtml(root, version) {
         <h2 class="name" id="h-${name}">${esc(name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " "))}</h2>
         <p class="words">${words(def.description ?? "")}</p>
       </header>
-      <ul class="grid gap-6 cells${wide ? " cells--wide" : ""}">
+      <ul class="grid gap-6 cells${band ? " cells--band" : wide ? " cells--wide" : ""}">
         ${cells}
       </ul>
     </section>`;

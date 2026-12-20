@@ -10,21 +10,42 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
-## [30.0.0] - 2026-12-18
+## [29.1.0] - 2026-12-19
 
-SELF Web draws SELF's frames. The workbench frame, the sidebar-led layout finances drew by hand, is now `patterns.css`, written from `patterns/workbench-frame.json` like every component, so any app gets the same frame from the same markup. A new frame, Sign in, centers the wordmark over one panel. The workbench frame's values are now the ones finances was drawn with.
-
-### Breaking
-
-- **The workbench frame's parts are regrouped.** `navigation` sits in a new `nav-group` box (one per group of places, in a new `nav` box), and a group's name is the new `group-name` text in a `group-head` band 24 high, not a line in the slot. `status` sits in a new `side-foot` box, with a `foot-nav` box and its `foot-navigation` slot for settings and signing out under it. `actions` sits in a new `page-actions` box, 8 apart. `tab-bar` is held by `frame`, not `main`. Do: write an interface's group names as `group-name` texts, and fill the new slots where the screen has them.
-- **The workbench frame's measures changed** to the ones finances was drawn with: the sidebar's head is 56 high (was 72); the page's head is 80 high at least with 24 above the title (was 48, with the main's 24 above it), 16 under the window cut; the main has no padding above it; the title wraps instead of being cut; the sidebar scrolls when it is taller than the window. Do: nothing for an app that draws the frame with SELF Web; an app drawing it by hand takes the new measures.
+The frame of a tool gets its other bands: a Topbar, a Sidebar and a Footer, each in three looks, and a Topbar frame that holds them, for a site or a tool whose places fit in a bar. Three layouts for the content, a Menu that pages long levels and can rise as a sheet, and an Autocomplete that asks several sources at once and says where each stands.
 
 ### Added
 
-- **SELF Web's `patterns.css`,** in a new `self.patterns` layer between components and utilities, draws every frame pattern on `data-scope="<pattern>"` markup: the workbench frame, sign in and the chat extension's reading frame. What a frame's looks cannot say yet is written by its generator, `tools/patterns.mjs`: the window's height, a phone's safe areas, a stable scrollbar gutter, parts shown on one side of the window cut only, the sidebar as a Drawer (a native popover, opened by the Tab bar's More with no script), the Tab bar fixed to the bottom edge. The README shows the markup.
-- **Workbench frame parts:** `close`, the Drawer's close button in the sidebar's head; `phone-bar`, the bar under the window cut with `phone-wordmark` and a `phone-end` box holding the `phone-status` slot (the source's Dot and Sync now).
-- **Sign in** (`patterns/sign-in.json`), a frame: the wordmark over one Panel 360 wide at most, centered in the window, the panel roomier, its title at the title step and its submit button the panel's width at 40 high.
-- **Icons:** `history` and `key-round`.
+- **Topbar,** the band across the top of a tool, in the Room: `look` crumbs (a Breadcrumb bar, 48 high), command (a 40 high Command bar with a command search in the middle and a row of open views under it) or tiers (the product's sections on top and the page's own tier, its title, views and actions, under them). Under the window cut the middle goes.
+- **Sidebar,** the Room at a tool's inline-start: `look` list (Nav items under group names), tree (an app rail of areas beside a tree of the area's places) or workspace (a Workspace switcher at its head and larger rows), and `width` open or rail (56 wide, icons only).
+- **Footer,** the band at the foot: `look` status (a 28 high status line of Status items, pinned to the window), columns (a site's columns of links, the wordmark and a bar with the license and version) or line (one line under the content).
+- **Components for them:** Breadcrumbs, View tab (an open view, with a dot for unsaved work and a close button; the current one carries `color-brand` along its top edge), Status item, Tree item (a section that folds or a place, inset by depth, with a figure at the end) and Workspace switcher.
+- **Autocomplete,** a field that asks several sources at once: `look` grouped (one Source group per source), tabs (Source tabs over one ranked list, with a progress line under the field) or inline (the sources' state in the field, the last answer stale until the next lands). With **Option**, **Source status** (waiting, searching, slow, answered, empty, failed, cached, offline), **Source tab** and **Source group**.
+- **Menu** pages a long level: a `filter` above the items and a `pager` below them ("1–8 of 23", previous and next). Its new `present` axis rises it as a `sheet` from the window's foot on touch, with a handle and a dot for each level drilled through (`steps`).
+- **Nav item** gains `size` lg (36 high, a card's rounding, for a workspace sidebar) and `word` hidden (the icon only, for a rail).
+- **Patterns:** Topbar frame (a Topbar, an optional Sidebar, the content and a Footer), and three compositions for the content: Reading column (600 wide, breaking out to 880), List and detail (the detail covers the list under its container cut) and Panel grid (Stats, a wide band, then panels as many columns as fit).
+- **Brand** marks one more place: the current View tab, along its top edge.
+- **Avatar,** a person as their initial on a round tile in the brand's tint, `size` sm, md or lg, for the account in a Topbar or at a Sidebar's foot.
+- **Sidebar** holds the account at its foot (`account`: an Avatar, a name and a button) and gains `width` closed (the panel takes no room).
+- **Menu** gets a header that names the level (`title`), the path from the third level (`path`) and a close button for a sheet (`close`); Back is optional. **Menu item** can carry a Category's mark (`mark`) and a check for the value already chosen (`chosen` yes). A submenu `beside` its item now opens at its inline-end, level with it: anchored layers take `side` inline-end.
+- **Breadcrumbs** separate places with a slash in a strong edge and can open the current page's siblings (`siblings`, a chevron).
+- **Category** gains `word` hidden, the mark alone; **Source status** gains `word` hidden, for a Source tab or the field's end, and says when a waiting source will ask (`delay`). **Source group** has a `note` under its options. **Table** gains `head` hidden, for a short list in a panel. **Text control** gains `width` wide (360). **Notice** gains `frame` flush (square, for a band across the edge of a layer). **Work grid** gains `frame` in-panel (no border or rounding of its own, one line along its top under the panel's head), for a Panel's flush body.
+- **Patterns** have more of the screen: Panel grid a page head (title, range, main action) and a `pair` of a wide panel beside a narrow one, two columns to one; Reading column an eyebrow, a heading and the column again under the breakout (`after`); List and detail a filter over the list (`list-head`), the detail's top line (`bar`: Back, the id, its actions) and its head (name and figure). The list is 340 wide.
+- **SELF Web draws patterns with parts** into `components.css`, the same way it draws components, and the preview site has a Patterns page for each.
+- **Examples follow the design document they came from.** Every new component's and pattern's examples are the layout-and-navigation canvas's own: the same looks, states, widths and content. An example can give a `window` width, drawn in a window that wide; a pattern's example can hold its components' uses (`holds`) and give words (`text`).
+- **Icons:** `bell`, `coffee`, `cloud-off`, `credit-card`, `file-text`, `history`, `keyboard`, `mail`, `message-square`, `palette`, `panel-left`, `piggy-bank`, `receipt`, `slash`, `store`, `target` and `wifi-off`.
+
+### Changed
+
+- **The palette is Ember and ink** (Yago's pick from six whole palettes). The ground is warm stone, like paper (`color-bg` #f5f0e9, was the blue-gray #f0f4f8), and the neutrals follow it. Actions are ink, near-black in light mode and near-white in dark, in place of indigo. The brand is ember (#d35911 light). Success, warning and danger move to a forest green, an ochre and a crimson, and the series to teal, ochre, violet, olive, rose and slate blue. Token names are unchanged; only values move. The wordmark's haze is a warm gray.
+
+- **SELF Web starts every component in its own case.** A component placed in a slot set in capitals, such as a Tree item among a Sidebar's group names, took the capitals; a button escaped them only by the platform's default. Each component's outermost part now sets `text-transform: none` unless it sets capitals itself.
+- **Rounded frames never nest** (STYLES, Radius, and principle 12): a frame that fills a rounded frame or reaches its edge is square, and drops its border where it fills its parent. A new check, `components.rounding`, fails any example that places a rounded, framed component against a rounded frame's edge; it found a Bulk bar in a Table's toolbar, which gains `frame` flush. The preview site's work grids in panels take `frame` in-panel, and its drawing windows are square.
+- **Two more principles from review** (rules `hairline-under-head` and `every-key-shown`): where hairlines part a frame's items, one also parts the first from the frame's head; and where a surface shows its keys, it shows every key it answers to, paging included.
+- **A Menu's layer no longer scrolls;** a long level pages instead, so a submenu beside it is never clipped by its parent.
+- **An Option's loading bars lie over its room** instead of in the row, so an answered option's figure sits at the row's end.
+- **SELF Web shows an optional box** when a part inside it is given words, as a Segmented option's count is.
+- **The gallery draws a band across the window,** a component whose width fills its place and which answers to the window's width (Topbar, Footer), one drawing to a row, and anything else of the frame (Sidebar) in wide cells. The cascade test draws a window condition in a window narrower than its cut. The bundle test reads each element's values against one list of longhands, and has 10 minutes, as the gallery grew.
 
 ## [29.0.0] - 2026-12-18
 

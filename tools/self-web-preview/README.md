@@ -17,7 +17,8 @@ Serve the folder with any static server and open `index.html`. Plain Node 20 or 
 | Palettes | Each palette's tones as `--color-palette-<palette>-<tone>`, and the tone each color role takes in each mode |
 | Type | The font families with the faces `fonts.css` serves, and each type step with its size, line height and tracking |
 | Space and layout | The space scale, the layout classes at work, and every class in `utilities.css` |
-| Components | Every component in three columns, each with a one-line summary of what it is for and its first example (or the cell that shows it at rest), then a page for each: its examples, each value of each axis, each state, its anatomy and its markup |
+| Components | Every component as a list per group, each name over a one-line summary, then a page for each: its examples, each value of each axis, each state, its anatomy and its markup. A frame part (topbar, sidebar, footer) is drawn in a window with the content around it, and an example with a `window` width in a frame of that width |
+| Patterns | Every pattern with parts, grouped as frames, compositions and behaviors, each on a page like a component's: its examples, drawn in a window, its anatomy and its markup |
 | Icons | Every glyph in the icon catalog |
 
 ## How it is built
@@ -30,6 +31,6 @@ Everything on the site is a SELF component in SELF Web's markup, laid out with S
 
 ## Gaps it shows in SELF Web
 
-- **Patterns are not drawn.** SELF Web draws components, not patterns, so the frame's layout is written in `site.css` from the workbench-frame pattern's values.
+- **The site's own frame is not a drawn pattern.** SELF Web draws patterns with parts since 29.1.0, but the site's frame is written in `site.css` from the workbench-frame pattern's values, because it holds the site's own pages.
 - **`reserve` is not drawn,** so a table's value columns are each as wide as their own text and do not line up; `site.css` gives them one width.
 - **Nothing behaves,** so `site.js` moves the chosen option in a segmented control itself.

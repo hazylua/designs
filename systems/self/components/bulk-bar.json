@@ -16,7 +16,32 @@
     "count": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular" },
     "actions": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" }
   },
-  "axes": [],
+  "axes": [
+    {
+      "axis": "frame",
+      "default": "floating",
+      "values": {
+        "floating": {
+          "description": "Its own rounded, raised bar, held to the foot of what it acts on as that scrolls."
+        },
+        "flush": {
+          "description": "A band across the top of a framed Table, in place of its toolbar: square and flat, the table's width, with a line under it, so no rounded frame sits inside another.",
+          "look": {
+            "container": {
+              "position": "flow",
+              "inset-block-end": 0,
+              "width": "fill",
+              "radius": 0,
+              "border-width": 0,
+              "border-block-end-width": 1,
+              "border-color": "{color-border}",
+              "shadow": "none"
+            }
+          }
+        }
+      }
+    }
+  ],
   "states": [],
   "examples": [
     { "example": "Three rows chosen", "text": { "count": "3 selected", "clear": "Clear" }, "fill": { "actions": [ { "component": "button", "picks": { "size": "sm" }, "text": { "label": "Set category" } }, { "component": "button", "picks": { "size": "sm" }, "text": { "label": "Mark as refund" } } ] } }

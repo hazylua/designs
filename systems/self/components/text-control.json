@@ -291,6 +291,14 @@
               "width": "hug"
             }
           }
+        },
+        "wide": {
+          "description": "A search across a whole tool, as a command bar's: 360 wide.",
+          "look": {
+            "container": {
+              "width": 360
+            }
+          }
         }
       }
     }

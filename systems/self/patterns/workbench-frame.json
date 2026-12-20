@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/patterns.schema.json",
   "name": "workbench-frame",
-  "description": "The frame of a tool people work in, led by its sidebar: the wordmark at the sidebar's head, the navigation below it in groups and the status and the last places at its foot; beside it the content, which scrolls alone under the page's head, its title, actions and views. There is no top bar and no footer. Under the window cut it is one column that scrolls as a page, under a bar with the wordmark and the status, with the places in a Tab bar along the bottom edge and the sidebar as a Drawer.",
+  "description": "The frame of a tool people work in, led by its sidebar: the wordmark at the sidebar's head, the navigation below it and the status at its foot; beside it the content, which scrolls alone under the page's head, its title, actions and views. There is no top bar and no footer.",
   "kind": "frame",
   "grounds": [
     "{color-bg}"
@@ -10,26 +10,26 @@
     {
       "part": "frame",
       "type": "box",
-      "description": "The whole screen, on color-bg: the sidebar and the content side by side; under the window cut, one column."
+      "description": "The whole screen, on color-bg: the sidebar and the content side by side."
     },
     {
       "part": "sidebar",
       "type": "box",
       "surface": "room",
       "in": "frame",
-      "description": "The Room at the inline-start, full height: its head and navigation at the top, the status and the last places at its foot. A Drawer below the window cut, opened from the Tab bar's last item."
+      "description": "The Room at the inline-start, full height: its head and navigation at the top, the status at its foot. A Drawer below the window cut."
     },
     {
       "part": "side-top",
       "type": "box",
       "in": "sidebar",
-      "description": "The head and the navigation."
+      "description": "The wordmark and the navigation."
     },
     {
       "part": "side-head",
       "type": "box",
       "in": "side-top",
-      "description": "The wordmark and the version, 56 high; in the Drawer, the close button at the inline-end."
+      "description": "The wordmark and the version, at the height of the page's head."
     },
     {
       "part": "wordmark",
@@ -53,45 +53,9 @@
       "description": "The version, in tools people return to; it opens the release notes."
     },
     {
-      "part": "close",
-      "type": "component",
-      "in": "side-head",
-      "component": "button",
-      "picks": {
-        "variant": "icon"
-      },
-      "optional": true,
-      "description": "Closes the Drawer, with the x glyph; shown only below the window cut."
-    },
-    {
-      "part": "nav",
-      "type": "box",
-      "in": "side-top",
-      "description": "The navigation: its groups, 16 apart."
-    },
-    {
-      "part": "nav-group",
-      "type": "box",
-      "in": "nav",
-      "description": "One group of places, one under the other, under its name. Repeats once per group."
-    },
-    {
-      "part": "group-head",
-      "type": "box",
-      "in": "nav-group",
-      "optional": true,
-      "description": "The group's name, in a band 24 high; the first group has none."
-    },
-    {
-      "part": "group-name",
-      "type": "text",
-      "in": "group-head",
-      "description": "The group's name, in capitals: the one place for them (STYLES.md, Type, Case)."
-    },
-    {
       "part": "navigation",
       "type": "slot",
-      "in": "nav-group",
+      "in": "side-top",
       "optional": true,
       "accepts": {
         "components": [
@@ -99,18 +63,12 @@
         ],
         "text": "line"
       },
-      "description": "The group's places, one Nav item each, the current one marked by the brand; a line of text says what will show up in an empty group."
-    },
-    {
-      "part": "side-foot",
-      "type": "box",
-      "in": "sidebar",
-      "description": "The status, then the last places."
+      "description": "The screen's places, one Nav item each, the current one marked by the brand; a line of text between them heads a group, in capitals."
     },
     {
       "part": "status",
       "type": "slot",
-      "in": "side-foot",
+      "in": "sidebar",
       "optional": true,
       "accepts": {
         "components": [
@@ -124,67 +82,11 @@
       "description": "Where the data comes from and how fresh it is, with its action, at the sidebar's foot."
     },
     {
-      "part": "foot-nav",
-      "type": "box",
-      "in": "side-foot",
-      "optional": true,
-      "description": "The places at the foot, one under the other: settings and signing out."
-    },
-    {
-      "part": "foot-navigation",
-      "type": "slot",
-      "in": "foot-nav",
-      "accepts": {
-        "components": [
-          "nav-item"
-        ]
-      },
-      "description": "Settings and signing out, as Nav items.",
-      "optional": true
-    },
-    {
-      "part": "phone-bar",
-      "type": "box",
-      "in": "frame",
-      "optional": true,
-      "description": "Below the window cut only: the wordmark and, at the inline-end, the status; it scrolls away with the page."
-    },
-    {
-      "part": "phone-wordmark",
-      "type": "component",
-      "in": "phone-bar",
-      "component": "wordmark",
-      "picks": {
-        "size": "title"
-      },
-      "description": "The tool's name and its link home."
-    },
-    {
-      "part": "phone-end",
-      "type": "box",
-      "in": "phone-bar",
-      "optional": true,
-      "description": "The status at the bar's inline-end."
-    },
-    {
-      "part": "phone-status",
-      "type": "slot",
-      "in": "phone-end",
-      "accepts": {
-        "components": [
-          "dot",
-          "button"
-        ]
-      },
-      "description": "The source's state as a Dot and Sync now as an icon button.",
-      "optional": true
-    },
-    {
       "part": "main",
       "type": "box",
       "surface": "desk",
       "in": "frame",
-      "description": "The content area. It scrolls alone; the sidebar stays. Below the window cut the page scrolls instead."
+      "description": "The content area. It scrolls alone; the sidebar stays."
     },
     {
       "part": "page-head",
@@ -212,16 +114,10 @@
       "description": "One line under the title: the range or the source the screen shows."
     },
     {
-      "part": "page-actions",
-      "type": "box",
-      "in": "page-head",
-      "optional": true,
-      "description": "The actions, 8 apart, wrapping under the title when there is no room."
-    },
-    {
       "part": "actions",
       "type": "slot",
-      "in": "page-actions",
+      "in": "page-head",
+      "optional": true,
       "accepts": {
         "components": [
           "button",
@@ -229,8 +125,7 @@
           "dot"
         ]
       },
-      "description": "The screen's actions, at the inline-end.",
-      "optional": true
+      "description": "The screen's actions, at the inline-end."
     },
     {
       "part": "tabs",
@@ -269,10 +164,10 @@
     {
       "part": "tab-bar",
       "type": "component",
-      "in": "frame",
+      "in": "main",
       "component": "tab-bar",
       "optional": true,
-      "description": "Below the window cut, the places used most along the bottom edge; its last item, More, opens the sidebar as a Drawer."
+      "description": "Below the window cut, the sidebar's places along the bottom edge; the sidebar opens from its last item as a Drawer."
     }
   ],
   "base": {
@@ -301,11 +196,10 @@
       "border-width": 0,
       "border-style": "solid",
       "border-color": "{color-border}",
+      "border-inline-end-width": 1,
       "gap": 16,
       "padding-block-end": 8,
-      "padding-inline": 8,
-      "scroll": "block",
-      "border-inline-end-width": 1
+      "padding-inline": 8
     },
     "side-top": {
       "direction": "column",
@@ -324,9 +218,9 @@
     "side-head": {
       "direction": "row",
       "align": "center",
-      "justify": "space-between",
+      "justify": "start",
       "width": "fill",
-      "height": 56,
+      "height": 72,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
@@ -336,49 +230,7 @@
       "gap": 8,
       "padding-inline": 8
     },
-    "nav": {
-      "direction": "column",
-      "align": "stretch",
-      "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 16
-    },
-    "nav-group": {
-      "direction": "column",
-      "align": "stretch",
-      "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 0
-    },
-    "group-head": {
-      "direction": "row",
-      "align": "center",
-      "justify": "start",
-      "width": "fill",
-      "height": 24,
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "padding-inline": 8
-    },
-    "group-name": {
+    "navigation": {
       "font": "{font-mono}",
       "size": "{size-type-overline}",
       "weight": 500,
@@ -389,29 +241,6 @@
       "case": "upper",
       "tracking": 0.06
     },
-    "navigation": {
-      "font": "{font-sans}",
-      "size": "{size-type-meta}",
-      "weight": 400,
-      "color": "{color-text-muted}",
-      "flow": "line",
-      "wrap": true,
-      "overflow": "grow"
-    },
-    "side-foot": {
-      "direction": "column",
-      "align": "stretch",
-      "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 8
-    },
     "status": {
       "font": "{font-sans}",
       "size": "{size-type-small}",
@@ -419,71 +248,6 @@
       "color": "{color-text-muted}",
       "flow": "line",
       "wrap": true,
-      "overflow": "grow"
-    },
-    "foot-nav": {
-      "direction": "column",
-      "align": "stretch",
-      "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 0
-    },
-    "foot-navigation": {
-      "font": "{font-sans}",
-      "size": "{size-type-body}",
-      "weight": 400,
-      "color": "current",
-      "flow": "line",
-      "wrap": false,
-      "overflow": "truncate"
-    },
-    "phone-bar": {
-      "direction": "row",
-      "align": "center",
-      "justify": "space-between",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "{color-surface}",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "solid",
-      "border-color": "{color-border}",
-      "min-height": 52,
-      "gap": 16,
-      "padding-block": 8,
-      "padding-inline-start": 16,
-      "padding-inline-end": 8,
-      "border-block-end-width": 1
-    },
-    "phone-end": {
-      "direction": "row",
-      "align": "center",
-      "justify": "start",
-      "width": "hug",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 8
-    },
-    "phone-status": {
-      "font": "{font-sans}",
-      "size": "{size-type-small}",
-      "weight": 400,
-      "color": "current",
-      "flow": "line",
-      "wrap": false,
       "overflow": "grow"
     },
     "main": {
@@ -499,6 +263,7 @@
       "border-style": "none",
       "border-color": "transparent",
       "gap": 24,
+      "padding-block-start": 24,
       "padding-block-end": 40,
       "padding-inline": 24,
       "scroll": "block",
@@ -516,9 +281,8 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "min-height": 80,
+      "min-height": 48,
       "gap": 16,
-      "padding-block-start": 24,
       "wrap": true
     },
     "heading": {
@@ -542,8 +306,8 @@
       "weight": 400,
       "color": "current",
       "flow": "line",
-      "wrap": true,
-      "overflow": "grow"
+      "wrap": false,
+      "overflow": "truncate"
     },
     "description": {
       "font": "{font-sans}",
@@ -553,21 +317,6 @@
       "flow": "line",
       "wrap": true,
       "overflow": "grow"
-    },
-    "page-actions": {
-      "direction": "row",
-      "align": "center",
-      "justify": "start",
-      "width": "hug",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 8,
-      "wrap": true
     },
     "actions": {
       "font": "{font-sans}",
@@ -595,20 +344,14 @@
         "window-below": 1024
       },
       "look": {
-        "frame": {
-          "direction": "column",
-          "height": "hug"
-        },
         "main": {
           "gap": 16,
-          "padding-block-end": 40,
-          "padding-inline": 16,
-          "scroll": "none",
-          "height": "hug"
+          "padding-block-start": 16,
+          "padding-block-end": 24,
+          "padding-inline": 16
         },
-        "page-head": {
-          "min-height": 0,
-          "padding-block-start": 16
+        "sidebar": {
+          "visible": false
         }
       }
     }

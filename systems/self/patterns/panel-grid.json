@@ -1,0 +1,798 @@
+{
+  "$schema": "../schemas/patterns.schema.json",
+  "name": "panel-grid",
+  "description": "An overview of several things at once: a page head with its range and main action, a row of Stats, a wide chart beside a narrow list, then a band across the whole width for a table. Every cell in a row takes the row's height.",
+  "kind": "composition",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "area",
+      "type": "box",
+      "description": "The region the grid fills."
+    },
+    {
+      "part": "head",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "The page's title, its range and its main action, on one line."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "head",
+      "description": "The page's name."
+    },
+    {
+      "part": "head-end",
+      "type": "box",
+      "in": "head",
+      "description": "The range and the main action, at the inline-end."
+    },
+    {
+      "part": "actions",
+      "type": "slot",
+      "in": "head-end",
+      "accepts": {
+        "components": [
+          "date-range",
+          "button",
+          "segmented",
+          "filter-chip"
+        ]
+      },
+      "description": "The range and the main action."
+    },
+    {
+      "part": "stats",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "One row of Stats, as many columns as fit, none narrower than 240."
+    },
+    {
+      "part": "stat-items",
+      "type": "slot",
+      "in": "stats",
+      "accepts": {
+        "components": [
+          "stat"
+        ]
+      },
+      "description": "The Stats."
+    },
+    {
+      "part": "pair",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "A wide panel beside a narrow one, two columns to one: a chart over time beside the list it explains. One column below 768."
+    },
+    {
+      "part": "pair-main",
+      "type": "slot",
+      "in": "pair",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "panel",
+          "chart",
+          "table"
+        ]
+      },
+      "description": "The wide one."
+    },
+    {
+      "part": "pair-side",
+      "type": "slot",
+      "in": "pair",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "panel",
+          "table",
+          "notice",
+          "empty-state"
+        ]
+      },
+      "description": "The narrow one."
+    },
+    {
+      "part": "wide",
+      "type": "box",
+      "in": "area",
+      "optional": true,
+      "description": "A band across every column, for a table or a chart over time."
+    },
+    {
+      "part": "wide-content",
+      "type": "slot",
+      "in": "wide",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "panel",
+          "chart",
+          "table"
+        ]
+      },
+      "description": "The wide panel."
+    },
+    {
+      "part": "grid",
+      "type": "box",
+      "in": "area",
+      "description": "Panels of equal weight, as many columns as fit, none narrower than 320.",
+      "optional": true
+    },
+    {
+      "part": "panels",
+      "type": "slot",
+      "in": "grid",
+      "accepts": {
+        "components": [
+          "panel",
+          "empty-state",
+          "notice"
+        ],
+        "patterns": [
+          "verdict-table"
+        ]
+      },
+      "description": "The panels."
+    }
+  ],
+  "base": {
+    "area": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16
+    },
+    "head": {
+      "direction": "row",
+      "align": "center",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16,
+      "wrap": true
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-headline}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "head-end": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8
+    },
+    "actions": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "stats": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "columns": {
+        "min": 240
+      },
+      "gap": 16
+    },
+    "stat-items": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "pair": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "columns": {
+        "tracks": [
+          {
+            "fill": 2
+          },
+          "fill"
+        ]
+      },
+      "gap": 16
+    },
+    "pair-main": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "pair-side": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "wide": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "wide-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "grid": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "columns": {
+        "min": 320
+      },
+      "gap": 16
+    },
+    "panels": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "rules": [
+    "proximity",
+    "help-the-decision",
+    "container-cut"
+  ],
+  "examples": [
+    {
+      "example": "Overview",
+      "show": [
+        "head",
+        "stats",
+        "pair",
+        "wide"
+      ],
+      "text": {
+        "title": "Overview"
+      },
+      "fill": {
+        "actions": [
+          {
+            "component": "date-range",
+            "text": {
+              "trigger": "December 2026"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "primary"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "plus",
+            "text": {
+              "label": "Add transaction"
+            }
+          }
+        ],
+        "stat-items": [
+          {
+            "component": "stat",
+            "show": [
+              "note"
+            ],
+            "inputs": {
+              "value": "4.212,40"
+            },
+            "text": {
+              "label": "Spent",
+              "note": "9% less than Nov"
+            }
+          },
+          {
+            "component": "stat",
+            "show": [
+              "note"
+            ],
+            "inputs": {
+              "value": "8.500,00"
+            },
+            "text": {
+              "label": "Earned",
+              "note": "Same as Nov"
+            }
+          },
+          {
+            "component": "stat",
+            "show": [
+              "note"
+            ],
+            "inputs": {
+              "value": "+4.287,60"
+            },
+            "text": {
+              "label": "Net",
+              "note": "Best since August"
+            }
+          },
+          {
+            "component": "stat",
+            "show": [
+              "note"
+            ],
+            "inputs": {
+              "value": "3"
+            },
+            "text": {
+              "label": "Needs category",
+              "note": "Review now"
+            }
+          }
+        ],
+        "pair-main": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Spending by week"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "chart",
+                  "inputs": {
+                    "values": [
+                      420,
+                      550,
+                      380,
+                      710,
+                      490,
+                      620,
+                      350,
+                      790,
+                      580,
+                      440,
+                      660,
+                      520,
+                      740,
+                      400
+                    ],
+                    "ticks": [
+                      "800",
+                      "400",
+                      "0"
+                    ],
+                    "dates": [
+                      "1 Sep",
+                      "16 Dec"
+                    ]
+                  },
+                  "text": {
+                    "caption": "Spent each week, Sep to Dec."
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "pair-side": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Upcoming"
+            },
+            "picks": {
+              "body": "flush"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "table",
+                  "picks": {
+                    "look": "ledger",
+                    "frame": "in-panel",
+                    "head": "hidden"
+                  },
+                  "text": {
+                    "head-name-text": "Name"
+                  },
+                  "inputs": {
+                    "columns": [
+                      {
+                        "head-text": "Category"
+                      },
+                      {
+                        "head-text": "Amount",
+                        "column-align": "end"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "name-text": "Rent",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-1"
+                                },
+                                "text": {
+                                  "label": "Groceries"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "2.400,00"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Uber",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-2"
+                                },
+                                "text": {
+                                  "label": "Transport"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "23,90"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Salary",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-3"
+                                },
+                                "text": {
+                                  "label": "Income"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "in"
+                                },
+                                "inputs": {
+                                  "value": "8.500,00"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "wide-content": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Latest"
+            },
+            "picks": {
+              "body": "flush"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "table",
+                  "picks": {
+                    "look": "ledger",
+                    "frame": "in-panel",
+                    "head": "hidden"
+                  },
+                  "text": {
+                    "head-name-text": "Name"
+                  },
+                  "inputs": {
+                    "columns": [
+                      {
+                        "head-text": "Category"
+                      },
+                      {
+                        "head-text": "Amount",
+                        "column-align": "end"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "name-text": "Pão de Açúcar",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-1"
+                                },
+                                "text": {
+                                  "label": "Groceries"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "187,34"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Uber",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-2"
+                                },
+                                "text": {
+                                  "label": "Transport"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "23,90"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Salary",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-3"
+                                },
+                                "text": {
+                                  "label": "Income"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "in"
+                                },
+                                "inputs": {
+                                  "value": "8.500,00"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Netflix",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-4"
+                                },
+                                "text": {
+                                  "label": "Subscriptions"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "55,90"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "narrow",
+      "when": {
+        "container-below": 768
+      },
+      "look": {
+        "pair": {
+          "columns": {
+            "tracks": [
+              "fill"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
