@@ -20,8 +20,9 @@ systems/self/impl/html-css-js/LICENSE-CONTENT
 # Built by tools/self-web-preview/build.mjs
 tools/self-web-preview/dist/
 
-# Claude Code per-user state
-.claude/
+# Claude Code per-user state; settings.json is shared
+.claude/*
+!.claude/settings.json
 
 # Installed and built by tools/cloudflare
 tools/cloudflare/node_modules/
