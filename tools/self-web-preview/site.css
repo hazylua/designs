@@ -1,16 +1,9 @@
-/* The SELF Web preview's own styles: where the frame and the samples go, and nothing a SELF component draws. Every
-   value is a SELF token. Outside SELF's layers, so it wins where it touches a component, which it does in a few
-   places, each said where it happens. */
-
 body { margin: 0; }
 p, h1, h2, h3, ul, pre { margin: 0; }
 ul { padding: 0; list-style: none; }
-/* Links in the page's words; a link that is a SELF component (a tab, a nav item, the wordmark) draws itself. */
 a:not([data-scope]) { color: var(--color-accent); }
 code { font-family: var(--font-mono); font-size: 0.92em; }
 
-/* The workbench frame (SELF's workbench-frame pattern): the sidebar, its head, places and, at its foot, the mode and
-   density controls and the status; beside it the content, which scrolls alone. No top bar and no footer. */
 .frame { display: flex; block-size: 100dvh; }
 .frame-sidebar { display: flex; flex-direction: column; justify-content: space-between; gap: var(--size-space-block); inline-size: 240px; flex: none; overflow-y: auto; padding: 0 calc(var(--size-space) * 2) calc(var(--size-space) * 2); background-color: var(--color-room); border-inline-end: 1px solid var(--color-border); }
 .frame-side-top { display: flex; flex-direction: column; gap: var(--size-space-block); }
@@ -20,7 +13,6 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .frame-status a { color: inherit; }
 .frame-main { flex: 1 1 0; min-inline-size: 0; overflow-y: auto; padding: var(--size-space-section) var(--size-space-section) var(--size-space-group); }
 
-/* Below the window cut the frame becomes one column that scrolls as a page; the sidebar moves above. */
 @media (width < 800px) {
   .frame { flex-direction: column; block-size: auto; min-block-size: 100dvh; }
   .frame-sidebar { inline-size: auto; max-block-size: 320px; border-inline-end: 0; border-block-end: 1px solid var(--color-border); }
@@ -29,14 +21,10 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
   .halves { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The page's words. */
 .eyebrow { font-family: var(--font-mono); font-size: var(--size-type-overline); font-weight: 500; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
 .page-title { font-family: var(--font-display); font-size: var(--size-type-headline); line-height: var(--line-height-type-headline); font-weight: 400; letter-spacing: calc(var(--tracking-type-headline) * 1em); }
 .lead { max-inline-size: 72ch; font-size: var(--size-type-prose); line-height: var(--line-height-type-prose); color: var(--color-text-muted); }
 .words { max-inline-size: 72ch; color: var(--color-text-muted); line-height: var(--line-height-type-body); }
-/* The components index: a list per group, each name over its one line, a hairline between items. A name has a
-   section title's role (STYLES, Type roles), in the text color, underlined only under the pointer. Wide windows set
-   the name beside its line, every name in one column. */
 .index-list { list-style: none; margin: 0; padding: 0; }
 .index-item { display: grid; gap: calc(var(--size-space) * 1); padding: calc(var(--size-space) * 3) var(--size-space-block); }
 .index-item + .index-item { border-block-start: 1px solid var(--color-border); }
@@ -47,11 +35,6 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
   .index-item { grid-template-columns: 14rem minmax(0, 1fr); gap: calc(var(--size-space) * 4); align-items: baseline; }
 }
 
-/* The panel's title is an h2 here, for the page's outline; the browser's own heading margin gives way to the
-   panel's spacing, and SELF Web sets its size and weight. */
-
-
-/* Samples. */
 .swatch { inline-size: 16px; block-size: 16px; flex: none; border-radius: var(--size-radius-ctl); box-shadow: inset 0 0 0 1px var(--color-border); }
 .tones { display: grid; box-shadow: inset 0 0 0 1px var(--color-border); grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 .tone { padding: calc(var(--size-space) * 3); min-block-size: 64px; justify-content: flex-end; }
@@ -67,14 +50,10 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .glyph { inline-size: 24px; block-size: 24px; flex: none; }
 .code { overflow-x: auto; padding: calc(var(--size-space) * 3); background-color: var(--color-surface-2); border-radius: var(--size-radius-ctl); font-size: var(--size-type-meta); line-height: 1.6; }
 
-/* A drawing holds what it draws: a layer placed against the page or its anchor stays inside it. */
 .drawing { contain: layout; display: flex; align-items: flex-start; inline-size: 100%; min-block-size: 48px; }
 .drawing--layer { min-block-size: 440px; }
 .drawing--beside { min-block-size: 560px; }
 
-/* A window: a frame component drawn where SELF's frame puts it (across the top, beside the content, across the foot),
-   or a pattern filling it, with the content it frames sketched as grey lines. Drawn as the design canvas draws it. */
-/* Square: a window always sits in a rounded Panel, and rounded frames never nest. */
 .window { display: flex; flex-direction: column; inline-size: 100%; overflow: hidden; background-color: var(--color-bg); border: 1px solid var(--color-border); }
 .window--side { flex-direction: row; min-block-size: 560px; }
 .window--pattern { block-size: 560px; }
@@ -86,12 +65,7 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .ghost { display: flex; flex-direction: column; gap: calc(var(--size-space) * 3); }
 .ghost i { display: block; block-size: 8px; border-radius: var(--size-radius-ctl); background-color: var(--color-surface-2); }
 
-/* A drawing at a phone's width: a page of its own, framed. */
 .at-width-frame { display: block; max-inline-size: 100%; block-size: 120px; border: 0; }
 body.at-width { background: transparent; }
-/* A sidebar takes the window's height: its own height fills its place, which a window that grows with its content
-   leaves open, so the row's stretch decides it. The one place the site touches a component's size. */
 .window--side > [data-scope] { block-size: auto; }
-/* Examples share the row's width, not their drawings' (a work grid sizes its tracks to the widest tile): a frame, a
-   table or a wide composition then fits the page and its own regions scroll, as on a screen of that width. */
 [data-scope="work-grid"][data-part="container"][data-frame="in-panel"]:not([data-flow="fit"]) { --work-grid-container-grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); }

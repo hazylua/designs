@@ -1,15 +1,3 @@
-// The SELF Web preview: a static site that shows what the @hazylua/self-web package gives a page, drawn with nothing but
-// that package. Its tokens with their values in every context, the palettes its colors come from, its type, its spacing
-// and layout classes, every component with its examples, axes, states, anatomy and markup, and the icon catalog.
-// Tooling, not part of any definition: plain Node 20 or later, no dependencies.
-//
-//   node tools/self-web-preview/build.mjs [folder]    writes the site to <folder> (default: tools/self-web-preview/dist/)
-//
-// Every page is written from SELF's definition and SELF Web's own generators, so the site follows each release with no
-// change here. The site carries its own copy of the current release (self-web/self-web.min.css and its fonts), built by
-// SELF Web's build, so it works from any folder and any static host. Its own stylesheet, site.css, only places the
-// frame and the samples, with SELF's tokens and utilities; every control, table, list and card on it is a SELF
-// component in SELF Web's markup.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -26,7 +14,6 @@ const repo = resolve(here, "..", "..");
 const system = join(repo, "systems", "self");
 const impl = join(system, "impl", "html-css-js");
 
-// The site's own text, by identifier.
 const LOCALE = "en";
 const MESSAGES = {
   "site.name": "self web",

@@ -1,5 +1,3 @@
-// The page's state as plain data, and the named changes to it. The form holds text as typed (so a half-typed number
-// stays on screen); configFromDraft turns it into the config the engine reads, on every render.
 import { DEFAULT_CONFIG, resolveConfig, type Checks, type ConfigOverrides, type PaletteConfig, type PaletteSpec, type RoleSpec } from "../palettes/index.ts";
 
 export type PaletteDraft = {
@@ -20,7 +18,6 @@ export type EditorState = {
   palettes: Record<string, PaletteDraft>;
   harmonize: { toward: string; amount: string; maxRotation: string; minChroma: string };
   tones: string;
-  /** The roles and checks as JSON text, and the last text that parsed. */
   advancedText: string;
   advanced: Advanced;
   advancedError: string | null;
@@ -51,7 +48,6 @@ function draftPalette(spec: PaletteSpec, names: string[], name: string): Palette
   };
 }
 
-/** The form's state for a complete config. */
 export function stateFromConfig(config: PaletteConfig): EditorState {
   const names = Object.keys(config.palettes);
   const advanced = clone({ roles: config.roles, checks: config.checks });
@@ -70,12 +66,9 @@ export function stateFromConfig(config: PaletteConfig): EditorState {
   };
 }
 
-// An empty field is "not set". A field the engine needs but the user emptied becomes NaN, which the engine reports as
-// invalid-number naming the field, instead of the page guessing a value.
 const optionalNumber = (s: string): number | undefined => (s.trim() === "" ? undefined : Number(s));
 
 function paletteFromDraft(d: PaletteDraft): PaletteSpec {
-  // Built in the defaults' key order, so an unchanged palette compares equal and stays out of the address.
   const out: PaletteSpec = {};
   if (d.kind === "source") out.source = d.source.trim();
   else {
@@ -93,7 +86,6 @@ function paletteFromDraft(d: PaletteDraft): PaletteSpec {
   return out;
 }
 
-/** The complete config the form describes. */
 export function configFromState(state: EditorState): PaletteConfig {
   return {
     palettes: Object.fromEntries(Object.entries(state.palettes).map(([n, d]) => [n, paletteFromDraft(d)])),
@@ -135,7 +127,6 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
   }
 }
 
-/** What differs from the defaults, in the shape the engine and the API take. The page's address carries this. */
 export function overridesFromConfig(config: PaletteConfig): ConfigOverrides {
   const out: ConfigOverrides = {};
   const changedEntries = <T>(mine: Record<string, T>, defaults: Record<string, T>): Record<string, T | null> | undefined => {
@@ -158,13 +149,11 @@ export function overridesFromConfig(config: PaletteConfig): ConfigOverrides {
   return out;
 }
 
-/** The URL fragment for a config: empty for the defaults. */
 export function hashFromConfig(config: PaletteConfig): string {
   const overrides = overridesFromConfig(config);
   return Object.keys(overrides).length ? `#${encodeURIComponent(JSON.stringify(overrides))}` : "";
 }
 
-/** The config a URL fragment carries, merged over the defaults. A broken fragment gives the defaults, not a broken page. */
 export function configFromHash(hash: string): PaletteConfig {
   try {
     const overrides: unknown = hash.length > 1 ? JSON.parse(decodeURIComponent(hash.slice(1))) : {};

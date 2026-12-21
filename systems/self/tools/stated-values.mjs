@@ -1,12 +1,3 @@
-// The values STYLES.md states in words and tables (the color table, the type table, the named sizes, durations and
-// opacities, and the card radius per density), found where they are written. Tooling, not part of the definition:
-// plain Node 20 or later, no dependencies.
-//
-// The check's parity section compares each statement with the tokens; `--write` writes the tokens' values into
-// STYLES.md in place of the stated ones, so a changed value takes its prose with it and nothing else moves.
-//
-//   node systems/self/tools/stated-values.mjs            lists every stated value that differs from the tokens
-//   node systems/self/tools/stated-values.mjs --write    writes the tokens' values into STYLES.md
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -17,7 +8,6 @@ const COLOR_ROW = /^\| `([\w-]+)`(?: to `color-series-6`)? \|[^|]*\| ((?:`#[0-9a
 const TYPE_STEP = /^\| `size-type-(\w+)` \| (\d+) \/ ([\d.]+) \|/dgm;
 const LUA = /Deep purple `(#[0-9a-f]{6})`/di;
 const CARDS = /Compact: [^.]*?(\d+)px cards\. Roomy: [^.]*?(\d+)px cards/d;
-/** Each named value STYLES.md states once in its prose, and how it writes it. */
 const NAMED = [
   ["size-space", /`size-space`, of (\d+)px/d, "px"],
   ["size-space-block", /`size-space-block`, (\d+)px/d, "px"],
@@ -36,12 +26,6 @@ const NAMED = [
   ["tracking-type-display", /`tracking-type-display`, (-?[\d.]+)em/d, "number"],
 ];
 
-/**
- * Every value STYLES.md states: the token, the context it is stated for (`light`, `dark` or `roomy`; light compact
- * is the default), how it is written (`hex`, `px`, `ms`, `percent`, `number`), the text as written and where it is
- * (`start`, `end`, offsets into `spec`). `missing` names each statement the text no longer has, for the check to
- * report: a writer cannot place a value it cannot find.
- */
 export function statements(spec) {
   const found = [];
   const missing = [];
@@ -84,7 +68,6 @@ export function statements(spec) {
 const hex2 = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
 const round = (n) => String(Math.round(n * 1000) / 1000);
 
-/** A resolved token value written the way STYLES.md writes `kind`; null when the token has no such value. */
 export function asStated(value, kind) {
   if (value === undefined || value === null) return null;
   if (kind === "hex") return value.alpha === undefined && Array.isArray(value.components) ? "#" + value.components.map(hex2).join("") : null;
@@ -94,17 +77,14 @@ export function asStated(value, kind) {
   return typeof value === "number" ? round(value) : null;
 }
 
-/** Whether a statement says what the token holds: hex case and a number's spelling (`1.50`) do not matter. */
 export const agrees = (statement, wanted) =>
   wanted !== null && (statement.kind === "hex" ? statement.stated.toLowerCase() === wanted : Number(statement.stated) === Number(wanted));
 
-/** The token sets of each context a statement names, from the resolved combinations. */
 export function contexts(sets) {
   const find = (want) => sets.find((s) => Object.entries(want).every(([k, v]) => s.combo[k] === v))?.tokens;
   return { light: find({ mode: "light", density: "compact" }) ?? sets[0]?.tokens, dark: find({ mode: "dark" }), roomy: find({ density: "roomy" }) };
 }
 
-/** Each statement that differs from the tokens, with the value the tokens hold. */
 export const differing = (spec, sets) => {
   const byContext = contexts(sets);
   return statements(spec).found.flatMap((s) => {
@@ -113,7 +93,6 @@ export const differing = (spec, sets) => {
   });
 };
 
-/** STYLES.md with every differing value written as the tokens hold it; a value the tokens lack is left as it is. */
 export function withTokenValues(spec, sets) {
   const changes = differing(spec, sets).filter((d) => d.wanted !== null).sort((x, y) => y.start - x.start);
   let out = spec;
@@ -122,8 +101,6 @@ export function withTokenValues(spec, sets) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  // The tokens as the check resolves them. Its --json prints them even while the check fails, as parity does until
-  // this writes STYLES.md; the check imports this module, so it runs as its own process.
   const tools = dirname(fileURLToPath(import.meta.url));
   const run = spawnSync(process.execPath, [join(tools, "check.mjs"), "--json"], { encoding: "utf8", maxBuffer: 1 << 28 });
   if (!run.stdout) throw new Error(`check.mjs --json printed nothing: ${run.stderr}`);

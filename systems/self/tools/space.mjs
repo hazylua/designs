@@ -1,16 +1,5 @@
-// The space rule tokens.json states under $extensions → hazylua.self → space, read the same way by the check and by
-// every implementation that draws spacing. Tooling, not part of the definition: plain Node 20 or later, no dependencies.
-//
-// `between` lists the multiples of size-space used anywhere, `inside` those used only within a component. No space, 0,
-// is always allowed and is not listed.
-
-/** A dimension token's value in px. */
 export const pxOf = (token) => (token?.$value?.unit === "rem" ? token.$value.value * 16 : token?.$value?.value);
 
-/**
- * The space rule from tokens.json's parsed content: { between, inside, unit } with `unit` in px, and `problems`, each a
- * sentence the check reports. With a problem, the lists are what could be read, possibly empty.
- */
 export function spaceRule(tokens) {
   const problems = [];
   const rule = tokens.$extensions?.["hazylua.self"]?.space;
@@ -32,13 +21,8 @@ export function spaceRule(tokens) {
   return { between, inside, unit, problems };
 }
 
-/** Every value in px the scale has, from 0, `inside` included. */
 export const spaceScale = ({ between, inside, unit }) => [0, ...between, ...inside].map((m) => m * unit).sort((a, b) => a - b);
 
-/**
- * Each size-space-<role> token that is not a `between` multiple of size-space: a named space is a step of the scale,
- * never a value of its own. Each problem is a sentence.
- */
 export function namedSpaceProblems(tokens, rule) {
   const out = [];
   for (const [name, token] of Object.entries(tokens)) {

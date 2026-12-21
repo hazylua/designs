@@ -1,6 +1,3 @@
-// Config in, palettes out. Deterministic: the same config and the same vendored Material Color Utilities give the
-// same hex values on every run. Every palette carries a trace of the steps that produced its hue and chroma, and a
-// bad config is an error with a code, never a guess.
 import { Hct } from "../../../vendor/material-color-utilities/hct/hct.js";
 import { TonalPalette } from "../../../vendor/material-color-utilities/palettes/tonal_palette.js";
 import { lstarFromArgb } from "../../../vendor/material-color-utilities/utils/color_utils.js";
@@ -27,10 +24,6 @@ function mergeEntries<T>(base: Record<string, T>, over: Record<string, T | null>
   return out;
 }
 
-/**
- * Merges a caller's overrides over the defaults. Palettes and roles are replaced one entry at a time (null removes
- * one); harmonize is merged key by key; tones and each kind of check are replaced whole.
- */
 export function resolveConfig(overrides: ConfigOverrides = {}): PaletteConfig {
   return {
     palettes: mergeEntries(DEFAULT_CONFIG.palettes, overrides.palettes),
@@ -54,7 +47,6 @@ function checkBand(band: unknown, where: string): HueBand {
 
 type ResolvedPalette = { hue: number; chroma: number; hueBand: HueBand | null; trace: TraceStep[] };
 
-/** Resolves every palette's hue and chroma, following `from` references and applying harmonization and hue bands. */
 function resolvePalettes({ palettes, harmonize }: PaletteConfig): Map<string, ResolvedPalette> {
   const done = new Map<string, ResolvedPalette>();
   const visiting = new Set<string>();
@@ -105,7 +97,6 @@ function resolvePalettes({ palettes, harmonize }: PaletteConfig): Map<string, Re
         const amount = checkNumber(harmonize.amount, "harmonize.amount", { min: 0, max: 1 });
         const max = checkNumber(harmonize.maxRotation, "harmonize.maxRotation", { min: 0, max: 180 });
         const rotation = Math.min(hueDifference(hue, target.hue) * amount, max);
-        // Material's rotationDirection: the shorter way round.
         const direction = sanitizeHue(target.hue - hue) <= 180 ? 1 : -1;
         const before = hue;
         hue = sanitizeHue(hue + direction * rotation);
@@ -142,7 +133,7 @@ function build(overrides: ConfigOverrides): PaletteResult {
   const tonal = new Map<string, TonalPalette>();
   for (const name of Object.keys(input.palettes)) {
     const r = resolved.get(name);
-    if (!r) continue; // resolvePalettes resolves every key, so this never happens
+    if (!r) continue;
     const p = TonalPalette.fromHueAndChroma(r.hue, r.chroma);
     tonal.set(name, p);
     palettes[name] = {
@@ -178,11 +169,6 @@ function build(overrides: ConfigOverrides): PaletteResult {
   };
 }
 
-/**
- * Generates tonal palettes and role colors from a caller's overrides (merged over DEFAULT_CONFIG), then validates
- * them. A config the engine can't use is an error with a stable code; failed checks are not errors, they are in
- * `validation`.
- */
 export function generate(overrides: ConfigOverrides = {}): Result<PaletteResult, ConfigError> {
   try {
     return ok(build(overrides));

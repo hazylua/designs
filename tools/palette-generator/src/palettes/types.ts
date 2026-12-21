@@ -1,12 +1,9 @@
-// The generator's data: what a caller passes in, the config it resolves to, and what it returns.
-
 export type Mode = "light" | "dark";
 export type Level = "error" | "warning";
 export type CvdType = "protanopia" | "deuteranopia" | "tritanopia";
 export type Vision = "typical" | CvdType;
 export type HueBand = [min: number, max: number];
 
-/** How a palette is made: from a `source` color, or derived `from` another palette. See rules/defaults.ts. */
 export type PaletteSpec = {
   source?: string;
   from?: string;
@@ -19,7 +16,6 @@ export type PaletteSpec = {
 
 export type HarmonizeSettings = { toward: string; amount: number; maxRotation: number; minChroma: number };
 
-/** A palette and a tone, 0 to 100. */
 export type ToneRef = [palette: string, tone: number];
 export type RoleSpec = Record<Mode, ToneRef>;
 
@@ -34,7 +30,6 @@ export type Checks = {
   semantic?: SemanticCheck | null;
 };
 
-/** A complete config: the defaults with a caller's overrides merged in. */
 export type PaletteConfig = {
   palettes: Record<string, PaletteSpec>;
   harmonize: HarmonizeSettings;
@@ -43,10 +38,6 @@ export type PaletteConfig = {
   checks: Checks;
 };
 
-/**
- * What a caller passes. Merged over the defaults: palettes and roles one entry at a time (null removes one),
- * harmonize key by key, tones and each kind of check whole.
- */
 export type ConfigOverrides = {
   palettes?: Record<string, PaletteSpec | null>;
   harmonize?: Partial<HarmonizeSettings>;
@@ -72,10 +63,8 @@ export type ConfigErrorCode =
   | "unknown-cvd"
   | "no-hue-band";
 
-/** A config the engine cannot use. `code` is stable; `detail` names what was wrong. */
 export type ConfigError = { code: ConfigErrorCode; detail: Record<string, unknown> };
 
-/** One step from a palette's input to its final hue and chroma. */
 export type TraceStep =
   | { step: "source"; hex: string; hue: number; chroma: number; tone: number }
   | { step: "chroma"; chroma: number }
@@ -90,7 +79,6 @@ export type GeneratedPalette = {
   keyColor: string;
   hueBand: HueBand | null;
   trace: TraceStep[];
-  /** `#rrggbb` by tone, the tone as a string key. */
   tones: Record<string, string>;
 };
 

@@ -1,17 +1,3 @@
-// How Self's tokens are shown in use on the preview page (tools/preview.mjs at the repository's root).
-// Tooling, not part of the definition: STYLES.md alone says what a component is. Each example is a sketch, one or two
-// elements that make a token's effect visible, and never a component to copy.
-//
-// Every token name starts with the kind of value it holds (color-, size-, line-height-, opacity-, duration-, ease-,
-// font-, shadow-), and the rest names its role. A rule matches token names: `match` is a name, a pattern where `*`
-// stands for any run of characters, or a list of either. The first rule that matches a token gives it its example;
-// a token no rule matches shows only its value. So a new token named into an existing family (`size-radius-menu`,
-// `color-series-7`, `shadow-rise`) gets an example with no change here.
-//
-// An example reads every value through the tokens' CSS variables (`var(--color-accent)`), so it follows the mode and
-// density of the place it is drawn in, and follows a value while it is being adjusted on the page.
-
-/** The examples' own text. English is the source language; identifiers are prefixed so they cannot meet the page's. */
 export const messages = {
   "example.action": "Deploy",
   "example.host": "api-gateway",
@@ -45,35 +31,29 @@ const menu = (t, shadow) => `<span class="ex-ground ex-ground--room"><span class
 const enter = (t, duration, easing) => `<span class="ex-enter-track"><span class="ex-enter" style="transition-duration:var(--${duration});transition-timing-function:var(--${easing})">${t("example.enter")}</span></span>`;
 
 export const rules = [
-  // Colors: surfaces and lines
   { match: ["color-bg", "color-surface"], html: ({ t }) => sheet(t) },
   { match: "color-surface-*", html: ({ name, t }) => `<span class="ex-sheet ex-sheet--flush"><span class="ex-band" style="background:var(--${name})">${t("example.title")}</span><span class="ex-row ex-row--pad"><span class="ex-chip" style="color:var(--color-text);background:var(--${name})">${t("example.neutral")}</span></span></span>` },
   { match: "color-border", html: ({ t }) => `<span class="ex-sheet ex-sheet--flush"><span class="ex-line">${t("example.label")}</span><span class="ex-line">${t("example.status")}</span></span>` },
   { match: "color-border-*", html: ({ name, t }) => `<span class="ex-field mono" style="border-color:var(--${name})">${t("example.host")}</span>` },
   { match: "color-text*", html: ({ t }) => reading(t) },
 
-  // Colors: accent and tones
   { match: "color-accent*", html: ({ t }) => `<span class="ex-row"><span class="ex-button">${t("example.action")}</span><span class="ex-link">${t("example.link")}</span></span>` },
   { match: ["color-success", "color-warning", "color-danger"], html: ({ name, t }) => `<span class="ex-row"><span class="ex-chip" style="--tone:var(--${name})">${t(`example.tone.${tone(name)}`)}</span></span>${notice(t, name)}` },
 
-  // Colors: identity, chart identity, layers
   { match: "color-brand-lua-*", html: ({ name }) => wordmark(name) },
   { match: ["color-brand-*", "font-brand"], html: () => wordmark("color-accent") },
   { match: "color-series-*", html: () => `<span class="ex-bars">${[55, 80, 40, 95, 65, 30].map((h, i) => `<span style="block-size:${h}%;background:var(--color-series-${i + 1})"></span>`).join("")}</span>` },
   { match: "color-scrim", html: ({ t }) => `<span class="ex-scrimmed"><span class="ex-sheet">${t("example.sentence")}</span><span class="ex-scrim"></span><span class="ex-dialog">${t("example.confirm")}</span></span>` },
   { match: "color-shadow-pop", html: ({ t }) => menu(t, "shadow-pop") },
 
-  // Shadows
   { match: "shadow-*-up", html: ({ name, t }) => footer(t, name) },
   { match: ["shadow-pop", "shadow-*-pop"], html: ({ name, t }) => menu(t, name) },
   { match: "shadow-*", html: ({ name, t }) => band(t, name) },
 
-  // Fonts and type sizes
   { match: "font-mono", html: ({ t }) => reading(t) },
   { match: "font-*", html: ({ name, t }) => `<span class="ex-sheet" style="font-family:var(--${name})">${t("example.sentence")}</span>` },
   { match: "size-type-*", html: ({ name, t }) => reading(t, `font-size:var(--${name})`) },
 
-  // Sizes: space and shape
   { match: "size-space", html: () => `<span class="ex-steps">${[1, 2, 3, 4, 6, 8].map((n) => `<span style="inline-size:calc(var(--size-space) * ${n});block-size:calc(var(--size-space) * ${n})"></span>`).join("")}</span>` },
   { match: "size-radius-card", html: ({ t }) => sheet(t) },
   { match: "size-radius-bubble", html: ({ t }) => `<span class="ex-bubble">${t("example.bubble")}</span>` },
@@ -81,7 +61,6 @@ export const rules = [
   { match: "size-target-*", html: ({ name, t }) => `<span class="ex-target" style="min-inline-size:var(--${name});min-block-size:var(--${name})"><span class="ex-button">${t("example.action")}</span></span>` },
   { match: ["size-rail*", "size-notice-*"], html: ({ t }) => notice(t, "color-warning") },
 
-  // State and motion
   { match: "opacity-disabled", html: ({ name, t }) => `<span class="ex-row"><span class="ex-button" style="opacity:var(--${name})">${t("example.action")}</span></span>` },
   { match: "opacity-*", html: ({ name, t }) => `<span style="display:block;opacity:var(--${name})">${reading(t)}</span>` },
   { match: "duration-*", html: ({ name, t }) => enter(t, name, "ease-enter") },

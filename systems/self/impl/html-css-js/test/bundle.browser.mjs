@@ -1,7 +1,3 @@
-// Checks in a browser that the bundle tools/build.mjs writes draws exactly what self-web.css does: the component page,
-// linked to each in turn, has the same computed style on every element.
-//
-//   pnpm test:browser          (CHROMIUM_PATH=<executable> to use a Chromium already installed)
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -12,8 +8,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const pkg = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-// Longhands whose computed value is a used size (a grid's tracks too), which depends on whether a font arrived in time
-// for that load (font-display: optional), not on the rules.
 const LAYOUT = /^(display|inline-size|block-size|width|height|inset-|top|bottom|left|right|min-|max-|perspective-origin|transform-origin|grid-template-(rows|columns))/;
 
 test("self-web.min.css draws every component as self-web.css does", { timeout: 600_000 }, async () => {
@@ -27,7 +21,6 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 6
     const styles = async (url) => {
       const tab = await browser.newPage();
       await tab.goto(url);
-      // A running animation is read where it stands, so every one is held at its start.
       const count = await tab.evaluate(() => {
         for (const a of document.getAnimations()) {
           a.pause();
@@ -35,9 +28,6 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 6
         }
         return document.querySelectorAll("main *").length;
       });
-      // Read in slices: every longhand of every element of the page at once outgrows the renderer. Each element comes
-      // back as its values alone, in the order of one list of longhands, so a slice is a fraction of the size of
-      // objects keyed by name.
       const keys = await tab.evaluate(() => [...getComputedStyle(document.body)]);
       const out = [];
       for (let from = 0; from < count; from += 2000)
@@ -47,7 +37,6 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 6
               const known = new Set(keys);
               return [...document.querySelectorAll("main *")].slice(from, from + 2000).map((el) => {
                 const s = getComputedStyle(el);
-                // Custom properties a component sets on its own parts are read by name, as they come.
                 return [keys.map((k) => s.getPropertyValue(k)), [...s].filter((k) => !known.has(k)).map((k) => [k, s.getPropertyValue(k)])];
               });
             },

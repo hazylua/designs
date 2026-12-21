@@ -1,5 +1,3 @@
-// Tests of the manifest and the query module, against the system as it is. Run from the repository's root:
-//   node --test systems/self/tools/test/*.test.mjs
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

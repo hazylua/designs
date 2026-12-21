@@ -26,7 +26,6 @@ test("dark mode, a system mode and roomy density are scopes, each with its own v
   const css = files["tokens.css"];
   for (const scope of ['[data-mode="dark"]', '[data-mode="system"]', '[data-density="roomy"]']) assert.ok(css.includes(`  ${scope} {`), scope);
   assert.match(css, /@media \(prefers-color-scheme: dark\)/);
-  // color-room follows color-bg, so a dark scope declares it again instead of keeping the light value from :root.
   const dark = css.slice(css.indexOf('[data-mode="dark"] {'));
   assert.match(dark.slice(0, dark.indexOf("}")), /--color-room: var\(--color-bg\);/);
 });
@@ -37,7 +36,6 @@ test("every component rule has no specificity, so the later of two looks wins as
   const selectors = [...layer.matchAll(/^ *([^@\s{}/][^{}\n]*?) *\{$/gm)].map((m) => m[1]);
   assert.ok(selectors.length > 300);
   for (const s of selectors) assert.match(s, /^:where\(.*\)(::after|::backdrop)?$/, s);
-  // The one margin is a scrolling line's, which takes back the room it gives its ink.
   assert.doesNotMatch(layer, /(?<![a-z-])margin[a-z-]*: (?!0;|-0\.25em;)/);
 });
 

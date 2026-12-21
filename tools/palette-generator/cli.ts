@@ -1,11 +1,3 @@
-// Generates palettes from the command line. Node 22.18 or later, which runs TypeScript directly.
-//   node cli.ts                 the defaults, as JSON on stdout
-//   node cli.ts config.json     a config merged over the defaults (see src/palettes/rules/defaults.ts)
-//   node cli.ts --examples      rewrites examples/<name>.json from examples/<name>.config.json
-//   node cli.ts --tokens <dir>  writes the colors of the design system in <dir> (systems/self) from its palettes.json
-//                               into its tokens.json and tokens/light.json and tokens/dark.json, and the shape
-//                               palettes.json must have into its schemas/palettes.schema.json
-// Exit status: 0 when every error-level check passes, 1 when one fails, 2 when the config can't be used.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generate, type ConfigOverrides, type PaletteResult } from "./src/palettes/index.ts";

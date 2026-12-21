@@ -1,7 +1,3 @@
-// Enforces the bucket rules from ARCHITECTURE.md.
-// A bucket is any folder directly under src/ except the Astro entry points
-// (pages/, actions/, middleware.ts) and app/, which wires buckets together.
-
 const ENTRY_POINTS = "^src/(app|pages|actions)/|^src/middleware\\.ts$";
 const DOMAIN_FILES = "^src/[^/]+/(types|rules)(\\.ts$|/)";
 const SERVER_ONLY = "^src/[^/]+/(store|flows|tables|actions)(\\.ts$|/)";

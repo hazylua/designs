@@ -1,5 +1,3 @@
-// Checks generated role colors against the config's checks, in every mode. Each result says what was measured, what
-// was required and at which level, so a failure can be traced to the roles, palettes and tones involved.
 import { Hct } from "../../../vendor/material-color-utilities/hct/hct.js";
 import { round } from "../../shared/numbers.ts";
 import type { CheckResult, Checks, GeneratedPalette, HueBand, Level, Mode, RoleColor, Validation, Vision } from "../types.ts";
@@ -16,10 +14,6 @@ function level(value: unknown, where: string): Level {
 
 type Generated = { palettes: Record<string, GeneratedPalette>; roles: Record<Mode, Record<string, RoleColor>>; checks: Checks };
 
-/**
- * Returns { passed, counts: { error, warning }, results }. `passed` is false when any check at level "error" fails.
- * Throws ConfigProblem when a check names a role that does not exist, an unknown level or an unknown deficiency.
- */
 export function validate({ palettes, roles, checks }: Generated): Validation {
   const results: CheckResult[] = [];
   const role = (mode: Mode, name: string, where: string): RoleColor => {

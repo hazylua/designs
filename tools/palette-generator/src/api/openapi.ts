@@ -1,4 +1,3 @@
-// openapi.json, built from the operations table and its Zod schemas.
 import { z } from "zod";
 import { GENERATOR_VERSION } from "../palettes/index.ts";
 import { OPERATIONS, type Operation } from "./operations.ts";
@@ -41,7 +40,6 @@ function pathItem(op: Operation): JsonSchema {
   };
 }
 
-/** The OpenAPI 3.1 document for the API served below `serverUrl` (the tool's root, ending in "/"). */
 export function buildOpenApi(serverUrl: string): JsonSchema {
   return {
     openapi: "3.1.0",

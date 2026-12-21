@@ -25,7 +25,6 @@ const example = `api/generate?config=${encodeURIComponent(JSON.stringify({ palet
   <noscript><p>The generator runs in the browser and needs JavaScript. Without it, use the API above or run <code>node cli.ts</code> in tools/palette-generator.</p></noscript>
   <PaletteGenerator client:only="react" locale={LOCALE} />
   <script>
-    // Show the MCP address in full, since AI clients need an absolute URL.
     const code = document.getElementById("mcp-url");
     if (code) code.textContent = new URL("mcp", location.href).href;
   </script>

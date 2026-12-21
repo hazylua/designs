@@ -1,6 +1,3 @@
-// An MCP server over Streamable HTTP whose tools are the API's operations. Stateless: every request builds a fresh
-// server and answers with plain JSON (no session, no event stream), so it runs on any host that can answer a fetch,
-// a Worker included, and needs nothing kept between requests. Leaving out sessionIdGenerator is what makes it stateless.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { CORS_HEADERS, OPERATIONS } from "../api/index.ts";
@@ -35,7 +32,6 @@ function createServer(): McpServer {
   return server;
 }
 
-/** Answers one MCP request (JSON-RPC over Streamable HTTP, POST). */
 export async function respondToMcp(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
   const server = createServer();

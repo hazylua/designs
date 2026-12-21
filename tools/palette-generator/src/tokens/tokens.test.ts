@@ -65,8 +65,6 @@ describe("tokenFiles", () => {
   });
 });
 
-// The drift test: a system that takes its colors from the generator must hold exactly what its palettes.json
-// generates. When it fails, run `node cli.ts --tokens ../../systems/<name>` and release the change.
 describe("systems", () => {
   const withPalettes = readdirSync(systems).filter((name) => existsSync(new URL(`${name}/palettes.json`, systems)));
 

@@ -1,27 +1,10 @@
-// An HTML adapter: a resolved interface (a system's examples/<name>.resolved.json) drawn as one HTML page with CSS.
-// Tooling, not part of any definition: plain Node 22.18 or later, no dependencies.
-//
-//   node tools/adapters/html.mjs <system>/examples/<name>.resolved.json [--out <file.html>]
-//
-// It translates and adds nothing: every box, text, icon and slot is a part of the resolved tree, in the order its
-// component's or pattern's anatomy gives, with the properties the resolver wrote, in the same CSS the preview draws a
-// component's look with. A property written as a token is drawn as that token's custom property, declared from the
-// system's tokens in the interface's context, so the page matches the resolved value; any other is drawn as its
-// resolved value. What it cannot draw yet, and draws as nothing, is listed in the page's head as a comment and
-// returned as `skipped`: lines (they need data) and the parts a runtime state, a condition or a per-row value changes,
-// since a still page shows the interface at rest.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOM_CSS, S, boxCss, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
 
-/** A part's resolved properties in the form a look has: a token as {token}, anything else as its value. */
 const lookOf = (props = {}) => Object.fromEntries(Object.entries(props).filter(([k]) => k !== "text").map(([k, p]) => [k, p.token ? `{${p.token}}` : p.current ? "current" : p.value]));
 
-/**
- * What a text part says: the caller's words, else the content its look or its anatomy gives (a message by id, from
- * the definition's catalog), with each {placeholder} filled from the node's inputs, or left as its name.
- */
 function wordsOf(node, part, def) {
   const given = node.parts?.[part.part]?.text;
   if (given !== undefined) return given;
@@ -31,10 +14,6 @@ function wordsOf(node, part, def) {
   return template.replace(/\{([a-z][a-z0-9-]*)\}/g, (_, k) => (node.inputs?.[k] === undefined ? k : String(node.inputs[k])));
 }
 
-/**
- * The page for a resolved interface. `systemDir` is the system's folder: its component and pattern files give each
- * node's anatomy, and its tokens the custom properties for the interface's context. Returns { html, skipped }.
- */
 export function resolvedToHtml(spec, systemDir) {
   const files = new Map();
   const definition = (file) => {
@@ -43,7 +22,6 @@ export function resolvedToHtml(spec, systemDir) {
   };
   const skipped = new Set();
 
-  // `held` is the holder's look for the part this node fills: a glyph there names the held component's icon.
   function drawNode(node, held = {}) {
     if (node.text !== undefined && !node.component && !node.pattern) return esc(node.text);
     const { anatomy } = definition(node.file);
@@ -51,7 +29,6 @@ export function resolvedToHtml(spec, systemDir) {
     const present = (p) => p.part in (node.parts ?? {}) || node.holds?.[p.part] || node.fill?.[p.part];
     if (node.states || node.conditions || node.per) skipped.add(`${name}: states, conditions and per-row values (drawn at rest)`);
     const ground = node.ground?.token ? `{${node.ground.token}}` : node.ground?.value;
-    // A look that reads an input, as a grid's column count does, takes the node's value or the definition's default.
     const inputs = { ...Object.fromEntries(Object.entries(definition(node.file).inputs ?? {}).filter(([, i]) => i.default !== undefined).map(([k, i]) => [k, i.default])), ...(node.inputs ?? {}) };
     const draw = (p) => {
       const look = lookOf(node.parts?.[p.part]);
@@ -76,7 +53,6 @@ export function resolvedToHtml(spec, systemDir) {
     return draw(anatomy.find((p) => !p.in));
   }
 
-  // The system's data first: it carries the icon catalog the glyphs are drawn from.
   const data = resolveSystem(systemDir);
   const body = drawNode(spec.root);
   const set = data.combinations.find((c) => Object.entries(spec.context).every(([k, v]) => c.combo[k] === v));
