@@ -1,6 +1,3 @@
-// The mode and density controls: each is a Segmented control of choices. Choosing an option moves `data-chosen` and
-// `aria-checked` to it, sets the scope on the whole page, and keeps it for the next page, which the inline script in
-// each page's head sets before the first paint.
 for (const group of document.querySelectorAll("[data-preference]")) {
   const name = group.dataset.preference;
   const options = [...group.querySelectorAll('[data-part="option"]')];
@@ -23,7 +20,6 @@ for (const group of document.querySelectorAll("[data-preference]")) {
     o.tabIndex = o === start ? 0 : -1;
     o.addEventListener("click", () => choose(o, false));
   }
-  // A radio group's keys (SELF's segmented: arrows move the choice, Home and End go to the ends).
   group.addEventListener("keydown", (event) => {
     const at = options.indexOf(document.activeElement);
     if (at < 0) return;
@@ -36,8 +32,6 @@ for (const group of document.querySelectorAll("[data-preference]")) {
   });
 }
 
-// A drawing at a window's width is a page of its own: it takes this page's mode and density, and the frame grows to
-// what it draws.
 const atWidth = [...document.querySelectorAll("iframe.at-width-frame")];
 const fitFrame = (frame) => {
   const doc = frame.contentDocument;

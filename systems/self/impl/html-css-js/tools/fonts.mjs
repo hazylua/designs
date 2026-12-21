@@ -1,10 +1,3 @@
-// Copies the font files fonts.css names from their Fontsource packages into fonts/, with each family's license.
-// Tooling, not part of the definition: Node 20 or later, after `pnpm install` in this folder.
-//
-//   pnpm fonts
-//
-// The faces come from tools/generate.mjs, so a component that starts using a new family or weight needs this run
-// again; SELF's check fails while a face fonts.css names has no file.
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +13,6 @@ for (const face of fontFaces()) {
   copyFileSync(from, join(out, face.file));
   packages.add(face.package);
 }
-// A family's license travels with its files: the SIL Open Font License for most, the Ubuntu Font Licence for Ubuntu.
 for (const pkg of packages) {
   const dir = join(here, "node_modules", pkg);
   const license = readdirSync(dir).find((f) => /^licen[sc]e/i.test(f));

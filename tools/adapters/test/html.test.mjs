@@ -1,5 +1,3 @@
-// Tests of the HTML adapter, against Self's examples. Run from the repository's root:
-//   node --test tools/adapters/test/*.test.mjs
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

@@ -1,5 +1,3 @@
-// Request and response shapes of the HTTP API and the MCP tools. The same Zod schemas validate requests, document
-// them in openapi.json and become the MCP tools' input and output schemas, so the three can't drift apart.
 import { z } from "zod";
 
 const hex = z.string().describe('A color as "#rrggbb" or "#rgb"; the "#" is optional.');
@@ -69,9 +67,6 @@ export const configOverrides = z
   })
   .describe("Changes to the default config (see getDefaults). An empty object generates the defaults.");
 
-// A design system's palettes.json (systems/<name>/palettes.json): a complete config, with nothing left to the
-// defaults, and a description and schema link of its own. Its JSON Schema is committed in the system's schemas/ folder, so the system's
-// check can validate it with no dependencies; the tokens tests fail when the two differ.
 export const systemPaletteConfig = z
   .strictObject({
     $schema: z.string().exactOptional().describe("Path to this schema, schemas/palettes.schema.json."),
@@ -84,7 +79,6 @@ export const systemPaletteConfig = z
   })
   .describe("A design system's palette config: every palette, setting, role and check stated.");
 
-/** The JSON Schema of a system's palettes.json, as committed in the system's schemas/palettes.schema.json. */
 export const systemPaletteSchema = (): Record<string, unknown> => ({
   ...z.toJSONSchema(systemPaletteConfig, { target: "draft-2020-12" }),
   title: "palettes.json",

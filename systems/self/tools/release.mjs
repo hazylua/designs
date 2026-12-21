@@ -1,14 +1,3 @@
-// Writes a release of Self: the new version everywhere the check wants it, and its CHANGELOG entry. Tooling, not part
-// of the definition: plain Node 20 or later, no dependencies.
-//
-//   node systems/self/tools/release.mjs <version> < entry.md
-//
-// The entry is the release's text without its heading, in the CHANGELOG's entry format: a summary, then `### Breaking`
-// (each item ending "Do: …"), `### Added`, `### Changed` or `### Removed`. This writes VERSION, the version in
-// tokens.json, the version each interface is written against (examples/ and the test fixtures), the entry under
-// `## [<version>] - <today>` at the top of CHANGELOG.md, the values STYLES.md states, the resolved interfaces, the
-// manifest, and each implementation in impl/ (its package.json version and the files its generator writes); then runs
-// the check and exits with its code. It never commits.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,14 +7,12 @@ const tools = dirname(fileURLToPath(import.meta.url));
 const root = join(tools, "..");
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 
-/** -1, 0 or 1 as version `a` is older than, equal to or newer than `b`. */
 export const compareVersions = (a, b) => {
   const [x, y] = [a, b].map((v) => v.match(SEMVER).slice(1).map(Number));
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return Math.sign(x[i] - y[i]);
   return 0;
 };
 
-/** The version after `version` for a release of `kind` (major, minor or patch). */
 export function nextVersion(version, kind) {
   const [major, minor, patch] = version.match(SEMVER).slice(1).map(Number);
   if (kind === "major") return `${major + 1}.0.0`;
@@ -33,14 +20,12 @@ export function nextVersion(version, kind) {
   return `${major}.${minor}.${patch + 1}`;
 }
 
-/** CHANGELOG.md with `entry` as its newest release, above the first entry already there. */
 export function withEntry(changelog, version, date, entry) {
   const at = changelog.search(/^## \[/m);
   const block = `## [${version}] - ${date}\n\n${entry.trim()}\n\n`;
   return at < 0 ? `${changelog.trimEnd()}\n\n${block}` : changelog.slice(0, at) + block + changelog.slice(at);
 }
 
-/** A JSON file's text with its top-level "version" (or, in tokens.json, the one under $extensions) set, the layout kept. */
 const withVersion = (text, from, to) => text.replace(`"version": "${from}"`, `"version": "${to}"`);
 
 const run = (tool, args = []) => spawnSync(process.execPath, [join(tools, tool), ...args], { encoding: "utf8", stdio: "inherit" });
@@ -63,7 +48,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   run("stated-values.mjs", ["--write"]);
   run("resolve.mjs", ["--write"]);
   run("manifest.mjs", ["--write"]);
-  // Each implementation kept in impl/ takes the version and is written again from the definition.
   const impl = join(root, "impl");
   if (existsSync(impl))
     for (const d of readdirSync(impl, { withFileTypes: true }).filter((e) => e.isDirectory())) {

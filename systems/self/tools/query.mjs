@@ -1,16 +1,3 @@
-// Questions an agent asks the design system before and while writing an interface, answered from the definitions.
-// Tooling, not part of the definition: plain Node 20 or later, no dependencies.
-//
-//   node systems/self/tools/query.mjs --list                  every operation, with its input as JSON Schema
-//   node systems/self/tools/query.mjs <operation> [<json>]    one answer as JSON; <json> is the input, or - to read it
-//                                                             from standard input. Exits 1 when the input is wrong
-//
-//   node systems/self/tools/query.mjs component '{"name":"button"}'
-//   node systems/self/tools/query.mjs find_patterns '{"words":"table of results with filters"}'
-//   node systems/self/tools/query.mjs validate_interface "{\"interface\": $(cat my-screen.interface.json)}"
-//
-// Every answer is read from the files as they are when the command runs, so a caller that spawns it per question
-// never answers from a stale copy.
 import { spawnSync } from "node:child_process";
 import { definitionFiles } from "./definitions.mjs";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,13 +12,10 @@ const json = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
 const NAME = { type: "string", pattern: "^[a-z][a-z0-9-]*$" };
 const INTERFACE = { type: "object", description: "An interface, as schemas/interface.schema.json gives it." };
 
-/** A wrong input: the answer says what to change, and the command exits 1. */
 class InputError extends Error {}
 const need = (ok, message) => {
   if (!ok) throw new InputError(message);
 };
-
-/* ---------------------------------------------------------------- answers */
 
 function definition(folder, name) {
   need(typeof name === "string" && /^[a-z][a-z0-9-]*$/.test(name), "name is a lowercase name, such as button");
@@ -40,7 +24,6 @@ function definition(folder, name) {
   return { file, definition: json(file) };
 }
 
-/** The system loaded and checked, as tools/check.mjs exports it. Loaded once per command. */
 const loaded = async () => import("./check.mjs");
 
 async function tokens({ kind, names, match, context = {} } = {}) {
@@ -70,16 +53,10 @@ function rules({ level, scope, ids } = {}) {
     .map((r) => ({ ...r, text: styles.find((l) => l.includes(r.quote))?.trim() ?? null }));
 }
 
-// Words too common to tell patterns apart.
 const STOP = new Set("a an and are as at be by for from in into is it its of on or that the this to with without each every one".split(" "));
 const wordsOf = (text) => String(text).toLowerCase().match(/[a-z0-9]+/g)?.filter((w) => !STOP.has(w) && w.length > 1) ?? [];
-// The same word in another form (table, tables; filter, filtering) shares its first five letters, or is the whole word.
 const stem = (w) => w.slice(0, 5);
 
-/**
- * Patterns whose name, purpose, parts or held components share words with the requirement. A word counts 3 in the
- * name, 2 in the purpose and 1 elsewhere, once each at its best; most first, then by name.
- */
 function findPatterns({ words } = {}) {
   need(typeof words === "string" && words.trim(), "words is the requirement in plain words");
   const asked = [...new Set(wordsOf(words).map(stem))];
@@ -97,7 +74,6 @@ function findPatterns({ words } = {}) {
   return { words, patterns: found, note: "Ranked by shared words only: read the descriptions and choose. get_manifest lists every pattern." };
 }
 
-/** An interface resolved in a context, or the part of its resolved specification a JSON Pointer names. */
 async function resolveOne({ interface: iface, context, at } = {}) {
   need(iface && typeof iface === "object" && iface.root, "interface is an interface object, with a root");
   const { system } = await loaded();
@@ -113,18 +89,12 @@ async function resolveOne({ interface: iface, context, at } = {}) {
   return { problems, at, resolved: node };
 }
 
-/**
- * An interface checked as the check checks the examples: written into a scratch copy of the system as an example,
- * resolved there, and the whole check run. Returns what the check reports about that interface, and its resolved
- * specification when it passes.
- */
 function validateInterface({ interface: iface } = {}) {
   need(iface && typeof iface === "object" && !Array.isArray(iface), "interface is an interface object");
   need(typeof iface.name === "string" && /^[a-z][a-z0-9-]*$/.test(iface.name), "interface.name is a lowercase name, such as settings-screen");
   const scratch = mkdtempSync(join(tmpdir(), "self-validate-"));
   const dir = join(scratch, basename(root));
   try {
-    // A plain copy, no links: Windows refuses symlinks without admin rights or Developer Mode.
     cpSync(root, dir, { recursive: true });
     const file = `examples/${iface.name}.interface.json`;
     writeFileSync(join(dir, file), JSON.stringify(iface, null, 2) + "\n");
@@ -146,7 +116,6 @@ function validateInterface({ interface: iface } = {}) {
   }
 }
 
-/** A file of the system, as text: STYLES.md, a schema, a token file. Only inside the system's folder. */
 function file({ path } = {}) {
   need(typeof path === "string" && path && !path.startsWith("/") && !path.includes("\\"), "path is a file in the system's folder, such as STYLES.md");
   const full = normalize(join(root, path));
@@ -155,8 +124,6 @@ function file({ path } = {}) {
   return { path, text: readFileSync(full, "utf8") };
 }
 
-/* ---------------------------------------------------------------- operations */
-// One entry per question, with its input as JSON Schema, so any server can offer them as tools without knowing them.
 export const OPERATIONS = {
   get_manifest: {
     description: "Everything the system has, by name: contexts (mode, density), tokens by kind with their meanings, components with their axes, values, states, grounds and slots, patterns with their kind, purpose and regions, rules by id and level, schemas, examples and tools. Read it first, so no name is guessed.",
@@ -227,7 +194,6 @@ export const OPERATIONS = {
   },
 };
 
-/** One operation's answer: { ok: true, value } or { ok: false, error } for a wrong input. */
 export async function answer(name, input = {}) {
   const op = OPERATIONS[name];
   if (!op) return { ok: false, error: `${name} is not an operation: ${Object.keys(OPERATIONS).join(", ")}` };
@@ -239,7 +205,6 @@ export async function answer(name, input = {}) {
   }
 }
 
-/* ---------------------------------------------------------------- command */
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [name, raw] = process.argv.slice(2);
   if (!name || name === "--help") {

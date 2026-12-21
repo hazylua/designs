@@ -43,9 +43,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/* ---------------------------------------------------------------- the page's own text */
-// One catalog, addressed by identifier, with named placeholders and plural categories. A second language is a second
-// catalog and a different LOCALE. A system's examples add their own messages, under identifiers of their own.
 const LOCALE = "en";
 const DIRECTION = "ltr";
 const MESSAGES = {
@@ -171,20 +168,14 @@ const MESSAGES = {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const className = (s) => String(s).replace(/[^\w-]/g, "_");
 
-/* ---------------------------------------------------------------- shared with the page */
-// This function runs here, to build the page, and is written into the page, to redraw it when a value is adjusted.
-// So it uses nothing outside itself. `tokens` is one combination: { name: { type, value, alias, file } }, where
-// `value` is resolved and `alias` names the token this one follows, when it follows one.
 function shared() {
   const GENERIC_FAMILIES = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji"]);
   const hex2 = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
   const isAlias = (v) => typeof v === "string" && v.startsWith("{") && v.endsWith("}");
-  /** The token a name leads to once aliases are followed. */
   const concrete = (name, tokens, depth = 0) => {
     const tk = tokens[name];
     return tk && tk.alias && depth < 16 ? concrete(tk.alias, tokens, depth + 1) : tk;
   };
-  /** A value in CSS. With `tokens`, an alias becomes the value it leads to; without, it becomes var(--name), so it follows. */
   function css(type, v, tokens) {
     if (isAlias(v)) {
       const name = v.slice(1, -1);
@@ -209,33 +200,24 @@ function shared() {
     }
   }
   const declarations = (tokens) => Object.entries(tokens).map(([name, tk]) => `--${name}:${tk.alias ? `var(--${tk.alias})` : css(tk.type, tk.value)}`).join(";");
-  /**
-   * Every rule that sets the variables: one for `selector`, by the reader's light or dark setting, and one class per
-   * combination. The page itself is `:root` and keeps the values it was built with; a place that shows a token outside
-   * any combination is `.live`, and follows an adjustment.
-   */
   const rules = (byKey, meta, selector) =>
     [
       `${selector}{${declarations(byKey[meta.root])}}`,
       meta.dark ? `@media (prefers-color-scheme:dark){${selector}{${declarations(byKey[meta.dark])}}}` : "",
       ...meta.scopes.map((s) => `.c-${s.key}{${s.scheme ? `color-scheme:${s.scheme};` : ""}${declarations(byKey[s.key])}}`),
     ].join("\n");
-  /** A token's value in CSS with nothing left to follow. */
   const plain = (name, tokens) => {
     const tk = concrete(name, tokens);
     return tk ? css(tk.type, tk.value, tokens) : "";
   };
-  /** A token's value as a reader wants it: a rem length also in pixels, a type size with its line height. */
   function shown(name, tokens, message, number) {
     const tk = concrete(name, tokens);
     const value = tk.type === "dimension" && tk.value.unit === "rem" ? message("value.px", { value: plain(name, tokens), px: number(tk.value.value * 16) }) : plain(name, tokens);
     const lh = name.startsWith("size-") ? concrete(`line-height-${name.slice(5)}`, tokens) : null;
     return lh && lh.type === "number" ? message("value.lineHeight", { size: value, lh: number(lh.value) }) : value;
   }
-  /** The path of an easing curve in a 100 by 100 box. */
   const curve = (v) => `M0 100C${v[0] * 100} ${100 - v[1] * 100} ${v[2] * 100} ${100 - v[3] * 100} 100 0`;
 
-  // Contrast, as the check measures it.
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const luminance = (h) => {
     const [r, g, b] = rgb(h).map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -250,7 +232,6 @@ function shared() {
     const tk = concrete(name, tokens);
     return tk && tk.type === "color" && tk.value.alpha === undefined ? "#" + tk.value.components.map(hex2).join("") : null;
   };
-  /** A side of a pair is a token's name, the 12% tint of one token over another, or one token moved toward another. */
   const sideHex = (side, tokens) => {
     if (typeof side === "string") return hexOf(side, tokens);
     if (side.mix) {
@@ -267,7 +248,6 @@ function shared() {
     return fg && bg ? ratio(fg, bg) : null;
   };
 
-  /** Messages with their placeholders filled, and numbers in the locale. `count` picks the plural form. */
   function messenger(messages, locale) {
     const plural = new Intl.PluralRules(locale);
     const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 });
@@ -283,9 +263,6 @@ function shared() {
 }
 const S = shared();
 
-/* ---------------------------------------------------------------- the page's script */
-// Written into the page as it is. It wires the controls the page already holds, so nothing appears or moves when it
-// loads; without script the controls are hidden and the page is the same page.
 function client(S, DATA) {
   const { message, number, ratio } = S.messenger(DATA.messages, DATA.locale);
   const original = DATA.byKey;
@@ -293,7 +270,6 @@ function client(S, DATA) {
   const keys = Object.keys(original);
   const live = document.head.appendChild(document.createElement("style"));
   const $ = (id) => document.getElementById(id);
-  /** The combinations an edit reaches: every one, or those in this modifier's context. */
   const reach = (box) => keys.filter((k) => !box.dataset.mod || DATA.combos[k][box.dataset.mod] === box.dataset.ctx);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -304,7 +280,7 @@ function client(S, DATA) {
   }
 
   function render() {
-    live.textContent = S.rules(state, DATA.meta, ".live"); // never :root, so the page stays readable whatever is tried
+    live.textContent = S.rules(state, DATA.meta, ".live");
     for (const el of document.querySelectorAll("[data-caption]")) el.textContent = S.shown(el.dataset.caption, state[el.dataset.key], message, number);
     for (const el of document.querySelectorAll("[data-curve]")) el.setAttribute("d", S.curve(S.concrete(el.dataset.curve, state[el.dataset.key]).value));
     let low = 0;
@@ -328,7 +304,6 @@ function client(S, DATA) {
     if ($("adjust-commit")) $("adjust-commit").disabled = !list.length && !DATA.pending;
   }
 
-  /** One input changed: read it into the token's value, in every combination the control reaches. */
   function apply(box, input) {
     const name = box.dataset.token;
     const reached = reach(box);
@@ -349,12 +324,11 @@ function client(S, DATA) {
     else if (part === "alpha") v.alpha = n;
     else if (part === "value") v = typeof v === "object" ? { ...v, value: n } : n;
     else if (/^[0-3]$/.test(part)) v[Number(part)] = n;
-    else v[part] = { ...v[part], value: n }; // a shadow's offsetX, offsetY, blur or spread
+    else v[part] = { ...v[part], value: n };
     for (const k of reached) state[k][name] = { ...state[k][name], value: v };
     render();
   }
 
-  /** Put a control's inputs back to the token's value. */
   function fill(box) {
     const v = state[reach(box)[0]][box.dataset.token].value;
     for (const input of box.querySelectorAll("[data-part]")) {
@@ -393,7 +367,6 @@ function client(S, DATA) {
     $("adjust-copied").textContent = message("adjust.copied");
   });
 
-  // Served by `node tools/preview.mjs --serve`: Save writes the changes into the token files, then the page is built again.
   const post = async (path, body) => {
     const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const answer = await response.json();
@@ -418,8 +391,6 @@ function client(S, DATA) {
     });
   }
 
-  // Commit saves what is still unsaved, then shows what git would commit and the check's verdict; it commits on
-  // confirmation. Closed without committing, the page is built again from what was saved.
   const commit = $("adjust-commit");
   if (commit) {
     const dialog = $("commit-dialog");
@@ -478,8 +449,6 @@ function client(S, DATA) {
   render();
 }
 
-/* ---------------------------------------------------------------- markdown */
-// The subset the specifications use: headings, paragraphs, nested lists, tables, code, bold, emphasis and links.
 function markdown(source, { tokenNames, linkBase, link = (h) => h }) {
   const contents = [];
   const slug = (s) => "spec-" + s.toLowerCase().replace(/`/g, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
@@ -491,7 +460,6 @@ function markdown(source, { tokenNames, linkBase, link = (h) => h }) {
       .replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
   const code = (s) => (tokenNames.has(s) ? `<a class="tokref" href="#t-${s}"><code>${esc(s)}</code></a>` : `<code>${esc(s)}</code>`);
   const inline = (s) => s.split("`").map((part, i) => (i % 2 ? code(part) : prose(part))).join("");
-  /** Cells of a table row; a pipe inside a code span does not split. */
   const cells = (line) => {
     const out = [""];
     let inCode = false;
@@ -525,7 +493,7 @@ function markdown(source, { tokenNames, linkBase, link = (h) => h }) {
     const heading = line.match(/^(#{1,5})\s+(.*)$/);
     if (!line.trim()) i++;
     else if (heading) {
-      const level = heading[1].length + 1; // the page's own title is the only h1
+      const level = heading[1].length + 1;
       const id = slug(heading[2]);
       if (level === 3) contents.push({ id, text: heading[2] });
       out.push(`<h${level} id="${id}">${inline(heading[2])}</h${level}>`);
@@ -555,8 +523,6 @@ function markdown(source, { tokenNames, linkBase, link = (h) => h }) {
   return { html: out.join("\n"), contents: contents.map((c) => ({ id: c.id, html: inline(c.text) })) };
 }
 
-/** The components a specification names: its Components section's groups (its ### headings) and, in each, the
- *  entries that start with a bold name ("**Button.**", "- **Dot.**"), each with its markdown, nested lines dedented. */
 function componentCatalogue(text) {
   const start = text.search(/^## \d+\. Components\s*$/m);
   if (start < 0) return [];
@@ -583,14 +549,8 @@ function componentCatalogue(text) {
   return groups.filter((g) => g.entries.length);
 }
 
-/* ---------------------------------------------------------------- one system's page */
-/* ---------------------------------------------------------------- a resolved look in CSS */
-// Shared by the component drawings below and by tools/adapters/html.mjs, which draws whole resolved interfaces.
-// A value in CSS: a reference becomes its variable, so a cell follows an adjusted token like everything else.
 const cssVar = (v) => `var(--${v.slice(1, -1)})`;
 const pct = (n) => `${Math.round(n * 10000) / 100}%`;
-// A resolved value (the HTML adapter draws resolved interfaces with these) is written as itself: a dimension
-// { value, unit } as its CSS length, a color #rrggbb or #rrggbbaa as it is.
 const cssLen = (v) => (typeof v === "number" ? `${v}px` : v === "auto" ? "auto" : v && typeof v === "object" && v.unit ? `${v.value}${v.unit}` : cssVar(v));
 const cssColor = (v) => {
   if (v === undefined || v === "transparent") return "transparent";
@@ -604,7 +564,6 @@ const FLEX = { start: "flex-start", center: "center", end: "flex-end", stretch: 
 const SIDES = ["block-start", "block-end", "inline-start", "inline-end"];
 const CORNERS = { "start-start": "border-start-start-radius", "start-end": "border-start-end-radius", "end-start": "border-end-start-radius", "end-end": "border-end-end-radius" };
 const radiusCss = (r) => (r === "full" ? "9999px" : cssLen(r));
-/** An extent in CSS. One that depends on an input reads the drawing's inputs; one in lines asks how tall a line is. */
 const cssExtent = (v, inputs = {}, lines) => {
   if (v === "hug") return "auto";
   if (v === "fill") return "100%";
@@ -618,18 +577,13 @@ const cssExtent = (v, inputs = {}, lines) => {
 };
 function boxCss(s, ground, inputs, lines, parent) {
   const overlay = s.position === "overlay";
-  // A drawing has no layers of its own: an anchored part is drawn after its anchor, at its offset, and a page part
-  // as a stretch of page tall enough to show what it places.
   const anchored = s.position === "anchored";
   const page = s.position === "page";
   const d = ["display:inline-flex", "box-sizing:border-box", "flex:none", `position:${overlay ? "absolute" : s.position === "sticky" ? "sticky" : "relative"}`];
-  // A grid lays its children in explicit cells. It grows past a narrow place to its content, as a table does, so the
-  // place around it scrolls instead of cutting a column.
   if (s.columns !== undefined) {
     d[0] = "display:inline-grid";
     const c = s.columns;
     const count = typeof c === "number" ? c : c.input !== undefined ? Math.max(1, Math.round(Number(inputs?.[c.input]) || 1)) : null;
-    // A row of its holder's grid lays its cells in the holder's columns, so a table's columns line up.
     if (c === "parent") d.push("display:grid", "grid-column:1/-1", "grid-template-columns:subgrid");
     else if (c.tracks) d.push(`grid-template-columns:${c.tracks.map((t) => (t === "fill" ? "minmax(min-content,1fr)" : t === "hug" ? "max-content" : `repeat(${Array.isArray(inputs?.[t.repeat]) ? inputs[t.repeat].length || 1 : 3},max-content)`)).join(" ")}`);
     else d.push(count ? `grid-template-columns:repeat(${count},minmax(max-content,1fr))` : `grid-template-columns:repeat(auto-fill,minmax(min(100%,${cssLen(c.min)}),1fr))`);
@@ -649,13 +603,10 @@ function boxCss(s, ground, inputs, lines, parent) {
   for (const prop of ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"]) if (s[prop] !== undefined) d.push(`${prop}:${cssLen(s[prop])}`);
   for (const [prop, css] of [["min-width", "min-inline-size"], ["min-height", "min-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssLen(s[prop])}`);
   for (const [prop, css] of [["max-width", "max-inline-size"], ["max-height", "max-block-size"]]) if (s[prop] !== undefined) d.push(`${css}:${cssExtent(s[prop], inputs, lines)}`);
-  // An overlay held between two insets takes its size from them.
   const heldInline = overlay && s["inset-inline-start"] !== undefined && s["inset-inline-end"] !== undefined;
   const heldBlock = overlay && s["inset-block-start"] !== undefined && s["inset-block-end"] !== undefined;
   if (s.columns !== undefined && s.width === "fill") d.push("min-inline-size:100%");
   else if (s.width !== undefined && !(heldInline && s.width === "fill")) d.push(`inline-size:${cssExtent(s.width, inputs, lines)}`);
-  // Filling a row's height is stretching across it: 100% of a row that hugs its content resolves to auto, so a part
-  // that fills a row which grows (a field whose text wraps) would keep its own content's height.
   const stretched = s.height === "fill" && parent?.direction === "row" && !overlay;
   if (stretched && !s["align-self"]) d.push("align-self:stretch");
   if (s.height !== undefined && !stretched && !(heldBlock && s.height === "fill") && !(page && s.height === "fill")) d.push(`block-size:${cssExtent(s.height, inputs, lines)}`);
@@ -674,7 +625,6 @@ function boxCss(s, ground, inputs, lines, parent) {
     else d.push(`border-radius:${radiusCss(s.radius)}`);
   }
   if (s.fill) d.push(`background-color:${cssColor(s.fill)}`);
-  // A grid's lines are its gaps, showing its own color through; every cell holds an opaque tile over it.
   if (s["rule-width"] !== undefined) d.push(`gap:${cssLen(s["rule-width"])}`, `background-color:${cssColor(s["rule-color"] ?? "transparent")}`);
   if (s.pattern) {
     const color = cssColor(s.pattern.color);
@@ -715,13 +665,11 @@ function textCss(s) {
   if (s.size && s.size !== "inherit") d.push(`font-size:${cssVar(s.size)}`);
   if (s.weight && s.weight !== "inherit") d.push(`font-weight:${s.weight}`);
   if (s.color) d.push(`color:${s.color === "current" ? "inherit" : cssColor(s.color)}`);
-  // A line has no line height (the axiom); a paragraph takes its type step's.
   d.push(s.flow === "paragraph" && s.size && s.size !== "inherit" ? `line-height:var(--line-height-${s.size.slice(6, -1)})` : s.flow === "paragraph" ? "line-height:inherit" : "line-height:1");
   if (s.wrap === false) d.push("white-space:nowrap");
   if (s.overflow === "truncate") d.push("overflow:hidden", "text-overflow:ellipsis", "min-inline-size:0");
   if (s.overflow === "scroll") d.push("overflow:auto", "min-inline-size:0");
   if (s.decoration === "underline") d.push("text-decoration-line:underline", `text-underline-offset:${cssLen(s["decoration-offset"] ?? 0)}`, `text-decoration-thickness:${cssLen(s["decoration-thickness"] ?? 1)}`);
-  // A look's own tracking wins; otherwise text at a type step takes the step's, from the system's tracking rule.
   if (s.tracking !== undefined) d.push(`letter-spacing:${s.tracking}em`);
   else if (typeof s.size === "string" && s.size.startsWith("{size-type-")) d.push(`letter-spacing:calc(var(--tracking-type-${s.size.slice(11, -1)},0) * 1em)`);
   if (s.case === "upper") d.push("text-transform:uppercase");
@@ -732,12 +680,7 @@ function textCss(s) {
   if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
   return d.join(";");
 }
-// The Room's glass (STYLES.md, Desk and Room): a part that declares surface "room" draws color-room at opacity-room
-// with a blur where the platform can blur what lies behind; opaque color-room where it cannot, or the reader asks for
-// less transparency or more contrast, and in print; the system colors under forced colors.
 const ROOM_CSS = "[data-surface=room]{-webkit-backdrop-filter:blur(var(--size-room-blur));backdrop-filter:blur(var(--size-room-blur))}@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){[data-surface=room]{background-color:color-mix(in srgb,var(--color-room) calc(var(--opacity-room) * 100%),transparent)!important}}@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),print{[data-surface=room]{background-color:var(--color-room)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}@media (forced-colors:active){[data-surface=room]{background-color:Canvas!important;-webkit-backdrop-filter:none;backdrop-filter:none}}";
-// Icons are drawn from the system's icon catalog (the check's JSON carries it): each glyph on its grid, its stroke a
-// fixed width whatever the icon's size (vector-effect keeps it from scaling), filled glyphs filled.
 let iconCatalog = null;
 const ICON_STROKE = "var(--size-icon-stroke, 1.25px)";
 const svgAttrs = (a) => Object.entries(a).map(([k, v]) => `${k}="${esc(String(v))}"`).join(" ");
@@ -751,7 +694,6 @@ const glyph = (s) => {
   return `<svg class="cmp-icon${s.mirror ? " cmp-icon--mirror" : ""}" width="${s.size}" height="${s.size}" viewBox="0 0 ${grid} ${grid}" aria-hidden="true" style="${style}">${body}</svg>`;
 };
 
-/** What the system's check resolved: tokens, contrast pairs and results. */
 function resolveSystem(dir) {
   const check = join(dir, "tools", "check.mjs");
   if (!existsSync(check)) throw new Error(`${dir} has no tools/check.mjs`);
@@ -765,20 +707,11 @@ function resolveSystem(dir) {
   }
 }
 
-/**
- * The page, as HTML. With `served`, it has Save and Commit actions that post to `save` and `commit` beside it.
- * `examplesFrom` is the system folder whose tools/examples.mjs to use, when `dir` is a copy of it: the
- * examples are tooling, not definition, and importing them from one place lets Node reuse the module it loaded.
- * With `focus` ({ tokens: [names], components: [names], contrast: boolean }), it is a still drawing of only those
- * tokens' cards, those components and, with `contrast`, the contrast pairs: no controls, navigation or script, for a
- * tool that shows one change. `data` is what the check resolved, when the caller has it.
- */
 async function render(dir, { served = false, site = null, focus = null, data: resolved = null, examplesFrom = dir } = {}) {
   const system = basename(dir);
   const data = resolved ?? resolveSystem(dir);
   iconCatalog = data.icons ?? iconCatalog;
 
-  // The system's examples by name pattern, if it keeps any. The query makes a server read the file again after it changes.
   const examplesFile = join(examplesFrom, "tools", "examples.mjs");
   const examples = existsSync(examplesFile) ? await import(`${pathToFileURL(examplesFile).href}?v=${statSync(examplesFile).mtimeMs}`) : {};
   const globs = (match) => [match].flat().map((g) => new RegExp("^" + g.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$"));
@@ -787,9 +720,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const messages = { ...(examples.messages ?? {}), ...MESSAGES };
   const { message, number, ratio } = S.messenger(messages, LOCALE);
   const listFormat = new Intl.ListFormat(LOCALE, { style: "narrow", type: "unit" });
-  /** A message, escaped for HTML. */
   const t = (id, params) => esc(message(id, params));
-  /** A message with HTML in place of some placeholders. */
   const rich = (id, html) => Object.entries(html).reduce((s, [k, h]) => s.replace(`@@${k}@@`, h), t(id, Object.fromEntries(Object.keys(html).map((k) => [k, `@@${k}@@`]))));
 
   const modifiers = data.modifiers;
@@ -801,7 +732,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const withContext = (modifier, context) => ({ ...defaults, [modifier]: context });
   const base = data.combinations.find((c) => key(c.combo) === key(defaults)).tokens;
   const tokenNames = Object.keys(base);
-  /** The first modifier whose contexts give this token different values, or undefined. */
   const variesWith = (name) => names.find((m) => new Set(modifiers[m].contexts.map((c) => S.plain(name, byKey[key(withContext(m, c))]))).size > 1);
   const scheme = (combo) => Object.values(combo).find((c) => c === "light" || c === "dark");
   const lineHeightOf = (name) => (name.startsWith("size-") && base[`line-height-${name.slice(5)}`]?.type === "number" ? `line-height-${name.slice(5)}` : null);
@@ -813,7 +743,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     scopes: data.combinations.map((c) => ({ key: key(c.combo), scheme: scheme(c.combo) })),
   };
 
-  /* -------- what a token looks like: every value is read through its variable, so it follows an adjustment */
   function specimen(name, k) {
     const tk = byKey[k][name];
     const v = `var(--${name})`;
@@ -831,7 +760,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     return "";
   }
 
-  /* -------- the controls that adjust one token in one place. A token that follows another has none: adjust that one. */
   function controls(name, k, modifier, context, legend) {
     const tk = byKey[k][name];
     if (tk.alias || focus) return "";
@@ -868,7 +796,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         const follows = tokens[name].alias ? `<span class="follows">${rich("adjust.follows", { token: `<a class="tokref" href="#t-${esc(tokens[name].alias)}"><code>${esc(tokens[name].alias)}</code></a>` })}</span>` : "";
         const example = rule ? `<div class="example">${rule.html({ name, t })}</div>` : "";
         const adjust = controls(name, k, modifier, context) + (lh ? controls(lh, k, modifier, context, t("adjust.lineHeight")) : "");
-        // The controls sit outside the figure, in the page's own colors, so they stay usable whatever the value becomes.
         return `<div class="spot"><figure class="${context ? `scope c-${k}` : "live"}">${specimen(name, k)}${example}<figcaption>${label}<span class="mono" data-caption="${esc(name)}" data-key="${k}">${esc(S.shown(name, tokens, message, number))}</span>${follows}</figcaption></figure>${adjust}</div>`;
       })
       .join("");
@@ -876,7 +803,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     return `<article class="token" id="t-${esc(name)}" tabindex="0"><header><h3 class="mono">${esc(name)}</h3>${tag}</header><p class="role">${esc(base[name].description ?? "")}</p><div class="figures">${figures}</div></article>`;
   }
 
-  /* -------- views, as the design-system artifact has them: one per token family */
   const isLineHeight = (n) => n.startsWith("line-height-") && base[`size-${n.slice(12)}`]?.type === "dimension";
   const groups = [
     ["colors", (n) => base[n].type === "color"],
@@ -916,14 +842,10 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const out = join(repo, "preview", system);
   let spec = null;
   const specText = existsSync(specFile) ? readFileSync(specFile, "utf8").replace(/\r\n/g, "\n") : "";
-  // Links in the specification, and in anything taken from it, open the system's files as this page reaches them.
   const specOptions = { tokenNames: new Set(tokenNames), linkBase: served || site ? `../~/${repoPath(dir)}/` : relative(out, dir).split("\\").join("/") + "/", link: site ? site.link(repoPath(dir)) : undefined };
   if (specText) spec = markdown(specText, specOptions);
-  /** A file of the system, by its path in the system's folder, as this page links it. */
   const systemFile = (path) => specOptions.linkBase + (specOptions.link ? specOptions.link(path) : path);
 
-  /* -------- components, drawn from their data */
-  /** A line part: the drawing's values, or a gentle rise, scaled to their own range; a missing value breaks it. */
   function lineSvg(s, inputs) {
     const values = Array.isArray(inputs.values) ? inputs.values : [4, 5, 4, 6, 5, 7, 8];
     const nums = values.filter((v) => typeof v === "number");
@@ -945,9 +867,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     return `<svg class="cmp-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="${style}">${wash}${strokes}</svg>`;
   }
   const fill = (template, inputs) => template.replace(/\{([a-z][a-z0-9-]*)\}/g, (_, k) => (inputs[k] === undefined ? k : String(inputs[k])));
-  /** What a text part says in a drawing: its content, a holder's words, an example's, or the page's sample. */
   function words(component, partName, s, ctx) {
-    // A holder's words go where the name comes from, or for a component named by its context, to its first text part.
     const named = component.data["name-from"] === "context" ? component.data.anatomy.find((p) => p.type === "text")?.part : component.data["name-from"];
     if (ctx.override !== undefined && partName === named) return ctx.override;
     if (ctx.text?.[partName] !== undefined) return ctx.text[partName];
@@ -958,9 +878,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     if (partName === component.data["name-from"]) return t(ctx.iconOnly ? "sample.iconLabel" : "sample.label");
     return t("sample.text");
   }
-  /** One resolved look, as the parts its anatomy lists: optional parts only where a chosen value requires them, or an
-   *  example shows them; a part that repeats, three times, or once per item where it is text repeating a list the
-   *  drawing has, saying that item. */
   function drawCell(component, cell, ctx = {}) {
     const { anatomy, axes } = component.data;
     const defaults = Object.fromEntries(Object.entries(component.data.inputs ?? {}).filter(([, i]) => i.default !== undefined).map(([k, i]) => [k, i.default]));
@@ -968,7 +885,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const required = new Set([...axes.flatMap((ax) => ax.values[cell.picks[ax.axis]].requires ?? []), ...(ctx.show ?? [])]);
     const present = (p) => !p.optional || required.has(p.part);
     ctx.iconOnly = axes.some((ax) => (ax.values[cell.picks[ax.axis]].requires ?? []).some((r) => anatomy.find((p) => p.part === r)?.type === "icon"));
-    // How tall n lines of a box's paragraph text are, with the block padding and border around them.
     const lines = (boxName) => (n) => {
       const inside = (name) => anatomy.filter((p) => p.in === name).flatMap((p) => [p, ...inside(p.part)]);
       const para = inside(boxName).find((p) => (p.type === "text" || p.type === "slot") && cell.parts[p.part].flow === "paragraph" && cell.parts[p.part].size?.startsWith?.("{"));
@@ -997,28 +913,19 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const draw = (p, text) => {
       const s = cell.parts[p.part];
       if (p.type === "box") {
-        // A repeated box over a list the drawing has says each item in its text, as a toggle's options do.
-        // An item that is an object is a use of a repeated component, or, for a repeated box, the words of its parts and
-        // the lists of what repeats inside it; an axis it gives for itself is not drawn here, where a cell has one look.
         const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => (typeof item === "object" && item !== null ? drawItem(x, item) : draw(x, String(item)))) : [draw(x), draw(x), draw(x)]);
         const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
         const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
         const n = ctx.numbered?.get(p.part);
         return `<span class="cmp-box${fx}"${n ? ` data-n="${n.n}" data-depth="${n.depth}"` : ""}${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part), p.in ? cell.parts[p.in] : undefined))}">${inside}</span>`;
       }
-      // A slot an example fills draws what it places: words as text in the slot's look, and each component on the
-      // ground under it, with its own choices, words and fill.
-      // A slot that takes no text and that nothing fills draws what the component's first example places there, so a
-      // holder is drawn holding something, not saying sample words it never would.
       const sample = p.type === "slot" && !ctx.fill?.[p.part] && !p.accepts?.text ? component.examples?.find((ex) => ex.fill?.[p.part])?.fill : undefined;
       if (sample) ctx = { ...ctx, fill: { ...ctx.fill, [p.part]: sample[p.part] } };
       if (p.type === "slot" && ctx.fill?.[p.part]) {
         const under = typeof cell.parts[p.in]?.fill === "string" && cell.parts[p.in].fill.startsWith("{") ? cell.parts[p.in].fill : cell.ground;
         return ctx.fill[p.part].map((item) => (typeof item === "string" ? `<span class="cmp-text" style="${esc(textCss(s))}">${esc(item)}</span>` : placedItem(item, under))).join("");
       }
-      // A slot draws the words an example gives it, as text; what else it may hold is drawn where it is placed.
       if (p.type === "text" || p.type === "slot") {
-        // A waving value keeps its underline in the color it would have had.
         const line = s.effect === "wave" ? `;--fx-line:${s.color === "current" ? cssColor(cell.parts[p.in].foreground) : cssColor(s.color)}` : "";
         const cls = s.visible === false ? "cmp-hidden" : `cmp-text${s.effect === "wave" ? " fx-wave-text" : ""}`;
         return `<span class="${cls}"${s.direction === "ltr" ? ' dir="ltr"' : ""} style="${esc(textCss(s) + line)}">${esc(text ?? words(component, p.part, s, ctx))}</span>`;
@@ -1028,7 +935,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       if (p.type === "component") {
         const held = components.find((x) => x.name === p.component);
         if (!held) return "";
-        // What the example gives this held component (an item of its list, or `holds`) adds to its holder's picks.
         const given = ctx.item ?? ctx.holds?.[p.part];
         const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(p.picks ?? {}), ...(s.picks ?? {}), ...(given?.picks ?? {}) };
         const ground = held.data.grounds.includes(cell.ground) ? cell.ground : held.data.grounds[0];
@@ -1036,8 +942,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         if (!heldCell) return "";
         const content = s.content ?? p.content;
         const said = text !== undefined ? text : ctx.text?.[p.part] !== undefined ? ctx.text[p.part] : content === undefined ? undefined : content.startsWith("message:") ? fill(component.data.messages?.[content.slice(8)] ?? content.slice(8), ctx.inputs) : fill(content, ctx.inputs);
-        // A held component draws with its own sample values, unless the example gives it its own; otherwise the holder
-        // gives it only its words.
         const out = given
           ? drawCell(held, heldCell, { inputs: given.inputs ?? held.examples?.[0]?.inputs ?? {}, text: given.text, show: [...(s.show ?? []), ...(given.show ?? [])], holds: given.holds, fill: given.fill, glyph: s.glyph })
           : drawCell(held, heldCell, { inputs: held.examples?.[0]?.inputs ?? {}, override: said, show: s.show, glyph: s.glyph });
@@ -1048,7 +952,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     return draw(anatomy.find((p) => !p.in));
   }
   const components = data.components ?? [];
-  /** A component placed in a slot, drawn from its resolved cell on the ground it lies on, or on its first ground. */
   function placedItem(item, ground) {
     const held = components.find((x) => x.name === item.component);
     if (!held) return "";
@@ -1057,14 +960,10 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const heldCell = held.cells.find((x) => !x.condition && x.state === (item.state ?? null) && x.ground === on && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
     return heldCell ? drawCell(held, heldCell, { inputs: item.inputs ?? {}, show: item.show, text: item.text, fill: item.fill, holds: item.holds }) : "";
   }
-  // The gallery's own tables and examples are drawn as the system's Work grid and Work grid tiles at rest, where the
-  // system has them, and as a plain grid of the same shape where it does not.
   const gridDef = components.find((x) => x.name === "work-grid");
   const tileDef = components.find((x) => x.name === "work-grid-tile");
   const restOf = (def, picks) => def?.cells.find((x) => !x.condition && x.state === null && x.ground === def.data.grounds[0] && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
   const SURFACE = { "{color-bg}": "ground", "{color-surface}": "card", "{color-surface-2}": "band" };
-  // `fills`: the drawings are of a component that fills its width, so the one column is the place's width rather than
-  // its widest drawing's, and a paragraph in it wraps there as it would in an app.
   function workGrid(count, inside, { role, label, scope, fills = false }) {
     const cell = restOf(gridDef, { flow: count === "fit" ? "fit" : "fixed" });
     const style = (cell
@@ -1073,7 +972,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     return `<span class="cmp-grid ${scope}" role="${role}" aria-label="${esc(label)}" style="${esc(style)}">${inside}</span>`;
   }
   const gridRow = (tiles) => `<span role="row" style="display:contents">${tiles.join("")}</span>`;
-  /** One tile on a ground: a header's words in mono at the band's size, or a drawing. */
   function tile(inside, ground, role) {
     const cell = restOf(tileDef, { fill: SURFACE[ground] ?? "card", align: "start" });
     const header = role === "columnheader" || role === "rowheader";
@@ -1081,17 +979,11 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const style = cell ? boxCss(cell.parts.container, ground, {}) : `display:flex;flex-direction:column;gap:8px;padding:12px;background-color:${cssColor(ground)}`;
     return `<span role="${role}" style="${esc(style)}">${words}</span>`;
   }
-  /** A component defined as data, drawn from its resolved cells: its largest axis down the side and its states across,
-   *  or, when it has no states, its next axis across; the rest at their defaults in one table, then each of their other
-   *  values in a table of its own, the others still at their defaults. A repeated part's axes (a table's row kinds)
-   *  are left to the examples, which choose them per item. */
   function drawn(c) {
     const axes = c.data.axes.filter((ax) => !ax.per);
     const bySize = [...axes].sort((x, y) => Object.keys(y.values).length - Object.keys(x.values).length);
     const rowAxis = bySize[0] ?? null;
     const rowValues = rowAxis ? Object.keys(rowAxis.values) : [c.name];
-    // A component with repeated parts is drawn at rest: its states are a row's or a header's, and the whole table drawn
-    // again for each made the page too large to serve.
     const repeated = c.data.axes.some((ax) => ax.per);
     const stateNames = repeated ? [] : c.data.states.map((s) => s.state);
     const colAxis = stateNames.length || repeated ? null : bySize[1] ?? null;
@@ -1100,7 +992,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       : [null, ...stateNames].map((s) => ({ label: s ?? message("component.rest"), picks: {}, state: s }));
     const rest = axes.filter((ax) => ax !== rowAxis && ax !== colAxis);
     const rowPick = (v) => (rowAxis ? { [rowAxis.axis]: v } : {});
-    // Drawn in every context of a modifier that changes a token the component names, the rest at their defaults.
     const named = new Set((JSON.stringify(c.cells).match(/\{[a-z0-9-]+\}/g) ?? []).map((r) => r.slice(1, -1)));
     const varying = names.filter((m) => [...named].some((n) => base[n] && new Set(modifiers[m].contexts.map((ctx) => S.plain(n, byKey[key(withContext(m, ctx))]))).size > 1));
     const contexts = varying.reduce((acc, m) => acc.flatMap((cb) => modifiers[m].contexts.map((ctx) => ({ ...cb, [m]: ctx }))), [{ ...defaults }]);
@@ -1110,15 +1001,12 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const tableSets = [atDefaults, ...rest.flatMap((ax) => Object.keys(ax.values).filter((v) => v !== ax.default).map((v) => ({ ...atDefaults, [ax.axis]: v })))];
     const cellAt = (tp, v, col, ground) => cellOf({ ...tp, ...rowPick(v), ...col.picks }, col.state, ground);
     const differs = (v, ground) => columns.some((col) => JSON.stringify(cellAt(atDefaults, v, col, ground)?.parts) !== JSON.stringify(cellAt(atDefaults, v, col)?.parts));
-    // Every table is one Work grid: the axes' names and values in band tiles, each drawing in a tile on its ground. The
-    // context and the choices it is drawn at are a line above it, so nothing is framed twice.
     const corner = `${esc(rowAxis?.axis ?? "")}${colAxis ? ` / ${esc(colAxis.axis)}` : ""}`;
     const matrix = (tp, values, ground, label, scope) => {
       const headRow = gridRow([tile(corner, "{color-surface-2}", "columnheader"), ...columns.map((col) => tile(esc(col.label), "{color-surface-2}", "columnheader"))]);
       const bodyRows = values.map((v) => gridRow([tile(esc(v), "{color-surface-2}", "rowheader"), ...columns.map((col) => { const cell = cellAt(tp, v, col, ground); return tile(cell ? drawCell(c, cell) : "", ground, "cell"); })]));
       return `<div class="cmp-table"><p class="cmp-caption mono">${label}</p><div class="cmp-scroll">${workGrid(columns.length + 1, headRow + bodyRows.join(""), { role: "table", label, scope })}</div></div>`;
     };
-    // A component that fills its place takes a whole row for each example, as it would on a screen; the rest share rows.
     const root = c.data.anatomy.find((p) => !p.in)?.part;
     const stretches = c.data.base?.[root]?.width === "fill";
     const tables = contexts
@@ -1143,11 +1031,9 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       .join("");
     return tables;
   }
-  /** One part's look in words: its layout, spacing, size, corners, fill, edge and type, a token by its name. */
   function measures(look = {}) {
     const v = (x) => (x === undefined ? undefined : typeof x === "string" ? (x.startsWith("{") ? x.slice(1, -1) : x) : typeof x === "number" ? String(x) : x.lines !== undefined ? `${x.lines} lines` : x.fraction !== undefined ? pct(x.fraction) : JSON.stringify(x));
     const out = [];
-    // A text part's direction is its writing direction, not a layout.
     if (look.direction && look.font === undefined) out.push(look.direction);
     if (look.gap) out.push(`gap ${v(look.gap)}`);
     const pad = (side, axis) => look[`padding-${side}`] ?? look[`padding-${axis}`];
@@ -1170,9 +1056,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     if (look.case) out.push("capitals");
     return out.join(" · ");
   }
-  /** A component on its own page, as the gallery shows one: its name as the screen's title over its words, its first
-   *  example large, every example with its name, its anatomy (its boxes numbered on a drawing, every part listed with
-   *  its look in words), then every variant and state in every context. */
   function presentation(c, e) {
     const ext = c.file.match(/^extensions\/([^/]+)\//)?.[1];
     const place = ext ? message("component.extension", { name: ext }) : message("component.core");
@@ -1181,7 +1064,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const examples = c.examples ?? [];
     const draw = (ex, extra = {}) => drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, holds: ex.holds, ...extra });
     const first = examples[0] ?? c.cells.find((x) => !x.condition && x.state === null && x.ground === c.data.grounds[0] && c.data.axes.every((ax) => x.picks[ax.axis] === ax.default));
-    // Boxes are numbered in anatomy order, an optional one too, so the anatomy drawing shows every part it can.
     const boxes = c.data.anatomy.filter((p) => p.type === "box");
     const depth = (part) => { const p = c.data.anatomy.find((x) => x.part === part); return p?.in ? 1 + depth(p.in) : 0; };
     const numbered = new Map(boxes.map((p, i) => [p.part, { n: i + 1, depth: Math.min(depth(p.part), 5) }]));
@@ -1198,15 +1080,11 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       : "";
     return `<article class="cmp show${stretches ? " show--fills" : ""}" id="component-${esc(e.slug)}"><header class="show-head"><p class="show-label mono">${t("component.eyebrow", { system: data.name, version: data.version, place })}</p><h1 class="show-title">${esc(e.name.charAt(0).toUpperCase() + e.name.slice(1).replace(/-/g, " "))}</h1><div class="show-words">${markdown(e.md, specOptions).html}</div><p class="show-label mono"><a href="${esc(systemFile(c.file))}">${esc(c.file)}</a></p></header>${first ? `<div class="show-hero cmp-drawing">${draw(first)}</div>` : ""}${grid}${anatomy}<section class="show-section"><h3 class="show-label mono">${t("component.every")}</h3><div class="cmp-drawn">${drawn(c)}</div></section></article>`;
   }
-  // Every component the specification's Components section names, under its group and in its order: its own words, and
-  // its drawing where it is defined as data. A component defined as data that the section does not name comes last.
   const catalogue = componentCatalogue(specText);
   const bySlug = new Map(components.map((c) => [c.name, c]));
   const unnamed = components.filter((c) => !catalogue.some((g) => g.entries.some((e) => e.slug === c.name)));
   if (unnamed.length) catalogue.push({ title: t("section.components"), entries: unnamed.map((c) => ({ name: c.name, slug: c.name, md: c.description })) });
   if (focus) catalogue.splice(0, Infinity, ...catalogue.map((g) => ({ ...g, entries: g.entries.filter((e) => focus.components?.includes(e.slug) && bySlug.has(e.slug)) })).filter((g) => g.entries.length));
-  // With `focus.sample`, the page is one component's first example alone (its defaults at rest where it has none), on
-  // its ground, light or dark as the reader's setting is: what a gallery tile shows.
   let sample = null;
   if (focus?.sample) {
     const c = bySlug.get(focus.components?.[0]);
@@ -1219,7 +1097,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const status = c
       ? `<p class="cmp-status cmp-status--data">${rich("component.data", { file: `<a href="${esc(systemFile(c.file))}"><code>${esc(c.file)}</code></a>` })}</p>`
       : `<p class="cmp-status">${t("component.prose")}</p>`;
-    // One component in focus is the gallery's own screen for it.
     if (c && focus && focus.components?.length === 1) return presentation(c, e);
     return `<article class="cmp" id="component-${esc(e.slug)}"><h4 class="cmp-name">${esc(e.name)}</h4><div class="cmp-words">${markdown(e.md, specOptions).html}${status}</div>${c ? `<div class="cmp-drawn">${drawn(c)}</div>` : ""}</article>`;
   };
@@ -1229,9 +1106,6 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     groups.push({ id: "components" });
   }
 
-  /* -------- the overview: a cover drawn from the palette, then the specification */
-  // The tagline is the specification's own first sentence of its Summary. The blocks are the palette at full value on a
-  // 56px cell with an 8px gap, cut by size-radius-ctl, as the design-system artifact's cover arranges them.
   const summary = specText.match(/^## Summary\s*\n+(.+)$/m)?.[1] ?? "";
   const tagline = (summary.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? summary).replace(/[*`]/g, "");
   const tagLines = tagline.split(" ").reduce((lines, word) => {

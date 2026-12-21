@@ -1,5 +1,3 @@
-// The page's text, by identifier. English is the source language; a translation is another catalog with the same keys.
-// Placeholders are named ({name}); plurals use CLDR categories through Intl.PluralRules.
 const EN = {
   "page.title": "Palette generator",
   "page.intro":
@@ -104,7 +102,6 @@ export function createTranslator(locale = "en"): Translate {
   const fmt = (v: unknown): string => (typeof v === "number" ? num.format(v) : String(v));
   return (id, vars = {}) => {
     const text = catalog[id];
-    // {name, plural, =0 {...} one {...} other {...}}: # is the formatted number.
     const withPlurals = text.replace(/\{(\w+), plural, ((?:[=\w]+ \{[^}]*\} ?)+)\}/g, (_, name: string, cases: string) => {
       const n = Number(vars[name]);
       const options = Object.fromEntries([...cases.matchAll(/([=\w]+) \{([^}]*)\}/g)].map((m) => [m[1], m[2]]));

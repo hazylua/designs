@@ -1,5 +1,3 @@
-// Tests of the stated values and the release helpers. Run from the repository's root:
-//   node --test systems/self/tools/test/*.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,7 +7,6 @@ import { compareVersions, nextVersion, withEntry } from "../release.mjs";
 import { differing, statements, withTokenValues } from "../stated-values.mjs";
 
 const spec = readFileSync(join(root, "STYLES.md"), "utf8");
-/** The system's token sets with one token's value replaced in every set. */
 const withToken = (name, value) => system.sets.map((s) => ({ ...s, tokens: { ...s.tokens, [name]: value } }));
 
 test("STYLES.md states every value the check compares, and each agrees with the tokens", () => {

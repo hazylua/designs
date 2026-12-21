@@ -1,44 +1,3 @@
-// Checks the design system. Tooling, not part of the definition: plain Node 20 or later, no dependencies.
-//
-// It checks the system in the folder it sits in, wherever it is run from.
-//
-//   node systems/self/tools/check.mjs                 checks everything below and exits 1 if anything fails
-//   node systems/self/tools/check.mjs <app-folder>    also reads <app-folder>/DESIGN_SYSTEM_VERSION and prints every CHANGELOG entry newer than it
-//   node systems/self/tools/check.mjs --json          prints the resolved tokens (with each one's file and alias), the contrast pairs
-//                                                     (with the tokens each side is made of), every component resolved in each
-//                                                     variant, size and state, and the results as JSON, which
-//                                                     tools/preview.mjs at the repository's root draws as a page
-//
-//   tokens     tokens.resolver.json and every file it names: W3C Design Tokens format 2025.10, each value the right shape for its
-//              $type, every alias resolving in every mode and density, and the mode and density files declaring the same tokens;
-//              the space rule in tokens.json readable, and every size-space-<role> token a step of it
-//   contrast   the contrast pairs and series separation STYLES.md asks for, in each mode
-//   components each file in components/ against components.schema.json; every token it names exists with the right type;
-//              an axis chosen per repeated part styles only that part;
-//              every variant, size and state resolves to a complete look; what an axis keeps stays equal; spacing is on
-//              the space scale; every text and icon color it puts on a fill or a ground meets its contrast minimum; and
-//              every glyph it, a pattern or an interface names is in icons/catalog.json, which has the shape icons.mjs reads
-//   parity     the values STYLES.md states (color table, type table, named sizes) equal the tokens; no bare type size in Components
-//   palettes   palettes.json against palettes.schema.json, and each role it names is a color token that is an alias to
-//              color-palette-<palette>-<tone> in each mode, as palettes.json says (the values themselves are the palette
-//              generator's to check: tools/palette-generator's tests regenerate them)
-//   rules      rules.json against rules.schema.json; every check it names exists; every quote is in STYLES.md; every axiom and
-//              principle has a rule, and every SHOULD and MAY in STYLES.md lies in the quote of a rule of that level
-//   composition each file in patterns/ against patterns.schema.json and each examples/*.interface.json against
-//              interface.schema.json; every slot accepts only components and patterns that exist; a pattern's parts, looks
-//              (surfaces and spacing only), states, relations and rules name what exists; on each ground a pattern lists,
-//              its colors meet their minimums and the components it holds lie on a ground they list; everything placed in a slot,
-//              in a component's or pattern's example or in an interface, is accepted there, with every required slot
-//              of an interface filled; an interface departs only from SHOULD rules, each with a reason, and says why for
-//              each requirement it leaves unsupported
-//   resolution each examples/*.interface.json resolved by tools/resolve.mjs in every mode and density: every item on a
-//              ground it lists, every token resolving, every color it draws meeting its minimum on what lies under it;
-//              and examples/<name>.resolved.json, against resolved.schema.json, equal to what the resolver writes now
-//   manifest   manifest.json against manifest.schema.json, and equal to what tools/manifest.mjs writes now
-//   implementations  each folder in impl/ is what its tools/generate.mjs writes from the definition now, with every
-//              font file it names
-//   version    VERSION, the version in tokens.json and the top CHANGELOG entry agree; every Breaking item says what to do ("Do: …");
-//              warns when the release tag, v<version>, does not exist yet
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -52,7 +11,6 @@ import { namedSpaceProblems, spaceRule, spaceScale } from "./space.mjs";
 import { trackingSteps } from "./tracking.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-// The checks this file runs, by the names rules.json gives in `verified.checks`.
 const CHECKS = {
   "tokens.format": "every token file is in the W3C Design Tokens format, each value the right shape for its $type",
   "tokens.resolve": "the resolver's files combine, every alias resolves in every mode and density, and a modifier's contexts declare the same tokens",
@@ -93,7 +51,6 @@ const CHECKS = {
   "impl.current": "each implementation in impl/ is what its generator writes from the definition now, with every font file it names",
   "version.agree": "VERSION, tokens.json and the top CHANGELOG entry agree, and every Breaking item says what to do",
 };
-// Imported (by tools/resolve.mjs), it only loads and checks; run, it reports and exits.
 const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const read = (file) => readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n");
 const results = [];
@@ -102,7 +59,6 @@ const section = (name) => results.push((current = { name, fails: [], warns: [] }
 const fail = (message) => current.fails.push(message);
 const warn = (message) => current.warns.push(message);
 
-/* ---------------------------------------------------------------- tokens */
 section("tokens");
 const TYPES = new Set(["color", "dimension", "number", "duration", "cubicBezier", "fontFamily", "fontWeight", "shadow"]);
 const isAlias = (v) => typeof v === "string" && /^\{[^{}.]+\}$/.test(v);
@@ -141,7 +97,6 @@ function shapeProblem(type, v) {
   return `unknown type ${type}`;
 }
 
-/** The tokens of one file, as { name: { $type, $value } }. The format allows groups; this system keeps every name at the top level. */
 function tokensOf(file) {
   let json;
   try {
@@ -192,17 +147,15 @@ for (const f of [...foundationFiles, ...Object.values(modifiers).flatMap((m) => 
   if (!existsSync(join(root, f))) fail(`tokens.resolver.json names ${f}, which does not exist`);
   else files[f] = tokensOf(f);
 }
-// A modifier's contexts are alternatives: each must declare the same tokens, or switching mode would leave one undefined.
 for (const [name, contexts] of Object.entries(modifiers)) {
   const sets = Object.entries(contexts).map(([ctx, fs]) => [ctx, Object.keys(Object.assign({}, ...fs.map((f) => files[f] ?? {}))).sort().join(",")]);
   for (const [ctx, keys] of sets.slice(1)) if (keys !== sets[0][1]) fail(`${name}: "${ctx}" and "${sets[0][0]}" do not declare the same tokens`);
 }
-// Every combination of contexts, resolved in resolutionOrder: aliases resolve to a value of the same type.
 const combos = Object.entries(modifiers).reduce((acc, [name, contexts]) => acc.flatMap((c) => Object.keys(contexts).map((ctx) => ({ ...c, [name]: ctx }))), [{}]);
 const resolved = {};
 for (const combo of combos) {
   const merged = {};
-  const from = {}; // the file each token's value comes from, for --json
+  const from = {};
   const take = (f) => {
     Object.assign(merged, files[f]);
     for (const name of Object.keys(files[f] ?? {})) from[name] = f;
@@ -233,8 +186,6 @@ for (const combo of combos) {
   resolved[label] = { combo, tokens: out, defs: merged, from };
 }
 
-// STYLES.md, Depth: shadows have no blur. Type: 12px is the minimum, and 11px for the overline, which is set only in
-// capitals.
 for (const [label, { tokens, defs }] of Object.entries(resolved)) {
   for (const [name, def] of Object.entries(defs)) {
     if (def.$type === "shadow" && tokens[name]?.blur && tokens[name].blur.value !== 0) fail(`${label}: ${name} has a blur of ${tokens[name].blur.value}${tokens[name].blur.unit}; shadows have none`);
@@ -243,7 +194,6 @@ for (const [label, { tokens, defs }] of Object.entries(resolved)) {
   }
 }
 
-// STYLES.md, Space and shape: the space rule is readable, and a named space is a step of the scale.
 {
   const tokens = JSON.parse(read("tokens.json"));
   const rule = spaceRule(tokens);
@@ -251,13 +201,13 @@ for (const [label, { tokens, defs }] of Object.entries(resolved)) {
   if (!rule.problems.length) for (const p of namedSpaceProblems(tokens, rule)) fail(p);
 }
 
-/* ---------------------------------------------------------------- contrast */
 section("contrast");
-const hexOf = (c) => (c && c.alpha === undefined ? "#" + c.components.map(hex2).join("") : null); // only opaque colors have a contrast ratio
+const opaqueHexOf = (c) => (c && c.alpha === undefined ? "#" + c.components.map(hex2).join("") : null);
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const tint = (color, base, p = 0.12) => "#" + rgb(color).map((c, i) => Math.round(c * p + rgb(base)[i] * (1 - p)).toString(16).padStart(2, "0")).join("");
-// Chart series: OKLab distance x100, with the Machado, Oliveira and Fernandes (2009) color-blindness simulation at severity 1.0.
 const SERIES = [1, 2, 3, 4, 5, 6].map((i) => `series-${i}`);
+// Machado, Oliveira and Fernandes (2009), severity 1.0, applied to linear sRGB:
+// https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html
 const CVD = {
   protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
   deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
@@ -274,16 +224,15 @@ const distance = (a, b, kind) => {
   const [x, y] = [oklab(simulate(a, kind)), oklab(simulate(b, kind))];
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
-// The colors the pairs are made of, by role; each is the token color-<role>.
 const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
-const contrast = {}; // per mode, every pair with its two colors, for --json
-const roomFloor = {}; // per mode, the least opacity-room the glass may have
+const contrast = {};
+const roomFloor = {};
 const modesSeen = new Set();
 for (const { combo, tokens } of Object.values(resolved)) {
   const mode = combo.mode ?? "default";
-  if (modesSeen.has(mode)) continue; // density changes no color
+  if (modesSeen.has(mode)) continue;
   modesSeen.add(mode);
-  const v = Object.fromEntries(NEEDED.map((n) => [n, tokens[`color-${n}`] ? hexOf(tokens[`color-${n}`]) : null]));
+  const v = Object.fromEntries(NEEDED.map((n) => [n, tokens[`color-${n}`] ? opaqueHexOf(tokens[`color-${n}`]) : null]));
   const missing = NEEDED.filter((n) => !v[n]);
   if (missing.length) {
     fail(`${mode}: missing or translucent: ${missing.map((n) => `color-${n}`).join(", ")}`);
@@ -292,7 +241,6 @@ for (const { combo, tokens } of Object.values(resolved)) {
   const scrim = tokens["color-scrim"];
   if (!(scrim?.alpha > 0 && scrim.alpha < 1)) fail(`${mode}: color-scrim must be translucent`);
   const pairs = [];
-  // A side of a pair is a role, or the 12% tint of one role over another. --json gives each side as token names.
   const tokenOf = (side) => (typeof side === "string" ? `color-${side}` : { tint: side.tint.map((n) => `color-${n}`) });
   const hexFor = (side) => (typeof side === "string" ? v[side] : tint(v[side.tint[0]], v[side.tint[1]]));
   const add = (name, fg, bg, min) => pairs.push({ name, of: { fg: tokenOf(fg), bg: tokenOf(bg) }, fg: hexFor(fg), bg: hexFor(bg), r: ratio(hexFor(fg), hexFor(bg)), min });
@@ -329,16 +277,13 @@ for (const { combo, tokens } of Object.values(resolved)) {
     else if (cvd < 8) warn(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are close for color-blind readers (${cvd.toFixed(1)}, target 8)`);
     if (distance(a, b) < 15) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 15)`);
   }
-  // A series is identity: it never reads as the action, the brand or a state (series-distinguishable).
   for (const s of SERIES) {
     for (const [other, min] of [["accent-fill", 15], ["brand", 10], ["success", 10], ["warning", 10], ["danger", 10]]) {
-      const o = other === "brand" ? (tokens["color-brand"] ? hexOf(tokens["color-brand"]) : null) : v[other];
+      const o = other === "brand" ? (tokens["color-brand"] ? opaqueHexOf(tokens["color-brand"]) : null) : v[other];
       if (o && distance(v[s], o) < min) fail(`${mode}: color-${s} is too close to color-${other} (${distance(v[s], o).toFixed(1)}, minimum ${min})`);
     }
   }
-  // The Room's glass: color-room at opacity-room over whatever scrolls beneath. The worst content beneath is text
-  // itself, so the floor is the least opacity at which text and muted text on the glass laid over color-text keep 4.5:1.
-  const room = tokens["color-room"] ? hexOf(tokens["color-room"]) : null;
+  const room = tokens["color-room"] ? opaqueHexOf(tokens["color-room"]) : null;
   const opacity = tokens["opacity-room"];
   if (!room || typeof opacity !== "number") fail(`${mode}: color-room and opacity-room are needed for the Room's glass`);
   else {
@@ -355,10 +300,6 @@ for (const { combo, tokens } of Object.values(resolved)) {
   contrast[mode] = pairs;
 }
 
-/* ---------------------------------------------------------------- components */
-// Each file in components/ is one component as data, in the shape components.schema.json gives: its parts, its look
-// as values and token references, its variants, sizes and states, its role and keys. The check validates it against
-// the schema, resolves every variant, size and state as the schema says, and measures the colors each one puts together.
 section("components");
 const componentDefs = definitionFiles(root, "components");
 const componentFiles = componentDefs.map((d) => `${d.name}.json`);
@@ -367,7 +308,6 @@ const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? 
 const atRest = Object.values(resolved).find((r) => Object.entries(defaultContexts).every(([k, v]) => r.combo[k] === v)) ?? Object.values(resolved)[0];
 const componentsOut = [];
 let componentSchema = null;
-// Every schema in schemas/, by file name, so one can refer to another's definitions.
 const schemas = {};
 for (const f of existsSync(join(root, "schemas")) ? readdirSync(join(root, "schemas")).filter((x) => x.endsWith(".schema.json")) : []) {
   try {
@@ -381,14 +321,11 @@ if (componentFiles.length) {
   if (!componentSchema) fail("schemas/components.schema.json is missing");
 }
 
-// The part of JSON Schema 2020-12 the component schema uses, and one keyword of its own: x-token-type, the $type a
-// referenced token must have. Errors name the path that failed.
 const jsonType = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "number" ? (Number.isInteger(v) ? "integer" : "number") : typeof v);
 function validate(s, v, path, errs = [], tokens = true, schema = componentSchema) {
   if (s === undefined || s === true) return errs;
   if (s === false) return errs.push(`${path}: not allowed here`), errs;
   if (s.$ref) {
-    // A reference into another schema of the system, "components.schema.json#/$defs/part", is read from that schema.
     const [file, pointer] = s.$ref.split("#");
     const target = file ? schemas[file] : schema;
     validate(target.$defs[pointer.replace("/$defs/", "")], v, path, errs, tokens, target);
@@ -424,14 +361,11 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
     }
   }
   if (s.anyOf) {
-    // The first form the value has the shape of decides, so a misspelled token is reported as one.
     const fits = s.anyOf.find((sub) => !validate(sub, v, path, [], false, schema).length);
     if (fits) validate(fits, v, path, errs, tokens, schema);
     else {
-      // Only forms of the value's own type compete, so an object is never told it is not a string.
       const sameType = s.anyOf.filter((sub) => !sub.type || sub.type === t);
       const tries = (sameType.length ? sameType : s.anyOf).map((sub) => validate(sub, v, path, [], tokens, schema));
-      // An object is told what is wrong in the form it is closest to; a plain value is told what it may be.
       if (t !== "object" && s.title) errs.push(`${path}: ${JSON.stringify(v)} is not ${s.title}`);
       else errs.push(...tries.reduce((a, b) => (b.length < a.length ? b : a)));
     }
@@ -440,16 +374,11 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
 }
 
 const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
-// STYLES.md, Space and shape: the multiples of size-space the space rule in tokens.json lists, `inside` included.
 const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
-// The distances between components: the space rule's `between` multiples, in px.
 const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
-// STYLES.md, Brand: the components that may name color-brand.
 const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
-// A relation joins two parts, or a part and the whole (`self`) or what opened it (`opener`); returns-focus-to has a
-// place to send focus, so it never points at `self`, and a part does not label or describe itself.
 function relationProblems(relations, parts) {
   const out = [];
   const end = (x) => x === "self" || x === "opener" || parts[x];
@@ -464,7 +393,6 @@ function relationProblems(relations, parts) {
   return out;
 }
 
-// First every file is read and checked against the schema, so a part can name another component.
 const loaded = [];
 for (const name of componentFiles) {
   const where = componentFileOf[name];
@@ -484,7 +412,6 @@ for (const name of componentFiles) {
   loaded.push({ name, where, c });
 }
 const byName = new Map(loaded.map(({ c }) => [c.name, c]));
-// A component may hold another, never itself, however far down.
 const holds = (c) => c.anatomy.filter((p) => p.type === "component").map((p) => p.component);
 for (const { where, c } of loaded) {
   const seen = [];
@@ -503,9 +430,8 @@ for (const { name, where, c } of loaded) {
   const inputs = c.inputs ?? {};
   const axisNames = c.axes.map((ax) => ax.axis);
 
-  // Parts: one root, each in an earlier box, the name from a text part; a component part names a component and its choices.
   const parts = {};
-  const held = {}; // a component part to the component it holds
+  const held = {};
   for (const p of c.anatomy) {
     if (parts[p.part]) problem(`two parts are named ${p.part}`);
     if (p.in && parts[p.in]?.type !== "box") problem(`part ${p.part} is in "${p.in}", which is not an earlier box part`);
@@ -536,7 +462,6 @@ for (const { name, where, c } of loaded) {
   for (const [n, input] of Object.entries(inputs)) if (input.type === "enum" && !input.values?.length) problem(`input ${n} is an enum with no values`);
   for (const [id, text] of Object.entries(c.messages ?? {})) for (const m of text.matchAll(/{([a-z][a-z0-9-]*)}/g)) if (!inputs[m[1]]) problem(`message ${id} names {${m[1]}}, which is not an input`);
 
-  // States and axes name only what exists.
   const stateNames = c.states.map((s) => s.state);
   if (new Set(stateNames).size !== stateNames.length) problem("two states share a name");
   for (const s of c.states) {
@@ -555,8 +480,6 @@ for (const { name, where, c } of loaded) {
       if (!parts[part]) problem(`axis ${ax.axis} keeps properties of "${part}", which is not a part`);
       else for (const prop of props) if (!allowed[prop]) problem(`axis ${ax.axis} keeps ${part} ${prop}, which a ${parts[part].type} does not have`);
     }
-    // An axis chosen per repetition styles only the repeated part and what lies inside it, since each repetition
-    // takes its own value and the rest of the component has one look.
     if (ax.per) {
       if (!parts[ax.per]?.repeat) problem(`axis ${ax.axis} is chosen per "${ax.per}", which is not a repeated part`);
       const within = (part) => part === ax.per || (parts[part]?.in ? within(parts[part].in) : false);
@@ -576,7 +499,6 @@ for (const { name, where, c } of loaded) {
       }
     }
   }
-  // Derived axes: an axis that exists, a value it has, and a condition on axes and inputs that exist.
   const holdsWhen = (when, picks, given) =>
     Object.entries(when).every(([k, want]) => {
       if (axisNames.includes(k)) return picks[k] === want;
@@ -617,8 +539,6 @@ for (const { name, where, c } of loaded) {
     }
     if (ex.state && !stateNames.includes(ex.state)) problem(`example "${ex.example}" is in ${ex.state}, which is not a state`);
     for (const p of Object.keys(ex.holds ?? {})) if (parts[p]?.type !== "component" || parts[p].repeat) problem(`example "${ex.example}" holds ${p}, which is not a held component that appears once`);
-    // An item of a list a box repeats over names, for that item, an axis that repeats with a part over the same list, an
-    // input or a part.
     for (const [k, list] of Object.entries(ex.inputs ?? {})) {
       if (!Array.isArray(list)) continue;
       for (const x of Object.values(parts).filter((x) => x.repeat === k && x.type === "box"))
@@ -628,7 +548,6 @@ for (const { name, where, c } of loaded) {
     }
   }
 
-  // Every look styles real parts with the properties of their type, and spaces on the scale.
   const looks = [
     ["base", c.base],
     ...c.axes.flatMap((ax) =>
@@ -660,8 +579,6 @@ for (const { name, where, c } of loaded) {
       if (style.case === "upper" && style.size !== undefined && style.size !== "{size-type-overline}" && style.size !== "inherit") problem(`${label}, ${part}: capitals are for wayfinding, at size-type-overline; a label that names a value is in sentence case`);
     }
   }
-  // STYLES.md, Type: weight follows the role, never the state, so choosing never changes a width; 600 is for a title at
-  // size-type-title or under, where size alone cannot lead.
   const LARGE = ["{size-type-headline}", "{size-type-display}"];
   for (const [label, look] of looks) {
     for (const [part, style] of Object.entries(look ?? {})) {
@@ -672,10 +589,7 @@ for (const { name, where, c } of loaded) {
       }
     }
   }
-  // STYLES.md, Brand: color-brand marks where the reader is, on the current navigation item, the current tab, a Prompt's mark and the lead
-  // panel, and nowhere else.
   if (!BRAND_PLACES.includes(c.name) && JSON.stringify(c).includes("{color-brand}")) problem(`names {color-brand}, which only ${BRAND_PLACES.join(", ")} may: it marks where the reader is`);
-  // STYLES.md, Space says what belongs together: a frame's padding is at least the gap inside it.
   for (const [part, style] of Object.entries(c.base)) {
     if (parts[part]?.type !== "box" || typeof style.gap !== "number") continue;
     const framed = (typeof style["border-width"] === "number" && style["border-width"] > 0) || (style.fill && style.fill !== "transparent");
@@ -685,24 +599,19 @@ for (const { name, where, c } of loaded) {
       if (typeof pad === "number" && pad > 0 && pad < style.gap) problem(`${part}: ${side} ${pad} is less than the gap ${style.gap} it holds; a frame's padding is at least the largest gap inside it`);
     }
   }
-  // A page layer is the root; an anchored part lies against the part before it, so there must be one.
   for (const p of c.anatomy) {
     const s = c.base[p.part];
     if (s?.position === "page" && p.in) problem(`${p.part} covers the page, which only the root does`);
     if (s?.position === "anchored" && !c.anatomy.slice(0, c.anatomy.indexOf(p)).some((x) => x.in === p.in)) problem(`${p.part} is anchored, and nothing comes before it in ${p.in} to anchor it`);
     if (s?.offset !== undefined && s.position !== "anchored") problem(`${p.part} has an offset, which only an anchored part uses`);
-    // A table's columns: a repeated column counts a list's items, and a row of the grid or a part across it needs a
-    // grid to hold it; a part across a row of the grid spans the grid's columns.
     for (const t of s?.columns?.tracks ?? []) if (typeof t === "object" && "repeat" in t && inputs[t.repeat]?.type !== "list") problem(`${p.part} repeats a column per item of ${t.repeat}, which is not a list input`);
     const holder = p.in && c.base[p.in];
     if (s?.columns === "parent" && !holder?.columns?.tracks) problem(`${p.part} takes its columns from ${p.in ?? "its holder"}, whose columns are not tracks`);
     if (s?.span !== undefined && !holder?.columns?.tracks && holder?.columns !== "parent") problem(`${p.part} spans the columns of ${p.in ?? "its holder"}, whose columns are neither tracks nor its holder's`);
   }
-  // A part cannot take the whole of a row or column it shares: it grows into what the others leave.
   for (const p of c.anatomy) {
     const parent = p.in && c.base[p.in];
     const s = c.base[p.part];
-    // In a grid each child has a cell of its own, which fill fills.
     if (!parent || !s || s.position === "overlay" || s.grow || parent.columns !== undefined) continue;
     const along = parent.direction === "row" ? "width" : parent.direction === "column" ? "height" : null;
     const shared = c.anatomy.some((x) => x.in === p.in && x.part !== p.part && c.base[x.part]?.position !== "overlay");
@@ -710,13 +619,8 @@ for (const { name, where, c } of loaded) {
   }
   if (current.fails.length > before) continue;
 
-  // Resolve every choice, state and ground (and, on the first ground, every condition), in the order the schema states.
   const unset = new Set();
   const resolveLook = (picks, active, ground, condition = null) => lookOf(c, { picks, states: active, ground, condition, unset });
-  // A component with repeated parts has too many axes to cross whole (a table's made over a million combinations). Its
-  // first root axis (a table's look) sets most of its vars, so every other axis, root or per part, is crossed with that
-  // one axis and varied one at a time: each choice is resolved under every look, and a part's axes, which set no vars
-  // and draw only that part, are never crossed with another part's.
   const cross = (axes, from = [{}]) => axes.reduce((acc, ax) => acc.flatMap((pk) => Object.keys(ax.values).map((v) => ({ ...pk, [ax.axis]: v }))), from);
   const defaults = Object.fromEntries(c.axes.map((ax) => [ax.axis, ax.default]));
   const rootSets = cross(c.axes.filter((ax) => !ax.per));
@@ -740,7 +644,6 @@ for (const { name, where, c } of loaded) {
   });
   const cellName = (cell) => [c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition, cell.ground === c.grounds[0] ? null : `on ${refOf(cell.ground)}`].filter(Boolean).join(", ");
 
-  // Complete: every part has every property its type needs, in every cell.
   const missing = new Set();
   for (const cell of cells) for (const p of c.anatomy) for (const prop of componentSchema.$defs[`${p.type}Style`]?.["x-required-resolved"] ?? []) {
     if (cell.parts[p.part][prop] === undefined && !missing.has(`${p.part}.${prop}`)) {
@@ -748,7 +651,6 @@ for (const { name, where, c } of loaded) {
       problem(`${p.part} has no ${prop} in ${cellName(cell)}`);
     }
   }
-  // Kept: what an axis keeps is equal across its values, at rest, whatever the other axes are.
   for (const ax of c.axes) {
     for (const [part, props] of Object.entries(ax.keeps ?? {})) {
       const groups = {};
@@ -763,9 +665,6 @@ for (const { name, where, c } of loaded) {
     }
   }
 
-  // Contrast: each visible text, icon and line, in its color, on what lies under it: the nearest opaque fill, with any
-  // translucent fills above it laid over, or the ground. Each pair of colors is measured once, under the first look
-  // that makes it. A side is a token, or one side moved toward another: { mix: [side, side, share] }.
   const parentOf = (part) => parts[part].in;
   const colorSide = (expr) => {
     const ref = refOf(expr);
@@ -815,7 +714,6 @@ for (const { name, where, c } of loaded) {
       if (measured.has(k)) continue;
       measured.add(k);
       pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part} on ${on}`, fg, bg, min: MINIMUM[p.type] });
-      // An underline in its own color is a line: where it is what marks a link, it must be seen.
       const lineExpr = cell.parts[p.part].decoration === "underline" ? cell.parts[p.part]["decoration-color"] : undefined;
       if (lineExpr !== undefined && lineExpr !== "current") {
         const line = isTranslucent(lineExpr) ? (colorSide(lineExpr.alpha[0]) ? { mix: [bg, colorSide(lineExpr.alpha[0]), lineExpr.alpha[1]] } : null) : colorSide(lineExpr);
@@ -831,7 +729,7 @@ for (const { name, where, c } of loaded) {
   for (const [mode, list] of Object.entries(contrast)) {
     const set = Object.values(resolved).find((r) => (r.combo.mode ?? "default") === mode && Object.entries(defaultContexts).every(([k, v]) => k === "mode" || r.combo[k] === v));
     const hexOfSide = (side) => {
-      if (typeof side === "string") return hexOf(set?.tokens[side]);
+      if (typeof side === "string") return opaqueHexOf(set?.tokens[side]);
       if (side && side.mix) {
         const [x, y] = side.mix.slice(0, 2).map(hexOfSide);
         return x && y ? mixHex(x, y, side.mix[2]) : null;
@@ -850,15 +748,11 @@ for (const { name, where, c } of loaded) {
     }
   }
   current.ok = (current.ok ?? 0) + cells.length;
-  // The report keeps every resolved choice of the root's axes, and each repeated part's choices at rest on the first
-  // ground: a table's rows in every state on every ground print a report too large to read back quickly.
   const perAxes = c.axes.filter((ax) => ax.per);
   const reported = cells.filter((cell) => perAxes.every((ax) => cell.picks[ax.axis] === ax.default) || (cell.ground === c.grounds[0] && cell.state === null));
   componentsOut.push({ name: c.name, file: where, description: c.description, data: c, cells: reported, examples });
 }
 
-// Every glyph named anywhere is one the icon catalog draws; checked here, after the components, for patterns and
-// interfaces too (they are read again in composition).
 const catalog = loadCatalog(root);
 if (!catalog) fail("icons/catalog.json is missing");
 else {
@@ -876,11 +770,9 @@ else {
   for (const file of named) for (const g of glyphsIn(JSON.parse(read(file)))) if (!catalog.glyphs[g]) fail(`${file}: the glyph ${g} is not in icons/catalog.json`);
 }
 
-/* ---------------------------------------------------------------- parity */
 section("parity");
 const spec = read("STYLES.md");
 const lineOf = (text) => spec.slice(0, spec.indexOf(text)).split("\n").length;
-// Each value STYLES.md states, found by tools/stated-values.mjs, which also writes the tokens' values in their place.
 const stated = statements(spec);
 if (stated.colorRows < 15) fail(`STYLES.md: found only ${stated.colorRows} rows in the color table`);
 {
@@ -893,14 +785,12 @@ for (const s of stated.found) {
   const wanted = asStated(statedSets[s.context]?.[s.token], s.kind);
   if (!agrees(s, wanted)) fail(`STYLES.md:${spec.slice(0, s.start).split("\n").length} ${s.token}${s.context === "light" ? "" : ` (${s.context})`} is ${s.stated}, the tokens have ${wanted ?? "nothing"}`);
 }
-// Each type step's letter spacing is what the tracking rule in tokens.json gives its size (tools/tracking.mjs writes it).
 {
   const { rule, steps } = trackingSteps(JSON.parse(read("tokens.json")));
   if (!rule) fail("tokens.json states no tracking rule under $extensions → hazylua.self → tracking");
   else if (![rule.a, rule.b, rule.c].every((n) => typeof n === "number" && Number.isFinite(n))) fail("the tracking rule's a, b and c are numbers");
   else for (const s of steps) if (s.has !== s.wanted) fail(`tracking-type-${s.step} is ${s.has ?? "missing"}, the tracking rule gives ${s.wanted} for ${s.px}px: run node systems/self/tools/tracking.mjs --write`);
 }
-// The multiples Space and shape states are the space rule's in tokens.json.
 {
   const rule = spaceRule(JSON.parse(read("tokens.json")));
   const m = spec.match(/used at multiples ([\d., and]+?)\. Multiples ([\d., and]+?) are allowed only inside a component/);
@@ -911,16 +801,12 @@ for (const s of stated.found) {
     if (nums(m[2]).join() !== rule.inside.join()) fail(`STYLES.md states ${nums(m[2]).join(", ")} inside a component, the space rule in tokens.json lists ${rule.inside.join(", ")}`);
   }
 }
-// Components and Patterns name a type token, never a bare size beside a weight.
 const components = spec.search(/^## \d+\. Components$/m);
 if (components < 0) fail("STYLES.md has no Components section");
 else for (const m of spec.slice(components).matchAll(/\((?:mono, )?(?:12|13|14|16|18)(?:px)?, (?:400|600|muted)|\bmono at (?:12|13|14|16|18)\b/g)) {
   fail(`STYLES.md:${spec.slice(0, components + m.index).split("\n").length} "${m[0]}" is a bare type size: name the type token`);
 }
 
-/* ---------------------------------------------------------------- palettes */
-// palettes.json is the palette generator's config for this system. This checks its shape and that the token files
-// follow it; that the tones hold the colors it generates is checked by the generator, which has the color science.
 section("palettes");
 if (existsSync(join(root, "palettes.json"))) {
   try {
@@ -947,8 +833,6 @@ if (existsSync(join(root, "palettes.json"))) {
   }
 }
 
-/* ---------------------------------------------------------------- rules */
-// rules.json gives each rule of STYLES.md its level, scope and how it is verified; its words stay in STYLES.md.
 section("rules");
 let rules = [];
 try {
@@ -970,12 +854,10 @@ for (const r of rules) {
   if (r.level !== "must" && !new RegExp(`\\b${r.level.toUpperCase()}\\b`).test(r.quote)) fail(`${where}: a ${r.level.toUpperCase()} rule's quote holds the word ${r.level.toUpperCase()}`);
   if (["axioms", "principles"].includes(r.section) && r.level === "must" && !r.idea) fail(`${where}: an axiom or principle names the idea it serves`);
 }
-// Every numbered axiom and principle has a rule whose quote is its bold title.
 const doctrines = spec.slice(spec.search(/^## 2\. Axioms$/m), spec.search(/^## 4\. /m));
 for (const m of doctrines.matchAll(/^\d+\. (\*\*[^*]+\*\*)/gm)) {
   if (!rules.some((r) => r.quote === m[1] && ["axioms", "principles"].includes(r.section))) fail(`STYLES.md:${lineOf(m[1])} ${m[1]} has no rule in rules.json`);
 }
-// Every SHOULD and MAY after the Levels paragraph lies in the quote of a rule of that level.
 const body = spec.search(/^## Summary$/m);
 for (const m of spec.matchAll(/\b(SHOULD|MAY)\b/g)) {
   if (m.index < body) continue;
@@ -988,9 +870,6 @@ for (const m of spec.matchAll(/\b(SHOULD|MAY)\b/g)) {
 }
 current.ok = rules.length;
 
-/* ---------------------------------------------------------------- composition */
-// Patterns in patterns/ and interfaces in examples/, against their schemas; and every slot, region and placed item
-// across components, patterns and interfaces: what a slot accepts exists, and what is placed in one is accepted there.
 section("composition");
 const patternDefs = definitionFiles(root, "patterns");
 const patternFiles = patternDefs.map((d) => `${d.name}.json`);
@@ -1017,14 +896,12 @@ for (const name of patternFiles) {
   patterns.set(p.name, { where, p });
 }
 const partsOf = (anatomy) => Object.fromEntries((anatomy ?? []).map((x) => [x.part, x]));
-// What a slot, region or behavior accepts names only components and patterns that exist.
 const acceptsProblems = (accepts, label) => [
   ...(accepts?.components ?? []).filter((n) => !byName.has(n)).map((n) => `${label} accepts "${n}", which is not a component`),
   ...(accepts?.patterns ?? []).filter((n) => !patterns.has(n)).map((n) => `${label} accepts the pattern "${n}", which does not exist`),
 ];
 for (const { where, c } of loaded) for (const x of c.anatomy.filter((x) => x.type === "slot")) for (const e of acceptsProblems({ patterns: x.accepts.patterns }, `slot ${x.part}`)) fail(`${where}: ${e}`);
 
-// One item placed in a slot or region. `complete` asks every slot that is not optional to be filled, as an interface must.
 function placedProblems(item, accepts, path, complete) {
   const out = [];
   if (typeof item === "string") {
@@ -1069,10 +946,8 @@ for (const { where, c } of loaded) for (const ex of c.examples ?? []) for (const
   else items.forEach((x, i) => placedProblems(x, s.accepts, `${where}: example "${ex.example}" > ${slot}[${i}]`, false).forEach(fail));
 }
 
-// A pattern's own looks lay out its parts on the surfaces; every other color comes from the components it holds.
 const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-room}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
 const PATTERN_INKS = new Set(["current", "{color-text}", "{color-text-muted}", "{color-success}", "{color-warning}", "{color-danger}", "{color-border}", "{color-border-strong}"]);
-// STYLES.md, Brand: the one pattern part that may name color-brand, the mark before a Sign in prompt's command.
 const BRAND_PATTERN_PARTS = { "sign-in-prompt": ["command-mark"] };
 for (const { where, p } of patterns.values()) {
   const problem = (m) => fail(`${where}: ${m}`);
@@ -1104,7 +979,6 @@ for (const { where, p } of patterns.values()) {
     }
     for (const e of validate({ $ref: `components.schema.json#/$defs/${x.type}Style` }, style, `${label}, ${name}`)) problem(e);
     for (const prop of SPACE_PROPS) if (typeof style[prop] === "number" && !SPACE.includes(style[prop])) problem(`${label}, ${name}: ${prop} ${style[prop]} is not on the space scale (${SPACE.join(", ")})`);
-    // A pattern's gap lies between components, so it is one of the four distances between them, never an inside one.
     if (typeof style.gap === "number" && style.gap !== 0 && !BETWEEN.includes(style.gap)) problem(`${label}, ${name}: gap ${style.gap} lies between components, which sit ${BETWEEN.join(", ")} apart`);
     for (const prop of ["fill"]) if (style[prop] !== undefined && !PATTERN_FILLS.has(style[prop])) problem(`${label}, ${name}: fill ${JSON.stringify(style[prop])} is not a surface; a pattern lays out on surfaces and leaves other colors to its components`);
     for (const prop of ["foreground", "color", "border-color", "border-block-start-color", "border-block-end-color"]) if (style[prop] !== undefined && style[prop] !== "transparent" && !PATTERN_INKS.has(style[prop]) && !(style[prop] === "{color-brand}" && BRAND_PATTERN_PARTS[p.name]?.includes(name))) problem(`${label}, ${name}: ${prop} ${JSON.stringify(style[prop])} is not a text, status or border color`);
@@ -1124,8 +998,6 @@ for (const { where, p } of patterns.values()) {
   for (const e of relationProblems(p.relations, parts)) problem(e);
   for (const id of p.rules) if (!ruleIds.has(id)) problem(`applies the rule ${id}, which rules.json does not hold`);
 
-  // On each ground, at rest, in each state and (on the first ground) in each condition: every component it holds lies
-  // on a ground it lists, and every text, slot, icon and line meets its minimum on what lies under it, in each mode.
   if (p.anatomy?.length && !p.grounds) problem("has parts, so it lists the grounds it may lie on");
   const clean = !current.fails.some((f) => f.startsWith(`${where}:`));
   const looksOn = clean
@@ -1151,7 +1023,7 @@ for (const { where, p } of patterns.values()) {
       if (x.type === "component" && byName.get(x.component) && !byName.get(x.component).grounds.includes(`{${fillUnder(x.part)}}`)) problem(`${label}: ${x.part} lies on ${fillUnder(x.part)}, which ${x.component} does not list as a ground`);
       if (!["text", "slot", "icon", "line"].includes(x.type) || look[x.part]?.visible === false) continue;
       for (const { combo, tokens } of Object.values(resolved).filter((r) => Object.entries(defaultContexts).every(([k, v]) => k === "mode" || r.combo[k] === v))) {
-        const [fg, bg] = [hexOf(tokens[ink(x.part)]), hexOf(tokens[fillUnder(x.part)])];
+        const [fg, bg] = [opaqueHexOf(tokens[ink(x.part)]), opaqueHexOf(tokens[fillUnder(x.part)])];
         if (!fg || !bg) problem(`${label}: ${x.part}: cannot measure ${ink(x.part)} on ${fillUnder(x.part)}`);
         else if (ratio(fg, bg) < MINIMUM[x.type]) problem(`${combo.mode}, ${label}: ${x.part} is ${ratio(fg, bg).toFixed(2)}:1 on ${fillUnder(x.part)}, minimum ${MINIMUM[x.type]}:1`);
         else if (!measuredPattern.has(`${combo.mode} ${fg} ${bg} ${MINIMUM[x.type]}`) && measuredPattern.add(`${combo.mode} ${fg} ${bg} ${MINIMUM[x.type]}`)) (contrast[combo.mode] ??= []).push({ name: `${p.name} ${label}: ${x.part} on ${fillUnder(x.part)}`, of: { fg: ink(x.part), bg: fillUnder(x.part) }, fg, bg, r: ratio(fg, bg), min: MINIMUM[x.type] });
@@ -1163,7 +1035,6 @@ for (const { where, p } of patterns.values()) {
     placedProblems({ pattern: p.name, show: ex.show, fill: ex.fill }, null, `example "${ex.example}"`, false).forEach(problem);
   }
 }
-// A pattern may place another, never itself, however far down.
 const patternHolds = (p) => [...(p.anatomy ?? []).filter((x) => x.type === "slot").flatMap((x) => x.accepts.patterns ?? [])];
 for (const { where, p } of patterns.values()) {
   const seen = [];
@@ -1175,7 +1046,6 @@ for (const { where, p } of patterns.values()) {
   if (patternHolds(p).some(walk)) fail(`${where}: can hold itself through its slots`);
 }
 
-// Interfaces: one screen each, written against this version, every node placed where it is accepted.
 const exampleDir = join(root, "examples");
 const interfaceFiles = existsSync(exampleDir) ? readdirSync(exampleDir).filter((f) => f.endsWith(".interface.json")).sort() : [];
 const interfaceSchema = schemas["interface.schema.json"];
@@ -1208,8 +1078,6 @@ for (const name of interfaceFiles) {
   }
   if (!(x.root.pattern && patterns.get(x.root.pattern)?.p.kind === "frame")) warn(`${where}: its root is not a frame pattern`);
   placedProblems(x.root, null, `${where}: root`, true).forEach(fail);
-  // The generation contract: a SHOULD may be departed from with a recorded reason, a MUST never, and a requirement the
-  // system cannot meet is named with its reason rather than improvised.
   const levels = new Map(rules.map((r) => [r.id, r.level]));
   for (const [i, d] of (x.deviations ?? []).entries()) {
     if (!levels.has(d.rule)) fail(`${where}: deviations[${i}] names ${d.rule}, which is not a rule in rules.json`);
@@ -1221,9 +1089,6 @@ for (const name of interfaceFiles) {
 }
 current.ok = patterns.size + interfaceFiles.length;
 
-// Desk and Room: a surface is declared where a region begins, a pattern's box or slot or a floating layer's root (a
-// part placed as a layer or a page, or the box it holds directly), and inside it everything takes that surface. A
-// Room's opaque baseline is color-room, so its fill is that or transparent over a Room already.
 {
   const surfaced = [
     ...loaded.map(({ where, c }) => ({ where, def: c, layered: true })),
@@ -1243,12 +1108,9 @@ current.ok = patterns.size + interfaceFiles.length;
   }
 }
 
-// STYLES.md, Radius: rounded frames never nest. In every example, a component placed in a slot whose nearest framed box
-// is rounded, with no padding between them on some side, has no rounding of its own when it is framed itself.
 {
   const zero = (v) => v === undefined || v === 0 || v === "0";
   const framedLook = (st) => (typeof st?.["border-width"] === "number" && st["border-width"] > 0) || (st?.fill !== undefined && st.fill !== "transparent");
-  // A definition's base with each axis's chosen (or default) value laid over it; states and conditions aside.
   const lookAt = (def, picks = {}) => {
     const look = Object.fromEntries(Object.entries(def.base ?? {}).map(([k, v]) => [k, { ...v }]));
     for (const ax of def.axes ?? []) {
@@ -1258,7 +1120,6 @@ current.ok = patterns.size + interfaceFiles.length;
     return look;
   };
   const defOf = (item) => (item.component !== undefined ? byName.get(item.component) : patterns.get(item.pattern)?.p);
-  // The nearest framed box around a slot, and whether every side between them is padded.
   const frameAround = (def, look, slot) => {
     const parts = partsOf(def.anatomy);
     const pad = { "block-start": 0, "block-end": 0, "inline-start": 0, "inline-end": 0 };
@@ -1293,9 +1154,6 @@ current.ok = patterns.size + interfaceFiles.length;
   for (const { where, p } of patterns.values()) for (const ex of p.examples ?? []) walk(p, ex, `${where}: example "${ex.example}"`);
 }
 
-// STYLES.md, Space says what belongs together: the line that parts the first item from a frame's head is the same
-// hairline that parts its items, never a heavier one. A head is a part named head, header or <something>-head; every
-// look that sets the line under it (a choice, a state, a ground, a condition) draws it 1 wide in color-border.
 {
   const isHead = (part) => /^(head|header|[a-z]+-head)$/.test(part);
   const lineUnder = (st) => ({
@@ -1328,12 +1186,7 @@ current.ok = patterns.size + interfaceFiles.length;
   }
 }
 
-/* ---------------------------------------------------------------- resolution */
-// Each interface resolved by tools/resolve.mjs in every mode and density: every item on a ground it lists, every token
-// it names resolving, every color it draws meeting its minimum on what lies under it. Its resolved specification in its
-// own context is committed beside it, as examples/<name>.resolved.json, and must be what the resolver writes now.
 section("resolution");
-/** The loaded system, in the form tools/resolve.mjs takes. */
 export const system = {
   name: basename(root),
   version: readFileSync(join(root, "VERSION"), "utf8").trim(),
@@ -1341,7 +1194,6 @@ export const system = {
   sets: Object.values(resolved).map(({ combo, tokens, defs }) => ({ combo, tokens, defs })),
   components: byName,
   patterns,
-  // Where each definition's file is, relative to root: an extension's lives under extensions/<name>/.
   files: {
     components: Object.fromEntries(componentDefs.map((d) => [d.name, d.file])),
     patterns: Object.fromEntries(patternDefs.map((d) => [d.name, d.file])),
@@ -1373,8 +1225,6 @@ for (const f of existsSync(exampleDir) ? readdirSync(exampleDir).filter((x) => x
 }
 current.ok = resolvedOut.length;
 
-/* ---------------------------------------------------------------- manifest */
-// The manifest repeats names from every definition, so it is written by tools/manifest.mjs and must be what that writes.
 section("manifest");
 if (!existsSync(join(root, "manifest.json"))) fail("manifest.json does not exist: run node systems/self/tools/manifest.mjs --write");
 else {
@@ -1385,9 +1235,6 @@ else {
   current.ok = 1;
 }
 
-/* ---------------------------------------------------------------- implementations */
-// An implementation kept in impl/<platform>/ is written from the definition by its tools/generate.mjs, so it must be
-// what that writes now: a release that changes a value cannot ship with the old one drawn.
 section("implementations");
 {
   const implDir = join(root, "impl");
@@ -1408,7 +1255,6 @@ section("implementations");
   current.ok = kept.length;
 }
 
-/* ---------------------------------------------------------------- version */
 section("version");
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const cmp = (a, b) => {
@@ -1448,11 +1294,8 @@ if (!app && isMain) {
   }
 }
 
-/* ---------------------------------------------------------------- report */
 if (!isMain) {
-  // nothing to report
 } else if (asJson) {
-  // value is resolved; alias names the token it follows, when it follows one; file is where an edit would go.
   const tokensOut = ({ tokens, defs, from }) => Object.fromEntries(Object.entries(tokens).map(([name, value]) => [name, { type: defs[name].$type, description: defs[name].$description, value, alias: isAlias(defs[name].$value) ? aliasName(defs[name].$value) : undefined, file: from[name] }]));
   const out = {
     name: resolver.name,
@@ -1483,7 +1326,6 @@ if (!isMain) {
   }
   console.log(failed ? `\n${failed} problem(s).` : `\nAll checks passed: ${Object.keys(resolved).length} mode and density combinations, design system ${version}.`);
 
-  /* ---------------------------------------------------------------- an app's update */
   if (app) {
     const file = join(resolve(app), "DESIGN_SYSTEM_VERSION");
     if (!existsSync(file)) {

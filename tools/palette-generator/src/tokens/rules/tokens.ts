@@ -1,9 +1,3 @@
-// Turns generated palettes into a design system's color tokens. Pure: parsed files in, parsed files out.
-//
-// Every tone a role uses becomes a primitive in the mode-independent file, `color-palette-<palette>-<tone>`, and each
-// role token becomes an alias to its primitive, in the mode files where it varies by mode and in the base file where
-// it does not. A system's own token files stay plain data: this is what writes them, and what the drift test runs to
-// prove they still equal the config.
 import { DEFAULT_CONFIG, type ConfigOverrides, type PaletteResult } from "../../palettes/index.ts";
 import { isRecord } from "../../shared/numbers.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
@@ -13,7 +7,6 @@ export const PRIMITIVE_PREFIX = "color-palette-";
 
 export const primitiveName = (palette: string, tone: number): string => `${PRIMITIVE_PREFIX}${palette}-${tone}`;
 
-/** `own`, with every key of `defaults` it lacks set to null, which removes it when merged over the defaults. */
 const removeOthers = (defaults: object, own: Record<string, unknown>) => ({
   ...Object.fromEntries(Object.keys(defaults).map((k) => [k, null])),
   ...own,
@@ -22,11 +15,6 @@ const removeOthers = (defaults: object, own: Record<string, unknown>) => ({
 const REQUIRED_KEYS = ["palettes", "harmonize", "tones", "roles", "checks"] as const;
 const HARMONIZE_KEYS = ["toward", "amount", "maxRotation", "minChroma"] as const;
 
-/**
- * A system's palette config as overrides that leave nothing to the generator's defaults: every default palette and
- * role the config does not name is removed, so changing a default never changes a system's colors. The config must
- * state every top-level key and every harmonize setting; keys starting with `$` are ignored.
- */
 export function standaloneConfig(definition: unknown): Result<ConfigOverrides, TokenError> {
   if (!isRecord(definition)) return err({ code: "incomplete-config", detail: { missing: [...REQUIRED_KEYS] } });
   const missing: string[] = REQUIRED_KEYS.filter((k) => definition[k] == null);
@@ -55,7 +43,6 @@ const colorToken = (hex: string, description: string) => ({
 
 const alias = (name: string): string => `{${name}}`;
 
-/** Puts the `$` keys first, then `first`, then the file's other tokens in their order. */
 function arrange(file: TokenFile, first: Record<string, unknown>): TokenFile {
   const meta = Object.entries(file).filter(([k]) => k.startsWith("$"));
   const rest = Object.entries(file).filter(([k]) => !k.startsWith("$") && !k.startsWith(PRIMITIVE_PREFIX));
@@ -64,12 +51,6 @@ function arrange(file: TokenFile, first: Record<string, unknown>): TokenFile {
 
 const withValue = (token: unknown, value: string): Record<string, unknown> => ({ ...(token as Record<string, unknown>), $value: value });
 
-/**
- * The token files with the generated colors written in: primitives in `base` (replacing every earlier one, in the
- * config's palette order, tones ascending), and each role's `$value` replaced by an alias, its `$type` and
- * `$description` kept. A role must already exist as a token: in both mode files, or in `base` when its light and
- * dark tones are the same.
- */
 export function tokenFiles(result: PaletteResult, files: TokenFiles): Result<TokenFiles, TokenError> {
   const { roles } = result.input;
   const used = new Set<string>();

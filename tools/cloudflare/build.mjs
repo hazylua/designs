@@ -1,19 +1,3 @@
-// Builds what hazylua.dev/designs/* serves into dist/, whose root is the domain's root. The repository owns the path
-// named after it, and below that the paths follow the repository's folders:
-//   designs/index.html                 the page at /designs/, listing what the repository publishes
-//   designs/systems/                   the design systems' site, from `node tools/preview.mjs --site`
-//   designs/systems/self/impl/html-css-js/
-//                                      SELF Web, SELF in HTML and CSS, for pages to link: self-web.min.css and its fonts for
-//                                      the current release, the same in <version>/ for each release (self-web.mjs), the
-//                                      component page, and an index.html listing them
-//   designs/tools/index.html           the page at /designs/tools/, listing the tools published here
-//   designs/tools/palette-generator/   the palette generator's static files (its Astro build's dist/client/); its API and
-//                                      MCP routes run in worker.ts, not from files
-//   designs/tools/self-web-preview/    the SELF Web preview, a site drawn only with SELF Web (tools/self-web-preview)
-//   _headers                   a text type for files without an extension (VERSION), which a browser would otherwise download;
-//                              SELF Web's CORS and caching lines
-// Tooling, not part of any definition: Node 22.18 or later, pnpm for the palette generator's build, and git with the
-// release tags for SELF Web's earlier releases.
 import { execFileSync } from "node:child_process";
 import { cpSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -23,9 +7,8 @@ import { buildSelfWeb, SELF_WEB, selfWebHeaders } from "./self-web.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "..", "..");
 const dist = join(here, "dist");
-const root = join(dist, "designs"); // the path this repository owns on hazylua.dev, by its name
+const root = join(dist, "designs");
 
-// The page's own text, by identifier.
 const LOCALE = "en";
 const MESSAGES = {
   "repo.title": "designs",
@@ -48,7 +31,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 rmSync(dist, { recursive: true, force: true });
 execFileSync(process.execPath, [join(repo, "tools", "preview.mjs"), "--site", join(root, "systems")], { stdio: "inherit" });
-rmSync(join(root, "systems", ".preview-site")); // the site's own marker, not something to serve
+rmSync(join(root, "systems", ".preview-site"));
 const selfWeb = buildSelfWeb(repo, root);
 const paletteGenerator = join(repo, "tools", "palette-generator");
 execFileSync("pnpm", ["install", "--frozen-lockfile"], { cwd: paletteGenerator, stdio: "inherit" });
@@ -56,7 +39,6 @@ execFileSync("pnpm", ["build"], { cwd: paletteGenerator, stdio: "inherit" });
 cpSync(join(paletteGenerator, "dist", "client"), join(root, "tools", "palette-generator"), { recursive: true });
 execFileSync(process.execPath, [join(repo, "tools", "self-web-preview", "build.mjs"), join(root, "tools", "self-web-preview")], { stdio: "inherit" });
 
-// A plain list page for a folder: its title, a line, and links to what it holds.
 const listing = (folder, title, intro, links) =>
   writeFileSync(
     join(root, folder, "index.html"),
@@ -82,7 +64,6 @@ listing("tools", MESSAGES["tools.title"], MESSAGES["tools.intro"], [
   { path: "self-web-preview/", text: MESSAGES["tools.selfWebPreview"] },
 ]);
 
-// Files without an extension are text here (VERSION); say so, by their public path.
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
 const bare = walk(dist).filter((f) => !/\.[^/\\]+$/.test(f.split(/[/\\]/).pop()));
 writeFileSync(

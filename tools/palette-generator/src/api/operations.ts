@@ -1,5 +1,3 @@
-// What the API can do, as a table: one entry per operation. The HTTP handler, openapi.json and the MCP server are all
-// built from this table, so adding an operation here adds it everywhere.
 import type { z } from "zod";
 import {
   argbFromHex,
@@ -30,31 +28,23 @@ import {
 } from "./wire.ts";
 
 export type Operation<I extends z.ZodType = z.ZodType, O extends z.ZodType = z.ZodType> = {
-  /** The MCP tool's name and the OpenAPI operationId. */
   name: string;
-  /** Below the API's root: `api/<path>`. */
   path: string;
   title: string;
   description: string;
   input: I;
   output: O;
-  /**
-   * How a GET request carries the input: "fields" maps each query parameter to the input field of the same name;
-   * { json } reads the whole input as JSON from that one parameter.
-   */
   query: "fields" | { json: string };
   run: (input: z.infer<I>) => Result<z.infer<O>, ApiError>;
 };
 
 const define = <I extends z.ZodType, O extends z.ZodType>(op: Operation<I, O>): Operation => op as unknown as Operation;
 
-/** Normalizes a color the caller sent, or returns invalid-color naming the field. */
 function parseHex(field: string, value: string): Result<{ hex: string; argb: number }, ApiError> {
   const hex = normalizeHex(value);
   return hex ? ok({ hex, argb: argbFromHex(hex) }) : err({ code: "invalid-color", detail: { field, value } });
 }
 
-/** The input a GET request carries, in the shape a POST body has, before validation. */
 export function inputFromQuery(op: Operation, query: URLSearchParams): unknown {
   if (op.query === "fields") return Object.fromEntries(query);
   const raw = query.get(op.query.json);
@@ -62,7 +52,7 @@ export function inputFromQuery(op: Operation, query: URLSearchParams): unknown {
   try {
     return JSON.parse(raw);
   } catch {
-    return raw; // not JSON: schema validation reports it
+    return raw;
   }
 }
 

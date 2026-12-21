@@ -1,4 +1,3 @@
-// The page's island: the form, the result, and the address that carries the config's changes so a link can be shared.
 import { useEffect, useMemo, useReducer } from "react";
 import { generate } from "../palettes/index.ts";
 import { createTranslator } from "./messages.ts";

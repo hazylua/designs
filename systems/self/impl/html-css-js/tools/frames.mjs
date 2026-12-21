@@ -1,30 +1,18 @@
-// What a frame pattern needs that its looks cannot say yet, for SELF Web's components.css. Tooling, not part of the
-// definition: plain Node 20 or later, no dependencies.
-//
-// components.css draws every pattern with parts as it draws a component (components.mjs, patternAsDef). A frame is a
-// whole screen, and some of what makes it one is not a look: the window's height, the safe areas around a phone's
-// notch and home indicator, a part shown on one side of the window cut only, the Sidebar as a Drawer and the Tab bar
-// fixed to the bottom edge. Those are written here, by pattern, after every component and pattern, and listed in the
-// README's "Frames".
-
 const part = (scope, name) => `[data-scope="${scope}"][data-part="${name}"]`;
 const held = (scope, name) => `[data-held="${scope}.${name}"]`;
 
-/** The window cut a frame's rules follow: its first window-below condition. */
 const cutOf = (def) => {
   const c = (def.conditions ?? []).find((x) => x.when["window-below"] !== undefined);
   if (!c) throw new Error(`${def.name}: SELF Web draws a frame's mechanics at its window cut, and it has none`);
   return c.when["window-below"];
 };
 
-/** Rules a frame's looks cannot say yet, by pattern name: each takes the pattern and returns CSS in the layer. */
 const MECHANICS = {
   "workbench-frame": (def) => {
     const s = def.name;
     const cut = cutOf(def);
     const p = (n) => `:where(${part(s, n)})`;
     const h = (n) => `:where(${held(s, n)})`;
-    // The Drawer's close button is the one in the Sidebar's head that hides its popover.
     const close = `:where(${held(s, "sidebar")} [popovertargetaction="hide"])`;
     const hs = (state) => `:where(${held(s, "sidebar")}${state})`;
     return `  /* workbench-frame: what its looks cannot say yet */
@@ -155,7 +143,6 @@ const MECHANICS = {
   },
 };
 
-/** The rules of every frame that has some, in the definition's order. */
 export function frameMechanics(patterns) {
   return patterns
     .filter((p) => MECHANICS[p.name])

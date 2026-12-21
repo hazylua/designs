@@ -1,15 +1,8 @@
-// examples/components.html: every component SELF Web draws, in the groups and order of SELF's specification (STYLES.md,
-// Components), each with its examples, each value of each axis and each state, drawn by components.css on the markup
-// tools/markup.mjs writes. Tooling, not part of the definition: plain Node 20 or later, no dependencies.
-//
-// The page is a still: a state is shown by its data-<state> attribute, never by moving the pointer, and nothing on it
-// behaves yet. Its own frame is drawn with utilities.css and SELF's tokens.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { markup } from "./markup.mjs";
 
-// The page's own text, by identifier.
 const LOCALE = "en";
 const MESSAGES = {
   title: "SELF Web: components",
@@ -26,7 +19,6 @@ const MESSAGES = {
 const message = (id, values = {}) => MESSAGES[id].replace(/\{([a-z]+)\}/g, (_, k) => values[k]);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-/** A component's description, with its `code` spans. */
 const words = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

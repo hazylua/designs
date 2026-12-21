@@ -1,7 +1,5 @@
-// llms.txt: a plain-text guide for language models, built from the operations table.
 import { OPERATIONS } from "./operations.ts";
 
-/** The guide for the tool served at `basePath` (ending in "/"). Links are relative to the guide itself. */
 export function buildLlmsTxt(basePath: string): string {
   const example = JSON.stringify({ palettes: { primary: { source: "#2a78d6" } } });
   return `# Palette generator

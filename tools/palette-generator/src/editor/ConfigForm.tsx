@@ -1,4 +1,3 @@
-// The input form: one fieldset per palette, harmonization, tones, and roles and checks as JSON.
 import { useId, type ChangeEvent, type Dispatch, type ReactNode } from "react";
 import type { EditorAction, EditorState, PaletteDraft } from "./state.ts";
 import type { Translate } from "./messages.ts";

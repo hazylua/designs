@@ -1,9 +1,7 @@
-// The engine's result as plain tables. The only colors on the page are the generated ones, shown as swatches.
 import { useMemo, useState } from "react";
 import { argbFromHex, contrastRatio, MODES, type CheckResult, type ConfigOverrides, type PaletteResult, type TraceStep } from "../palettes/index.ts";
 import type { MessageId, Translate } from "./messages.ts";
 
-// Text on a swatch: black or white, whichever contrasts more with it.
 const ink = (hex: string): string => {
   const argb = argbFromHex(hex);
   return contrastRatio(argb, 0xff000000) >= contrastRatio(argb, 0xffffffff) ? "#000000" : "#ffffff";

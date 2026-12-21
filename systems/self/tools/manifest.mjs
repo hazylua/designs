@@ -1,11 +1,3 @@
-// The system's manifest: one file an agent reads first, naming everything the system has and where it is defined.
-// Tooling, not part of the definition: plain Node 20 or later, no dependencies.
-//
-//   node systems/self/tools/manifest.mjs           prints the manifest
-//   node systems/self/tools/manifest.mjs --write   writes manifest.json; the check fails when that file is not what this writes
-//
-// Every entry repeats something a definition holds, so the manifest is written from the files, never by hand. It holds
-// names, short descriptions and choices; a component's or pattern's full definition stays in its own file.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { definitionFiles } from "./definitions.mjs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -16,14 +8,12 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const KINDS = ["color", "size", "line-height", "opacity", "duration", "ease", "font", "shadow"];
 const PALETTE = /^color-palette-/;
 
-/** The manifest of the system in `dir`, built from its files alone. Throws when a file it reads is not JSON. */
 export function buildManifest(dir = here) {
   const json = (file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
   const list = (folder, suffix) => (existsSync(join(dir, folder)) ? readdirSync(join(dir, folder)).filter((f) => f.endsWith(suffix)).sort() : []);
   const resolver = json("tokens.resolver.json");
   const refs = (sources) => sources.map((s) => s.$ref);
 
-  // Every token by kind, with the files that give it a value: tokens.json, or each context of a modifier.
   const files = [...refs(resolver.sets.foundation.sources), ...Object.values(resolver.modifiers).flatMap((m) => Object.values(m.contexts).flatMap(refs))];
   const tokens = {};
   const palette = [];
@@ -40,7 +30,6 @@ export function buildManifest(dir = here) {
     }
   }
 
-  // The parts that declare Desk or Room, by part; absent when none does.
   const surfacesOf = (def) => {
     const found = (def.anatomy ?? []).filter((p) => p.surface).map((p) => [p.part, p.surface]);
     return found.length ? { surfaces: Object.fromEntries(found) } : {};
@@ -112,7 +101,6 @@ export function buildManifest(dir = here) {
 const unbrace = (v) => (typeof v === "string" ? v.replace(/^\{|\}$/g, "") : v);
 const sortKeys = (o, each = (v) => v) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, each(o[k])]));
 
-/** The manifest as it is written to manifest.json, laid out as the resolved files are. */
 export const manifestText = (dir = here) => format(buildManifest(dir)) + "\n";
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
