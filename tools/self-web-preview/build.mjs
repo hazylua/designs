@@ -18,7 +18,7 @@ const LOCALE = "en";
 const MESSAGES = {
   "site.name": "self web",
   "site.title": "SELF Web {version}",
-  "site.status": "Drawn by SELF Web {version}.",
+  "site.status": "SELF {version}, drawn by SELF Web {version}. Every page is written from SELF's definition.",
   "site.source": "Source",
   "mode.label": "Mode",
   "mode.light": "Light",
@@ -38,6 +38,7 @@ const MESSAGES = {
   "view.patterns": "Patterns",
   "patterns.eyebrow": "components.css",
   "patterns.title": "Patterns",
+  "patterns.lead": "SELF's frames and compositions with parts, drawn by components.css as it draws a component: each pattern is a scope of its own, its regions holding the components an example places there.",
   "patterns.list": "All patterns",
   "patterns.kind.frame": "Frames",
   "patterns.kind.composition": "Compositions",
@@ -45,27 +46,27 @@ const MESSAGES = {
   "window.title": "Transactions",
   "overview.eyebrow": "SELF {version} · @hazylua/self-web",
   "overview.title": "SELF Web",
-  "overview.lead": "SELF in plain HTML and CSS: tokens, fonts, layout classes and every component. This site uses nothing else.",
+  "overview.lead": "SELF in plain HTML and CSS: its tokens as custom properties, its fonts, the page's text and ground, spacing and layout classes, and every component, all written from SELF's definition. This site is drawn with the package alone.",
   "overview.components": "Components",
   "overview.tokens": "Tokens",
   "overview.tones": "Palette tones",
   "overview.icons": "Icons",
   "overview.use": "Link it",
-  "overview.useWords": "A folder named by a version never changes. The folder above it holds the current release.",
+  "overview.useWords": "One file holds the whole package. The folder named by a version never changes; the folder above it always holds the current release. The fonts sit beside each file.",
   "overview.scopes": "Mode and density",
-  "overview.scopesWords": "Set either attribute on any element to change everything inside it.",
+  "overview.scopesWords": "Set either attribute on any element and everything inside follows it. The controls at the foot of the sidebar set them on this page.",
   "overview.files": "Files",
   "overview.layers": "Cascade layers",
-  "overview.layersWords": "First to last. CSS outside any layer wins over all of them.",
-  "overview.notYet": "Not included",
-  "overview.notYetWords": "Scripts for menus, popovers, dialogs, drawers, tabs and sliders. The page sets their data-<state> and ARIA attributes itself.",
+  "overview.layersWords": "First to last. A page's own CSS, outside any layer, wins over all of them.",
+  "overview.notYet": "Not drawn yet",
+  "overview.notYetWords": "Nothing behaves yet: menus, the popover, the dialog, the drawer, tabs and the slider need a script, and a page sets their states and ARIA attributes itself. Every state shows here by its data-<state> attribute.",
   "files.self-web.css": "The layer order, then the five files below",
-  "files.tokens.css": "Every token as a custom property, typed with @property where CSS has a type for it",
-  "files.fonts.css": "@font-face for each family and weight the components use, font-display optional",
+  "files.tokens.css": "Every token as a custom property with its SELF name, typed with @property where CSS has a type for it",
+  "files.fonts.css": "@font-face for each family and weight SELF's components use, font-display optional",
   "files.base.css": "The page's text and ground",
   "files.components.css": "Every component, core and extensions, on data-scope and data-part markup",
   "files.utilities.css": "Spacing and layout classes",
-  "files.self-web.min.css": "All six in one file",
+  "files.self-web.min.css": "All of the above in one file",
   "scope.mode": "light, dark, or system, which follows the reader's setting. Light by default.",
   "scope.density": "compact for tools, roomy for conversation. Compact by default.",
   "layer.self.tokens": "Every token, and one scope per mode and density",
@@ -74,7 +75,7 @@ const MESSAGES = {
   "layer.self.utilities": "Spacing and layout classes",
   "tokens.eyebrow": "tokens.css",
   "tokens.title": "Tokens",
-  "tokens.lead": "Every token is a custom property with its SELF name: `color-bg` is `--color-bg`.",
+  "tokens.lead": "Every token is a custom property with its SELF name: `color-bg` is `--color-bg`. A token that changes with the mode or the density shows each value; the swatches are drawn by the package in each mode. Palette tones are on their own page.",
   "tokens.name": "Token",
   "tokens.value": "Value",
   "tokens.group.color": "Color",
@@ -89,7 +90,7 @@ const MESSAGES = {
   "tokens.count": "{count} tokens",
   "palettes.eyebrow": "palettes.json · color-palette-*",
   "palettes.title": "Palettes",
-  "palettes.lead": "Every color in SELF is a tone of one of these palettes: `--color-palette-<palette>-<tone>`, from 0 (black) to 100 (white).",
+  "palettes.lead": "Every color in SELF is a tone of one of these palettes, made by the palette generator. A tone is `--color-palette-<palette>-<tone>`, 0 black to 100 white. Each role below names the tone it takes in each mode.",
   "palettes.source": "From {source}",
   "palettes.derived": "From the {from} palette",
   "palettes.roles": "Roles",
@@ -97,6 +98,7 @@ const MESSAGES = {
   "palettes.tone": "{palette} {tone}",
   "type.eyebrow": "font-* · size-type-* · line-height-type-* · tracking-type-*",
   "type.title": "Type",
+  "type.lead": "Four families and six steps. Each step has a size, a line height and a letter spacing; large type is set closer, reading sizes stay at 0.",
   "type.families": "Families",
   "type.steps": "Steps",
   "type.faces": "{count} faces served from fonts/",
@@ -105,7 +107,7 @@ const MESSAGES = {
   "type.step": "{size} · line height {leading} · tracking {tracking}",
   "layout.eyebrow": "utilities.css",
   "layout.title": "Space and layout",
-  "layout.lead": "Spaces are multiples of `size-space`, {unit}. There are no margin classes: a parent spaces its children.",
+  "layout.lead": "Every space is a multiple of `size-space`, {unit}. Only the multiples allowed between components have classes; the ones a component uses only inside itself have none. Padding and gaps follow the writing direction, and there are no margin classes: a parent spaces its children.",
   "layout.scale": "The space scale",
   "layout.inside": "Inside a component only: {values}",
   "layout.classes": "Classes",
@@ -117,6 +119,7 @@ const MESSAGES = {
   "layout.multiple": "{n} × size-space",
   "components.eyebrow": "components.css",
   "components.title": "Components",
+  "components.lead": "Every component in SELF, drawn by components.css on the markup SELF Web's markup.mjs writes. Open one for its examples, each value of each axis, each state, its anatomy and its markup.",
   "components.extension": "Extension: {name}",
   "components.other": "Components",
   "components.examples": "Examples",
@@ -124,7 +127,7 @@ const MESSAGES = {
   "components.states": "States",
   "components.anatomy": "Anatomy",
   "components.markup": "Markup",
-  "components.markupWords": "The first example",
+  "components.markupWords": "The first example, as SELF Web's markup.mjs writes it.",
   "components.axis": "data-{axis}",
   "components.default": "(default)",
   "components.state": "data-{state}",
@@ -194,7 +197,7 @@ const MESSAGES = {
   "summary.message": "One turn of a chat.",
   "icons.eyebrow": "icons/catalog.json",
   "icons.title": "Icons",
-  "icons.lead": "{count} glyphs from {source} {version}, on a {grid} grid with a `size-icon-stroke` stroke",
+  "icons.lead": "{count} glyphs from {source} {version}, drawn on a {grid} grid at the stroke `size-icon-stroke` gives. A component names the glyph it shows; markup.mjs writes it as inline SVG.",
 };
 const text = (id, values = {}) => {
   if (MESSAGES[id] === undefined) throw new Error(`no message ${id}`);
@@ -368,7 +371,8 @@ ${sidebar ? `    ${sidebar}\n` : ""}  </div>
   <header class="stack gap-2">
     <p class="eyebrow">${esc(eyebrow)}</p>
     <h1 class="page-title">${esc(title)}</h1>
-${lead ? `    <p class="lead">${words(lead)}</p>\n` : ""}  </header>
+    <p class="lead">${words(lead)}</p>
+  </header>
 ${content}
 </main>
 </div>
@@ -517,7 +521,7 @@ function typePage() {
     panel(text("type.families"), `<div class="stack gap-6"><p class="words">${esc(text("type.faces", { count: formatCount.format(faces.length) }))}</p>${families.join("")}</div>`),
     panel(text("type.steps"), `<div class="stack gap-6">${steps.join("")}</div>`),
   ].join("\n");
-  return page({ path: "type.html", view: "type", title: text("type.title"), eyebrow: text("type.eyebrow"), content });
+  return page({ path: "type.html", view: "type", title: text("type.title"), eyebrow: text("type.eyebrow"), lead: text("type.lead"), content });
 }
 
 function layoutPage() {
@@ -705,7 +709,7 @@ const patternNav = (current, prefix) =>
 function patternsIndex() {
   const item = (n) => `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words((patterns.get(n).description ?? "").split(/(?<=\.)\s/)[0])}</p></li>`;
   const content = patternGroups.map((g) => panel(text(`patterns.kind.${g.kind}`), `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
-  return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), content, sidebar: patternNav(null, "../") });
+  return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), lead: text("patterns.lead"), content, sidebar: patternNav(null, "../") });
 }
 
 /**
@@ -719,7 +723,7 @@ function componentsIndex() {
     return `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words(summary)}</p></li>`;
   };
   const content = groups.map((g) => panel(g.title, `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
-  return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), content, sidebar: componentNav(null, "../") });
+  return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), lead: text("components.lead"), content, sidebar: componentNav(null, "../") });
 }
 
 function iconsPage() {
