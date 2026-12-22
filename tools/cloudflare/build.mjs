@@ -12,7 +12,6 @@ const root = join(dist, "designs");
 const LOCALE = "en";
 const MESSAGES = {
   "repo.title": "designs",
-  "repo.intro": "hazylua's design systems and their tools",
   "repo.systems": "Design systems",
   "repo.tools": "Tools",
   "repo.selfWeb": "SELF Web, SELF in one stylesheet",
@@ -22,7 +21,6 @@ const MESSAGES = {
   "selfWeb.version": "{version}/self-web.min.css",
   "selfWeb.components": "Every component",
   "tools.title": "designs: tools",
-  "tools.intro": "Tools for the design systems",
   "tools.paletteGenerator": "Palette generator, with a JSON API and an MCP server",
   "tools.selfWebPreview": "SELF Web preview, everything in the package",
 };
@@ -45,10 +43,10 @@ const listing = (folder, title, intro, links) =>
     `<!doctype html>
 <html lang="${LOCALE}" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
 <style>:root{color-scheme:light dark}body{margin:0;background:Canvas;color:CanvasText;font:15px/1.5 system-ui,sans-serif}main{max-inline-size:80ch;margin-inline:auto;padding:24px 16px;display:grid;gap:12px}h1,p,ul{margin:0}h1{font-size:1.125rem}a{color:LinkText}</style>
-</head><body><main><h1>${esc(title)}</h1><p>${esc(intro)}</p><ul>${links.map((r) => `<li><a href="${esc(r.path)}">${esc(r.text)}</a></li>`).join("")}</ul></main></body></html>
+</head><body><main><h1>${esc(title)}</h1>${intro ? `<p>${esc(intro)}</p>` : ""}<ul>${links.map((r) => `<li><a href="${esc(r.path)}">${esc(r.text)}</a></li>`).join("")}</ul></main></body></html>
 `,
   );
-listing(".", MESSAGES["repo.title"], MESSAGES["repo.intro"], [
+listing(".", MESSAGES["repo.title"], "", [
   { path: "systems/", text: MESSAGES["repo.systems"] },
   { path: "tools/", text: MESSAGES["repo.tools"] },
   { path: `${SELF_WEB}/`, text: MESSAGES["repo.selfWeb"] },
@@ -59,7 +57,7 @@ listing(SELF_WEB, MESSAGES["selfWeb.title"], MESSAGES["selfWeb.intro"], [
   { path: "../../../../tools/self-web-preview/", text: MESSAGES["tools.selfWebPreview"] },
   ...selfWeb.versions.map((version) => ({ path: `${version}/self-web.min.css`, text: text("selfWeb.version", { version }) })),
 ]);
-listing("tools", MESSAGES["tools.title"], MESSAGES["tools.intro"], [
+listing("tools", MESSAGES["tools.title"], "", [
   { path: "palette-generator/", text: MESSAGES["tools.paletteGenerator"] },
   { path: "self-web-preview/", text: MESSAGES["tools.selfWebPreview"] },
 ]);

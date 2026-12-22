@@ -38,7 +38,6 @@ const MESSAGES = {
   "view.patterns": "Patterns",
   "patterns.eyebrow": "components.css",
   "patterns.title": "Patterns",
-  "patterns.lead": "Frames and compositions, each a scope of its own with components in its regions.",
   "patterns.list": "All patterns",
   "patterns.kind.frame": "Frames",
   "patterns.kind.composition": "Compositions",
@@ -98,7 +97,6 @@ const MESSAGES = {
   "palettes.tone": "{palette} {tone}",
   "type.eyebrow": "font-* · size-type-* · line-height-type-* · tracking-type-*",
   "type.title": "Type",
-  "type.lead": "Four families and six steps, each with its own size, line height and letter spacing",
   "type.families": "Families",
   "type.steps": "Steps",
   "type.faces": "{count} faces served from fonts/",
@@ -119,7 +117,6 @@ const MESSAGES = {
   "layout.multiple": "{n} × size-space",
   "components.eyebrow": "components.css",
   "components.title": "Components",
-  "components.lead": "Every component, with its examples, axes, states, anatomy and markup",
   "components.extension": "Extension: {name}",
   "components.other": "Components",
   "components.examples": "Examples",
@@ -371,8 +368,7 @@ ${sidebar ? `    ${sidebar}\n` : ""}  </div>
   <header class="stack gap-2">
     <p class="eyebrow">${esc(eyebrow)}</p>
     <h1 class="page-title">${esc(title)}</h1>
-    <p class="lead">${words(lead)}</p>
-  </header>
+${lead ? `    <p class="lead">${words(lead)}</p>\n` : ""}  </header>
 ${content}
 </main>
 </div>
@@ -521,7 +517,7 @@ function typePage() {
     panel(text("type.families"), `<div class="stack gap-6"><p class="words">${esc(text("type.faces", { count: formatCount.format(faces.length) }))}</p>${families.join("")}</div>`),
     panel(text("type.steps"), `<div class="stack gap-6">${steps.join("")}</div>`),
   ].join("\n");
-  return page({ path: "type.html", view: "type", title: text("type.title"), eyebrow: text("type.eyebrow"), lead: text("type.lead"), content });
+  return page({ path: "type.html", view: "type", title: text("type.title"), eyebrow: text("type.eyebrow"), content });
 }
 
 function layoutPage() {
@@ -709,7 +705,7 @@ const patternNav = (current, prefix) =>
 function patternsIndex() {
   const item = (n) => `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words((patterns.get(n).description ?? "").split(/(?<=\.)\s/)[0])}</p></li>`;
   const content = patternGroups.map((g) => panel(text(`patterns.kind.${g.kind}`), `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
-  return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), lead: text("patterns.lead"), content, sidebar: patternNav(null, "../") });
+  return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), content, sidebar: patternNav(null, "../") });
 }
 
 /**
@@ -723,7 +719,7 @@ function componentsIndex() {
     return `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words(summary)}</p></li>`;
   };
   const content = groups.map((g) => panel(g.title, `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
-  return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), lead: text("components.lead"), content, sidebar: componentNav(null, "../") });
+  return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), content, sidebar: componentNav(null, "../") });
 }
 
 function iconsPage() {

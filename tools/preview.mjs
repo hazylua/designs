@@ -69,14 +69,10 @@ const MESSAGES = {
   "section.files": "Files",
   "section.spec": "Specification",
   "overview.cover": "{name}: {tagline}",
-  "assets.intro": "The wordmark in each mode, and as a standalone file",
   "assets.wordmarkIn": "The wordmark in {context}",
   "assets.file": "The standalone file, {file}",
   "assets.logoAlt": "The hazylua wordmark, as a standalone file",
-  "files.intro": "The files that define the system",
   "section.components": "Components",
-  "components.intro.one": "{count} is drawn from its data file. The rest have only prose.",
-  "components.intro.other": "{count} are drawn from their data files. The rest have only prose.",
   "component.data": "Defined as data in {file}",
   "component.prose": "Prose only",
   "component.rest": "at rest",
@@ -95,7 +91,6 @@ const MESSAGES = {
   "component.core": "component",
   "component.extension": "{name} extension",
   "component.optional": "optional",
-  "contrast.intro": "Every pair the check measures",
   "contrast.ratio": "{ratio}:1",
   "contrast.minimum": "minimum {ratio}:1",
   "contrast.lowMinimum": "below the minimum of {ratio}:1",
@@ -142,9 +137,9 @@ const MESSAGES = {
   "commit.dialog.note": "To the current branch, without pushing",
   "commit.files": "Files",
   "commit.none": "No changes since the last commit.",
-  "commit.release": "VERSION hasn't changed. A changed value needs a release: update the specification, version and changelog, then commit them together.",
-  "commit.blocked.one": "The check reports {count} problem. Fix it before committing.",
-  "commit.blocked.other": "The check reports {count} problems. Fix them before committing.",
+  "commit.release": "VERSION hasn't changed. Update the specification, version and changelog before committing.",
+  "commit.blocked.one": "Can't commit: the check reports {count} problem.",
+  "commit.blocked.other": "Can't commit: the check reports {count} problems.",
   "commit.message": "Message",
   "commit.defaultTokens": "Adjust {name} values: {tokens}",
   "commit.defaultFiles": "Change {name}: {files}",
@@ -156,7 +151,6 @@ const MESSAGES = {
   "commit.failed": "Not committed: {reason}",
   "file.folder": "Files in {path}",
   "site.title": "Design systems",
-  "site.intro": "Tokens, contrast, components and specification of each system",
   "site.system": "{name} {version}",
   "site.files": "The repository's files",
   "component.onGround": "On {ground}, where its look differs ({choices})",
@@ -834,7 +828,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       })
       .join("");
     const at = groups[0]?.id === "colors" ? 1 : 0;
-    sections.splice(at, 0, `<section id="contrast" aria-labelledby="h-contrast"><h2 id="h-contrast">${t("section.contrast")}</h2><p class="note">${t("contrast.intro")}</p><div class="panels">${panels}</div></section>`);
+    sections.splice(at, 0, `<section id="contrast" aria-labelledby="h-contrast"><h2 id="h-contrast">${t("section.contrast")}</h2><div class="panels">${panels}</div></section>`);
     groups.splice(at, 0, { id: "contrast" });
   }
 
@@ -1102,7 +1096,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   };
   if (catalogue.length) {
     const body = catalogue.map((g) => `<div class="cmp-group"><h3>${esc(g.title)}</h3><div class="cmp-list">${g.entries.map(entry).join("")}</div></div>`).join("");
-    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2>${focus ? "" : `<p class="note">${t("components.intro", { count: components.length })}</p>`}<div class="cmp-groups${focus ? " cmp-groups--focus" : ""}">${body}</div></section>`);
+    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2><div class="cmp-groups${focus ? " cmp-groups--focus" : ""}">${body}</div></section>`);
     groups.push({ id: "components" });
   }
 
@@ -1133,7 +1127,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     .join("");
   const logoPath = "brand/hazylua-logo.svg";
   const logo = existsSync(join(dir, logoPath)) ? `<figure class="mark"><img src="${esc(systemFile(logoPath))}" alt="${t("assets.logoAlt")}" width="360"><figcaption>${rich("assets.file", { file: `<a href="${esc(systemFile(logoPath))}"><code>${esc(logoPath)}</code></a>` })}</figcaption></figure>` : "";
-  sections.push(`<section id="assets" aria-labelledby="h-assets"><h2 id="h-assets">${t("section.assets")}</h2><p class="note">${t("assets.intro")}</p><div class="marks">${marks}${logo}</div></section>`);
+  sections.push(`<section id="assets" aria-labelledby="h-assets"><h2 id="h-assets">${t("section.assets")}</h2><div class="marks">${marks}${logo}</div></section>`);
   groups.push({ id: "assets" });
 
   /* -------- files: the definition, as git tracks it */
@@ -1143,7 +1137,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     own = git(["ls-files", "-z", "--", repoPath(dir)]).split("\0").filter(Boolean).map((f) => f.slice(prefix.length));
   } catch {}
   if (own.length) {
-    sections.push(`<section id="files" aria-labelledby="h-files"><h2 id="h-files">${t("section.files")}</h2><p class="note">${t("files.intro")}</p><ul class="files mono">${own.map((f) => `<li><a href="${esc(systemFile(f))}">${esc(f)}</a></li>`).join("")}</ul></section>`);
+    sections.push(`<section id="files" aria-labelledby="h-files"><h2 id="h-files">${t("section.files")}</h2><ul class="files mono">${own.map((f) => `<li><a href="${esc(systemFile(f))}">${esc(f)}</a></li>`).join("")}</ul></section>`);
     groups.push({ id: "files" });
   }
 
@@ -1645,7 +1639,7 @@ async function buildSite(dirs, outDir) {
   }
   const { message } = S.messenger(MESSAGES, LOCALE);
   const list = pages.map((p) => `<li><a href="${esc(p.system)}/">${esc(message("site.system", { name: p.name, version: p.version }))}</a></li>`).join("");
-  write(join(outDir, "index.html"), filePage(message("site.title"), `<p>${esc(message("site.intro"))}</p><ul>${list}</ul><p><a href="~/">${esc(message("site.files"))}</a></p>`));
+  write(join(outDir, "index.html"), filePage(message("site.title"), `<ul>${list}</ul><p><a href="~/">${esc(message("site.files"))}</a></p>`));
   return pages;
 }
 
