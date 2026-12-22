@@ -23,7 +23,4 @@ jobs:
             systems/*/impl/*/*.html
             systems/*/impl/*/examples/**
           messages: |
-            tools/cloudflare/build.mjs
             tools/palette-generator/src/editor/messages.ts
-            tools/preview.mjs
-            tools/self-web-preview/build.mjs

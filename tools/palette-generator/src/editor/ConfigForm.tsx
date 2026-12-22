@@ -71,15 +71,28 @@ function PaletteFieldset({ name, draft, names, t, dispatch }: PaletteProps) {
       )}
       <Field label={t("form.chroma")}>{(id) => <input id={id} type="number" step="any" min={0} value={draft.chroma} onChange={set("chroma")} />}</Field>
       <Field label={t("form.harmonize")}>{(id) => <input id={id} type="checkbox" checked={draft.harmonize} onChange={set("harmonize")} />}</Field>
-      <fieldset>
-        <legend>{t("form.hueBand")}</legend>
-        <Field label={t("form.hueBand.min")}>
-          {(id) => <input id={id} type="number" step="any" min={0} max={360} value={draft.bandMin} onChange={set("bandMin")} />}
-        </Field>
-        <Field label={t("form.hueBand.max")}>
-          {(id) => <input id={id} type="number" step="any" min={0} max={360} value={draft.bandMax} onChange={set("bandMax")} />}
-        </Field>
-      </fieldset>
+      <p>
+        {t("form.hueBand")}{" "}
+        <input
+          type="number"
+          step="any"
+          min={0}
+          max={360}
+          aria-label={`${t("form.hueBand")} ${t("form.hueBand.min")}`}
+          value={draft.bandMin}
+          onChange={set("bandMin")}
+        />{" "}
+        –{" "}
+        <input
+          type="number"
+          step="any"
+          min={0}
+          max={360}
+          aria-label={`${t("form.hueBand")} ${t("form.hueBand.max")}`}
+          value={draft.bandMax}
+          onChange={set("bandMax")}
+        />
+      </p>
     </fieldset>
   );
 }
