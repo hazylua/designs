@@ -18,7 +18,6 @@ const LOCALE = "en";
 const MESSAGES = {
   "site.name": "self web",
   "site.title": "SELF Web {version}",
-  "site.status": "SELF {version}, drawn by SELF Web {version}. Every page is written from SELF's definition.",
   "site.source": "Source",
   "mode.label": "Mode",
   "mode.light": "Light",
@@ -38,7 +37,6 @@ const MESSAGES = {
   "view.patterns": "Patterns",
   "patterns.eyebrow": "components.css",
   "patterns.title": "Patterns",
-  "patterns.lead": "SELF's frames and compositions with parts, drawn by components.css as it draws a component: each pattern is a scope of its own, its regions holding the components an example places there.",
   "patterns.list": "All patterns",
   "patterns.kind.frame": "Frames",
   "patterns.kind.composition": "Compositions",
@@ -46,36 +44,29 @@ const MESSAGES = {
   "window.title": "Transactions",
   "overview.eyebrow": "SELF {version} · @hazylua/self-web",
   "overview.title": "SELF Web",
-  "overview.lead": "SELF in plain HTML and CSS: its tokens as custom properties, its fonts, the page's text and ground, spacing and layout classes, and every component, all written from SELF's definition. This site is drawn with the package alone.",
+  "overview.lead": "SELF in plain HTML and CSS",
   "overview.components": "Components",
   "overview.tokens": "Tokens",
   "overview.tones": "Palette tones",
   "overview.icons": "Icons",
-  "overview.use": "Link it",
-  "overview.useWords": "One file holds the whole package. The folder named by a version never changes; the folder above it always holds the current release. The fonts sit beside each file.",
+  "overview.use": "Add to a page",
   "overview.scopes": "Mode and density",
-  "overview.scopesWords": "Set either attribute on any element and everything inside follows it. The controls at the foot of the sidebar set them on this page.",
+  "overview.scopesWords": "Attributes for any element",
   "overview.files": "Files",
-  "overview.layers": "Cascade layers",
-  "overview.layersWords": "First to last. A page's own CSS, outside any layer, wins over all of them.",
-  "overview.notYet": "Not drawn yet",
-  "overview.notYetWords": "Nothing behaves yet: menus, the popover, the dialog, the drawer, tabs and the slider need a script, and a page sets their states and ARIA attributes itself. Every state shows here by its data-<state> attribute.",
-  "files.self-web.css": "The layer order, then the five files below",
-  "files.tokens.css": "Every token as a custom property with its SELF name, typed with @property where CSS has a type for it",
-  "files.fonts.css": "@font-face for each family and weight SELF's components use, font-display optional",
-  "files.base.css": "The page's text and ground",
-  "files.components.css": "Every component, core and extensions, on data-scope and data-part markup",
+  "overview.layers": "Cascade layers, first to last",
+  "overview.notYet": "Not included",
+  "overview.notYetWords": "Scripts for menus, popovers, dialogs, drawers, tabs and sliders",
+  "files.self-web.css": "Imports of the five files below",
+  "files.tokens.css": "Custom properties",
+  "files.fonts.css": "@font-face rules",
+  "files.base.css": "Page text and background",
+  "files.components.css": "Components and extensions",
   "files.utilities.css": "Spacing and layout classes",
   "files.self-web.min.css": "All of the above in one file",
-  "scope.mode": "light, dark, or system, which follows the reader's setting. Light by default.",
-  "scope.density": "compact for tools, roomy for conversation. Compact by default.",
-  "layer.self.tokens": "Every token, and one scope per mode and density",
-  "layer.self.base": "The page's text and ground",
-  "layer.self.components": "Every component",
-  "layer.self.utilities": "Spacing and layout classes",
+  "scope.mode": "light (default), dark or system",
+  "scope.density": "compact (default) for tools, roomy for conversation",
   "tokens.eyebrow": "tokens.css",
   "tokens.title": "Tokens",
-  "tokens.lead": "Every token is a custom property with its SELF name: `color-bg` is `--color-bg`. A token that changes with the mode or the density shows each value; the swatches are drawn by the package in each mode. Palette tones are on their own page.",
   "tokens.name": "Token",
   "tokens.value": "Value",
   "tokens.group.color": "Color",
@@ -88,9 +79,8 @@ const MESSAGES = {
   "tokens.group.effect": "Opacity and shadow",
   "tokens.alias": "→ {name}",
   "tokens.count": "{count} tokens",
-  "palettes.eyebrow": "palettes.json · color-palette-*",
+  "palettes.eyebrow": "palettes.json · color-palette-<palette>-<tone>",
   "palettes.title": "Palettes",
-  "palettes.lead": "Every color in SELF is a tone of one of these palettes, made by the palette generator. A tone is `--color-palette-<palette>-<tone>`, 0 black to 100 white. Each role below names the tone it takes in each mode.",
   "palettes.source": "From {source}",
   "palettes.derived": "From the {from} palette",
   "palettes.roles": "Roles",
@@ -98,16 +88,13 @@ const MESSAGES = {
   "palettes.tone": "{palette} {tone}",
   "type.eyebrow": "font-* · size-type-* · line-height-type-* · tracking-type-*",
   "type.title": "Type",
-  "type.lead": "Four families and six steps. Each step has a size, a line height and a letter spacing; large type is set closer, reading sizes stay at 0.",
   "type.families": "Families",
   "type.steps": "Steps",
-  "type.faces": "{count} faces served from fonts/",
   "type.sample": "Quiet surfaces, compact and exact",
   "type.pangram": "The five boxing wizards jump quickly. 0123456789",
   "type.step": "{size} · line height {leading} · tracking {tracking}",
   "layout.eyebrow": "utilities.css",
   "layout.title": "Space and layout",
-  "layout.lead": "Every space is a multiple of `size-space`, {unit}. Only the multiples allowed between components have classes; the ones a component uses only inside itself have none. Padding and gaps follow the writing direction, and there are no margin classes: a parent spaces its children.",
   "layout.scale": "The space scale",
   "layout.inside": "Inside a component only: {values}",
   "layout.classes": "Classes",
@@ -119,15 +106,13 @@ const MESSAGES = {
   "layout.multiple": "{n} × size-space",
   "components.eyebrow": "components.css",
   "components.title": "Components",
-  "components.lead": "Every component in SELF, drawn by components.css on the markup SELF Web's markup.mjs writes. Open one for its examples, each value of each axis, each state, its anatomy and its markup.",
   "components.extension": "Extension: {name}",
   "components.other": "Components",
   "components.examples": "Examples",
   "components.axes": "Axes",
   "components.states": "States",
   "components.anatomy": "Anatomy",
-  "components.markup": "Markup",
-  "components.markupWords": "The first example, as SELF Web's markup.mjs writes it.",
+  "components.markup": "Markup of the first example",
   "components.axis": "data-{axis}",
   "components.default": "(default)",
   "components.state": "data-{state}",
@@ -197,7 +182,7 @@ const MESSAGES = {
   "summary.message": "One turn of a chat.",
   "icons.eyebrow": "icons/catalog.json",
   "icons.title": "Icons",
-  "icons.lead": "{count} glyphs from {source} {version}, drawn on a {grid} grid at the stroke `size-icon-stroke` gives. A component names the glyph it shows; markup.mjs writes it as inline SVG.",
+  "icons.lead": "{count} glyphs from {source} {version}",
 };
 const text = (id, values = {}) => {
   if (MESSAGES[id] === undefined) throw new Error(`no message ${id}`);
@@ -364,15 +349,14 @@ ${sidebar ? `    ${sidebar}\n` : ""}  </div>
   <div class="frame-side-foot stack gap-2">
     ${segmented("mode", ["light", "dark", "system"], "system")}
     ${segmented("density", ["compact", "roomy"], "compact")}
-    <p class="frame-status">${esc(text("site.status", { version }))} <a href="https://github.com/hazylua/designs/tree/main/systems/self/impl/html-css-js">${esc(text("site.source"))}</a></p>
+    <p class="frame-status"><a href="https://github.com/hazylua/designs/tree/main/systems/self/impl/html-css-js">${esc(text("site.source"))}</a></p>
   </div>
 </aside>
 <main class="frame-main stack gap-6">
   <header class="stack gap-2">
     <p class="eyebrow">${esc(eyebrow)}</p>
     <h1 class="page-title">${esc(title)}</h1>
-    <p class="lead">${words(lead)}</p>
-  </header>
+${lead ? `    <p class="lead">${words(lead)}</p>\n` : ""}  </header>
 ${content}
 </main>
 </div>
@@ -400,12 +384,12 @@ function overview() {
     `<div class="grid cols-4 gap-4 stats">${stats.map(([l, v]) => stat(l, formatCount.format(v))).join("")}</div>`,
     panel(
       text("overview.use"),
-      `<div class="stack gap-4"><p class="words">${esc(text("overview.useWords"))}</p>${output(`<link rel="stylesheet" href="${hostedAt}">`)}${output(`<html lang="en" data-mode="system" data-density="compact">`)}</div>`,
+      `<div class="stack gap-4">${output(`<link rel="stylesheet" href="${hostedAt}">`)}${output(`<html lang="en" data-mode="system" data-density="compact">`)}</div>`,
     ),
     `<div class="grid cols-2 gap-6 halves">${panel(
       text("overview.scopes"),
       `<div class="stack gap-4"><p class="words">${esc(text("overview.scopesWords"))}</p>${descriptionList(tokens.modifiers.map((m) => [`<code>data-${m.name}</code>`, esc(text(`scope.${m.name}`))]))}</div>`,
-    )}${panel(text("overview.layers"), `<div class="stack gap-4"><p class="words">${esc(text("overview.layersWords"))}</p>${descriptionList(LAYERS.map((l) => [`<code>${l}</code>`, esc(text(`layer.${l}`))]))}</div>`)}</div>`,
+    )}${panel(text("overview.layers"), `<div class="stack gap-2">${LAYERS.map((l) => chip(l, { technical: true })).join("")}</div>`)}</div>`,
     panel(text("overview.files"), descriptionList(files.map((f) => [`<code>${f}</code>`, esc(text(`files.${f}`))]))),
     panel(text("overview.notYet"), `<p class="words">${esc(text("overview.notYetWords"))}</p>`),
   ].join("\n");
@@ -466,7 +450,7 @@ function tokensPage() {
     });
     sections.push(panel(text(`tokens.group.${kind}`), `<div class="stack gap-4">${tables.join("")}</div>`, { id: kind }));
   }
-  return page({ path: "tokens.html", view: "tokens", title: text("tokens.title"), eyebrow: text("tokens.eyebrow"), lead: text("tokens.lead"), content: sections.join("\n") });
+  return page({ path: "tokens.html", view: "tokens", title: text("tokens.title"), eyebrow: text("tokens.eyebrow"), content: sections.join("\n") });
 }
 
 function palettesPage() {
@@ -495,7 +479,7 @@ function palettesPage() {
     })),
   });
   sections.push(panel(text("palettes.roles"), roles, { id: "roles" }));
-  return page({ path: "palettes.html", view: "palettes", title: text("palettes.title"), eyebrow: text("palettes.eyebrow"), lead: text("palettes.lead"), content: sections.join("\n") });
+  return page({ path: "palettes.html", view: "palettes", title: text("palettes.title"), eyebrow: text("palettes.eyebrow"), content: sections.join("\n") });
 }
 
 function typePage() {
@@ -518,15 +502,14 @@ function typePage() {
       return `<div class="stack gap-2">${chip(s, { technical: true })}<p class="step" style="${style}">${esc(text("type.sample"))}</p><p class="words" dir="ltr">${esc(text("type.step", { size, leading, tracking }))}</p></div>`;
     });
   const content = [
-    panel(text("type.families"), `<div class="stack gap-6"><p class="words">${esc(text("type.faces", { count: formatCount.format(faces.length) }))}</p>${families.join("")}</div>`),
+    panel(text("type.families"), `<div class="stack gap-6">${families.join("")}</div>`),
     panel(text("type.steps"), `<div class="stack gap-6">${steps.join("")}</div>`),
   ].join("\n");
-  return page({ path: "type.html", view: "type", title: text("type.title"), eyebrow: text("type.eyebrow"), lead: text("type.lead"), content });
+  return page({ path: "type.html", view: "type", title: text("type.title"), eyebrow: text("type.eyebrow"), content });
 }
 
 function layoutPage() {
   if (space.problems.length) throw new Error(space.problems.join("; "));
-  const unit = shown(tokens.all["size-space"]);
   const scale = [0, ...space.between].map(
     (m) => `<div class="row gap-4"><span class="scale-label" dir="ltr">${m}</span><span class="scale-track"><span class="scale-bar" style="inline-size: calc(var(--size-space) * ${m})"></span></span><span class="words" dir="ltr">${esc(text("layout.multiple", { n: m }))} · ${m * 4}px</span></div>`,
   );
@@ -558,7 +541,7 @@ function layoutPage() {
     panel(text("layout.demos"), demos, { flush: true }),
     panel(text("layout.classes"), `<div class="grid cols-2 gap-6 halves">${classLists.join("")}</div>`),
   ].join("\n");
-  return page({ path: "layout.html", view: "layout", title: text("layout.title"), eyebrow: text("layout.eyebrow"), lead: text("layout.lead", { unit }), content });
+  return page({ path: "layout.html", view: "layout", title: text("layout.title"), eyebrow: text("layout.eyebrow"), content });
 }
 
 /** Markup on several lines, one element to a line, an element holding only text kept on its own line whole. */
@@ -680,7 +663,7 @@ function definitionPage(name) {
     axes.length ? panel(text("components.axes"), `<div class="stack gap-6">${axes.join("")}</div>`) : "",
     states.length ? panel(text("components.states"), grid(states), { flush: true }) : "",
     panel(text("components.anatomy"), anatomy),
-    panel(text("components.markup"), `<div class="stack gap-4"><p class="words">${esc(text("components.markupWords"))}</p><pre class="code" tabindex="0"><code>${esc(indented(markup(name, first, env)))}</code></pre></div>`),
+    panel(text("components.markup"), `<pre class="code" tabindex="0"><code>${esc(indented(markup(name, first, env)))}</code></pre>`),
   ].filter(Boolean);
   if (isPattern) {
     const kind = patterns.get(name).kind;
@@ -709,7 +692,7 @@ const patternNav = (current, prefix) =>
 function patternsIndex() {
   const item = (n) => `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words((patterns.get(n).description ?? "").split(/(?<=\.)\s/)[0])}</p></li>`;
   const content = patternGroups.map((g) => panel(text(`patterns.kind.${g.kind}`), `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
-  return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), lead: text("patterns.lead"), content, sidebar: patternNav(null, "../") });
+  return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), content, sidebar: patternNav(null, "../") });
 }
 
 /**
@@ -723,13 +706,13 @@ function componentsIndex() {
     return `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words(summary)}</p></li>`;
   };
   const content = groups.map((g) => panel(g.title, `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
-  return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), lead: text("components.lead"), content, sidebar: componentNav(null, "../") });
+  return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), content, sidebar: componentNav(null, "../") });
 }
 
 function iconsPage() {
   const glyphs = Object.keys(icons.glyphs).sort();
   const tiles = glyphs.map((g) => `<div class="row gap-4">${iconSvg(icons, g, { class: "glyph" })}<code dir="ltr">${esc(g)}</code></div>`);
-  const lead = text("icons.lead", { count: formatCount.format(glyphs.length), source: icons.source?.name ?? "", version: icons.source?.version ?? "", grid: icons.grid ?? 24 });
+  const lead = text("icons.lead", { count: formatCount.format(glyphs.length), source: icons.source?.name ?? "", version: icons.source?.version ?? "" });
   return page({ path: "icons.html", view: "icons", title: text("icons.title"), eyebrow: text("icons.eyebrow"), lead, content: workGrid(tiles) });
 }
 

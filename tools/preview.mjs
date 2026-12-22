@@ -48,7 +48,6 @@ const DIRECTION = "ltr";
 const MESSAGES = {
   "page.title": "{name} {version}: tokens and specification",
   "page.heading": "{name}",
-  "page.built": "Built from the tokens by tools/preview.mjs. This page is a view of the definition, not an implementation of it; the examples are sketches.",
   "modifier.contexts": "{modifier}: {contexts}",
   "nav.label": "Sections",
   "check.passed": "All checks passed",
@@ -69,16 +68,10 @@ const MESSAGES = {
   "section.files": "Files",
   "section.spec": "Specification",
   "overview.cover": "{name}: {tagline}",
-  "assets.intro": "The wordmark, set from the tokens as the specification's Identity describes it, in each mode; and the standalone file.",
   "assets.wordmarkIn": "The wordmark in {context}",
-  "assets.file": "The standalone file, {file}",
   "assets.logoAlt": "The hazylua wordmark, as a standalone file",
-  "files.intro": "The system's definition files: the specification, the tokens and how they combine, the components, the assets and the check.",
   "section.components": "Components",
-  "components.intro.one": "Every component the specification names, under its groups. {count} is defined as data and drawn here from its file, not from code: the values of its largest axis down the side, its states across, in every context whose tokens change its look. The rest are still prose.",
-  "components.intro.other": "Every component the specification names, under its groups. {count} are defined as data and drawn here from their files, not from code: the values of each one's largest axis down the side, its states across, in every context whose tokens change its look. The rest are still prose.",
-  "component.data": "Defined as data in {file}",
-  "component.prose": "Prose only: not yet defined as data",
+  "component.prose": "Prose only",
   "component.rest": "at rest",
   "component.axis": "{axis} {value}",
   "sample.label": "Save",
@@ -86,7 +79,7 @@ const MESSAGES = {
   "sample.text": "Saved three values.",
   "sample.word": "Live",
   "sample.title": "Could not refresh",
-  "sample.message": "The last good values stay on screen.",
+  "sample.message": "The metrics server isn't responding.",
   "sample.detail": "metrics.internal:443",
   "component.examples": "Examples",
   "component.anatomy": "Anatomy",
@@ -95,16 +88,15 @@ const MESSAGES = {
   "component.core": "component",
   "component.extension": "{name} extension",
   "component.optional": "optional",
-  "contrast.intro": "Every pair the check measures, drawn in its two colors. A pair below its minimum fails the check.",
   "contrast.ratio": "{ratio}:1",
   "contrast.minimum": "minimum {ratio}:1",
   "contrast.lowMinimum": "below the minimum of {ratio}:1",
-  "motion.intro": "Point at a card, or focus it, to play its duration.",
+  "motion.intro": "Point at a card or focus it to play its duration.",
   "varies.with": "changes with {modifier}",
   "value.px": "{value} ({px}px)",
   "value.lineHeight": "{size}, line height {lh}",
   "sample.line": "Sphinx of black quartz 0123456789",
-  "sample.paragraph": "Sphinx of black quartz, judge my vow. A second sentence makes the line wrap, so the line height shows.",
+  "sample.paragraph": "Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs. The five boxing wizards jump quickly.",
   "sample.contrast": "Aa 123",
   "sample.opacity": "Aa 123",
   "spec.contents": "Contents",
@@ -115,7 +107,7 @@ const MESSAGES = {
   "adjust.low.one": "{count} contrast pair below its minimum",
   "adjust.low.other": "{count} contrast pairs below their minimum",
   "adjust.show": "Show changes",
-  "adjust.reset": "Reset",
+  "adjust.reset": "Reset values",
   "adjust.group": "Adjust {token}",
   "adjust.groupIn": "Adjust {token} in {context}",
   "adjust.follows": "Follows {token}",
@@ -130,21 +122,18 @@ const MESSAGES = {
   "adjust.blur": "Blur",
   "adjust.spread": "Spread",
   "adjust.dialog.title": "Changed values",
-  "adjust.dialog.note": "Each change names its file and its token. This page writes nothing: put the values into those files, change the specification where it states them, and release a new version.",
-  "adjust.dialog.noteServed": "Each change names its file and its token. Save writes them into those files; then change the specification where it states them, and release a new version.",
   "adjust.save": "Save to files",
   "adjust.saving": "Saving",
-  "adjust.saved.one": "Saved {count} value to the token files. Change the specification where it states it, and release a new version.",
-  "adjust.saved.other": "Saved {count} values to the token files. Change the specification where they are stated, and release a new version.",
+  "adjust.saved.one": "Saved {count} value",
+  "adjust.saved.other": "Saved {count} values",
   "adjust.notSaved": "Not saved: {reason}",
   "adjust.commit": "Commit",
-  "commit.dialog.title": "Commit the changes",
-  "commit.dialog.note": "Commits these files of the system, as they are on disk now, to the current branch. Nothing is pushed.",
+  "commit.dialog.title": "Commit changes",
   "commit.files": "Files",
-  "commit.none": "Nothing to commit: no file of the system differs from the last commit.",
-  "commit.release": "VERSION is unchanged. A changed value is a release: change the specification where it states the value, the version and the changelog, then commit them together.",
-  "commit.blocked.one": "The check reports {count} problem. Fix it before committing.",
-  "commit.blocked.other": "The check reports {count} problems. Fix them before committing.",
+  "commit.none": "No changes since the last commit.",
+  "commit.release": "VERSION hasn't changed",
+  "commit.blocked.one": "Can't commit: the check reports {count} problem.",
+  "commit.blocked.other": "Can't commit: the check reports {count} problems.",
   "commit.message": "Message",
   "commit.defaultTokens": "Adjust {name} values: {tokens}",
   "commit.defaultFiles": "Change {name}: {files}",
@@ -152,16 +141,15 @@ const MESSAGES = {
   "commit.cancel": "Cancel",
   "commit.loading": "Reading the changes",
   "commit.committing": "Committing",
-  "commit.done": "Committed {commit} to {branch}. Nothing was pushed.",
+  "commit.done": "Committed {commit} to {branch}",
   "commit.failed": "Not committed: {reason}",
   "file.folder": "Files in {path}",
   "site.title": "Design systems",
-  "site.intro": "Each system's tokens, contrast, components and specification, built from its definition.",
   "site.system": "{name} {version}",
-  "site.files": "The repository's files",
-  "component.onGround": "On {ground}, where its look differs ({choices})",
+  "site.files": "Repository files",
+  "component.onGround": "On {ground} ({choices})",
   "adjust.dialog.json": "The changes as JSON",
-  "adjust.copy": "Copy",
+  "adjust.copy": "Copy JSON",
   "adjust.copied": "Copied",
   "adjust.close": "Close",
 };
@@ -834,7 +822,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
       })
       .join("");
     const at = groups[0]?.id === "colors" ? 1 : 0;
-    sections.splice(at, 0, `<section id="contrast" aria-labelledby="h-contrast"><h2 id="h-contrast">${t("section.contrast")}</h2><p class="note">${t("contrast.intro")}</p><div class="panels">${panels}</div></section>`);
+    sections.splice(at, 0, `<section id="contrast" aria-labelledby="h-contrast"><h2 id="h-contrast">${t("section.contrast")}</h2><div class="panels">${panels}</div></section>`);
     groups.splice(at, 0, { id: "contrast" });
   }
 
@@ -1095,14 +1083,14 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   const entry = (e) => {
     const c = bySlug.get(e.slug);
     const status = c
-      ? `<p class="cmp-status cmp-status--data">${rich("component.data", { file: `<a href="${esc(systemFile(c.file))}"><code>${esc(c.file)}</code></a>` })}</p>`
+      ? `<p class="cmp-status cmp-status--data"><a href="${esc(systemFile(c.file))}"><code>${esc(c.file)}</code></a></p>`
       : `<p class="cmp-status">${t("component.prose")}</p>`;
     if (c && focus && focus.components?.length === 1) return presentation(c, e);
     return `<article class="cmp" id="component-${esc(e.slug)}"><h4 class="cmp-name">${esc(e.name)}</h4><div class="cmp-words">${markdown(e.md, specOptions).html}${status}</div>${c ? `<div class="cmp-drawn">${drawn(c)}</div>` : ""}</article>`;
   };
   if (catalogue.length) {
     const body = catalogue.map((g) => `<div class="cmp-group"><h3>${esc(g.title)}</h3><div class="cmp-list">${g.entries.map(entry).join("")}</div></div>`).join("");
-    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2>${focus ? "" : `<p class="note">${t("components.intro", { count: components.length })}</p>`}<div class="cmp-groups${focus ? " cmp-groups--focus" : ""}">${body}</div></section>`);
+    sections.push(`<section id="components" aria-labelledby="h-components"><h2 id="h-components">${t("section.components")}</h2><div class="cmp-groups${focus ? " cmp-groups--focus" : ""}">${body}</div></section>`);
     groups.push({ id: "components" });
   }
 
@@ -1132,8 +1120,8 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     .map((ctx) => `<figure class="mark ${ctx ? `scope c-${key(withContext(darkModifier, ctx))}` : "live"}"${ctx ? ` aria-label="${t("assets.wordmarkIn", { context: ctx })}"` : ""}><span class="mark__title">${wordmark("designs")}</span><span class="mark__meta">${wordmark("designs")}</span>${ctx ? `<figcaption class="mono">${esc(ctx)}</figcaption>` : ""}</figure>`)
     .join("");
   const logoPath = "brand/hazylua-logo.svg";
-  const logo = existsSync(join(dir, logoPath)) ? `<figure class="mark"><img src="${esc(systemFile(logoPath))}" alt="${t("assets.logoAlt")}" width="360"><figcaption>${rich("assets.file", { file: `<a href="${esc(systemFile(logoPath))}"><code>${esc(logoPath)}</code></a>` })}</figcaption></figure>` : "";
-  sections.push(`<section id="assets" aria-labelledby="h-assets"><h2 id="h-assets">${t("section.assets")}</h2><p class="note">${t("assets.intro")}</p><div class="marks">${marks}${logo}</div></section>`);
+  const logo = existsSync(join(dir, logoPath)) ? `<figure class="mark"><img src="${esc(systemFile(logoPath))}" alt="${t("assets.logoAlt")}" width="360"><figcaption><a href="${esc(systemFile(logoPath))}"><code>${esc(logoPath)}</code></a></figcaption></figure>` : "";
+  sections.push(`<section id="assets" aria-labelledby="h-assets"><h2 id="h-assets">${t("section.assets")}</h2><div class="marks">${marks}${logo}</div></section>`);
   groups.push({ id: "assets" });
 
   /* -------- files: the definition, as git tracks it */
@@ -1143,7 +1131,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     own = git(["ls-files", "-z", "--", repoPath(dir)]).split("\0").filter(Boolean).map((f) => f.slice(prefix.length));
   } catch {}
   if (own.length) {
-    sections.push(`<section id="files" aria-labelledby="h-files"><h2 id="h-files">${t("section.files")}</h2><p class="note">${t("files.intro")}</p><ul class="files mono">${own.map((f) => `<li><a href="${esc(systemFile(f))}">${esc(f)}</a></li>`).join("")}</ul></section>`);
+    sections.push(`<section id="files" aria-labelledby="h-files"><h2 id="h-files">${t("section.files")}</h2><ul class="files mono">${own.map((f) => `<li><a href="${esc(systemFile(f))}">${esc(f)}</a></li>`).join("")}</ul></section>`);
     groups.push({ id: "files" });
   }
 
@@ -1298,7 +1286,6 @@ dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field
 .dialog__label{font-size:var(--size-type-small,.8125rem);font-weight:600;margin-block-end:-8px}
 .commit__warn{border-inline-start:var(--size-rail,3px) solid var(--color-warning,CanvasText);padding-inline-start:8px}
 #commit-problems:empty{display:none}
-footer{max-inline-size:1240px;margin-inline:auto;padding:0 16px 32px;font-size:var(--size-type-small,.8125rem)}
 .cmp-group{display:grid;gap:8px}
 .cmp-group h3{font-size:var(--size-type-prose,1rem);font-weight:600}
 /* Components share columns across every group: every name on one edge, every description on another. */
@@ -1416,16 +1403,13 @@ ${sample ? sample.html : `<main>\n${drawn.join("\n")}\n</main>`}
 ${sections.join("\n")}
 </main>
 </div>
-<footer><p class="muted">${t("page.built")}</p></footer>
 <dialog id="adjust-dialog" aria-labelledby="adjust-dialog-title">
 <h2 id="adjust-dialog-title">${t("adjust.dialog.title")}</h2>
-<p>${t(served ? "adjust.dialog.noteServed" : "adjust.dialog.note")}</p>
 <textarea id="adjust-json" class="mono" rows="14" readonly spellcheck="false" aria-label="${t("adjust.dialog.json")}"></textarea>
 <div class="dialog__actions"><output id="adjust-copied"></output><button type="button" id="adjust-copy">${t("adjust.copy")}</button><form method="dialog"><button>${t("adjust.close")}</button></form></div>
 </dialog>
 ${served ? `<dialog id="commit-dialog" aria-labelledby="commit-dialog-title">
 <h2 id="commit-dialog-title">${t("commit.dialog.title")}</h2>
-<p>${t("commit.dialog.note")}</p>
 <h3 class="dialog__label">${t("commit.files")}</h3>
 <ul id="commit-files" class="mono"></ul>
 <p id="commit-none" class="muted" hidden>${t("commit.none")}</p>
@@ -1645,7 +1629,7 @@ async function buildSite(dirs, outDir) {
   }
   const { message } = S.messenger(MESSAGES, LOCALE);
   const list = pages.map((p) => `<li><a href="${esc(p.system)}/">${esc(message("site.system", { name: p.name, version: p.version }))}</a></li>`).join("");
-  write(join(outDir, "index.html"), filePage(message("site.title"), `<p>${esc(message("site.intro"))}</p><ul>${list}</ul><p><a href="~/">${esc(message("site.files"))}</a></p>`));
+  write(join(outDir, "index.html"), filePage(message("site.title"), `<ul>${list}</ul><p><a href="~/">${esc(message("site.files"))}</a></p>`));
   return pages;
 }
 

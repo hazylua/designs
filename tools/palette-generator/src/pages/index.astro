@@ -10,11 +10,9 @@ const example = `api/generate?config=${encodeURIComponent(JSON.stringify({ palet
 
 <Layout title={t("page.title")} locale={LOCALE}>
   <h1>{t("page.title")}</h1>
-  <p>{t("page.intro")}</p>
   <p>{t("page.engine", { version: GENERATOR_VERSION, mcu: MCU_VERSION })}</p>
   <section>
     <h2>{t("access.title")}</h2>
-    <p>{t("access.intro")}</p>
     <ul>
       <li><a href="openapi.json">{t("access.openapi")}</a></li>
       <li><a href="llms.txt">{t("access.llms")}</a></li>
@@ -22,7 +20,7 @@ const example = `api/generate?config=${encodeURIComponent(JSON.stringify({ palet
       <li><a href={example}>{t("access.example")}</a></li>
     </ul>
   </section>
-  <noscript><p>The generator runs in the browser and needs JavaScript. Without it, use the API above or run <code>node cli.ts</code> in tools/palette-generator.</p></noscript>
+  <noscript><p>{t("page.noscript")}</p></noscript>
   <PaletteGenerator client:only="react" locale={LOCALE} />
   <script>
     const code = document.getElementById("mcp-url");
