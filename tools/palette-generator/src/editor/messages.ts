@@ -2,6 +2,7 @@ const EN = {
   "page.title": "Palette generator",
   "page.intro": "Tonal palettes for SELF from a few source colors, checked in light and dark mode",
   "page.engine": "Engine {version}, Material Color Utilities {mcu}",
+  "page.noscript": "The editor needs JavaScript",
   "form.title": "Input",
   "form.palettes": "Palettes",
   "form.palette": "Palette",
