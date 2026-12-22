@@ -22,7 +22,7 @@ const example = `api/generate?config=${encodeURIComponent(JSON.stringify({ palet
       <li><a href={example}>{t("access.example")}</a></li>
     </ul>
   </section>
-  <noscript><p>The generator runs in the browser and needs JavaScript. Without it, use the API above or run <code>node cli.ts</code> in tools/palette-generator.</p></noscript>
+  <noscript><p>Turn on JavaScript to use the editor, or use the API above.</p></noscript>
   <PaletteGenerator client:only="react" locale={LOCALE} />
   <script>
     const code = document.getElementById("mcp-url");

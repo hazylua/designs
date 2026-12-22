@@ -12,19 +12,19 @@ const root = join(dist, "designs");
 const LOCALE = "en";
 const MESSAGES = {
   "repo.title": "designs",
-  "repo.intro": "hazylua's design systems, and the tools built for them.",
-  "repo.systems": "Design systems: their tokens, components and specifications",
+  "repo.intro": "hazylua's design systems and their tools",
+  "repo.systems": "Design systems",
   "repo.tools": "Tools",
-  "repo.selfWeb": "SELF Web: SELF in HTML and CSS, one stylesheet for a page to link",
+  "repo.selfWeb": "SELF Web, SELF in one stylesheet",
   "selfWeb.title": "SELF Web",
-  "selfWeb.intro": "SELF in HTML and CSS. Link self-web.min.css to use the current release, or a version's folder to keep that release; the fonts sit beside each file.",
+  "selfWeb.intro": "SELF in HTML and CSS. A version's folder never changes; self-web.min.css is always the current release.",
   "selfWeb.current": "self-web.min.css: SELF {version}, the current release",
   "selfWeb.version": "{version}/self-web.min.css",
-  "selfWeb.components": "Every component, drawn with the current release",
+  "selfWeb.components": "Every component",
   "tools.title": "designs: tools",
-  "tools.intro": "Tools built in the designs repository.",
-  "tools.paletteGenerator": "Palette generator: tonal palettes for Self from a few source colors, checked in light and dark mode, with a JSON API and an MCP server",
-  "tools.selfWebPreview": "SELF Web preview: everything the SELF Web package gives a page, drawn with nothing but SELF Web",
+  "tools.intro": "Tools for the design systems",
+  "tools.paletteGenerator": "Palette generator, with a JSON API and an MCP server",
+  "tools.selfWebPreview": "SELF Web preview, everything in the package",
 };
 const text = (id, values = {}) => MESSAGES[id].replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
