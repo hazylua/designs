@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer } from "react";
 import { generate } from "../palettes/index.ts";
 import { createTranslator } from "./messages.ts";
+import { causeText } from "./cause.ts";
 import { ConfigForm } from "./ConfigForm.tsx";
 import { ResultView } from "./ResultView.tsx";
 import { configFromHash, configFromState, editorReducer, hashFromConfig, overridesFromConfig, stateFromConfig } from "./state.ts";
@@ -23,7 +24,7 @@ export function PaletteGenerator({ locale = "en" }: { locale?: string }) {
         {result.ok ? (
           <ResultView result={result.value} overrides={overridesFromConfig(config)} t={t} locale={locale} />
         ) : (
-          <p role="alert">{t("result.configError", { code: result.error.code, detail: JSON.stringify(result.error.detail) })}</p>
+          <p role="alert">{t("result.configError", { cause: causeText(result.error, t) })}</p>
         )}
       </section>
     </>

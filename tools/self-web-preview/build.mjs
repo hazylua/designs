@@ -44,7 +44,6 @@ const MESSAGES = {
   "window.title": "Transactions",
   "overview.eyebrow": "SELF {version} · @hazylua/self-web",
   "overview.title": "SELF Web",
-  "overview.lead": "SELF in plain HTML and CSS",
   "overview.components": "Components",
   "overview.tokens": "Tokens",
   "overview.tones": "Palette tones",
@@ -121,65 +120,6 @@ const MESSAGES = {
   "components.repeats": ", one per {input}",
   "components.optional": ", optional",
   "components.list": "All components",
-  "summary.amount": "Shows a sum of money, its sign and tone by which way it went.",
-  "summary.bulk-bar": "Acts on the rows chosen in a table.",
-  "summary.button": "Runs an action, or goes somewhere with the look of one.",
-  "summary.category": "Names a category in its series color.",
-  "summary.chart": "Shows how one value changed over time.",
-  "summary.checkbox": "Turns one option on or off.",
-  "summary.chip": "Tags something with a short word.",
-  "summary.delta": "Shows how much a figure rose or fell.",
-  "summary.data-bar": "Draws a magnitude in a table cell, beside its number.",
-  "summary.date-range": "Picks the span of time a screen shows.",
-  "summary.description-list": "Lists the details of one thing, a label beside each value.",
-  "summary.dialog": "Stops the page until a decision is made.",
-  "summary.dot": "Marks a status with a colored dot and a word.",
-  "summary.drawer": "Opens details beside the page without leaving it.",
-  "summary.empty-state": "Says what is missing when a region has nothing to show.",
-  "summary.field": "Labels one control and says what went wrong with it.",
-  "summary.filter-chip": "Shows one filter in force, and removes it.",
-  "summary.filter-menu": "Picks the values of one filter, applied together.",
-  "summary.fieldset": "Groups related fields under one heading.",
-  "summary.link": "Goes somewhere, named in a few words of the text around it.",
-  "summary.menu-item": "One choice in a menu.",
-  "summary.menu": "Lists actions that open from a button.",
-  "summary.meter": "Shows a share of a whole, such as disk used.",
-  "summary.nav-item": "One place in a tool's sidebar.",
-  "summary.notice": "Tells the reader something that needs their attention.",
-  "summary.output": "Holds generated text to copy, such as a command.",
-  "summary.pagination": "Moves a long table a page at a time.",
-  "summary.panel": "Frames one region of a tool under a title.",
-  "summary.popover": "Explains something in a few words, opened on demand.",
-  "summary.prompt": "Asks for one value on a command line and takes it on Enter.",
-  "summary.radio-group": "Picks one of a few options, all shown.",
-  "summary.radio": "One option of a radio group.",
-  "summary.segmented": "Switches between a few views or ranges.",
-  "summary.slider": "Sets a value along a range.",
-  "summary.spark": "Shows a trend beside the number it belongs to.",
-  "summary.stat": "Shows one key figure and how it changed.",
-  "summary.statusarea": "Holds at most one status message in a fixed place.",
-  "summary.switch": "Turns a setting on or off, taking effect at once.",
-  "summary.sync-status": "Says where the data comes from and how fresh it is.",
-  "summary.tab-bar-item": "One place in a phone's tab bar.",
-  "summary.tab-bar": "Holds a tool's places along the bottom of a phone.",
-  "summary.tab": "One view of a tool, with its own address.",
-  "summary.table": "Compares values across rows and columns.",
-  "summary.table-detail": "Shows what an open table row holds beyond its cells.",
-  "summary.table-footer": "Says how many rows a table holds and pages through them.",
-  "summary.table-toolbar": "Searches, filters and acts on a whole table.",
-  "summary.tabs": "Moves between the views of a tool.",
-  "summary.text-control": "Takes text: one line, several lines, or a choice from a list.",
-  "summary.timeline": "Lists events in the order they happened.",
-  "summary.upload": "Takes a file, chosen or dropped.",
-  "summary.veil": "Covers a region while its content changes.",
-  "summary.wordmark": "Names the tool and links home.",
-  "summary.work-area": "Holds a spot for something that needs JavaScript or more setup.",
-  "summary.work-grid-tile": "One cell of a work grid.",
-  "summary.work-grid": "Lays things side by side to compare them.",
-  "summary.composer": "Where a chat message is written and sent.",
-  "summary.conversation": "The column of a chat, its turns in order.",
-  "summary.message-meta": "Notes a change in a conversation, such as a new model.",
-  "summary.message": "One turn of a chat.",
   "icons.eyebrow": "icons/catalog.json",
   "icons.title": "Icons",
   "icons.lead": "{count} glyphs from {source} {version}",
@@ -393,7 +333,7 @@ function overview() {
     panel(text("overview.files"), descriptionList(files.map((f) => [`<code>${f}</code>`, esc(text(`files.${f}`))]))),
     panel(text("overview.notYet"), `<p class="words">${esc(text("overview.notYetWords"))}</p>`),
   ].join("\n");
-  return page({ path: "index.html", view: "overview", title: text("overview.title"), eyebrow: text("overview.eyebrow", { version }), lead: text("overview.lead"), content });
+  return page({ path: "index.html", view: "overview", title: text("overview.title"), eyebrow: text("overview.eyebrow", { version }), content });
 }
 
 /** A token's value as the site shows it: an alias names its token; a size in rem also says its pixels. */
@@ -688,24 +628,16 @@ const patternNav = (current, prefix) =>
     )
     .join("")}</nav>`;
 
-/** The patterns, by kind, each a name that opens its page and its description's first sentence. */
+const indexList = (names) =>
+  `<ul class="index-list">${names.map((n) => `<li><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a></li>`).join("")}</ul>`;
+
 function patternsIndex() {
-  const item = (n) => `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words((patterns.get(n).description ?? "").split(/(?<=\.)\s/)[0])}</p></li>`;
-  const content = patternGroups.map((g) => panel(text(`patterns.kind.${g.kind}`), `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
+  const content = patternGroups.map((g) => panel(text(`patterns.kind.${g.kind}`), indexList(g.names), { flush: true })).join("\n");
   return page({ path: "patterns/index.html", view: "patterns", title: text("patterns.title"), eyebrow: text("patterns.eyebrow"), content, sidebar: patternNav(null, "../") });
 }
 
-/**
- * The components, grouped as SELF groups them: each a name that opens its page and one line on what it is for, as
- * design systems' indexes list them. The demos are on each component's page, at a size they fit.
- */
 function componentsIndex() {
-  const item = (n) => {
-    const def = defs.get(n);
-    const summary = MESSAGES[`summary.${n}`] ?? (def.description ?? "").split(/(?<=\.)\s/)[0];
-    return `<li class="index-item"><a class="index-name" href="${n}.html">${esc(titleOf(n))}</a><p class="words">${words(summary)}</p></li>`;
-  };
-  const content = groups.map((g) => panel(g.title, `<ul class="index-list">${g.names.map(item).join("")}</ul>`, { flush: true })).join("\n");
+  const content = groups.map((g) => panel(g.title, indexList(g.names), { flush: true })).join("\n");
   return page({ path: "components/index.html", view: "components", title: text("components.title"), eyebrow: text("components.eyebrow"), content, sidebar: componentNav(null, "../") });
 }
 
