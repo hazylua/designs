@@ -22,11 +22,11 @@ function loopOf(chain: string[]): string[] {
   return chain.slice(chain.indexOf(chain.at(-1) ?? ""), -1);
 }
 
-export function causeText({ code, detail }: ConfigError, t: Translate): string {
+export function causeText({ code, detail }: ConfigError, t: Translate, locale: string): string {
   if (code === "invalid-number") {
     const id: MessageId = Number.isFinite(detail.max) ? "cause.invalid-number.range" : "cause.invalid-number.min";
     return t(id, { ...detail, field: fieldText(String(detail.where), t) });
   }
-  if (code === "palette-cycle") return t("cause.palette-cycle", { names: loopOf(detail.chain as string[]).join(", ") });
+  if (code === "palette-cycle") return t("cause.palette-cycle", { names: new Intl.ListFormat(locale).format(loopOf(detail.chain as string[])) });
   return t(`cause.${code}`, detail);
 }

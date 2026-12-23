@@ -7,7 +7,7 @@ const t = createTranslator();
 
 const causeOf = (overrides: ConfigOverrides): string => {
   const result = generate(overrides);
-  return result.ok ? "" : causeText(result.error, t);
+  return result.ok ? "" : causeText(result.error, t, "en");
 };
 
 describe("causeText", () => {
@@ -19,10 +19,10 @@ describe("causeText", () => {
     ["each end of the hue band of a must be a number from 0 to 360", { palettes: { a: { source: "#123456", hueBand: [10, Number.NaN] } } }],
     ["the harmonization amount must be a number from 0 to 1", { harmonize: { amount: 2 } }],
     ["the source of a isn't a hex color", { palettes: { a: { source: "red" } } }],
-    ["a uses a palette that doesn't exist: gone", { palettes: { a: { from: "gone" } } }],
-    ["these palettes depend on each other: a, b", { palettes: { a: { from: "b" }, b: { from: "a" } } }],
-    ["the checks use a role that doesn't exist: gone", { checks: { contrast: [{ fg: "gone", bg: "gone", min: 3 }] } }],
-    ["the hue check on text needs a hue band on neutral", { checks: { semantic: { roles: ["text"] } } }],
+    ['a uses the palette "gone", which doesn\'t exist', { palettes: { a: { from: "gone" } } }],
+    ["a and b depend on each other", { palettes: { a: { from: "b" }, b: { from: "a" } } }],
+    ['the checks use the role "gone", which doesn\'t exist', { checks: { contrast: [{ fg: "gone", bg: "gone", min: 3 }] } }],
+    ['the "text" role has a hue check, so the "neutral" palette needs a hue band', { checks: { semantic: { roles: ["text"] } } }],
   ])("says %s", (cause, overrides) => {
     expect(causeOf(overrides)).toBe(cause);
   });
