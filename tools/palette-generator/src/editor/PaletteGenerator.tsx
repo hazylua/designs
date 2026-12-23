@@ -24,7 +24,7 @@ export function PaletteGenerator({ locale = "en" }: { locale?: string }) {
         {result.ok ? (
           <ResultView result={result.value} overrides={overridesFromConfig(config)} t={t} locale={locale} />
         ) : (
-          <p role="alert">{t("result.configError", { cause: causeText(result.error, t) })}</p>
+          <p role="alert">{t("result.configError", { cause: causeText(result.error, t, locale) })}</p>
         )}
       </section>
     </>
