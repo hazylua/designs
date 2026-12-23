@@ -1,7 +1,6 @@
 ---
 import Layout from "../app/Layout.astro";
 import { createTranslator, PaletteGenerator } from "../editor/index.ts";
-import { GENERATOR_VERSION, MCU_VERSION } from "../palettes/index.ts";
 
 const LOCALE = "en";
 const t = createTranslator(LOCALE);
@@ -10,7 +9,6 @@ const example = `api/generate?config=${encodeURIComponent(JSON.stringify({ palet
 
 <Layout title={t("page.title")} locale={LOCALE}>
   <h1>{t("page.title")}</h1>
-  <p>{t("page.engine", { version: GENERATOR_VERSION, mcu: MCU_VERSION })}</p>
   <section>
     <h2>{t("access.title")}</h2>
     <ul>

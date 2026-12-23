@@ -100,7 +100,7 @@ export function ResultView({ result, overrides, t, locale }: { result: PaletteRe
     <>
       <p>
         <output>
-          {v.passed ? t("result.passed") : t("result.failed", { count: v.counts.error })} {t("result.warnings", { count: v.counts.warning })}
+          {[t("result.errors", { count: v.counts.error }), ...(v.counts.warning > 0 ? [t("result.warnings", { count: v.counts.warning })] : [])].join(", ")}
         </output>
       </p>
 
