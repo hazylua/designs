@@ -3,8 +3,8 @@
   "name": "latency-review",
   "description": "A workbench tool for reviewing service latency against a threshold: the verdict per service, and the threshold that decides it.",
   "system": "self",
-  "version": "34.0.0",
-  "written": "34.0.0",
+  "version": "34.0.1",
+  "written": "34.0.1",
   "context": {"mode":"light","density":"compact"},
   "root": {
     "pattern": "workbench-frame",
@@ -193,7 +193,8 @@
               "border-style": {"value":"none","from":"base"},
               "border-color": {"value":"transparent","from":"base"},
               "gap": {"value":8,"from":"base"},
-              "grow": {"value":true,"from":"base"}
+              "grow": {"value":true,"from":"base"},
+              "min-width": {"value":200,"from":"base"}
             },
             "title": {
               "font": {"value":["IBM Plex Serif","Georgia","serif"],"token":"font-display","from":"base"},

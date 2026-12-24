@@ -193,7 +193,8 @@
       "border-style": "none",
       "border-color": "transparent",
       "gap": 8,
-      "grow": true
+      "grow": true,
+      "min-width": 200
     },
     "title": {
       "font": "{font-display}",

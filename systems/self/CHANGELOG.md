@@ -10,6 +10,12 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [34.0.1] - 2026-12-24
+
+### Changed
+
+- **Page:** the heading keeps at least 200 of width, so on a phone the actions wrap under the title. They squeezed it, and could cover its end.
+
 ## [34.0.0] - 2026-12-24
 
 A screen of the Workbench frame is one sheet: the title and the content lie on a single `color-surface` area from the sidebar to the window's edge, parted by hairlines. The title on the ground over framed panels stays as the other look of the same component.
