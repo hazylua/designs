@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { definitionFiles } from "./definitions.mjs";
 import { catalogProblems, loadCatalog } from "./icons.mjs";
 import { manifestText } from "./manifest.mjs";
-import { format, groundOf, lookOf, MINIMUM, mixHex, ratio, resolveInterface } from "./resolve.mjs";
+import { format, groundOf, lookOf, MINIMUM, minimumOf, mixHex, ratio, resolveInterface } from "./resolve.mjs";
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
 import { namedSpaceProblems, spaceRule, spaceScale } from "./space.mjs";
 import { trackingSteps } from "./tracking.mjs";
@@ -27,7 +27,7 @@ const CHECKS = {
   "components.spacing": "a component's spacing is on the space scale",
   "components.weights": "a state never changes a weight, and 600 is never set above size-type-title",
   "components.case": "capitals only at size-type-overline, and size-type-overline only in capitals",
-  "components.brand": "only the navigation item, the tab, the panel, the prompt and a sign-in prompt's command mark name color-brand",
+  "components.brand": "only the navigation item, the tab, the panel, the prompt, the wordmark's underscore and a sign-in prompt's command mark name color-brand",
   "components.proximity": "a frame's padding is at least the gap it holds",
   "components.rounding": "in every example, a framed component placed against a rounded frame's edge is not rounded itself",
   "components.head-line": "the line under a component's or pattern's head is the hairline between its items: 1 wide in color-border, in every look and state",
@@ -224,7 +224,7 @@ const distance = (a, b, kind) => {
   const [x, y] = [oklab(simulate(a, kind)), oklab(simulate(b, kind))];
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
-const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
+const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", "brand-name", ...SERIES];
 const contrast = {};
 const roomFloor = {};
 const modesSeen = new Set();
@@ -255,6 +255,7 @@ for (const { combo, tokens } of Object.values(resolved)) {
   }
   add("text-muted on surface-2", "text-muted", "surface-2", 4.5);
   for (const base of ["bg", "surface", "surface-2"]) add(`brand-haze on ${base}`, "brand-haze", base, 4.5);
+  for (const base of ["bg", "surface"]) add(`brand-name on ${base}`, "brand-name", base, 4.5);
   add("surface vs bg", "surface", "bg", 1.08);
   add("surface-2 vs surface", "surface-2", "surface", 1.08);
   add("border vs bg", "border", "bg", 1.1);
@@ -376,7 +377,7 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
 const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
 const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
 const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
-const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt"];
+const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt", "wordmark"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 function relationProblems(relations, parts) {
@@ -710,10 +711,11 @@ for (const { name, where, c } of loaded) {
         problem(`${p.part} in ${cellName(cell)}: its color or what lies under it cannot be measured`);
         continue;
       }
-      const k = sideKey([fg, bg, MINIMUM[p.type]]);
+      const min = minimumOf(c.anatomy, p);
+      const k = sideKey([fg, bg, min]);
       if (measured.has(k)) continue;
       measured.add(k);
-      pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part} on ${on}`, fg, bg, min: MINIMUM[p.type] });
+      pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part} on ${on}`, fg, bg, min });
       const lineExpr = cell.parts[p.part].decoration === "underline" ? cell.parts[p.part]["decoration-color"] : undefined;
       if (lineExpr !== undefined && lineExpr !== "current") {
         const line = isTranslucent(lineExpr) ? (colorSide(lineExpr.alpha[0]) ? { mix: [bg, colorSide(lineExpr.alpha[0]), lineExpr.alpha[1]] } : null) : colorSide(lineExpr);

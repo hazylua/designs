@@ -37,6 +37,7 @@
     "color-warning": { "light": ["warning", 40], "dark": ["warning", 84] },
     "color-danger": { "light": ["danger", 38], "dark": ["danger", 72] },
     "color-brand-haze": { "light": ["neutral", 30], "dark": ["neutral-variant", 67] },
+    "color-brand-name": { "light": ["neutral-variant", 40], "dark": ["neutral-variant", 56] },
     "color-series-1": { "light": ["series-1", 55], "dark": ["series-1", 67] },
     "color-series-2": { "light": ["series-2", 55], "dark": ["series-2", 70] },
     "color-series-3": { "light": ["series-3", 52], "dark": ["series-3", 59] },

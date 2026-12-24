@@ -314,6 +314,10 @@
           },
           "description": "For a component part: the values of its axes; the rest at their defaults."
         },
+        "silent": {
+          "type": "boolean",
+          "description": "A flourish assistive technology skips, with everything in it, held to a mark's contrast rather than text's. An icon is always one."
+        },
         "repeat": {
           "$ref": "#/$defs/inputName",
           "description": "A list input: the part appears once per item."
@@ -1083,7 +1087,8 @@
             "wave",
             "pulse",
             "spin",
-            "glow"
+            "glow",
+            "blink"
           ],
           "description": "One of the motions STYLES.md names, run while the state that sets it is real."
         },

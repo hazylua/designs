@@ -95,6 +95,7 @@ export const css = `
 .ex-notice::after{content:"";position:absolute;inset-block:6px;inset-inline-start:12px;inline-size:var(--size-rail-bar);border-radius:var(--size-rail-bar);background:var(--tone)}
 .ex-brand{display:inline-flex;font-family:var(--font-brand);font-size:var(--size-type-title);font-weight:500;letter-spacing:-.03em;line-height:1;color:var(--color-text);direction:ltr;unicode-bidi:isolate}
 .ex-brand__haze{color:var(--color-brand-haze)}
+.ex-brand>:last-child{color:var(--color-brand-name)}
 .ex-bars{display:flex;align-items:flex-end;gap:4px;block-size:56px;padding:6px 8px 0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--size-radius-ctl)}
 .ex-bars span{flex:1;min-inline-size:0}
 .ex-scrimmed{position:relative;display:grid;place-items:center}

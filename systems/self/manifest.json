@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "31.0.0",
+  "version": "32.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -86,6 +86,11 @@
         "type": "color",
         "description": "\"lua\" in the wordmark, only outside an app, where there is no theme accent to follow.",
         "in": ["tokens.json"]
+      },
+      "color-brand-name": {
+        "type": "color",
+        "description": "The tool's name in the wordmark, a step quieter than \"lua\".",
+        "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-brand-tint": {
         "type": "color",
@@ -932,9 +937,9 @@
     {
       "name": "wordmark",
       "file": "components/wordmark.json",
-      "description": "The tool's identity and its link home: `hazy`, `lua`, `://` and the tool's name as four runs of text, never an image, never translated, mirrored or split across lines.",
+      "description": "The tool's identity and its link home: `hazy`, `lua`, `://` and the tool's name as four runs of text, never an image, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
       "axes": {"size":{"default":"title","values":["title","display","meta"]}},
-      "states": [],
+      "states": ["hover","focus"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
     },

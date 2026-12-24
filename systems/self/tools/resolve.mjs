@@ -15,6 +15,10 @@ const overHex = (top, base) => mixHex(base, top.slice(0, 7), alphaOf(top));
 const colorHex = (c) => "#" + c.components.map(hex2).join("") + (c.alpha === undefined ? "" : hex2(c.alpha));
 
 export const MINIMUM = { text: 4.5, slot: 4.5, icon: 3, line: 3 };
+export const minimumOf = (anatomy, part) => {
+  for (let p = part; p; p = anatomy.find((x) => x.part === p.in)) if (p.silent) return MINIMUM.icon;
+  return MINIMUM[part.type];
+};
 
 const ref = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
 
@@ -253,7 +257,8 @@ export function resolveInterface(system, iface, context = iface.context ?? {}) {
         if (!fg || !bg || fg === "transparent") continue;
         const ink = fg.length === 9 ? overHex(fg, bg.slice(0, 7)) : fg;
         const r = ratio(ink, bg.slice(0, 7));
-        if (r < MINIMUM[p.type]) problems.push(`${path} ${p.part}: ${ink} on ${bg} is ${r.toFixed(2)}:1, minimum ${MINIMUM[p.type]}:1`);
+        const min = minimumOf(def.anatomy, p);
+        if (r < min) problems.push(`${path} ${p.part}: ${ink} on ${bg} is ${r.toFixed(2)}:1, minimum ${min}:1`);
       }
     }
 

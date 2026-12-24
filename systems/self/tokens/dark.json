@@ -80,6 +80,11 @@
     "$value": "{color-palette-neutral-variant-67}",
     "$description": "\"hazy\" and \"://\" in the wordmark."
   },
+  "color-brand-name": {
+    "$type": "color",
+    "$value": "{color-palette-neutral-variant-56}",
+    "$description": "The tool's name in the wordmark, a step quieter than \"lua\"."
+  },
   "color-brand": {
     "$type": "color",
     "$value": "{color-palette-brand-55}",

@@ -335,7 +335,7 @@
       "section": "foundations",
       "level": "must",
       "scope": "self",
-      "quote": "`color-brand` marks where the reader is, in three places and no others",
+      "quote": "`color-brand` marks where the reader is, in these places and no others",
       "verified": {
         "checks": [
           "components.brand"
