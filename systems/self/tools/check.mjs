@@ -1127,6 +1127,8 @@ current.ok = patterns.size + interfaceFiles.length;
     const pad = { "block-start": 0, "block-end": 0, "inline-start": 0, "inline-end": 0 };
     for (let at = parts[slot]?.in; at; at = parts[at]?.in) {
       const st = look[at] ?? {};
+      const siblings = def.anatomy.filter((a) => a.in === parts[at].in);
+      if (siblings.slice(0, siblings.findIndex((a) => a.part === at)).some((a) => !a.optional)) pad["block-start"] = Infinity;
       for (const side of Object.keys(pad)) {
         const axis = side.split("-")[0];
         const v = st[`padding-${side}`] ?? st[`padding-${axis}`];

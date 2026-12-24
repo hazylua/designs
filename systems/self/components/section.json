@@ -1,0 +1,748 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "section",
+  "description": "A titled region of a Page's sheet: its title and actions, then its content, on the sheet's inset under a hairline, with no frame or fill of its own. What a Panel is on the ground, a Section is on a sheet.",
+  "semantics": {
+    "display": {
+      "role": "region"
+    }
+  },
+  "name-from": "title",
+  "grounds": [
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The region, the sheet's full width, with a hairline over it."
+    },
+    {
+      "part": "head",
+      "type": "box",
+      "in": "container",
+      "description": "The title and actions, on the sheet's inset."
+    },
+    {
+      "part": "heading",
+      "type": "box",
+      "in": "head",
+      "description": "The title and the line under it."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "heading",
+      "description": "What the section holds, on one line."
+    },
+    {
+      "part": "description",
+      "type": "text",
+      "in": "heading",
+      "optional": true,
+      "description": "One line under the title: what the figures are measured against, or where they come from."
+    },
+    {
+      "part": "actions",
+      "type": "box",
+      "in": "head",
+      "optional": true,
+      "description": "Its actions, at the inline-end."
+    },
+    {
+      "part": "action",
+      "type": "slot",
+      "in": "actions",
+      "accepts": {
+        "components": [
+          "button",
+          "chip",
+          "segmented"
+        ]
+      },
+      "description": "An action on what it holds, or its state."
+    },
+    {
+      "part": "body",
+      "type": "box",
+      "in": "container",
+      "description": "Its content."
+    },
+    {
+      "part": "content",
+      "type": "slot",
+      "in": "body",
+      "accepts": {
+        "components": [
+          "table",
+          "chart",
+          "description-list",
+          "stat",
+          "meter",
+          "spark",
+          "notice",
+          "statusarea",
+          "output",
+          "field",
+          "fieldset",
+          "segmented",
+          "checkbox",
+          "radio-group",
+          "switch",
+          "slider",
+          "upload",
+          "button",
+          "work-area",
+          "veil",
+          "empty-state",
+          "work-grid",
+          "conversation"
+        ],
+        "patterns": [
+          "verdict-table",
+          "threshold",
+          "ranges-and-filters",
+          "form"
+        ],
+        "text": "paragraph"
+      },
+      "description": "What the section holds: data, controls or paragraphs. A table in it takes the flush body."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-start-width": 1
+    },
+    "head": {
+      "direction": "row",
+      "align": "start",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "min-height": 24,
+      "gap": 12,
+      "padding-block-start": 24,
+      "padding-block-end": 12,
+      "padding-inline": 16,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "wrap": true
+    },
+    "heading": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 4,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-prose}",
+      "weight": 600,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    },
+    "description": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "actions": {
+      "direction": "row",
+      "align": "center",
+      "justify": "end",
+      "width": "hug",
+      "height": "hug",
+      "gap": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "wrap": true
+    },
+    "action": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "body": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "gap": 16,
+      "padding-block-start": 0,
+      "padding-block-end": 24,
+      "padding-inline": 16,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "clip": true
+    },
+    "content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "body",
+      "default": "padded",
+      "values": {
+        "padded": {
+          "description": "Its content on the sheet's inset, 16 in."
+        },
+        "flush": {
+          "description": "For a table, which brings its own cells and runs to the sheet's edges: no padding.",
+          "look": {
+            "body": {
+              "padding-block-end": 0,
+              "padding-inline": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "relations": [
+    {
+      "from": "title",
+      "verb": "labels",
+      "to": "self"
+    }
+  ],
+  "examples": [
+    {
+      "example": "Settings",
+      "text": {
+        "title": "Log on this computer"
+      },
+      "fill": {
+        "content": [
+          {
+            "component": "field",
+            "show": [
+              "description"
+            ],
+            "text": {
+              "label": "Keep visits for (days)",
+              "description": "0 keeps them forever.",
+              "control": "365"
+            }
+          },
+          {
+            "component": "field",
+            "show": [
+              "description"
+            ],
+            "text": {
+              "label": "Keep at most (visits)",
+              "description": "100,000 visits take about 20 MB.",
+              "control": "100000"
+            }
+          },
+          {
+            "component": "checkbox",
+            "text": {
+              "label": "Use these settings in your other browsers on the same account"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "primary"
+            },
+            "text": {
+              "label": "Save settings"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Facts",
+      "text": {
+        "title": "This browser"
+      },
+      "fill": {
+        "content": [
+          {
+            "component": "description-list",
+            "inputs": {
+              "rows": [
+                {
+                  "label": "Visits stored",
+                  "value": "1,284"
+                },
+                {
+                  "label": "Space used by the extension",
+                  "value": "274 kB"
+                },
+                {
+                  "label": "Last synced",
+                  "value": "Never"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "A table",
+      "picks": {
+        "body": "flush"
+      },
+      "text": {
+        "title": "Results"
+      },
+      "fill": {
+        "content": [
+          {
+            "component": "table",
+            "picks": {
+              "look": "ledger",
+              "frame": "in-panel"
+            },
+            "text": {
+              "head-name-text": "Description"
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "Category"
+                },
+                {
+                  "head-text": "Account"
+                },
+                {
+                  "head-text": "Amount",
+                  "column-align": "end"
+                }
+              ],
+              "rows": [
+                {
+                  "kind": "group",
+                  "name-text": "Thursday, December 24, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Padaria Aurora",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-1"
+                          },
+                          "text": {
+                            "label": "Food"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Checking",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "24,90"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Metro ticket",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-2"
+                          },
+                          "text": {
+                            "label": "Transport"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "5,20"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Livraria Central",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-3"
+                          },
+                          "text": {
+                            "label": "Books"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "89,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "kind": "group",
+                  "name-text": "Wednesday, December 23, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Client invoice",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-4"
+                          },
+                          "text": {
+                            "label": "Income"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Checking",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "in"
+                          },
+                          "inputs": {
+                            "value": "3.200,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Mercado do Bairro",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-5"
+                          },
+                          "text": {
+                            "label": "Groceries"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "214,37"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Electricity",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-6"
+                          },
+                          "text": {
+                            "label": "Home"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Checking",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "168,02"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Cinema",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-3"
+                          },
+                          "text": {
+                            "label": "Leisure"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "42,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Pharmacy",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-2"
+                          },
+                          "text": {
+                            "label": "Health"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "36,75"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Coffee beans",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-1"
+                          },
+                          "text": {
+                            "label": "Food"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "58,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,2745 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "page",
+  "description": "What a frame's content area shows: the screen's title and actions, then its content, in one of two looks. Panels sets the title on the ground over framed panels. Sheet makes the whole area one color-surface sheet, with the title in it and its content edge to edge.",
+  "semantics": {
+    "display": {
+      "role": "region"
+    }
+  },
+  "name-from": "title",
+  "grounds": [
+    "{color-bg}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The whole content area, at least as tall as it."
+    },
+    {
+      "part": "head",
+      "type": "box",
+      "in": "container",
+      "description": "The title and the screen's actions, which wrap under the title when there is no room."
+    },
+    {
+      "part": "heading",
+      "type": "box",
+      "in": "head",
+      "description": "The title and the line under it."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "heading",
+      "description": "The screen's title, its top heading, in font-display."
+    },
+    {
+      "part": "description",
+      "type": "text",
+      "in": "heading",
+      "optional": true,
+      "description": "One line under the title: how much the screen holds, its range or its source."
+    },
+    {
+      "part": "actions",
+      "type": "box",
+      "in": "head",
+      "optional": true,
+      "description": "The screen's actions, 8 apart, at the inline-end."
+    },
+    {
+      "part": "action",
+      "type": "slot",
+      "in": "actions",
+      "accepts": {
+        "components": [
+          "button",
+          "segmented",
+          "dot",
+          "date-range"
+        ]
+      },
+      "description": "One action or choice for the whole screen."
+    },
+    {
+      "part": "stack",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The panels look's content, on the page's inset, its panels a section apart."
+    },
+    {
+      "part": "panels",
+      "type": "slot",
+      "in": "stack",
+      "accepts": {
+        "components": [
+          "panel",
+          "notice",
+          "statusarea",
+          "stat",
+          "table",
+          "chart",
+          "work-area",
+          "empty-state",
+          "work-grid",
+          "bulk-bar"
+        ],
+        "patterns": [
+          "reading-column",
+          "list-detail",
+          "panel-grid",
+          "verdict-table",
+          "threshold",
+          "ranges-and-filters",
+          "form"
+        ]
+      },
+      "description": "Panels, and what lies between them."
+    },
+    {
+      "part": "sheet",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The sheet look's content, edge to edge."
+    },
+    {
+      "part": "sections",
+      "type": "slot",
+      "in": "sheet",
+      "accepts": {
+        "components": [
+          "section",
+          "table"
+        ]
+      },
+      "description": "Sections, and a table that is the screen's one content: each brings its own inset."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "fill",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "grow": true
+    },
+    "head": {
+      "direction": "row",
+      "align": "end",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16,
+      "wrap": true,
+      "padding-block-start": 24,
+      "padding-block-end": 24,
+      "padding-inline": 24
+    },
+    "heading": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "grow": true
+    },
+    "title": {
+      "font": "{font-display}",
+      "size": "{size-type-headline}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "description": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "actions": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 8,
+      "wrap": true
+    },
+    "action": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "stack": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 24,
+      "padding-block-end": 40,
+      "padding-inline": 24
+    },
+    "panels": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "sheet": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "sections": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "look",
+      "default": "panels",
+      "values": {
+        "panels": {
+          "description": "The title on the frame's ground and each part of the content in a Panel of its own. For a screen of several things to compare, such as an overview.",
+          "requires": [
+            "stack"
+          ]
+        },
+        "sheet": {
+          "description": "The whole area one sheet of color-surface: the title on it, then a table or Sections edge to edge, parted by hairlines. For a screen about one thing, such as a log, a list or settings.",
+          "requires": [
+            "sheet"
+          ],
+          "look": {
+            "container": {
+              "fill": "{color-surface}"
+            },
+            "head": {
+              "padding-block-end": 16,
+              "padding-inline": 16
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "conditions": [
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "head": {
+          "padding-block-start": 16,
+          "padding-block-end": 16,
+          "padding-inline": 16
+        },
+        "stack": {
+          "gap": 16,
+          "padding-inline": 16
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "title",
+      "verb": "labels",
+      "to": "self"
+    }
+  ],
+  "examples": [
+    {
+      "example": "Sheet, a log",
+      "picks": {
+        "look": "sheet"
+      },
+      "show": [
+        "description",
+        "actions"
+      ],
+      "text": {
+        "title": "Log",
+        "description": "1,284 visits"
+      },
+      "fill": {
+        "action": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "secondary"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "download",
+            "text": {
+              "label": "Export as JSON"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "danger"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "trash-2",
+            "text": {
+              "label": "Delete all visits"
+            }
+          }
+        ],
+        "sections": [
+          {
+            "component": "table",
+            "picks": {
+              "look": "ledger",
+              "frame": "in-panel",
+              "end": "actions"
+            },
+            "show": [
+              "toolbar"
+            ],
+            "text": {
+              "head-name-text": "Address"
+            },
+            "fill": {
+              "toolbar": [
+                {
+                  "component": "table-toolbar",
+                  "fill": {
+                    "start": [
+                      {
+                        "component": "text-control",
+                        "picks": {
+                          "kind": "search",
+                          "filled": "placeholder"
+                        },
+                        "text": {
+                          "value": "Search addresses"
+                        }
+                      },
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "secondary"
+                        },
+                        "text": {
+                          "label": "Search"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "Time"
+                }
+              ],
+              "rows": [
+                {
+                  "kind": "group",
+                  "name-text": "Thursday, December 24, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-columns",
+                  "columns": [
+                    {
+                      "cell-value": "10:22 AM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://github.com/hazylua/rewind/pull/32",
+                  "columns": [
+                    {
+                      "cell-value": "10:18 AM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://docs.rs/egui/latest/egui/struct.Painter.html",
+                  "columns": [
+                    {
+                      "cell-value": "10:09 AM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://www.youtube.com/feed/subscriptions",
+                  "columns": [
+                    {
+                      "cell-value": "9:51 AM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://github.com/hazylua/designs/actions",
+                  "columns": [
+                    {
+                      "cell-value": "9:44 AM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://developers.cloudflare.com/d1/best-practices/use-indexes/",
+                  "columns": [
+                    {
+                      "cell-value": "9:31 AM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "group",
+                  "name-text": "Wednesday, December 23, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://lucide.dev/icons/history",
+                  "columns": [
+                    {
+                      "cell-value": "11:47 PM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://github.com/hazylua/browser-extensions/pull/12",
+                  "columns": [
+                    {
+                      "cell-value": "11:40 PM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://wxt.dev/guide/essentials/entrypoints.html",
+                  "columns": [
+                    {
+                      "cell-value": "11:26 PM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://delta.dev/download",
+                  "columns": [
+                    {
+                      "cell-value": "10:58 PM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://zed.dev/blog",
+                  "columns": [
+                    {
+                      "cell-value": "10:52 PM",
+                      "content": "technical"
+                    }
+                  ],
+                  "end-mark": [
+                    {
+                      "component": "button",
+                      "picks": {
+                        "variant": "icon",
+                        "size": "sm"
+                      },
+                      "show": [
+                        "icon"
+                      ],
+                      "glyph": "x",
+                      "text": {
+                        "label": "Delete the visit"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Sheet, settings",
+      "picks": {
+        "look": "sheet"
+      },
+      "text": {
+        "title": "Settings"
+      },
+      "fill": {
+        "sections": [
+          {
+            "component": "section",
+            "text": {
+              "title": "Log on this computer"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "field",
+                  "show": [
+                    "description"
+                  ],
+                  "text": {
+                    "label": "Keep visits for (days)",
+                    "description": "0 keeps them forever.",
+                    "control": "365"
+                  }
+                },
+                {
+                  "component": "field",
+                  "show": [
+                    "description"
+                  ],
+                  "text": {
+                    "label": "Keep at most (visits)",
+                    "description": "100,000 visits take about 20 MB.",
+                    "control": "100000"
+                  }
+                },
+                {
+                  "component": "checkbox",
+                  "text": {
+                    "label": "Use these settings in your other browsers on the same account"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "primary"
+                  },
+                  "text": {
+                    "label": "Save settings"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "section",
+            "text": {
+              "title": "Sync to a backend"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "field",
+                  "text": {
+                    "label": "Backend address",
+                    "control": "https://example.com/logs"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "primary"
+                  },
+                  "text": {
+                    "label": "Connect"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "section",
+            "text": {
+              "title": "This browser"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "description-list",
+                  "inputs": {
+                    "rows": [
+                      {
+                        "label": "Visits stored",
+                        "value": "1,284"
+                      },
+                      {
+                        "label": "Space used by the extension",
+                        "value": "274 kB"
+                      },
+                      {
+                        "label": "Last synced",
+                        "value": "Never"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Sheet, transactions",
+      "picks": {
+        "look": "sheet"
+      },
+      "show": [
+        "description"
+      ],
+      "text": {
+        "title": "Transactions",
+        "description": "412 transactions"
+      },
+      "fill": {
+        "sections": [
+          {
+            "component": "table",
+            "picks": {
+              "look": "ledger",
+              "frame": "in-panel"
+            },
+            "show": [
+              "toolbar"
+            ],
+            "text": {
+              "head-name-text": "Description"
+            },
+            "fill": {
+              "toolbar": [
+                {
+                  "component": "table-toolbar",
+                  "fill": {
+                    "start": [
+                      {
+                        "component": "text-control",
+                        "picks": {
+                          "kind": "search",
+                          "filled": "placeholder"
+                        },
+                        "text": {
+                          "value": "Merchant or description"
+                        }
+                      },
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "secondary"
+                        },
+                        "text": {
+                          "label": "Search"
+                        }
+                      },
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "secondary"
+                        },
+                        "show": [
+                          "icon"
+                        ],
+                        "glyph": "calendar",
+                        "text": {
+                          "label": "Dates"
+                        }
+                      },
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "secondary"
+                        },
+                        "show": [
+                          "icon"
+                        ],
+                        "glyph": "tag",
+                        "text": {
+                          "label": "Category"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "Category"
+                },
+                {
+                  "head-text": "Account"
+                },
+                {
+                  "head-text": "Amount",
+                  "column-align": "end"
+                }
+              ],
+              "rows": [
+                {
+                  "kind": "group",
+                  "name-text": "Thursday, December 24, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Padaria Aurora",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-1"
+                          },
+                          "text": {
+                            "label": "Food"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Checking",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "24,90"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Metro ticket",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-2"
+                          },
+                          "text": {
+                            "label": "Transport"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "5,20"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Livraria Central",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-3"
+                          },
+                          "text": {
+                            "label": "Books"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "89,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "kind": "group",
+                  "name-text": "Wednesday, December 23, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    },
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Client invoice",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-4"
+                          },
+                          "text": {
+                            "label": "Income"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Checking",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "in"
+                          },
+                          "inputs": {
+                            "value": "3.200,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Mercado do Bairro",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-5"
+                          },
+                          "text": {
+                            "label": "Groceries"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "214,37"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Electricity",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-6"
+                          },
+                          "text": {
+                            "label": "Home"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Checking",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "168,02"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Cinema",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-3"
+                          },
+                          "text": {
+                            "label": "Leisure"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "42,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Pharmacy",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-2"
+                          },
+                          "text": {
+                            "label": "Health"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "36,75"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Coffee beans",
+                  "columns": [
+                    {
+                      "cell-value": [
+                        {
+                          "component": "category",
+                          "picks": {
+                            "kind": "dot",
+                            "series": "series-1"
+                          },
+                          "text": {
+                            "label": "Food"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cell-value": "Credit card",
+                      "content": "secondary"
+                    },
+                    {
+                      "cell-value": [
+                        {
+                          "component": "amount",
+                          "picks": {
+                            "flow": "out"
+                          },
+                          "inputs": {
+                            "value": "58,00"
+                          }
+                        }
+                      ],
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Sheet, a log on a phone",
+      "picks": {
+        "look": "sheet"
+      },
+      "window": 390,
+      "show": [
+        "description",
+        "actions"
+      ],
+      "text": {
+        "title": "Log",
+        "description": "1,284 visits"
+      },
+      "fill": {
+        "action": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "download",
+            "text": {
+              "label": "Export as JSON"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "trash-2",
+            "text": {
+              "label": "Delete all visits"
+            }
+          }
+        ],
+        "sections": [
+          {
+            "component": "table",
+            "picks": {
+              "look": "ledger",
+              "frame": "in-panel",
+              "head": "hidden"
+            },
+            "show": [
+              "toolbar"
+            ],
+            "text": {
+              "head-name-text": "Address"
+            },
+            "fill": {
+              "toolbar": [
+                {
+                  "component": "table-toolbar",
+                  "fill": {
+                    "start": [
+                      {
+                        "component": "text-control",
+                        "picks": {
+                          "kind": "search",
+                          "filled": "placeholder"
+                        },
+                        "text": {
+                          "value": "Search addresses"
+                        }
+                      },
+                      {
+                        "component": "button",
+                        "picks": {
+                          "variant": "secondary"
+                        },
+                        "text": {
+                          "label": "Search"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "Time"
+                }
+              ],
+              "rows": [
+                {
+                  "kind": "group",
+                  "name-text": "Thursday, December 24, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-columns",
+                  "columns": [
+                    {
+                      "cell-value": "10:22 AM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://github.com/hazylua/rewind/pull/32",
+                  "columns": [
+                    {
+                      "cell-value": "10:18 AM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://docs.rs/egui/latest/egui/struct.Painter.html",
+                  "columns": [
+                    {
+                      "cell-value": "10:09 AM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://www.youtube.com/feed/subscriptions",
+                  "columns": [
+                    {
+                      "cell-value": "9:51 AM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://github.com/hazylua/designs/actions",
+                  "columns": [
+                    {
+                      "cell-value": "9:44 AM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://developers.cloudflare.com/d1/best-practices/use-indexes/",
+                  "columns": [
+                    {
+                      "cell-value": "9:31 AM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "kind": "group",
+                  "name-text": "Wednesday, December 23, 2026",
+                  "columns": [
+                    {
+                      "cell-value": ""
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://lucide.dev/icons/history",
+                  "columns": [
+                    {
+                      "cell-value": "11:47 PM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://github.com/hazylua/browser-extensions/pull/12",
+                  "columns": [
+                    {
+                      "cell-value": "11:40 PM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://wxt.dev/guide/essentials/entrypoints.html",
+                  "columns": [
+                    {
+                      "cell-value": "11:26 PM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://delta.dev/download",
+                  "columns": [
+                    {
+                      "cell-value": "10:58 PM",
+                      "content": "technical"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "https://zed.dev/blog",
+                  "columns": [
+                    {
+                      "cell-value": "10:52 PM",
+                      "content": "technical"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Panels, a log",
+      "picks": {
+        "look": "panels"
+      },
+      "show": [
+        "actions"
+      ],
+      "text": {
+        "title": "Log"
+      },
+      "fill": {
+        "action": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "secondary"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "download",
+            "text": {
+              "label": "Export as JSON"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "danger"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "trash-2",
+            "text": {
+              "label": "Delete all visits"
+            }
+          }
+        ],
+        "panels": [
+          {
+            "component": "panel",
+            "picks": {
+              "body": "flush"
+            },
+            "text": {
+              "title": "Visits"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "table",
+                  "picks": {
+                    "look": "ledger",
+                    "frame": "in-panel",
+                    "end": "actions"
+                  },
+                  "show": [
+                    "toolbar"
+                  ],
+                  "text": {
+                    "head-name-text": "Address"
+                  },
+                  "fill": {
+                    "toolbar": [
+                      {
+                        "component": "table-toolbar",
+                        "fill": {
+                          "start": [
+                            {
+                              "component": "text-control",
+                              "picks": {
+                                "kind": "search",
+                                "filled": "placeholder"
+                              },
+                              "text": {
+                                "value": "Search addresses"
+                              }
+                            },
+                            {
+                              "component": "button",
+                              "picks": {
+                                "variant": "secondary"
+                              },
+                              "text": {
+                                "label": "Search"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "inputs": {
+                    "columns": [
+                      {
+                        "head-text": "Time"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "kind": "group",
+                        "name-text": "Thursday, December 24, 2026",
+                        "columns": [
+                          {
+                            "cell-value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-columns",
+                        "columns": [
+                          {
+                            "cell-value": "10:22 AM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://github.com/hazylua/rewind/pull/32",
+                        "columns": [
+                          {
+                            "cell-value": "10:18 AM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://docs.rs/egui/latest/egui/struct.Painter.html",
+                        "columns": [
+                          {
+                            "cell-value": "10:09 AM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://www.youtube.com/feed/subscriptions",
+                        "columns": [
+                          {
+                            "cell-value": "9:51 AM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://github.com/hazylua/designs/actions",
+                        "columns": [
+                          {
+                            "cell-value": "9:44 AM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://developers.cloudflare.com/d1/best-practices/use-indexes/",
+                        "columns": [
+                          {
+                            "cell-value": "9:31 AM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "group",
+                        "name-text": "Wednesday, December 23, 2026",
+                        "columns": [
+                          {
+                            "cell-value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://lucide.dev/icons/history",
+                        "columns": [
+                          {
+                            "cell-value": "11:47 PM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://github.com/hazylua/browser-extensions/pull/12",
+                        "columns": [
+                          {
+                            "cell-value": "11:40 PM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://wxt.dev/guide/essentials/entrypoints.html",
+                        "columns": [
+                          {
+                            "cell-value": "11:26 PM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://delta.dev/download",
+                        "columns": [
+                          {
+                            "cell-value": "10:58 PM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://zed.dev/blog",
+                        "columns": [
+                          {
+                            "cell-value": "10:52 PM",
+                            "content": "technical"
+                          }
+                        ],
+                        "end-mark": [
+                          {
+                            "component": "button",
+                            "picks": {
+                              "variant": "icon",
+                              "size": "sm"
+                            },
+                            "show": [
+                              "icon"
+                            ],
+                            "glyph": "x",
+                            "text": {
+                              "label": "Delete the visit"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Panels, settings",
+      "picks": {
+        "look": "panels"
+      },
+      "text": {
+        "title": "Settings"
+      },
+      "fill": {
+        "panels": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Log on this computer"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "field",
+                  "show": [
+                    "description"
+                  ],
+                  "text": {
+                    "label": "Keep visits for (days)",
+                    "description": "0 keeps them forever.",
+                    "control": "365"
+                  }
+                },
+                {
+                  "component": "field",
+                  "show": [
+                    "description"
+                  ],
+                  "text": {
+                    "label": "Keep at most (visits)",
+                    "description": "100,000 visits take about 20 MB.",
+                    "control": "100000"
+                  }
+                },
+                {
+                  "component": "checkbox",
+                  "text": {
+                    "label": "Use these settings in your other browsers on the same account"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "primary"
+                  },
+                  "text": {
+                    "label": "Save settings"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "panel",
+            "text": {
+              "title": "Sync to a backend"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "field",
+                  "text": {
+                    "label": "Backend address",
+                    "control": "https://example.com/logs"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "primary"
+                  },
+                  "text": {
+                    "label": "Connect"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "panel",
+            "text": {
+              "title": "This browser"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "description-list",
+                  "inputs": {
+                    "rows": [
+                      {
+                        "label": "Visits stored",
+                        "value": "1,284"
+                      },
+                      {
+                        "label": "Space used by the extension",
+                        "value": "274 kB"
+                      },
+                      {
+                        "label": "Last synced",
+                        "value": "Never"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Panels, transactions",
+      "picks": {
+        "look": "panels"
+      },
+      "text": {
+        "title": "Transactions"
+      },
+      "fill": {
+        "panels": [
+          {
+            "component": "panel",
+            "picks": {
+              "body": "flush"
+            },
+            "text": {
+              "title": "Results"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "table",
+                  "picks": {
+                    "look": "ledger",
+                    "frame": "in-panel"
+                  },
+                  "show": [
+                    "toolbar"
+                  ],
+                  "text": {
+                    "head-name-text": "Description"
+                  },
+                  "fill": {
+                    "toolbar": [
+                      {
+                        "component": "table-toolbar",
+                        "fill": {
+                          "start": [
+                            {
+                              "component": "text-control",
+                              "picks": {
+                                "kind": "search",
+                                "filled": "placeholder"
+                              },
+                              "text": {
+                                "value": "Merchant or description"
+                              }
+                            },
+                            {
+                              "component": "button",
+                              "picks": {
+                                "variant": "secondary"
+                              },
+                              "text": {
+                                "label": "Search"
+                              }
+                            },
+                            {
+                              "component": "button",
+                              "picks": {
+                                "variant": "secondary"
+                              },
+                              "show": [
+                                "icon"
+                              ],
+                              "glyph": "calendar",
+                              "text": {
+                                "label": "Dates"
+                              }
+                            },
+                            {
+                              "component": "button",
+                              "picks": {
+                                "variant": "secondary"
+                              },
+                              "show": [
+                                "icon"
+                              ],
+                              "glyph": "tag",
+                              "text": {
+                                "label": "Category"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "inputs": {
+                    "columns": [
+                      {
+                        "head-text": "Category"
+                      },
+                      {
+                        "head-text": "Account"
+                      },
+                      {
+                        "head-text": "Amount",
+                        "column-align": "end"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "kind": "group",
+                        "name-text": "Thursday, December 24, 2026",
+                        "columns": [
+                          {
+                            "cell-value": ""
+                          },
+                          {
+                            "cell-value": ""
+                          },
+                          {
+                            "cell-value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Padaria Aurora",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-1"
+                                },
+                                "text": {
+                                  "label": "Food"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Checking",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "24,90"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Metro ticket",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-2"
+                                },
+                                "text": {
+                                  "label": "Transport"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Credit card",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "5,20"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Livraria Central",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-3"
+                                },
+                                "text": {
+                                  "label": "Books"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Credit card",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "89,00"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "group",
+                        "name-text": "Wednesday, December 23, 2026",
+                        "columns": [
+                          {
+                            "cell-value": ""
+                          },
+                          {
+                            "cell-value": ""
+                          },
+                          {
+                            "cell-value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Client invoice",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-4"
+                                },
+                                "text": {
+                                  "label": "Income"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Checking",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "in"
+                                },
+                                "inputs": {
+                                  "value": "3.200,00"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Mercado do Bairro",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-5"
+                                },
+                                "text": {
+                                  "label": "Groceries"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Credit card",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "214,37"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Electricity",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-6"
+                                },
+                                "text": {
+                                  "label": "Home"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Checking",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "168,02"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Cinema",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-3"
+                                },
+                                "text": {
+                                  "label": "Leisure"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Credit card",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "42,00"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Pharmacy",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-2"
+                                },
+                                "text": {
+                                  "label": "Health"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Credit card",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "36,75"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Coffee beans",
+                        "columns": [
+                          {
+                            "cell-value": [
+                              {
+                                "component": "category",
+                                "picks": {
+                                  "kind": "dot",
+                                  "series": "series-1"
+                                },
+                                "text": {
+                                  "label": "Food"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "cell-value": "Credit card",
+                            "content": "secondary"
+                          },
+                          {
+                            "cell-value": [
+                              {
+                                "component": "amount",
+                                "picks": {
+                                  "flow": "out"
+                                },
+                                "inputs": {
+                                  "value": "58,00"
+                                }
+                              }
+                            ],
+                            "align": "end",
+                            "content": "figure"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Panels, a log on a phone",
+      "picks": {
+        "look": "panels"
+      },
+      "window": 390,
+      "show": [
+        "actions"
+      ],
+      "text": {
+        "title": "Log"
+      },
+      "fill": {
+        "action": [
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "download",
+            "text": {
+              "label": "Export as JSON"
+            }
+          },
+          {
+            "component": "button",
+            "picks": {
+              "variant": "icon"
+            },
+            "show": [
+              "icon"
+            ],
+            "glyph": "trash-2",
+            "text": {
+              "label": "Delete all visits"
+            }
+          }
+        ],
+        "panels": [
+          {
+            "component": "panel",
+            "picks": {
+              "body": "flush"
+            },
+            "text": {
+              "title": "Visits"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "table",
+                  "picks": {
+                    "look": "ledger",
+                    "frame": "in-panel",
+                    "head": "hidden"
+                  },
+                  "show": [
+                    "toolbar"
+                  ],
+                  "text": {
+                    "head-name-text": "Address"
+                  },
+                  "fill": {
+                    "toolbar": [
+                      {
+                        "component": "table-toolbar",
+                        "fill": {
+                          "start": [
+                            {
+                              "component": "text-control",
+                              "picks": {
+                                "kind": "search",
+                                "filled": "placeholder"
+                              },
+                              "text": {
+                                "value": "Search addresses"
+                              }
+                            },
+                            {
+                              "component": "button",
+                              "picks": {
+                                "variant": "secondary"
+                              },
+                              "text": {
+                                "label": "Search"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "inputs": {
+                    "columns": [
+                      {
+                        "head-text": "Time"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "kind": "group",
+                        "name-text": "Thursday, December 24, 2026",
+                        "columns": [
+                          {
+                            "cell-value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-columns",
+                        "columns": [
+                          {
+                            "cell-value": "10:22 AM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://github.com/hazylua/rewind/pull/32",
+                        "columns": [
+                          {
+                            "cell-value": "10:18 AM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://docs.rs/egui/latest/egui/struct.Painter.html",
+                        "columns": [
+                          {
+                            "cell-value": "10:09 AM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://www.youtube.com/feed/subscriptions",
+                        "columns": [
+                          {
+                            "cell-value": "9:51 AM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://github.com/hazylua/designs/actions",
+                        "columns": [
+                          {
+                            "cell-value": "9:44 AM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://developers.cloudflare.com/d1/best-practices/use-indexes/",
+                        "columns": [
+                          {
+                            "cell-value": "9:31 AM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "group",
+                        "name-text": "Wednesday, December 23, 2026",
+                        "columns": [
+                          {
+                            "cell-value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://lucide.dev/icons/history",
+                        "columns": [
+                          {
+                            "cell-value": "11:47 PM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://github.com/hazylua/browser-extensions/pull/12",
+                        "columns": [
+                          {
+                            "cell-value": "11:40 PM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://wxt.dev/guide/essentials/entrypoints.html",
+                        "columns": [
+                          {
+                            "cell-value": "11:26 PM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://delta.dev/download",
+                        "columns": [
+                          {
+                            "cell-value": "10:58 PM",
+                            "content": "technical"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "https://zed.dev/blog",
+                        "columns": [
+                          {
+                            "cell-value": "10:52 PM",
+                            "content": "technical"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -10,6 +10,19 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [32.1.0] - 2026-12-24
+
+A screen's content gets a component of its own, with two looks: panels on the ground, as today, or one sheet that fills the area. The frames and apps keep what they have; nothing uses it yet.
+
+### Added
+
+- **Page:** the content area of a frame: the title, an optional line under it, the actions and the content. Look `panels` (default) is today's: the title on the ground over Panels. Look `sheet` is one `color-surface` sheet from edge to edge with the title on it, for a screen about one thing, such as a log or settings. It brings its own padding, so the area that holds it has none.
+- **Section:** a titled region of a sheet, parted from the one before by a hairline, with no frame. It lies only on `color-surface`, as a Panel lies only on `color-bg`, so the check catches either one in the wrong look.
+
+### Changed
+
+- **Check:** a framed control in a container's body no longer counts as touching the container's top edge when the head lies between them, so an example can put a button in a Panel.
+
 ## [32.0.0] - 2026-12-24
 
 The wordmark comes closer to hazylua.dev's own and stays quiet: the tool's name steps back, and an underscore blinks after it only under the pointer or focus.

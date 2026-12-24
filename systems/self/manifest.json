@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "32.0.0",
+  "version": "32.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -583,6 +583,15 @@
       "slots": []
     },
     {
+      "name": "page",
+      "file": "components/page.json",
+      "description": "What a frame's content area shows: the screen's title and actions, then its content, in one of two looks. Panels sets the title on the ground over framed panels. Sheet makes the whole area one color-surface sheet, with the title in it and its content edge to edge.",
+      "axes": {"look":{"default":"panels","values":["panels","sheet"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["action","panels","sections"]
+    },
+    {
       "name": "pagination",
       "file": "components/pagination.json",
       "description": "Moves a long table a page at a time: previous and next, and between them the page numbers, the current one on a shade, with an ellipsis where pages are left out.",
@@ -642,6 +651,15 @@
       "states": ["hover","focus","disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
+    },
+    {
+      "name": "section",
+      "file": "components/section.json",
+      "description": "A titled region of a Page's sheet: its title and actions, then its content, on the sheet's inset under a hairline, with no frame or fill of its own. What a Panel is on the ground, a Section is on a sheet.",
+      "axes": {"body":{"default":"padded","values":["padded","flush"]}},
+      "states": [],
+      "grounds": ["color-surface"],
+      "slots": ["action","content"]
     },
     {
       "name": "segmented",
