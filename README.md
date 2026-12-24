@@ -63,7 +63,7 @@ Anyone may use, change and share this for free for noncommercial purposes. Selli
 
 - **Source code** (everything in [tools/](tools), the scripts in each system's `tools/` folder, and the implementations in each system's `impl/` folder, apart from the font files below): [PolyForm Noncommercial 1.0.0](LICENSE).
 - **The design systems' content** (specifications, tokens, components, palettes, brand assets and other documentation in [systems/](systems)): [CC BY-NC 4.0](LICENSE-CONTENT).
-- **[systems/self/impl/html-css-js/fonts/](systems/self/impl/html-css-js/fonts)** holds font files copied from [Fontsource](https://fontsource.org), each family under its own license, beside it: the SIL Open Font License 1.1 for IBM Plex and Lilex, the Ubuntu Font Licence 1.0 for Ubuntu.
+- **[systems/self/impl/html-css-js/fonts/](systems/self/impl/html-css-js/fonts)** holds font files copied from [Fontsource](https://fontsource.org), each family under its own license, beside it: the SIL Open Font License 1.1 for IBM Plex and Lilex. The letters in [systems/self/brand/wordmark.json](systems/self/brand/wordmark.json), and in SELF Web's `wordmark.js`, are outlines of Familjen Grotesk, under the [same license](systems/self/brand/LICENSE).
 - **[systems/self/icons/](systems/self/icons)** holds glyphs copied from [Lucide](https://lucide.dev), under its own [ISC license, MIT for the icons derived from Feather](systems/self/icons/LICENSE).
 - **[tools/palette-generator/vendor/material-color-utilities/](tools/palette-generator/vendor/material-color-utilities)** is third-party code under its own [Apache-2.0 license](tools/palette-generator/vendor/material-color-utilities/LICENSE).
 

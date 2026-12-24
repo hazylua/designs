@@ -14,7 +14,7 @@ export const mixHex = (a, b, p) => "#" + rgb(a).map((x, i) => Math.round(x * (1 
 const overHex = (top, base) => mixHex(base, top.slice(0, 7), alphaOf(top));
 const colorHex = (c) => "#" + c.components.map(hex2).join("") + (c.alpha === undefined ? "" : hex2(c.alpha));
 
-export const MINIMUM = { text: 4.5, slot: 4.5, icon: 3, line: 3 };
+export const MINIMUM = { text: 4.5, slot: 4.5, icon: 3, line: 3, shape: 3 };
 export const minimumOf = (anatomy, part) => {
   for (let p = part; p; p = anatomy.find((x) => x.part === p.in)) if (p.silent) return MINIMUM.icon;
   return MINIMUM[part.type];
@@ -248,7 +248,7 @@ export function resolveInterface(system, iface, context = iface.context ?? {}) {
     };
     if (!exempt) {
       for (const p of def.anatomy ?? []) {
-        if (!["text", "icon", "line", "slot"].includes(p.type) || !resolvedParts[p.part]) continue;
+        if (!["text", "icon", "line", "shape", "slot"].includes(p.type) || p.echo || !resolvedParts[p.part]) continue;
         const style = resolvedParts[p.part];
         if (style.visible?.value === false) continue;
         if (p.type === "slot" && !(item.fill?.[p.part] ?? []).some((x) => typeof x === "string") && item.text?.[p.part] === undefined) continue;

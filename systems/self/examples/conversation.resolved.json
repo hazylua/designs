@@ -3,8 +3,8 @@
   "name": "conversation",
   "description": "A reading-frame tool for a conversation with a model: the conversation and its composer, and on a large screen the session's cost beside it.",
   "system": "self",
-  "version": "32.1.0",
-  "written": "32.1.0",
+  "version": "33.1.0",
+  "written": "33.1.0",
   "context": {"mode":"dark","density":"roomy"},
   "root": {
     "pattern": "reading-frame",
@@ -196,76 +196,29 @@
             "border-style": {"value":"none","from":"base"},
             "border-color": {"value":"transparent","from":"base"}
           },
-          "hazy": {
-            "font": {"value":["Ubuntu","Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-brand","from":"base"},
-            "weight": {"value":500,"from":"base"},
-            "tracking": {"value":-0.03,"from":"base"},
-            "color": {"value":"#a8a396","token":"color-brand-haze","via":["color-palette-neutral-variant-67"],"from":"base"},
-            "flow": {"value":"line","from":"base"},
-            "wrap": {"value":false,"from":"base"},
-            "overflow": {"value":"grow","from":"base"},
-            "direction": {"value":"ltr","from":"base"},
-            "size": {"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}
-          },
-          "lua": {
-            "font": {"value":["Ubuntu","Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-brand","from":"base"},
-            "weight": {"value":500,"from":"base"},
-            "tracking": {"value":-0.03,"from":"base"},
-            "color": {"value":"#f0eae3","token":"color-text","via":["color-palette-neutral-93"],"from":"base"},
-            "flow": {"value":"line","from":"base"},
-            "wrap": {"value":false,"from":"base"},
-            "overflow": {"value":"grow","from":"base"},
-            "direction": {"value":"ltr","from":"base"},
-            "size": {"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}
-          },
-          "scheme": {
-            "font": {"value":["Ubuntu","Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-brand","from":"base"},
-            "weight": {"value":500,"from":"base"},
-            "tracking": {"value":-0.02,"from":"base"},
-            "color": {"value":"#a8a396","token":"color-brand-haze","via":["color-palette-neutral-variant-67"],"from":"base"},
-            "flow": {"value":"line","from":"base"},
-            "wrap": {"value":false,"from":"base"},
-            "overflow": {"value":"grow","from":"base"},
-            "direction": {"value":"ltr","from":"base"},
-            "size": {"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}
-          },
-          "name": {
-            "font": {"value":["Ubuntu","Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-brand","from":"base"},
-            "weight": {"value":500,"from":"base"},
-            "tracking": {"value":-0.03,"from":"base"},
-            "color": {"value":"#8b867a","token":"color-brand-name","via":["color-palette-neutral-variant-56"],"from":"base"},
-            "flow": {"value":"line","from":"base"},
-            "wrap": {"value":false,"from":"base"},
-            "overflow": {"value":"grow","from":"base"},
-            "direction": {"value":"ltr","from":"base"},
-            "size": {"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}
-          },
+          "mark": {"size":{"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}},
+          "hazy": {"color":{"value":"#a8a396","token":"color-brand-haze","via":["color-palette-neutral-variant-67"],"from":"base"}},
+          "lua": {"color":{"value":"#f0eae3","token":"color-text","via":["color-palette-neutral-93"],"from":"base"}},
+          "scheme": {"color":{"value":"#da5e17","token":"color-brand","via":["color-palette-brand-55"],"from":"base"}},
+          "scheme-end": {"color":{"value":"#a23f00","token":"color-brand-scheme-end","via":["color-palette-brand-40"],"from":"base"}},
+          "name-start": {"color":{"value":"#a8a396","token":"color-brand-haze","via":["color-palette-neutral-variant-67"],"from":"base"}},
+          "name-end": {"color":{"value":"#f0eae3","token":"color-text","via":["color-palette-neutral-93"],"from":"base"}},
           "caret": {
-            "direction": {"value":"row","from":"base"},
-            "align": {"value":"center","from":"base"},
-            "justify": {"value":"start","from":"base"},
-            "width": {"value":"hug","from":"base"},
-            "height": {"value":"hug","from":"base"},
-            "radius": {"value":0,"from":"base"},
-            "fill": {"value":"transparent","from":"base"},
-            "foreground": {"value":"#f0eae3","current":"color-text","from":"base"},
-            "border-width": {"value":0,"from":"base"},
-            "border-style": {"value":"none","from":"base"},
-            "border-color": {"value":"transparent","from":"base"},
+            "color": {"value":"#da5e17","token":"color-brand","via":["color-palette-brand-55"],"from":"base"},
             "opacity": {"value":0,"from":"base"},
             "transition": {"value":{"value":120,"unit":"ms"},"token":"duration-fast","from":"base"},
             "effect": {"value":"none","from":"base"}
           },
-          "caret-mark": {
-            "font": {"value":["Ubuntu","Segoe UI Variable Text","Segoe UI","system-ui","sans-serif"],"token":"font-brand","from":"base"},
-            "weight": {"value":500,"from":"base"},
-            "tracking": {"value":0,"from":"base"},
-            "color": {"value":"#da5e17","token":"color-brand","via":["color-palette-brand-55"],"from":"base"},
+          "name": {
+            "font": {"value":"inherit","from":"base"},
+            "size": {"value":"inherit","from":"base"},
+            "weight": {"value":"inherit","from":"base"},
+            "color": {"value":"#f0eae3","current":"color-text","from":"base"},
             "flow": {"value":"line","from":"base"},
             "wrap": {"value":false,"from":"base"},
             "overflow": {"value":"grow","from":"base"},
             "direction": {"value":"ltr","from":"base"},
-            "size": {"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}
+            "visible": {"value":false,"from":"base"}
           }
         },
         "states": {

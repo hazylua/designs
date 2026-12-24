@@ -150,6 +150,8 @@ export const DRAWN = {
   text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
   icon: new Set(["size", "color", "visible", "glyph", "mirror"]),
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "curve", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
+  drawing: new Set(["size", "visible"]),
+  shape: new Set(["color", "opacity", "transition", "effect"]),
   component: new Set(["position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "visible", "align-self", "content", "picks", "state", "glyph", "show"]),
 };
 
@@ -164,6 +166,8 @@ export function lookCss(s, look) {
   else if (ctx.type === "text" || ctx.type === "slot") textCss(s, ctx, put);
   else if (ctx.type === "icon") iconCss(s, ctx, put);
   else if (ctx.type === "line") lineCss(s, ctx, put);
+  else if (ctx.type === "drawing") drawingCss(s, ctx, put);
+  else if (ctx.type === "shape") shapeCss(s, ctx, put);
   else if (ctx.type === "component") placeCss(s, ctx, put);
   for (const [prop, v] of out) if (v.value === undefined) throw new Error(`${scope}: ${prop} has no value`);
   return out;
@@ -469,6 +473,25 @@ function iconCss(s, ctx, put) {
   if (s.color !== undefined) put("color", s.color === "current" ? "inherit" : colorCss(s.color, scope), "color");
   if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "inherit", "visible");
   if (s.mirror !== undefined) put("--self-mirror", s.mirror ? "scaleX(-1)" : "none", "mirror");
+}
+
+function drawingCss(s, ctx, put) {
+  put("display", "block");
+  put("flex", "none");
+  put("overflow", "visible");
+  put("inline-size", "auto");
+  if (s.size !== undefined) put("block-size", refCss(s.size, ctx.scope), "size");
+  if (s.visible !== undefined) put("visibility", s.visible === false ? "hidden" : "inherit", "visible");
+}
+
+function shapeCss(s, ctx, put) {
+  if (s.color !== undefined) put("color", s.color === "current" ? "inherit" : colorCss(s.color, ctx.scope), "color");
+  if (s.opacity !== undefined) put("opacity", typeof s.opacity === "number" ? String(s.opacity) : refCss(s.opacity, ctx.scope), "opacity");
+  if (s.transition !== undefined) {
+    put("transition-property", "color, opacity", "transition");
+    put("transition-duration", durationCss(s.transition, ctx.scope), "transition");
+  }
+  if (s.effect !== undefined) put("animation", s.effect === "blink" ? "self-blink 1.1s steps(1) infinite" : "none", "effect");
 }
 
 function lineCss(s, ctx, put) {

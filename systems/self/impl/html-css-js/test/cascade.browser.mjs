@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { lookOf } from "../../../tools/resolve.mjs";
+import { loadWordmark } from "../../../tools/wordmark.mjs";
 import { componentRules, RESET } from "../tools/components.mjs";
 import { INITIAL, isTerm } from "../tools/look-css.mjs";
 import { markup } from "../tools/markup.mjs";
@@ -15,7 +16,7 @@ const pkg = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const root = resolve(pkg, "..", "..");
 const defs = new Map(definitionFiles(root, "components").map((d) => [d.name, JSON.parse(readFileSync(join(root, d.file), "utf8"))]));
 const icons = JSON.parse(readFileSync(join(root, "icons", "catalog.json"), "utf8"));
-const env = { defs, icons };
+const env = { defs, icons, wordmark: loadWordmark() };
 const grounds = new Set([...defs.values()].flatMap((d) => d.grounds ?? []));
 const LAYOUT = new Set(["display", "inline-size", "block-size", "width", "height", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "top", "bottom", "left", "right", "min-inline-size", "min-block-size", "max-inline-size", "max-block-size"]);
 

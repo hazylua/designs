@@ -77,18 +77,18 @@
   },
   "color-brand-haze": {
     "$type": "color",
-    "$value": "{color-palette-neutral-30}",
-    "$description": "\"hazy\" and \"://\" in the wordmark."
+    "$value": "{color-palette-neutral-variant-43}",
+    "$description": "\"hazy\" in the wordmark, and the words of a hyphenated tool name before the last."
   },
-  "color-brand-name": {
+  "color-brand-scheme-end": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-40}",
-    "$description": "The tool's name in the wordmark, a step quieter than \"lua\"."
+    "$value": "{color-palette-brand-72}",
+    "$description": "The second slash of the wordmark's \"://\", a paler echo of the first, which is in color-brand."
   },
   "color-brand": {
     "$type": "color",
     "$value": "{color-palette-brand-53}",
-    "$description": "The brand's one warm hue, on about one percent of a screen: the wordmark's mark, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
+    "$description": "The brand's one warm hue, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
   },
   "color-brand-tint": {
     "$type": "color",

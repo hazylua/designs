@@ -46,6 +46,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const changelog = join(root, "CHANGELOG.md");
   writeFileSync(changelog, withEntry(readFileSync(changelog, "utf8"), version, new Date().toISOString().slice(0, 10), entry));
   run("stated-values.mjs", ["--write"]);
+  run("wordmark.mjs", ["--write"]);
   run("resolve.mjs", ["--write"]);
   run("manifest.mjs", ["--write"]);
   const impl = join(root, "impl");

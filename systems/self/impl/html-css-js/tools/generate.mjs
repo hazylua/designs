@@ -6,6 +6,8 @@ import { spaceRule } from "../../../tools/space.mjs";
 import { componentsCss, patternAsDef } from "./components.mjs";
 import { frameMechanics } from "./frames.mjs";
 import { galleryHtml } from "./gallery.mjs";
+import { composeWordmark, loadWordmark } from "../../../tools/wordmark.mjs";
+import { wordmarkMarkup } from "./markup.mjs";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const systemRoot = resolve(here, "..", "..");
@@ -241,6 +243,23 @@ function selfWebCss(version) {
   return `${header("tokens, fonts, base, components and utilities in their layers", version)}/* Link this file. An app's own styles, outside any layer, come after SELF's. */\n@layer ${LAYERS.join(", ")};\n\n@import url("fonts.css");\n@import url("tokens.css");\n@import url("base.css");\n@import url("components.css");\n@import url("utilities.css");\n`;
 }
 
+function wordmarkJs(root, version) {
+  const { box, scheme, caret, kerning, glyphs, "word-gap": gap } = loadWordmark(root);
+  const compose = composeWordmark.toString().replace("composeWordmark(address, drawing)", "composeWordmark(address)");
+  const markup = wordmarkMarkup.toString().replace("(address, drawing)", "(address)").replace("composeWordmark(address, drawing)", "composeWordmark(address)");
+  return `${header("the wordmark's drawing, for any tool's address", version)}/* The letters' outlines are Familjen Grotesk's, licensed under the SIL Open Font License 1.1: wordmark-LICENSE.txt. */\nconst drawing = ${JSON.stringify({ box, scheme, "word-gap": gap, caret, kerning, glyphs })};\n\nexport ${compose}\n\nexport ${markup}\n`;
+}
+
+function wordmarkTypes(root) {
+  const parts = ["hazy", "lua", ...Object.keys(loadWordmark(root).scheme.shapes), "name-start", "name-end", "caret"];
+  return `export type WordmarkShape = { part: ${parts.map((p) => JSON.stringify(p)).join(" | ")}; d: string };
+
+export declare function composeWordmark(address: string): { viewBox: string; shapes: WordmarkShape[] };
+
+export declare function wordmarkMarkup(address: string): string;
+`;
+}
+
 export function generatedFiles(root = systemRoot) {
   const version = readFileSync(join(root, "VERSION"), "utf8").trim();
   return {
@@ -251,6 +270,9 @@ export function generatedFiles(root = systemRoot) {
     "fonts.css": fontsCss(root, version),
     "fonts-preload.html": fontsPreloadHtml(root, version),
     "self-web.css": selfWebCss(version),
+    "wordmark.js": wordmarkJs(root, version),
+    "wordmark.d.ts": wordmarkTypes(root),
+    "wordmark-LICENSE.txt": readFileSync(join(root, "brand", "LICENSE"), "utf8"),
     DESIGN_SYSTEM_VERSION: `${version}\n`,
     "examples/components.html": galleryHtml(root, version),
   };

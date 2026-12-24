@@ -17,9 +17,6 @@ importers:
       '@fontsource/lilex':
         specifier: 5.3.1
         version: 5.3.1
-      '@fontsource/ubuntu':
-        specifier: 5.3.1
-        version: 5.3.1
       playwright:
         specifier: 1.65.2
         version: 1.65.2
@@ -34,9 +31,6 @@ packages:
 
   '@fontsource/lilex@5.3.1':
     resolution: {integrity: sha512-xM4g0pYP/Qrr7ayZ6RedSRHHw0jlfmscc016QfeiWN4Fk9pG2JOWuMZH3Lx+AO3vJ2y3rG69Hlb3XqJFl/9y4w==}
-
-  '@fontsource/ubuntu@5.3.1':
-    resolution: {integrity: sha512-AZ5H+B8rfUn9to13UsIG5olX+PX4f6kEMXqcHdL37n4cQqui8eL5aFvv/DnpLjJkpmZU4vK90yuUuGkUISlANQ==}
 
   playwright-core@1.65.2:
     resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
@@ -55,8 +49,6 @@ snapshots:
   '@fontsource/ibm-plex-serif@5.3.1': {}
 
   '@fontsource/lilex@5.3.1': {}
-
-  '@fontsource/ubuntu@5.3.1': {}
 
   playwright-core@1.65.2: {}
 
