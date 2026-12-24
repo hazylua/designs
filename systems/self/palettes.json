@@ -15,8 +15,9 @@
     "series-4": { "source": "#5f8a3a" },
     "series-5": { "source": "#c45a8a" },
     "series-6": { "source": "#4f7fa8" },
-    "lua": { "source": "#6d28d9" },
-    "brand": { "source": "#dd601a" }
+    "brand": { "source": "#dd601a" },
+    "moon": { "source": "#f0d28f" },
+    "night": { "source": "#38426a" }
   },
   "harmonize": { "toward": "primary", "amount": 0.5, "maxRotation": 15, "minChroma": 8 },
   "tones": [0, 3, 8, 12, 13, 20, 30, 37, 38, 40, 42, 43, 45, 48, 49, 50, 52, 53, 55, 56, 57, 58, 59, 62, 64, 66, 67, 70, 72, 82, 84, 85, 88, 90, 93, 95, 96, 100],
@@ -36,22 +37,23 @@
     "color-success": { "light": ["success", 40], "dark": ["success", 82] },
     "color-warning": { "light": ["warning", 40], "dark": ["warning", 84] },
     "color-danger": { "light": ["danger", 38], "dark": ["danger", 72] },
-    "color-brand-haze": { "light": ["neutral", 30], "dark": ["neutral-variant", 67] },
-    "color-brand-name": { "light": ["neutral-variant", 40], "dark": ["neutral-variant", 56] },
+    "color-brand-haze": { "light": ["neutral-variant", 43], "dark": ["neutral-variant", 67] },
+    "color-brand-scheme-end": { "light": ["brand", 72], "dark": ["brand", 40] },
     "color-series-1": { "light": ["series-1", 55], "dark": ["series-1", 67] },
     "color-series-2": { "light": ["series-2", 55], "dark": ["series-2", 70] },
     "color-series-3": { "light": ["series-3", 52], "dark": ["series-3", 59] },
     "color-series-4": { "light": ["series-4", 55], "dark": ["series-4", 67] },
     "color-series-5": { "light": ["series-5", 50], "dark": ["series-5", 62] },
     "color-series-6": { "light": ["series-6", 57], "dark": ["series-6", 66] },
-    "color-brand-lua-fallback": { "light": ["lua", 37], "dark": ["lua", 37] },
     "color-brand": { "light": ["brand", 53], "dark": ["brand", 55] },
-    "color-brand-tint": { "light": ["brand", 93], "dark": ["neutral", 13] }
+    "color-brand-tint": { "light": ["brand", 93], "dark": ["neutral", 13] },
+    "color-brand-night": { "light": ["night", 30], "dark": ["night", 30] },
+    "color-brand-moon": { "light": ["moon", 90], "dark": ["moon", 90] }
   },
   "checks": {
     "contrast": [],
     "separation": [],
-    "distinct": { "roles": ["color-brand-haze", "color-brand", "color-danger", "color-warning", "color-success"], "min": 10, "level": "error", "cvd": ["protanopia", "deuteranopia", "tritanopia"], "minCvd": 5, "levelCvd": "warning" },
+    "distinct": { "roles": ["color-brand", "color-danger", "color-warning", "color-success"], "min": 10, "level": "error", "cvd": ["protanopia", "deuteranopia", "tritanopia"], "minCvd": 5, "levelCvd": "warning" },
     "semantic": { "roles": ["color-danger", "color-warning", "color-success"], "hueTolerance": 5, "minChroma": 5 }
   }
 }

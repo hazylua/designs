@@ -730,7 +730,7 @@
               "size": "title"
             },
             "text": {
-              "name": "profile"
+              "name": "hazylua://profile"
             }
           }
         ],
@@ -891,7 +891,7 @@
               "size": "title"
             },
             "text": {
-              "name": "profile"
+              "name": "hazylua://profile"
             }
           }
         ],

@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROOM_CSS, S, boxCss, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
+import { composeWordmark, loadWordmark } from "../../systems/self/tools/wordmark.mjs";
+import { ROOM_CSS, S, boxCss, drawingSvg, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
 
 const lookOf = (props = {}) => Object.fromEntries(Object.entries(props).filter(([k]) => k !== "text").map(([k, p]) => [k, p.token ? `{${p.token}}` : p.current ? "current" : p.value]));
 
@@ -47,6 +48,11 @@ export function resolvedToHtml(spec, systemDir) {
       }
       if (p.type === "component") return node.holds?.[p.part] ? drawNode(node.holds[p.part], look) : "";
       if (p.type === "icon") return look.visible === false ? "" : glyph(held.glyph ? { ...look, glyph: held.glyph } : look);
+      if (p.type === "drawing") {
+        const words = wordsOf(node, anatomy.find((x) => x.part === p.draws), definition(node.file));
+        const looks = Object.fromEntries(anatomy.map((x) => [x.part, lookOf(node.parts?.[x.part])]));
+        return drawingSvg(composeWordmark(words, loadWordmark(systemDir)), look, looks);
+      }
       skipped.add(`${name}.${p.part}: ${p.type} parts are not drawn`);
       return "";
     };

@@ -381,7 +381,7 @@
                   "size": "title"
                 },
                 "text": {
-                  "name": "finances"
+                  "name": "hazylua://finances"
                 }
               }
             ],

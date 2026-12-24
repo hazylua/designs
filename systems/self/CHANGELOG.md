@@ -10,6 +10,31 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [33.0.0] - 2026-12-24
+
+The wordmark is redrawn as an image. Low slashes in the brand color take the place of the typed `://`, `hazy` is gray and `lua` dark, and a hyphenated name shows its words by color, without the hyphen. The moon on a night-blue tile is hazylua's app icon.
+
+### Breaking
+
+- **Wordmark:** it is one SVG, composed from the shapes in `brand/wordmark.json`, and no longer text in a font. Its parts are `mark`, the image; the shapes `hazy`, `lua`, `scheme`, `scheme-end`, `name-start`, `name-end` and `caret` in it; and `name`, the address in words, hidden from sight and read by assistive technology. The part `caret-mark` is gone. Do: replace what is inside the wordmark's container. An app on SELF Web takes it from `wordmarkMarkup("hazylua://my-tool")` in the new `wordmark.js`; any other composes it from `brand/wordmark.json` as `brand/README.md` says.
+- **Wordmark:** its `name` is the whole address, `hazylua://my-tool`, and no longer `my-tool`. Do: pass the address. A tool that stands apart from hazylua passes `://my-tool`.
+- **Removed `font-brand`** and the Ubuntu files in SELF Web, which only the wordmark used. Do: remove the font, its preload and any use of the token.
+- **Removed `color-brand-name`.** Do: use `color-text` for the tool's name.
+- **Removed `color-brand-lua-fallback`,** the purple `lua` took outside an app; it takes `color-text` there too. Do: use the new `brand/hazylua-logo.svg`.
+- **`color-brand-haze`** is lighter in light mode, `#6a655a`. It no longer has to stand 10 apart from the status colors, because it is a gray like `color-text-muted`, which never had to. Do: nothing on SELF Web; any other app takes the new value.
+
+### Added
+
+- **`color-brand-scheme-end`,** the wordmark's second slash, a paler echo of the first, which is in `color-brand`. It has no contrast minimum.
+- **App icon:** `brand/hazylua-icon.svg`, a crescent moon in the new `color-brand-moon` on a tile of `color-brand-night`.
+- **`drawing` and `shape`,** two types of component part: one vector image, and one color of it. A shape marked `echo` repeats another, so no contrast minimum holds it.
+- **SELF Web:** `wordmark.js`, which draws the wordmark for any address, also at `wordmark.js` beside `self-web.min.css` on hazylua.dev, and `wordmark.d.ts`, its types.
+- **Check `components.wordmark`:** every letter and digit is drawn, every address given to a wordmark can be drawn, and the two SVG files are current.
+
+### Changed
+
+- **Brand:** the wordmark's slashes join the places that take `color-brand`.
+
 ## [32.0.0] - 2026-12-24
 
 The wordmark comes closer to hazylua.dev's own and stays quiet: the tool's name steps back, and an underscore blinks after it only under the pointer or focus.

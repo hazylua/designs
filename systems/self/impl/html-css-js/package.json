@@ -1,6 +1,6 @@
 {
   "name": "@hazylua/self-web",
-  "version": "32.0.0",
+  "version": "33.0.0",
   "description": "SELF Web: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
@@ -16,6 +16,9 @@
     "*.css",
     "fonts-preload.html",
     "fonts",
+    "wordmark.js",
+    "wordmark.d.ts",
+    "wordmark-LICENSE.txt",
     "dist",
     "DESIGN_SYSTEM_VERSION",
     "LICENSE-CONTENT"
@@ -28,6 +31,7 @@
     "./components.css": "./components.css",
     "./utilities.css": "./utilities.css",
     "./fonts.css": "./fonts.css",
+    "./wordmark.js": "./wordmark.js",
     "./self-web.min.css": "./dist/self-web.min.css"
   },
   "scripts": {
@@ -43,7 +47,6 @@
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@fontsource/ibm-plex-serif": "5.3.1",
     "@fontsource/lilex": "5.3.1",
-    "@fontsource/ubuntu": "5.3.1",
     "playwright": "1.65.2"
   },
   "packageManager": "pnpm@10.28.0"

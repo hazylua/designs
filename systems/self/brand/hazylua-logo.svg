@@ -1,28 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="220" viewBox="0 0 1000 220" role="img" aria-labelledby="title desc">
-  <title id="title">hazylua://</title>
-  <desc id="desc">Wordmark: hazy in neutral gray, lua in the accent color, then ://, written like the start of an address.</desc>
-  <!--
-    The wordmark of hazylua, written as a protocol so that any tool name fits after it: hazylua://telemetry.
-    Everything is live text (Ubuntu, medium), so it is editable, and the background is transparent.
-    Colors come from the page when the SVG is inlined in HTML (the brand-haze, accent and brand-name variables of the theme in use) and
-    fall back to the neutral theme's values when it is opened on its own or used as an img, following the system's light or dark
-    preference: hazy and :// #D1D5DB on dark and #5B6270 on light (the neutral brand-haze), the tool name #8B867A on dark and
-    #625E53 on light (brand-name), lua deep purple #6D28D9. Inside an app "lua" is the accent of whatever theme it uses.
-    No double hyphens anywhere in this comment: XML forbids them, so the variables above are named without their leading dashes.
-    To write a tool name, add it after the last tspan, inside the same text element:
-      <tspan class="name">telemetry</tspan>
-    and widen the viewBox if the name needs room.
-  -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -85 422.51 100" width="845.02" height="200" role="img" aria-label="hazylua://" overflow="visible">
   <style>
-    text { font-family: var(--font-brand, Ubuntu, "Segoe UI", system-ui, sans-serif); font-size: 150px; font-weight: 500; letter-spacing: -5px; }
-    .hazy, .proto { fill: var(--color-brand-haze, #D1D5DB); }
-    .proto { letter-spacing: -3px; }
-    .lua { fill: var(--color-accent, #6D28D9); }
-    .name { fill: var(--color-brand-name, #8B867A); }
-    @media (prefers-color-scheme: light) {
-      .hazy, .proto { fill: var(--color-brand-haze, #5B6270); }
-      .name { fill: var(--color-brand-name, #625E53); }
-    }
+    .hazy { fill: var(--color-brand-haze, #6a655a); } .lua { fill: var(--color-text, #211f1b); } .scheme { fill: var(--color-brand, #d35911); } .scheme-end { fill: var(--color-brand-scheme-end, #ff9563); }
+    @media (prefers-color-scheme: dark) { .hazy { fill: var(--color-brand-haze, #a8a396); } .lua { fill: var(--color-text, #f0eae3); } .scheme { fill: var(--color-brand, #da5e17); } .scheme-end { fill: var(--color-brand-scheme-end, #a23f00); } }
   </style>
-  <text x="40" y="163"><tspan class="hazy">hazy</tspan><tspan class="lua">lua</tspan><tspan class="proto">://</tspan></text>
+  <path class="hazy" d="M6.67 0l0-66.67l11.25 0l0 22.92l2 0q1.75-3.5 4.83-5.5q3.08-2 8.08-2q8.5 0 12.55 5.29q4.04 5.29 4.04 14.04l0 31.92l-11.25 0l0-29.83q0-5.84-2.09-8.96q-2.08-3.13-6.58-3.13q-5.5 0-8.54 4.3q-3.04 4.29-3.04 10.62l0 27zM79 1.08q-6.75 0-11.25-3.29q-4.5-3.29-6.75-9.21q-2.25-5.91-2.25-13.66q0-7.84 2.3-13.71q2.29-5.88 6.79-9.13q4.5-3.25 11.16-3.25q5.5 0 8.88 2.21q3.37 2.21 4.87 5.46l2 0l0-6.5l10.25 0l0 50l-10.25 0l0-6.5l-2 0q-1.5 3.08-4.87 5.33q-3.38 2.25-8.88 2.25zM81.5 -7.42q5.67 0 9.05-4.79q3.37-4.79 3.37-12.79q0-8.08-3.37-12.87q-3.38-4.8-9.05-4.8q-5.33 0-8.25 4.55q-2.91 4.54-2.91 13.12q0 8.58 2.91 13.08q2.92 4.5 8.25 4.5zM115.17 0l0-9.67l19.67-23.91q1.41-1.75 2.83-3.38q1.42-1.62 2.67-2.79l0-2l-24 0l0-8.25l37.41 0l0 9.58l-19.5 24q-1.33 1.67-2.7 3.21q-1.38 1.54-2.88 2.96l0 2l26.17 0l0 8.25zM167.76 16.67l0-0.34q2.25-3.58 4.79-8.29q2.54-4.71 4.54-9.37l-17.58-48.17l0-0.5l11.16 0l7.25 20q1.09 2.83 2.09 6.08q1 3.25 2.08 8.09l2 0q1-4.84 2.04-8.09q1.04-3.25 2.04-6.08l7.25-20l10.5 0l0 0.5l-16.25 43.83q-2.75 7.5-5.45 13.25q-2.71 5.75-4.71 9.09z"/>
+  <path class="lua" d="M217.67 0q-2.08-2.5-3.12-5.75q-1.04-3.25-1.04-9.17l0-51.75l11.25 0l0 50.42q0 6.5 1.41 9.96q1.42 3.46 3.67 5.79l0 0.5zM254.59 1.25q-8.5 0-12.62-5.33q-4.13-5.34-4.13-14l0-31.92l11.25 0l0 29.83q0 5.75 2.08 8.92q2.09 3.17 6.59 3.17q5.58 0 8.58-4.34q3-4.33 3-10.66l0-26.92l11.25 0l0 50l-10.08 0l0-7.5l-2 0q-1.25 3.92-4.71 6.33q-3.46 2.42-9.21 2.42zM310.84 1.08q-6.75 0-11.25-3.29q-4.5-3.29-6.75-9.21q-2.25-5.91-2.25-13.66q0-7.84 2.3-13.71q2.29-5.88 6.79-9.13q4.5-3.25 11.16-3.25q5.5 0 8.88 2.21q3.37 2.21 4.87 5.46l2 0l0-6.5l10.25 0l0 50l-10.25 0l0-6.5l-2 0q-1.5 3.08-4.87 5.33q-3.38 2.25-8.88 2.25zM313.34 -7.42q5.67 0 9.05-4.79q3.37-4.79 3.37-12.79q0-8.08-3.37-12.87q-3.38-4.8-9.05-4.8q-5.33 0-8.25 4.55q-2.91 4.54-2.91 13.12q0 8.58 2.91 13.08q2.92 4.5 8.25 4.5z"/>
+  <path class="scheme" d="M351.11 -11h8.3q.6 0 .6.6v8.3q0 .6-.6.6h-8.3q-.6 0-.6-.6v-8.3q0-.6.6-.6zM351.11 -47.5h8.3q.6 0 .6.6v8.3q0 .6-.6.6h-8.3q-.6 0-.6-.6v-8.3q0-.6.6-.6zM367.51 0h11l17-49h-11z"/>
+  <path class="scheme-end" d="M385.51 0h11l17-49h-11z"/>
 </svg>

@@ -17,7 +17,7 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [components/](components) | One file per component the specification names, from `button.json` to `wordmark.json`, each named for its component |
 | [patterns/](patterns) | One file per pattern, from `workbench-frame.json` to `confirmation.json`: regions, layout, states and relations |
 | [examples/](examples) | Interfaces written with the system, `<name>.interface.json`: one screen each, as a tree of patterns and components; and beside each, `<name>.resolved.json`, what it resolves to |
-| [brand/](brand) | The wordmark as an SVG, and notes on using it |
+| [brand/](brand) | The wordmark's shapes, the wordmark and the app icon as SVG files, and notes on using them |
 | [CHANGELOG.md](CHANGELOG.md), [VERSION](VERSION) | What changed in each release, and the current version |
 | [../../AGENTS.md](../../AGENTS.md) | How to work in this repository and how apps adopt a system. At the repository's root, shared by every system |
 | [tools/examples.mjs](tools/examples.mjs) | The examples the preview page draws for tokens, by name pattern (`size-radius-*`, `color-series-*`). Sketches for the page only. Tooling, not part of the definition |

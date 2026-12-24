@@ -40,5 +40,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   mkdirSync(join(out, "fonts"), { recursive: true });
   writeFileSync(join(out, "self-web.min.css"), bundle());
   for (const f of readdirSync(join(here, "fonts"))) copyFileSync(join(here, "fonts", f), join(out, "fonts", f));
-  console.log(`wrote ${out}/self-web.min.css and its fonts`);
+  for (const f of ["wordmark.js", "wordmark-LICENSE.txt"]) copyFileSync(join(here, f), join(out, f));
+  console.log(`wrote ${out}/self-web.min.css, its fonts and wordmark.js`);
 }

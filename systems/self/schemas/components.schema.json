@@ -279,14 +279,16 @@
             "text",
             "icon",
             "line",
+            "drawing",
+            "shape",
             "component",
             "slot"
           ],
-          "description": "A box holds other parts; text is a message from the catalog or a value; an icon is a drawn glyph named from the icon catalog; a line is a series of values drawn as a path; a component is another component of the system, at the choices `picks` names. A slot is where the caller places content of its own: what it accepts and how many."
+          "description": "A box holds other parts; text is a message from the catalog or a value; an icon is a drawn glyph named from the icon catalog; a line is a series of values drawn as a path; a drawing is one vector image made of the shapes in it, composed from the text part `draws` names; a shape is one color of a drawing; a component is another component of the system, at the choices `picks` names. A slot is where the caller places content of its own: what it accepts and how many."
         },
         "in": {
           "$ref": "#/$defs/partName",
-          "description": "The box this part sits in. Absent on the root."
+          "description": "The box this part sits in, or a shape's drawing. Absent on the root."
         },
         "optional": {
           "type": "boolean",
@@ -317,6 +319,14 @@
         "silent": {
           "type": "boolean",
           "description": "A flourish assistive technology skips, with everything in it, held to a mark's contrast rather than text's. An icon is always one."
+        },
+        "draws": {
+          "$ref": "#/$defs/partName",
+          "description": "For a drawing: the text part whose words it draws. That part is hidden from sight and read in its place."
+        },
+        "echo": {
+          "type": "boolean",
+          "description": "For a shape: it repeats what another shape already carries, so no contrast minimum holds it."
         },
         "repeat": {
           "$ref": "#/$defs/inputName",
@@ -364,6 +374,12 @@
         },
         {
           "$ref": "#/$defs/lineStyle"
+        },
+        {
+          "$ref": "#/$defs/drawingStyle"
+        },
+        {
+          "$ref": "#/$defs/shapeStyle"
         },
         {
           "$ref": "#/$defs/componentStyle"
@@ -1252,7 +1268,7 @@
             600,
             "inherit"
           ],
-          "description": "By role, never by state: 400 to read; 500 to press or scan (a button, a tab, a navigation item, a field's label, a column head, a chip, a figure, the wordmark); 600 for a title at size-type-title or under. `inherit` takes the surrounding text's."
+          "description": "By role, never by state: 400 to read; 500 to press or scan (a button, a tab, a navigation item, a field's label, a column head, a chip, a figure); 600 for a title at size-type-title or under. `inherit` takes the surrounding text's."
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1816,6 +1832,48 @@
         },
         "inset-inline-end": {
           "$ref": "#/$defs/lengthOrAuto"
+        }
+      }
+    },
+    "drawingStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-required-resolved": [
+        "size"
+      ],
+      "properties": {
+        "size": {
+          "$ref": "#/$defs/typeSizeRef",
+          "description": "The type step it is drawn at: its box is as high as a line of that step."
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "shapeStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-required-resolved": [
+        "color"
+      ],
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "opacity": {
+          "$ref": "#/$defs/opacity"
+        },
+        "transition": {
+          "$ref": "#/$defs/duration",
+          "description": "How long a change of color takes. 0 is at once."
+        },
+        "effect": {
+          "enum": [
+            "none",
+            "blink"
+          ],
+          "description": "One of the motions STYLES.md names, run while the state that sets it is real."
         }
       }
     },

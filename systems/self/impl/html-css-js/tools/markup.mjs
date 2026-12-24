@@ -1,4 +1,5 @@
 import { lookOf } from "../../../tools/resolve.mjs";
+import { composeWordmark } from "../../../tools/wordmark.mjs";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const attrs = (a) =>
@@ -117,6 +118,11 @@ export function markup(name, use, env) {
     }
     if (p.type === "text") return `<span${attrs(own(p, { dir: s.direction === "ltr" ? "ltr" : undefined, ...statesOn(p.part) }))}>${esc(words(p, s, sc))}</span>`;
     if (p.type === "icon") return iconSvg(env.icons, sc.glyphs?.[p.part] ?? ((p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph), own(p));
+    if (p.type === "drawing") {
+      const text = anatomy.find((x) => x.part === p.draws);
+      const { viewBox, shapes } = composeWordmark(words(text, lookFor(sc)[text.part] ?? {}, sc), env.wordmark);
+      return `<svg${attrs(own(p, { viewBox, "aria-hidden": "true" }))}>${shapes.map((x) => `<path${attrs(own(x, { fill: "currentColor", d: x.d }))}/>`).join("")}</svg>`;
+    }
     if (p.type === "line") return lineSvg(s, inputs, own(p));
     if (p.type === "component") {
       const content = s.content ?? p.content;
@@ -136,6 +142,13 @@ export function iconSvg(icons, glyph, a) {
   const paint = g?.fill ? `fill="currentColor" stroke="none"` : `fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width: var(--size-icon-stroke)"`;
   const body = (g?.nodes ?? []).map(([tag, at]) => `<${tag}${attrs(at)} ${paint}/>`).join("");
   return `<svg${attrs(a)} viewBox="0 0 ${grid} ${grid}" aria-hidden="true">${body}</svg>`;
+}
+
+export function wordmarkMarkup(address, drawing) {
+  const { viewBox, shapes } = composeWordmark(address, drawing);
+  const part = (name) => `data-scope="wordmark" data-part="${name}"`;
+  const paths = shapes.map((s) => `<path ${part(s.part)} fill="currentColor" d="${s.d}"/>`).join("");
+  return `<svg ${part("mark")} viewBox="${viewBox}" aria-hidden="true">${paths}</svg><span ${part("name")} dir="ltr">${address}</span>`;
 }
 
 function lineSvg(s, inputs, a) {

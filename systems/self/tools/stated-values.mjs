@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 const SERIES = [1, 2, 3, 4, 5, 6].map((i) => `color-series-${i}`);
 const COLOR_ROW = /^\| `([\w-]+)`(?: to `color-series-6`)? \|[^|]*\| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \| ((?:`#[0-9a-f]{6}\s?)+[^|]*) \|/dgim;
 const TYPE_STEP = /^\| `size-type-(\w+)` \| (\d+) \/ ([\d.]+) \|/dgm;
-const LUA = /Deep purple `(#[0-9a-f]{6})`/di;
 const CARDS = /Compact: [^.]*?(\d+)px cards\. Roomy: [^.]*?(\d+)px cards/d;
 const NAMED = [
   ["size-space", /`size-space`, of (\d+)px/d, "px"],
@@ -44,9 +43,6 @@ export function statements(spec) {
       });
     }
   }
-  const lua = spec.match(LUA);
-  if (lua) at("color-brand-lua-fallback", "light", "hex", lua, 1);
-  else missing.push("the wordmark's fallback purple");
   const steps = [...spec.matchAll(TYPE_STEP)];
   for (const m of steps) {
     at(`size-type-${m[1]}`, "light", "px", m, 2);

@@ -399,7 +399,7 @@
               "size": "meta"
             },
             "text": {
-              "name": "finances"
+              "name": "hazylua://finances"
             }
           }
         ],
@@ -541,7 +541,7 @@
               "size": "meta"
             },
             "text": {
-              "name": "finances"
+              "name": "hazylua://finances"
             }
           }
         ],
@@ -689,7 +689,7 @@
               "size": "meta"
             },
             "text": {
-              "name": "finances"
+              "name": "hazylua://finances"
             }
           }
         ],
@@ -769,7 +769,7 @@
               "size": "meta"
             },
             "text": {
-              "name": "finances"
+              "name": "hazylua://finances"
             }
           }
         ],
@@ -910,7 +910,7 @@
               "size": "meta"
             },
             "text": {
-              "name": "finances"
+              "name": "hazylua://finances"
             }
           }
         ],

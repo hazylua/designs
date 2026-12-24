@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { definitionFiles } from "../../../tools/definitions.mjs";
+import { loadWordmark } from "../../../tools/wordmark.mjs";
 import { markup } from "./markup.mjs";
 
 const LOCALE = "en";
@@ -78,7 +79,7 @@ export function galleryHtml(root, version) {
   const files = definitionFiles(root, "components");
   const defs = new Map(files.map((d) => [d.name, JSON.parse(readFileSync(join(root, d.file), "utf8"))]));
   const icons = JSON.parse(readFileSync(join(root, "icons", "catalog.json"), "utf8"));
-  const env = { defs, icons };
+  const env = { defs, icons, wordmark: loadWordmark(root) };
   const groups = catalogue(readFileSync(join(root, "STYLES.md"), "utf8"))
     .map((g) => ({ title: g.title, names: g.names.filter((n) => defs.has(n)) }))
     .filter((g) => g.names.length);

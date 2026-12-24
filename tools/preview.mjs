@@ -70,6 +70,7 @@ const MESSAGES = {
   "overview.cover": "{name}: {tagline}",
   "assets.wordmarkIn": "The wordmark in {context}",
   "assets.logoAlt": "The hazylua wordmark, as a standalone file",
+  "assets.iconAlt": "The hazylua app icon",
   "section.components": "Components",
   "component.prose": "Prose only",
   "component.rest": "at rest",
@@ -682,6 +683,14 @@ const glyph = (s) => {
   return `<svg class="cmp-icon${s.mirror ? " cmp-icon--mirror" : ""}" width="${s.size}" height="${s.size}" viewBox="0 0 ${grid} ${grid}" aria-hidden="true" style="${style}">${body}</svg>`;
 };
 
+function drawingSvg({ viewBox, shapes }, look, parts) {
+  const paths = shapes.map((x) => {
+    const s = parts[x.part];
+    return `<path class="${s.effect && s.effect !== "none" ? `fx-${s.effect}` : ""}" d="${x.d}" style="fill:${cssColor(s.color)}${s.opacity === undefined ? "" : `;opacity:${s.opacity}`}"/>`;
+  });
+  return `<svg viewBox="${viewBox}" aria-hidden="true" style="display:block;flex:none;overflow:visible;inline-size:auto;block-size:${cssLen(look.size)}">${paths.join("")}</svg>`;
+}
+
 function resolveSystem(dir) {
   const check = join(dir, "tools", "check.mjs");
   if (!existsSync(check)) throw new Error(`${dir} has no tools/check.mjs`);
@@ -919,6 +928,10 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         return `<span class="${cls}"${s.direction === "ltr" ? ' dir="ltr"' : ""} style="${esc(textCss(s) + line)}">${esc(text ?? words(component, p.part, s, ctx))}</span>`;
       }
       if (p.type === "icon") return glyph(ctx.glyph ? { ...s, glyph: ctx.glyph } : s);
+      if (p.type === "drawing") {
+        const text = anatomy.find((x) => x.part === p.draws);
+        return drawingSvg(examples.compose(words(component, text.part, cell.parts[text.part], ctx)), s, cell.parts);
+      }
       if (p.type === "line") return lineSvg(s, ctx.inputs);
       if (p.type === "component") {
         const held = components.find((x) => x.name === p.component);
@@ -1114,13 +1127,13 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   groups.unshift({ id: "overview" });
 
   /* -------- assets: the wordmark from the tokens, and the standalone file */
-  const wordmark = (tool) => `<span class="wordmark" dir="ltr"><span class="wm-haze">hazy</span><span class="wm-lua">lua</span><span class="wm-sep">://</span><span class="wm-tool">${esc(tool)}</span></span>`;
+  const wordmark = examples.wordmark ?? ((tool) => `<span dir="ltr">hazylua://${esc(tool)}</span>`);
   const modeContexts = darkModifier ? modifiers[darkModifier].contexts : [null];
   const marks = modeContexts
     .map((ctx) => `<figure class="mark ${ctx ? `scope c-${key(withContext(darkModifier, ctx))}` : "live"}"${ctx ? ` aria-label="${t("assets.wordmarkIn", { context: ctx })}"` : ""}><span class="mark__title">${wordmark("designs")}</span><span class="mark__meta">${wordmark("designs")}</span>${ctx ? `<figcaption class="mono">${esc(ctx)}</figcaption>` : ""}</figure>`)
     .join("");
-  const logoPath = "brand/hazylua-logo.svg";
-  const logo = existsSync(join(dir, logoPath)) ? `<figure class="mark"><img src="${esc(systemFile(logoPath))}" alt="${t("assets.logoAlt")}" width="360"><figcaption><a href="${esc(systemFile(logoPath))}"><code>${esc(logoPath)}</code></a></figcaption></figure>` : "";
+  const asset = (file, alt, width) => existsSync(join(dir, file)) ? `<figure class="mark"><img src="${esc(systemFile(file))}" alt="${alt}" width="${width}"><figcaption><a href="${esc(systemFile(file))}"><code>${esc(file)}</code></a></figcaption></figure>` : "";
+  const logo = asset("brand/hazylua-logo.svg", t("assets.logoAlt"), 360) + asset("brand/hazylua-icon.svg", t("assets.iconAlt"), 96);
   sections.push(`<section id="assets" aria-labelledby="h-assets"><h2 id="h-assets">${t("section.assets")}</h2><div class="marks">${marks}${logo}</div></section>`);
   groups.push({ id: "assets" });
 
@@ -1161,11 +1174,7 @@ code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--s
 .band h1{font-size:var(--size-type-body,.875rem);font-weight:600}
 .band__check{display:grid;gap:4px}
 .chip{display:inline-flex;align-items:center;block-size:20px;padding-inline:8px;border-radius:999px;background:var(--color-surface-2,ButtonFace);font-size:var(--size-type-meta,.75rem);font-weight:600}
-.wordmark{font-family:var(--font-brand,system-ui,sans-serif);font-weight:500;letter-spacing:-.03em;font-size:var(--size-type-title,1.125rem);white-space:nowrap;unicode-bidi:isolate}
-.wm-haze,.wm-sep{color:var(--color-brand-haze,GrayText)}
-.wm-sep{letter-spacing:-.02em}
-.wm-lua{color:var(--color-accent,CanvasText)}
-.wm-tool{color:var(--color-brand-name,GrayText)}
+.wordmark{display:block;block-size:var(--size-type-title,1.125rem);inline-size:auto;flex:none;overflow:visible}
 .modifiers{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
 .shell{display:grid;grid-template-columns:minmax(0,1fr)}
 .side{padding:12px 16px 0;display:grid;gap:12px;min-inline-size:0}
@@ -1191,7 +1200,7 @@ code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--s
 .cv-tag{font-family:var(--font-sans,system-ui,sans-serif);font-size:14px;fill:var(--color-text-muted,GrayText)}
 .marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .mark{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-inline-size:0;padding:16px;background:var(--color-bg,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px)}
-.mark__meta .wordmark{font-size:var(--size-type-meta,.75rem)}
+.mark__meta .wordmark{block-size:var(--size-type-meta,.75rem)}
 .mark img{max-inline-size:100%;block-size:auto}
 .mark figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
 .files{list-style:none;padding:0;display:grid;gap:4px}
@@ -1708,7 +1717,7 @@ function serve(dirs, port) {
 
 /* ---------------------------------------------------------------- run */
 // Imported (by the HTML adapter and other tools), it only lends what it defines; run, it builds, serves or writes a site.
-export { ROOM_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, writeImplementations, commitStatus, commitChanges, boxCss, textCss, glyph, cssColor };
+export { ROOM_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, writeImplementations, commitStatus, commitChanges, boxCss, textCss, glyph, drawingSvg, cssColor };
 const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (main) {
   const args = process.argv.slice(2);
