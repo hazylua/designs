@@ -60,7 +60,8 @@
           "segmented"
         ]
       },
-      "description": "An action on what it holds, or its state."
+      "description": "An action on what it holds, or its state.",
+      "optional": true
     },
     {
       "part": "body",
@@ -215,8 +216,7 @@
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
-      "border-color": "transparent",
-      "clip": true
+      "border-color": "transparent"
     },
     "content": {
       "font": "{font-sans}",
@@ -242,6 +242,31 @@
             "body": {
               "padding-block-end": 0,
               "padding-inline": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "head",
+      "default": "shown",
+      "values": {
+        "shown": {
+          "description": "Its title over its content."
+        },
+        "hidden": {
+          "description": "For content that says what it is, such as a row of stats: the title is read but not shown.",
+          "look": {
+            "title": {
+              "visible": false
+            },
+            "head": {
+              "visible": false,
+              "height": 0,
+              "min-height": 0,
+              "clip": true,
+              "padding-block-start": 0,
+              "padding-block-end": 0
             }
           }
         }

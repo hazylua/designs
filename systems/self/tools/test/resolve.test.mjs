@@ -7,7 +7,7 @@ import { format, resolveInterface } from "../resolve.mjs";
 
 const examples = readdirSync(join(root, "examples")).filter((f) => f.endsWith(".interface.json"));
 const load = (f) => JSON.parse(readFileSync(join(root, "examples", f), "utf8"));
-const frame = (content) => ({ name: "t", description: "t", system: "self", version: system.version, root: { pattern: "workbench-frame", fill: { content } } });
+const frame = (content) => ({ name: "t", description: "t", system: "self", version: system.version, root: { pattern: "workbench-frame", fill: { page: [{ component: "page", picks: { look: "panels" }, text: { title: "t" }, fill: { panels: content } }] } } });
 
 test("the same interface resolves to the same text every time", () => {
   for (const f of examples) assert.equal(format(resolveInterface(system, load(f)).spec), format(resolveInterface(system, load(f)).spec));
@@ -28,8 +28,8 @@ test("a value names its token, the aliases it went through and the look that set
 
 test("current takes the foreground of the box a part sits in", () => {
   const { spec } = resolveInterface(system, frame([]));
-  assert.equal(spec.root.parts.title.color.current, "color-text");
-  assert.equal(spec.root.parts.title.color.value, spec.root.parts.frame.foreground.value);
+  assert.equal(spec.root.fill.page[0].parts.title.color.current, "color-text");
+  assert.equal(spec.root.fill.page[0].parts.title.color.value, spec.root.parts.frame.foreground.value);
 });
 
 test("an item on a ground it does not list is an unsupported combination", () => {
@@ -51,7 +51,7 @@ test("a color under its minimum on what lies under it is a problem", () => {
 
 test("an axis chosen per row is given as what each value changes on that row", () => {
   const { spec } = resolveInterface(system, frame([{ pattern: "verdict-table" }]));
-  const table = spec.root.fill.content[0].holds.table;
+  const table = spec.root.fill.page[0].fill.panels[0].holds.table;
   assert.equal(table.picks.tone, undefined);
   const success = table.per.tone.values.success.row.fill;
   assert.deepEqual(success.mix, ["{color-surface}", "{color-success}", 0.12]);

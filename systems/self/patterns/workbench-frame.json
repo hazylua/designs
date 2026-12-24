@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/patterns.schema.json",
   "name": "workbench-frame",
-  "description": "The frame of a tool people work in, led by its Sidebar: the wordmark at its head, the places in groups and the status at its foot; beside it the content, which scrolls alone under the page's head, its title, actions and views. There is no top bar and no footer. Under the window cut it is one column that scrolls as a page, under a bar with the wordmark and the status, with the places in a Tab bar along the bottom edge and the Sidebar as a Drawer.",
+  "description": "The frame of a tool people work in, led by its Sidebar: the wordmark at its head, the places in groups and the status at its foot; beside it a Page, the screen's title, actions and content, which scrolls alone. There is no top bar and no footer. Under the window cut it is one column that scrolls as a page, under a bar with the wordmark and the status, with the places in a Tab bar along the bottom edge and the Sidebar as a Drawer.",
   "kind": "frame",
   "grounds": [
     "{color-bg}"
@@ -67,84 +67,16 @@
       "description": "The content area. It scrolls alone; the sidebar stays. Below the window cut the page scrolls instead."
     },
     {
-      "part": "page-head",
-      "type": "box",
-      "in": "main",
-      "description": "The screen's title, and its actions at the inline-end, on the title's baseline."
-    },
-    {
-      "part": "heading",
-      "type": "box",
-      "in": "page-head",
-      "description": "The title and the line under it."
-    },
-    {
-      "part": "title",
-      "type": "text",
-      "in": "heading",
-      "description": "The screen's title, its top heading, in font-display."
-    },
-    {
-      "part": "description",
-      "type": "text",
-      "in": "heading",
-      "optional": true,
-      "description": "One line under the title: the range or the source the screen shows."
-    },
-    {
-      "part": "page-actions",
-      "type": "box",
-      "in": "page-head",
-      "optional": true,
-      "description": "The actions, 8 apart, wrapping under the title when there is no room."
-    },
-    {
-      "part": "actions",
-      "type": "slot",
-      "in": "page-actions",
-      "accepts": {
-        "components": [
-          "button",
-          "segmented",
-          "dot"
-        ]
-      },
-      "description": "The screen's actions, at the inline-end.",
-      "optional": true
-    },
-    {
-      "part": "tabs",
-      "type": "component",
-      "in": "main",
-      "component": "tabs",
-      "optional": true,
-      "description": "The screen's views, under its head."
-    },
-    {
-      "part": "content",
+      "part": "page",
       "type": "slot",
       "in": "main",
       "accepts": {
         "components": [
-          "panel",
-          "notice",
-          "statusarea",
-          "stat",
-          "table",
-          "chart",
-          "work-area",
-          "empty-state",
-          "work-grid",
-          "bulk-bar"
-        ],
-        "patterns": [
-          "verdict-table",
-          "threshold",
-          "ranges-and-filters",
-          "form"
+          "page"
         ]
       },
-      "description": "The screen's content: panels, notices, stats."
+      "max": 1,
+      "description": "The screen's Page: its title, actions and content, on a sheet or in panels."
     },
     {
       "part": "tab-bar",
@@ -176,7 +108,7 @@
       "width": "fill",
       "height": "hug",
       "radius": 0,
-      "fill": "{color-surface}",
+      "fill": "{color-bg}",
       "foreground": "current",
       "border-width": 0,
       "border-style": "solid",
@@ -223,87 +155,10 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "gap": 24,
-      "padding-block-end": 40,
-      "padding-inline": 24,
       "scroll": "block",
       "grow": true
     },
-    "page-head": {
-      "direction": "row",
-      "align": "end",
-      "justify": "space-between",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "min-height": 80,
-      "gap": 16,
-      "padding-block-start": 24,
-      "wrap": true
-    },
-    "heading": {
-      "direction": "column",
-      "align": "stretch",
-      "justify": "start",
-      "width": "fill",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 8,
-      "grow": true
-    },
-    "title": {
-      "font": "{font-display}",
-      "size": "{size-type-headline}",
-      "weight": 400,
-      "color": "current",
-      "flow": "line",
-      "wrap": true,
-      "overflow": "grow"
-    },
-    "description": {
-      "font": "{font-sans}",
-      "size": "{size-type-small}",
-      "weight": 400,
-      "color": "{color-text-muted}",
-      "flow": "line",
-      "wrap": true,
-      "overflow": "grow"
-    },
-    "page-actions": {
-      "direction": "row",
-      "align": "center",
-      "justify": "start",
-      "width": "hug",
-      "height": "hug",
-      "radius": 0,
-      "fill": "transparent",
-      "foreground": "current",
-      "border-width": 0,
-      "border-style": "none",
-      "border-color": "transparent",
-      "gap": 8,
-      "wrap": true
-    },
-    "actions": {
-      "font": "{font-sans}",
-      "size": "{size-type-body}",
-      "weight": 400,
-      "color": "current",
-      "flow": "line",
-      "wrap": true,
-      "overflow": "grow"
-    },
-    "content": {
+    "page": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
       "weight": 400,
@@ -325,32 +180,13 @@
           "height": "hug"
         },
         "main": {
-          "gap": 16,
-          "padding-block-end": 40,
-          "padding-inline": 16,
           "scroll": "none",
           "height": "hug"
-        },
-        "page-head": {
-          "min-height": 0,
-          "padding-block-start": 16
         }
       }
     }
   ],
-  "relations": [
-    {
-      "from": "title",
-      "verb": "labels",
-      "to": "main"
-    },
-    {
-      "from": "tabs",
-      "verb": "controls",
-      "to": "main",
-      "on": "press"
-    }
-  ],
+  "relations": [],
   "rules": [
     "wordmark-as-title",
     "nothing-shifts",
@@ -360,11 +196,7 @@
   ],
   "examples": [
     {
-      "example": "A tool with one panel",
-      "show": [
-        "page-actions",
-        "actions"
-      ],
+      "example": "An overview on a sheet",
       "holds": {
         "sidebar": {
           "picks": {
@@ -432,31 +264,42 @@
           }
         }
       },
-      "text": {
-        "title": "Overview"
-      },
       "fill": {
-        "actions": [
+        "page": [
           {
-            "component": "button",
-            "picks": {
-              "variant": "secondary",
-              "size": "sm"
-            },
+            "component": "page",
+            "show": [
+              "actions",
+              "action"
+            ],
             "text": {
-              "label": "Export"
-            }
-          }
-        ],
-        "content": [
-          {
-            "component": "panel",
-            "text": {
-              "title": "Requests"
+              "title": "Overview"
             },
             "fill": {
-              "content": [
-                "The last hour, per service."
+              "action": [
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "secondary",
+                    "size": "sm"
+                  },
+                  "text": {
+                    "label": "Export"
+                  }
+                }
+              ],
+              "sections": [
+                {
+                  "component": "section",
+                  "text": {
+                    "title": "Requests"
+                  },
+                  "fill": {
+                    "content": [
+                      "The last hour, per service."
+                    ]
+                  }
+                }
               ]
             }
           }

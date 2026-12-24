@@ -3,27 +3,86 @@
   "name": "latency-review",
   "description": "A workbench tool for reviewing service latency against a threshold: the verdict per service, and the threshold that decides it.",
   "system": "self",
-  "version": "33.1.0",
-  "context": { "mode": "light", "density": "compact" },
+  "version": "34.0.0",
+  "context": {
+    "mode": "light",
+    "density": "compact"
+  },
   "root": {
     "pattern": "workbench-frame",
-    "show": ["page-actions", "actions", "tabs"],
     "fill": {
-      "actions": [
-        { "component": "dot", "picks": { "tone": "success", "pulse": "live", "word": "shown" }, "text": { "label": "Live" } },
-        { "component": "button", "picks": { "variant": "secondary" }, "text": { "label": "Export" } }
-      ],
-      "content": [
+      "page": [
         {
-          "component": "panel",
-          "picks": { "body": "flush" },
-          "text": { "title": "Latency by service" },
-          "fill": { "content": [{ "pattern": "verdict-table" }] }
-        },
-        {
-          "component": "panel",
-          "text": { "title": "Threshold" },
-          "fill": { "content": [{ "pattern": "threshold" }] }
+          "component": "page",
+          "show": [
+            "actions",
+            "action",
+            "lead",
+            "lead-content"
+          ],
+          "text": {
+            "title": "Latency"
+          },
+          "fill": {
+            "action": [
+              {
+                "component": "dot",
+                "picks": {
+                  "tone": "success",
+                  "pulse": "live",
+                  "word": "shown"
+                },
+                "text": {
+                  "label": "Live"
+                }
+              },
+              {
+                "component": "button",
+                "picks": {
+                  "variant": "secondary"
+                },
+                "text": {
+                  "label": "Export"
+                }
+              }
+            ],
+            "lead-content": [
+              {
+                "component": "tabs"
+              }
+            ],
+            "sections": [
+              {
+                "component": "section",
+                "picks": {
+                  "body": "flush"
+                },
+                "text": {
+                  "title": "Latency by service"
+                },
+                "fill": {
+                  "content": [
+                    {
+                      "pattern": "verdict-table"
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "section",
+                "text": {
+                  "title": "Threshold"
+                },
+                "fill": {
+                  "content": [
+                    {
+                      "pattern": "threshold"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
         }
       ]
     }

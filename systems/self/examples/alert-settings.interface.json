@@ -3,18 +3,62 @@
   "name": "alert-settings",
   "description": "A workbench tool screen for setting when a service raises a latency alert: the threshold and who is told, saved as a form. Written by an agent from the request \"a settings screen for a latency alert: the threshold in milliseconds, who gets notified, a switch to turn the alert on, a color picker for the alert's color, and Save\", through the MCP server's tools.",
   "system": "self",
-  "version": "33.1.0",
-  "context": { "mode": "light", "density": "compact" },
+  "version": "34.0.0",
+  "context": {
+    "mode": "light",
+    "density": "compact"
+  },
   "root": {
     "pattern": "workbench-frame",
     "fill": {
-      "content": [
+      "page": [
         {
-          "pattern": "form",
+          "component": "page",
+          "text": {
+            "title": "Latency alert"
+          },
           "fill": {
-            "fields": [
-              { "component": "field", "picks": { "failing": "can" }, "show": ["description"], "text": { "label": "Threshold", "description": "Milliseconds, at the 95th percentile." } },
-              { "component": "field", "show": ["description"], "text": { "label": "Notify", "description": "An address or a channel." } }
+            "sections": [
+              {
+                "component": "section",
+                "text": {
+                  "title": "Alert"
+                },
+                "fill": {
+                  "content": [
+                    {
+                      "pattern": "form",
+                      "fill": {
+                        "fields": [
+                          {
+                            "component": "field",
+                            "picks": {
+                              "failing": "can"
+                            },
+                            "show": [
+                              "description"
+                            ],
+                            "text": {
+                              "label": "Threshold",
+                              "description": "Milliseconds, at the 95th percentile."
+                            }
+                          },
+                          {
+                            "component": "field",
+                            "show": [
+                              "description"
+                            ],
+                            "text": {
+                              "label": "Notify",
+                              "description": "An address or a channel."
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
             ]
           }
         }

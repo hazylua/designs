@@ -61,7 +61,32 @@
           "date-range"
         ]
       },
-      "description": "One action or choice for the whole screen."
+      "description": "One action or choice for the whole screen.",
+      "optional": true
+    },
+    {
+      "part": "lead",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "What applies to the whole screen, between the head and the content."
+    },
+    {
+      "part": "lead-content",
+      "type": "slot",
+      "in": "lead",
+      "accepts": {
+        "components": [
+          "notice",
+          "statusarea",
+          "tabs"
+        ],
+        "patterns": [
+          "ranges-and-filters"
+        ]
+      },
+      "description": "A notice, the filters or the views, 16 apart.",
+      "optional": true
     },
     {
       "part": "stack",
@@ -97,7 +122,8 @@
           "form"
         ]
       },
-      "description": "Panels, and what lies between them."
+      "description": "Panels, and what lies between them.",
+      "optional": true
     },
     {
       "part": "sheet",
@@ -113,10 +139,12 @@
       "accepts": {
         "components": [
           "section",
+          "section-pair",
           "table"
         ]
       },
-      "description": "Sections, and a table that is the screen's one content: each brings its own inset."
+      "description": "Sections, Section pairs, and a table that is the screen's one content: each brings its own inset.",
+      "optional": true
     }
   ],
   "base": {
@@ -209,6 +237,31 @@
       "wrap": true,
       "overflow": "grow"
     },
+    "lead": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16,
+      "padding-block-end": 24,
+      "padding-inline": 24
+    },
+    "lead-content": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
     "stack": {
       "direction": "column",
       "align": "stretch",
@@ -245,7 +298,8 @@
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
-      "border-color": "transparent"
+      "border-color": "transparent",
+      "padding-block-end": 40
     },
     "sections": {
       "font": "{font-sans}",
@@ -260,18 +314,13 @@
   "axes": [
     {
       "axis": "look",
-      "default": "panels",
+      "default": "sheet",
       "values": {
-        "panels": {
-          "description": "The title on the frame's ground and each part of the content in a Panel of its own. For a screen of several things to compare, such as an overview.",
-          "requires": [
-            "stack"
-          ]
-        },
         "sheet": {
-          "description": "The whole area one sheet of color-surface: the title on it, then a table or Sections edge to edge, parted by hairlines. For a screen about one thing, such as a log, a list or settings.",
+          "description": "The whole area one sheet of color-surface: the title on it, then a table or Sections edge to edge, parted by hairlines. A tool's usual look.",
           "requires": [
-            "sheet"
+            "sheet",
+            "sections"
           ],
           "look": {
             "container": {
@@ -280,8 +329,19 @@
             "head": {
               "padding-block-end": 16,
               "padding-inline": 16
+            },
+            "lead": {
+              "padding-block-end": 16,
+              "padding-inline": 16
             }
           }
+        },
+        "panels": {
+          "description": "The title on the frame's ground and each part of the content in a Panel of its own. For a screen whose parts are separate things, such as a board of cards.",
+          "requires": [
+            "stack",
+            "panels"
+          ]
         }
       }
     }
@@ -296,6 +356,10 @@
       "look": {
         "head": {
           "padding-block-start": 16,
+          "padding-block-end": 16,
+          "padding-inline": 16
+        },
+        "lead": {
           "padding-block-end": 16,
           "padding-inline": 16
         },
@@ -321,7 +385,8 @@
       },
       "show": [
         "description",
-        "actions"
+        "actions",
+        "action"
       ],
       "text": {
         "title": "Log",
@@ -1303,7 +1368,8 @@
       "window": 390,
       "show": [
         "description",
-        "actions"
+        "actions",
+        "action"
       ],
       "text": {
         "title": "Log",
@@ -1518,7 +1584,8 @@
         "look": "panels"
       },
       "show": [
-        "actions"
+        "actions",
+        "action"
       ],
       "text": {
         "title": "Log"
@@ -2520,7 +2587,8 @@
       },
       "window": 390,
       "show": [
-        "actions"
+        "actions",
+        "action"
       ],
       "text": {
         "title": "Log"

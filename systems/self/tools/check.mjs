@@ -967,7 +967,8 @@ function placedProblems(item, accepts, path, complete) {
       out.push(`${path}: fills ${slot}, which is not a slot of ${name}`);
       continue;
     }
-    if (s.optional && !(item.show ?? []).includes(slot) && kind === "component") out.push(`${path}: fills ${slot}, an optional slot it does not show`);
+    const required = (def.axes ?? []).flatMap((ax) => ax.values[item.picks?.[ax.axis] ?? ax.default]?.requires ?? []);
+    if (s.optional && ![...(item.show ?? []), ...required].includes(slot) && kind === "component") out.push(`${path}: fills ${slot}, an optional slot it does not show`);
     if (s.max !== undefined && items.length > s.max) out.push(`${path}: puts ${items.length} items in ${slot}, which holds at most ${s.max}`);
     items.forEach((x, i) => out.push(...placedProblems(x, s.accepts, `${path} > ${slot}[${i}]`, complete)));
   }

@@ -30,6 +30,10 @@ const MECHANICS = {
   ${p("main")} {
     scrollbar-gutter: stable;
   }
+  /* A sheet reaches the window's edge, so its color fills the scrollbar's gutter and the room under it too. */
+  :where(${part(s, "main")}:has([data-scope="page"][data-part="container"]:not([data-look="panels"]))) {
+    background-color: var(--color-surface);
+  }
   /* The Sidebar is a popover, so the Tab bar's More opens it as a Drawer with no script: Escape and a press outside
      close it. Above the cut it sits in the frame. */
   ${h("sidebar")} {
@@ -87,7 +91,7 @@ const MECHANICS = {
     }
     /* Room under the last view for the Tab bar, and the phone's home indicator under it. */
     ${p("main")} {
-      padding-block-end: calc(var(--size-space) * 20 + env(safe-area-inset-bottom));
+      padding-block-end: calc(var(--size-space) * 14 + env(safe-area-inset-bottom));
     }
     ${h("tab-bar")} {
       display: flex;

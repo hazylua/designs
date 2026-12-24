@@ -1,0 +1,259 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "section-pair",
+  "description": "Two Sections of a Page's sheet side by side, a hairline between them, as a chart over time beside the list it explains. Both take the row's height. They stack where the pair is narrow.",
+  "semantics": {
+    "display": {
+      "role": "none"
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The pair, the sheet's full width."
+    },
+    {
+      "part": "row",
+      "type": "box",
+      "in": "container",
+      "description": "The two columns, or one where the pair is narrow."
+    },
+    {
+      "part": "main",
+      "type": "box",
+      "in": "row",
+      "description": "The first Section's column."
+    },
+    {
+      "part": "main-section",
+      "type": "slot",
+      "in": "main",
+      "accepts": {
+        "components": [
+          "section"
+        ]
+      },
+      "max": 1,
+      "description": "The first Section."
+    },
+    {
+      "part": "side",
+      "type": "box",
+      "in": "row",
+      "description": "The second Section's column, with a hairline before it."
+    },
+    {
+      "part": "side-section",
+      "type": "slot",
+      "in": "side",
+      "accepts": {
+        "components": [
+          "section"
+        ]
+      },
+      "max": 1,
+      "description": "The second Section."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "row": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "columns": {
+        "tracks": [
+          "fill",
+          "fill"
+        ]
+      }
+    },
+    "main": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "main-section": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "side": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-inline-start-width": 1
+    },
+    "side-section": {
+      "font": "{font-sans}",
+      "size": "{size-type-body}",
+      "weight": 400,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    }
+  },
+  "axes": [
+    {
+      "axis": "share",
+      "default": "even",
+      "values": {
+        "even": {
+          "description": "Two equal columns."
+        },
+        "wide": {
+          "description": "The first twice as wide as the second.",
+          "look": {
+            "row": {
+              "columns": {
+                "tracks": [
+                  {
+                    "fill": 2
+                  },
+                  "fill"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "conditions": [
+    {
+      "condition": "narrow",
+      "when": {
+        "container-below": 768
+      },
+      "look": {
+        "row": {
+          "columns": {
+            "tracks": [
+              "fill"
+            ]
+          }
+        },
+        "side": {
+          "border-inline-start-width": 0
+        }
+      }
+    }
+  ],
+  "relations": [],
+  "examples": [
+    {
+      "example": "Settings beside facts",
+      "picks": {
+        "share": "wide"
+      },
+      "fill": {
+        "main-section": [
+          {
+            "component": "section",
+            "text": {
+              "title": "Sync to a backend"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "field",
+                  "text": {
+                    "label": "Backend address",
+                    "control": "https://example.com/logs"
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "primary"
+                  },
+                  "text": {
+                    "label": "Connect"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "side-section": [
+          {
+            "component": "section",
+            "text": {
+              "title": "This browser"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "description-list",
+                  "inputs": {
+                    "rows": [
+                      {
+                        "label": "Visits stored",
+                        "value": "1,284"
+                      },
+                      {
+                        "label": "Space used by the extension",
+                        "value": "274 kB"
+                      },
+                      {
+                        "label": "Last synced",
+                        "value": "Never"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

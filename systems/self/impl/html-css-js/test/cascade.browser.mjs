@@ -52,6 +52,7 @@ test("components.css draws every component as its resolved look", { timeout: 900
       const defaults = Object.fromEntries((def.axes ?? []).map((ax) => [ax.axis, ax.default]));
       const cases = uses(def);
       const when = condition?.when ?? {};
+      const roomy = Math.max(600, ...(def.conditions ?? []).map((x) => x.when["container-below"] ?? 0));
       for (let from = 0; from < cases.length; from += BATCH) {
         const batch = cases.slice(from, from + BATCH);
         const html = batch
@@ -72,7 +73,7 @@ test("components.css draws every component as its resolved look", { timeout: 900
           .join("\n");
         const page = join(dir, `${name}-${condition?.condition ?? "rest"}-${from}.html`);
         const reset = RESET.replaceAll("[data-scope]", `[data-ref]`);
-        const width = when["container-below"] !== undefined ? when["container-below"] - 100 : 600;
+        const width = when["container-below"] !== undefined ? when["container-below"] - 100 : roomy;
         writeFileSync(page, `<!doctype html><html lang="en"><head><link rel="stylesheet" href="${pathToFileURL(join(pkg, "self-web.css")).href}"><style>@layer self.components {${reset}} .case{display:grid;gap:8px;inline-size:${width}px}</style></head><body>${html}</body></html>`);
         const viewport = when["window-below"] !== undefined ? { viewport: { width: when["window-below"] - 100, height: 800 } } : {};
         const context = await browser.newContext({ ...viewport, ...(when.pointer === "coarse" ? { hasTouch: true, isMobile: true } : {}) });

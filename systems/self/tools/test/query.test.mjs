@@ -87,7 +87,7 @@ test("validate_interface rejects improvised design: an invented variant, a raw c
 
 test("validate_interface rejects a style the schema has no place for, and a deviation from an unknown rule", async () => {
   const styled = structuredClone(example("alert-settings"));
-  styled.root.fill.content[0].style = { fill: "#ffeedd" };
+  styled.root.fill.page[0].fill.sections[0].fill.content[0].style = { fill: "#ffeedd" };
   assert.match((await ask("validate_interface", { interface: styled })).problems.join("\n"), /content\[0\]\.style: no such property/);
   const unknown = { ...example("alert-settings"), deviations: [{ rule: "be-nice", reason: "Because." }] };
   assert.match((await ask("validate_interface", { interface: unknown })).problems.join("\n"), /be-nice, which is not a rule/);
