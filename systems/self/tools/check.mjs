@@ -961,14 +961,14 @@ function placedProblems(item, accepts, path, complete) {
     for (const k of Object.keys(item.text ?? {})) if (!["text", "component"].includes(parts[k]?.type) && !(parts[k]?.type === "slot" && parts[k].accepts.text)) out.push(`${path}: gives words to ${k}, which ${name} has no text part for`);
   }
   for (const x of item.show ?? []) if (!parts[x]?.optional) out.push(`${path}: shows ${x}, which is not an optional part of ${name}`);
+  const required = (def.axes ?? []).flatMap((ax) => ax.values[item.picks?.[ax.axis] ?? ax.default]?.requires ?? []);
   for (const [slot, items] of Object.entries(item.fill ?? {})) {
-    const s = parts[slot];
-    if (s?.type !== "slot") {
+    const s = { ...parts[slot], optional: parts[slot]?.optional && !required.includes(slot) };
+    if (s.type !== "slot") {
       out.push(`${path}: fills ${slot}, which is not a slot of ${name}`);
       continue;
     }
-    const required = (def.axes ?? []).flatMap((ax) => ax.values[item.picks?.[ax.axis] ?? ax.default]?.requires ?? []);
-    if (s.optional && ![...(item.show ?? []), ...required].includes(slot) && kind === "component") out.push(`${path}: fills ${slot}, an optional slot it does not show`);
+    if (s.optional && !(item.show ?? []).includes(slot) && kind === "component") out.push(`${path}: fills ${slot}, an optional slot it does not show`);
     if (s.max !== undefined && items.length > s.max) out.push(`${path}: puts ${items.length} items in ${slot}, which holds at most ${s.max}`);
     items.forEach((x, i) => out.push(...placedProblems(x, s.accepts, `${path} > ${slot}[${i}]`, complete)));
   }

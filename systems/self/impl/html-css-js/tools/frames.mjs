@@ -30,7 +30,6 @@ const MECHANICS = {
   ${p("main")} {
     scrollbar-gutter: stable;
   }
-  /* A sheet reaches the window's edge, so its color fills the scrollbar's gutter and the room under it too. */
   :where(${part(s, "main")}:has([data-scope="page"][data-part="container"]:not([data-look="panels"]))) {
     background-color: var(--color-surface);
   }
