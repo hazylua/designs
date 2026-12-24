@@ -281,7 +281,7 @@ ${fontFaces(system).filter((f) => f.subset === "latin").map((f) => `<link rel="p
 <aside class="frame-sidebar">
   <div class="frame-side-top">
     <div class="frame-side-head row gap-2 px-2">
-      <a ${part("wordmark", "container")} href="${prefix}index.html"><span ${part("wordmark", "hazy")} dir="ltr">hazy</span><span ${part("wordmark", "lua")} dir="ltr">lua</span><span ${part("wordmark", "scheme")} dir="ltr">://</span><span ${part("wordmark", "name")} dir="ltr">${esc(text("site.name"))}</span></a>
+      <a ${part("wordmark", "container")} href="${prefix}index.html"><span ${part("wordmark", "hazy")} dir="ltr">hazy</span><span ${part("wordmark", "lua")} dir="ltr">lua</span><span ${part("wordmark", "scheme")} dir="ltr">://</span><span ${part("wordmark", "name")} dir="ltr">${esc(text("site.name"))}</span><span ${part("wordmark", "caret")} aria-hidden="true"><span ${part("wordmark", "caret-mark")} dir="ltr">_</span></span></a>
       ${chip(version, { technical: true })}
     </div>
     ${views}

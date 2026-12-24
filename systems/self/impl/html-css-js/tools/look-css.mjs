@@ -383,6 +383,7 @@ function effectCss(s, ctx, put, kind) {
       put("background-size", "auto, auto, 300% 100%", "effect", "pattern");
       put("animation", "self-wave 2s linear infinite", "effect");
     } else if (e === "pulse") put("animation", "self-pulse var(--fx-duration) ease-out infinite", "effect");
+    else if (e === "blink") put("animation", "self-blink 1.1s steps(1) infinite", "effect");
     else if (e === "spin") put("animation", "self-spin 1s linear infinite", "effect");
     else put("animation", "none", "effect");
     if (e === "glow")

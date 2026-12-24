@@ -10,6 +10,25 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [32.0.0] - 2026-12-24
+
+The wordmark comes closer to hazylua.dev's own and stays quiet: the tool's name steps back, and an underscore blinks after it only under the pointer or focus.
+
+### Breaking
+
+- **Wordmark:** the tool's name is in the new `color-brand-name`, a step quieter than `color-text`. Do: draw the name in `color-brand-name`; an app on SELF Web gets it from the new `components.css`.
+- **Wordmark:** two new parts after the name, `caret` and in it `caret-mark`, an underscore in `color-brand`. It keeps its place at rest, shows and blinks under the pointer or focus, stays on without blinking under reduced motion, and is not read out. Do: add `<span data-scope="wordmark" data-part="caret" aria-hidden="true"><span data-scope="wordmark" data-part="caret-mark" dir="ltr">_</span></span>` after the name in every wordmark, or draw the same by hand.
+
+### Added
+
+- **`color-brand-name`,** the tool's name in the wordmark, held to 4.5:1 on `color-bg` and `color-surface`.
+- **Blink,** a motion: on and off in equal halves of 1.1s. A component's box names it as `effect: "blink"`.
+- **`silent`,** on a component's part: a flourish assistive technology skips, held to a mark's 3:1. SELF Web's markup writes it as `aria-hidden`.
+
+### Changed
+
+- **Brand:** the wordmark's underscore joins the places that take `color-brand`, because it marks where a terminal waits for input. The check allows it.
+
 ## [31.0.0] - 2026-12-20
 
 The line under a table's header is the hairline between its rows in every look, and a check keeps every head that way.

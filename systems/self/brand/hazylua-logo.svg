@@ -4,10 +4,10 @@
   <!--
     The wordmark of hazylua, written as a protocol so that any tool name fits after it: hazylua://telemetry.
     Everything is live text (Ubuntu, medium), so it is editable, and the background is transparent.
-    Colors come from the page when the SVG is inlined in HTML (the brand-haze, accent and text variables of the theme in use) and
+    Colors come from the page when the SVG is inlined in HTML (the brand-haze, accent and brand-name variables of the theme in use) and
     fall back to the neutral theme's values when it is opened on its own or used as an img, following the system's light or dark
-    preference: hazy and :// #D1D5DB on dark and #5B6270 on light (the neutral brand-haze), the tool name #EDEDED on dark and
-    #111111 on light (the neutral text), lua deep purple #6D28D9. Inside an app "lua" is the accent of whatever theme it uses.
+    preference: hazy and :// #D1D5DB on dark and #5B6270 on light (the neutral brand-haze), the tool name #8B867A on dark and
+    #625E53 on light (brand-name), lua deep purple #6D28D9. Inside an app "lua" is the accent of whatever theme it uses.
     No double hyphens anywhere in this comment: XML forbids them, so the variables above are named without their leading dashes.
     To write a tool name, add it after the last tspan, inside the same text element:
       <tspan class="name">telemetry</tspan>
@@ -18,10 +18,10 @@
     .hazy, .proto { fill: var(--color-brand-haze, #D1D5DB); }
     .proto { letter-spacing: -3px; }
     .lua { fill: var(--color-accent, #6D28D9); }
-    .name { fill: var(--color-text, #EDEDED); }
+    .name { fill: var(--color-brand-name, #8B867A); }
     @media (prefers-color-scheme: light) {
       .hazy, .proto { fill: var(--color-brand-haze, #5B6270); }
-      .name { fill: var(--color-text, #111111); }
+      .name { fill: var(--color-brand-name, #625E53); }
     }
   </style>
   <text x="40" y="163"><tspan class="hazy">hazy</tspan><tspan class="lua">lua</tspan><tspan class="proto">://</tspan></text>

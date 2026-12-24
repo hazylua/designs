@@ -1165,7 +1165,7 @@ code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--s
 .wm-haze,.wm-sep{color:var(--color-brand-haze,GrayText)}
 .wm-sep{letter-spacing:-.02em}
 .wm-lua{color:var(--color-accent,CanvasText)}
-.wm-tool{color:var(--color-text,CanvasText)}
+.wm-tool{color:var(--color-brand-name,GrayText)}
 .modifiers{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
 .shell{display:grid;grid-template-columns:minmax(0,1fr)}
 .side{padding:12px 16px 0;display:grid;gap:12px;min-inline-size:0}
@@ -1345,6 +1345,8 @@ ${ROOM_CSS}.cmp-icon{flex:none;display:block}[dir=rtl] .cmp-icon--mirror{transfo
 .cmp-line{flex:none}
 .fx-pulse{animation:fx-pulse var(--fx-duration,2.4s) ease-out infinite}
 @keyframes fx-pulse{from{box-shadow:0 0 0 0 var(--fx-color)}to{box-shadow:0 0 0 var(--fx-spread,6px) transparent}}
+.fx-blink{animation:fx-blink 1.1s steps(1) infinite}
+@keyframes fx-blink{50%{opacity:0}}
 .fx-spin{animation:fx-spin 1s linear infinite}
 @keyframes fx-spin{to{transform:rotate(1turn)}}
 .fx-glow{box-shadow:0 0 0 1px color-mix(in srgb,var(--fx-color) 50%,transparent),0 0 2px 1px color-mix(in srgb,var(--fx-color) 30%,transparent)}
@@ -1353,7 +1355,7 @@ ${ROOM_CSS}.cmp-icon{flex:none;display:block}[dir=rtl] .cmp-icon--mirror{transfo
 .fx-wave-text{color:transparent!important;background:linear-gradient(90deg,var(--color-text-muted) 30%,var(--color-text) 50%,var(--color-text-muted) 70%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;text-decoration-color:var(--fx-line,currentColor);animation:fx-wave-text 2s linear infinite}
 @keyframes fx-wave{from{background-position:0 0,100% 0}to{background-position:0 0,0 0}}
 @keyframes fx-wave-text{from{background-position:100% 0}to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}.fx-wave,.fx-wave-text,.fx-pulse,.fx-spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}.fx-wave,.fx-wave-text,.fx-pulse,.fx-blink,.fx-spin{animation:none}}
 ${examples.css ?? ""}
 `;
 

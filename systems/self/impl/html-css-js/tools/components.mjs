@@ -362,6 +362,9 @@ const MOTION = `@keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
   to { box-shadow: 0 0 0 var(--fx-spread, 6px) transparent; }
 }
+@keyframes self-blink {
+  50% { opacity: 0; }
+}
 @keyframes self-spin {
   to { transform: rotate(1turn); }
 }

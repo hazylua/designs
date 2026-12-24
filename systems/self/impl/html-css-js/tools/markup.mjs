@@ -100,6 +100,7 @@ export function markup(name, use, env) {
         ...(isRoot && tag === "button" ? { type: "button" } : {}),
         ...(isRoot && tag === "a" ? { href: "#" } : {}),
         ...(isRoot && semantic?.role && !["button", "link", "none"].includes(semantic.role) ? { role: semantic.role } : {}),
+        ...(p.silent ? { "aria-hidden": "true" } : {}),
         ...(p.surface ? { "data-surface": p.surface } : {}),
         ...statesOn(p.part),
         ...Object.fromEntries(Object.entries({ ...(use.per ?? {}), ...(sc.per ?? {}) }).filter(([k]) => axes.find((ax) => ax.axis === k)?.per === p.part).map(([k, v]) => [`data-${k}`, v])),

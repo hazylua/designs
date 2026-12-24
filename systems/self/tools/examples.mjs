@@ -20,7 +20,7 @@ export const messages = {
 };
 
 const tone = (name) => name.replace(/^color-/, "");
-const wordmark = (lua) => `<span class="ex-brand"><span class="ex-brand__haze">hazy</span><span style="color:var(--${lua})">lua</span><span class="ex-brand__haze">://</span><span>self</span></span>`;
+const wordmark = (lua) => `<span class="ex-brand"><span class="ex-brand__haze">hazy</span><span style="color:var(--${lua})">lua</span><span class="ex-brand__haze">://</span><span style="color:var(--color-brand-name)">self</span></span>`;
 const controls = (t) => `<span class="ex-row"><span class="ex-button">${t("example.action")}</span><span class="ex-field mono">${t("example.host")}</span></span>`;
 const reading = (t, style = "") => `<span class="ex-sheet ex-reading"${style ? ` style="${style}"` : ""}><span class="ex-label">${t("example.label")}</span><span class="mono">${t("example.value")}</span></span>`;
 const sheet = (t) => `<span class="ex-ground"><span class="ex-sheet">${t("example.sentence")}</span></span>`;
