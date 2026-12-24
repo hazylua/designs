@@ -20,7 +20,7 @@ export const messages = {
 };
 
 const tone = (name) => name.replace(/^color-/, "");
-const wordmark = (lua) => `<span class="ex-brand"><span class="ex-brand__haze">hazy</span><span style="color:var(--${lua})">lua</span><span class="ex-brand__haze">://</span><span style="color:var(--color-brand-name)">self</span></span>`;
+const wordmark = (lua) => `<span class="ex-brand"><span class="ex-brand__haze">hazy</span><span style="color:var(--${lua})">lua</span><span class="ex-brand__haze">://</span><span>self</span></span>`;
 const controls = (t) => `<span class="ex-row"><span class="ex-button">${t("example.action")}</span><span class="ex-field mono">${t("example.host")}</span></span>`;
 const reading = (t, style = "") => `<span class="ex-sheet ex-reading"${style ? ` style="${style}"` : ""}><span class="ex-label">${t("example.label")}</span><span class="mono">${t("example.value")}</span></span>`;
 const sheet = (t) => `<span class="ex-ground"><span class="ex-sheet">${t("example.sentence")}</span></span>`;
@@ -95,6 +95,7 @@ export const css = `
 .ex-notice::after{content:"";position:absolute;inset-block:6px;inset-inline-start:12px;inline-size:var(--size-rail-bar);border-radius:var(--size-rail-bar);background:var(--tone)}
 .ex-brand{display:inline-flex;font-family:var(--font-brand);font-size:var(--size-type-title);font-weight:500;letter-spacing:-.03em;line-height:1;color:var(--color-text);direction:ltr;unicode-bidi:isolate}
 .ex-brand__haze{color:var(--color-brand-haze)}
+.ex-brand>:last-child{color:var(--color-brand-name)}
 .ex-bars{display:flex;align-items:flex-end;gap:4px;block-size:56px;padding:6px 8px 0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--size-radius-ctl)}
 .ex-bars span{flex:1;min-inline-size:0}
 .ex-scrimmed{position:relative;display:grid;place-items:center}
