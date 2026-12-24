@@ -250,6 +250,16 @@ function wordmarkJs(root, version) {
   return `${header("the wordmark's drawing, for any tool's address", version)}/* The letters' outlines are Familjen Grotesk's, licensed under the SIL Open Font License 1.1: wordmark-LICENSE.txt. */\nconst drawing = ${JSON.stringify({ box, scheme, "word-gap": gap, caret, kerning, glyphs })};\n\nexport ${compose}\n\nexport ${markup}\n`;
 }
 
+function wordmarkTypes(root) {
+  const parts = ["hazy", "lua", ...Object.keys(loadWordmark(root).scheme.shapes), "name-start", "name-end", "caret"];
+  return `export type WordmarkShape = { part: ${parts.map((p) => JSON.stringify(p)).join(" | ")}; d: string };
+
+export declare function composeWordmark(address: string): { viewBox: string; shapes: WordmarkShape[] };
+
+export declare function wordmarkMarkup(address: string): string;
+`;
+}
+
 export function generatedFiles(root = systemRoot) {
   const version = readFileSync(join(root, "VERSION"), "utf8").trim();
   return {
@@ -261,6 +271,7 @@ export function generatedFiles(root = systemRoot) {
     "fonts-preload.html": fontsPreloadHtml(root, version),
     "self-web.css": selfWebCss(version),
     "wordmark.js": wordmarkJs(root, version),
+    "wordmark.d.ts": wordmarkTypes(root),
     "wordmark-LICENSE.txt": readFileSync(join(root, "brand", "LICENSE"), "utf8"),
     DESIGN_SYSTEM_VERSION: `${version}\n`,
     "examples/components.html": galleryHtml(root, version),

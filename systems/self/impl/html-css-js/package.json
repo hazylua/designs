@@ -17,6 +17,7 @@
     "fonts-preload.html",
     "fonts",
     "wordmark.js",
+    "wordmark.d.ts",
     "wordmark-LICENSE.txt",
     "dist",
     "DESIGN_SYSTEM_VERSION",

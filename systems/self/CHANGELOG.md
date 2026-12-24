@@ -28,7 +28,7 @@ The wordmark is redrawn as an image. Low slashes in the brand color take the pla
 - **`color-brand-scheme-end`,** the wordmark's second slash, a paler echo of the first, which is in `color-brand`. It has no contrast minimum.
 - **App icon:** `brand/hazylua-icon.svg`, a crescent moon in the new `color-brand-moon` on a tile of `color-brand-night`.
 - **`drawing` and `shape`,** two types of component part: one vector image, and one color of it. A shape marked `echo` repeats another, so no contrast minimum holds it.
-- **SELF Web:** `wordmark.js`, which draws the wordmark for any address, also at `wordmark.js` beside `self-web.min.css` on hazylua.dev.
+- **SELF Web:** `wordmark.js`, which draws the wordmark for any address, also at `wordmark.js` beside `self-web.min.css` on hazylua.dev, and `wordmark.d.ts`, its types.
 - **Check `components.wordmark`:** every letter and digit is drawn, every address given to a wordmark can be drawn, and the two SVG files are current.
 
 ### Changed
