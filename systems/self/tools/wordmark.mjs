@@ -60,7 +60,7 @@ export function wordmarkProblems(drawing) {
 export const INKS = {
   hazy: "color-brand-haze",
   lua: "color-text",
-  scheme: "color-brand-scheme",
+  scheme: "color-brand",
   "scheme-end": "color-brand-scheme-end",
   "name-start": "color-brand-haze",
   "name-end": "color-text",

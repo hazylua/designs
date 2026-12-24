@@ -12,7 +12,7 @@ Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends 
 
 ## [33.0.0] - 2026-12-24
 
-The wordmark is redrawn as an image. Low slashes in moonlight yellow take the place of the typed `://`, `hazy` is gray and `lua` dark, and a hyphenated name shows its words by color, without the hyphen. The moon on a night-blue tile is hazylua's app icon.
+The wordmark is redrawn as an image. Low slashes in the brand color take the place of the typed `://`, `hazy` is gray and `lua` dark, and a hyphenated name shows its words by color, without the hyphen. The moon on a night-blue tile is hazylua's app icon.
 
 ### Breaking
 
@@ -25,11 +25,15 @@ The wordmark is redrawn as an image. Low slashes in moonlight yellow take the pl
 
 ### Added
 
-- **`color-brand-scheme`** and **`color-brand-scheme-end`,** the wordmark's slashes. The first is held to 3:1; the second is an echo of it with no minimum.
+- **`color-brand-scheme-end`,** the wordmark's second slash, a paler echo of the first, which is in `color-brand`. It has no contrast minimum.
 - **App icon:** `brand/hazylua-icon.svg`, a crescent moon in the new `color-brand-moon` on a tile of `color-brand-night`.
 - **`drawing` and `shape`,** two types of component part: one vector image, and one color of it. A shape marked `echo` repeats another, so no contrast minimum holds it.
 - **SELF Web:** `wordmark.js`, which draws the wordmark for any address, also at `wordmark.js` beside `self-web.min.css` on hazylua.dev.
 - **Check `components.wordmark`:** every letter and digit is drawn, every address given to a wordmark can be drawn, and the two SVG files are current.
+
+### Changed
+
+- **Brand:** the wordmark's slashes join the places that take `color-brand`.
 
 ## [32.0.0] - 2026-12-24
 

@@ -11848,7 +11848,7 @@
     color: var(--color-text);
   }
   :where([data-scope="wordmark"][data-part="scheme"]) {
-    color: var(--color-brand-scheme);
+    color: var(--color-brand);
   }
   :where([data-scope="wordmark"][data-part="scheme-end"]) {
     color: var(--color-brand-scheme-end);

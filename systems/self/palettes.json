@@ -16,8 +16,7 @@
     "series-5": { "source": "#c45a8a" },
     "series-6": { "source": "#4f7fa8" },
     "brand": { "source": "#dd601a" },
-    "moon": { "source": "#a87a1c" },
-    "moon-pale": { "source": "#f0d28f" },
+    "moon": { "source": "#f0d28f" },
     "night": { "source": "#38426a" }
   },
   "harmonize": { "toward": "primary", "amount": 0.5, "maxRotation": 15, "minChroma": 8 },
@@ -39,8 +38,7 @@
     "color-warning": { "light": ["warning", 40], "dark": ["warning", 84] },
     "color-danger": { "light": ["danger", 38], "dark": ["danger", 72] },
     "color-brand-haze": { "light": ["neutral-variant", 43], "dark": ["neutral-variant", 67] },
-    "color-brand-scheme": { "light": ["moon", 55], "dark": ["moon-pale", 85] },
-    "color-brand-scheme-end": { "light": ["moon-pale", 72], "dark": ["moon-pale", 52] },
+    "color-brand-scheme-end": { "light": ["brand", 72], "dark": ["brand", 40] },
     "color-series-1": { "light": ["series-1", 55], "dark": ["series-1", 67] },
     "color-series-2": { "light": ["series-2", 55], "dark": ["series-2", 70] },
     "color-series-3": { "light": ["series-3", 52], "dark": ["series-3", 59] },
@@ -50,7 +48,7 @@
     "color-brand": { "light": ["brand", 53], "dark": ["brand", 55] },
     "color-brand-tint": { "light": ["brand", 93], "dark": ["neutral", 13] },
     "color-brand-night": { "light": ["night", 30], "dark": ["night", 30] },
-    "color-brand-moon": { "light": ["moon-pale", 90], "dark": ["moon-pale", 90] }
+    "color-brand-moon": { "light": ["moon", 90], "dark": ["moon", 90] }
   },
   "checks": {
     "contrast": [],

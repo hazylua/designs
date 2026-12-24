@@ -24,16 +24,14 @@
         "color-palette-accent-8",
         "color-palette-accent-84",
         "color-palette-accent-93",
+        "color-palette-brand-40",
         "color-palette-brand-53",
         "color-palette-brand-55",
+        "color-palette-brand-72",
         "color-palette-brand-93",
         "color-palette-danger-38",
         "color-palette-danger-72",
-        "color-palette-moon-55",
-        "color-palette-moon-pale-52",
-        "color-palette-moon-pale-72",
-        "color-palette-moon-pale-85",
-        "color-palette-moon-pale-90",
+        "color-palette-moon-90",
         "color-palette-neutral-100",
         "color-palette-neutral-12",
         "color-palette-neutral-13",
@@ -83,7 +81,7 @@
       "color-border-strong": {"type":"color","description":"Control outlines, dotted edges, the scrollbar thumb.","in":["tokens/light.json","tokens/dark.json"]},
       "color-brand": {
         "type": "color",
-        "description": "The brand's one warm hue, on about one percent of a screen: the wordmark's mark, the active item of a Room's navigation, a top-edge stripe. Never a state, never text.",
+        "description": "The brand's one warm hue, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a Room's navigation, a top-edge stripe. Never a state, never text.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-brand-haze": {
@@ -93,14 +91,9 @@
       },
       "color-brand-moon": {"type":"color","description":"The moon on the hazylua app icon, in both modes.","in":["tokens.json"]},
       "color-brand-night": {"type":"color","description":"The tile of the hazylua app icon, in both modes.","in":["tokens.json"]},
-      "color-brand-scheme": {
-        "type": "color",
-        "description": "The colon and first slash of the wordmark's \"://\", moonlight yellow. Nowhere else: a yellow beside data is a warning.",
-        "in": ["tokens/light.json","tokens/dark.json"]
-      },
       "color-brand-scheme-end": {
         "type": "color",
-        "description": "The second slash of the wordmark's \"://\", an echo of the first, which carries the reading.",
+        "description": "The second slash of the wordmark's \"://\", a paler echo of the first, which is in color-brand.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-brand-tint": {

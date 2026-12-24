@@ -204,6 +204,11 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --color-palette-brand-40 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 @property --color-palette-brand-53 {
   syntax: "<color>";
   inherits: true;
@@ -214,32 +219,17 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --color-palette-brand-72 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 @property --color-palette-brand-93 {
   syntax: "<color>";
   inherits: true;
   initial-value: transparent;
 }
-@property --color-palette-moon-55 {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-@property --color-palette-moon-pale-52 {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-@property --color-palette-moon-pale-72 {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-@property --color-palette-moon-pale-85 {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-@property --color-palette-moon-pale-90 {
+@property --color-palette-moon-90 {
   syntax: "<color>";
   inherits: true;
   initial-value: transparent;
@@ -549,11 +539,6 @@
   inherits: true;
   initial-value: transparent;
 }
-@property --color-brand-scheme {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
 @property --color-brand-scheme-end {
   syntax: "<color>";
   inherits: true;
@@ -683,18 +668,16 @@
     --color-palette-series-5-62: #e171a2;
     --color-palette-series-6-57: #5e8db7;
     --color-palette-series-6-66: #76a5d0;
+    --color-palette-brand-40: #a23f00;
     --color-palette-brand-53: #d35911;
     --color-palette-brand-55: #da5e17;
+    --color-palette-brand-72: #ff9563;
     --color-palette-brand-93: #ffe6dc;
-    --color-palette-moon-55: #aa7c1e;
-    --color-palette-moon-pale-52: #91793f;
-    --color-palette-moon-pale-72: #c9ad6e;
-    --color-palette-moon-pale-85: #efd18e;
-    --color-palette-moon-pale-90: #fedf9b;
+    --color-palette-moon-90: #fedf9b;
     --color-palette-night-30: #3b456d;
     --color-scrim: rgb(0 0 0 / 0.45);
     --color-brand-night: var(--color-palette-night-30);
-    --color-brand-moon: var(--color-palette-moon-pale-90);
+    --color-brand-moon: var(--color-palette-moon-90);
     --font-sans: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     --font-mono: "Lilex", "IBM Plex Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
     --font-display: "IBM Plex Serif", "Georgia", serif;
@@ -757,8 +740,7 @@
     --color-warning: var(--color-palette-warning-40);
     --color-danger: var(--color-palette-danger-38);
     --color-brand-haze: var(--color-palette-neutral-variant-43);
-    --color-brand-scheme: var(--color-palette-moon-55);
-    --color-brand-scheme-end: var(--color-palette-moon-pale-72);
+    --color-brand-scheme-end: var(--color-palette-brand-72);
     --color-brand: var(--color-palette-brand-53);
     --color-brand-tint: var(--color-palette-brand-93);
     --color-series-1: var(--color-palette-series-1-55);
@@ -795,8 +777,7 @@
     --color-warning: var(--color-palette-warning-40);
     --color-danger: var(--color-palette-danger-38);
     --color-brand-haze: var(--color-palette-neutral-variant-43);
-    --color-brand-scheme: var(--color-palette-moon-55);
-    --color-brand-scheme-end: var(--color-palette-moon-pale-72);
+    --color-brand-scheme-end: var(--color-palette-brand-72);
     --color-brand: var(--color-palette-brand-53);
     --color-brand-tint: var(--color-palette-brand-93);
     --color-series-1: var(--color-palette-series-1-55);
@@ -829,8 +810,7 @@
     --color-warning: var(--color-palette-warning-84);
     --color-danger: var(--color-palette-danger-72);
     --color-brand-haze: var(--color-palette-neutral-variant-67);
-    --color-brand-scheme: var(--color-palette-moon-pale-85);
-    --color-brand-scheme-end: var(--color-palette-moon-pale-52);
+    --color-brand-scheme-end: var(--color-palette-brand-40);
     --color-brand: var(--color-palette-brand-55);
     --color-brand-tint: var(--color-palette-neutral-13);
     --color-series-1: var(--color-palette-series-1-67);
@@ -883,8 +863,7 @@
     --color-warning: var(--color-palette-warning-40);
     --color-danger: var(--color-palette-danger-38);
     --color-brand-haze: var(--color-palette-neutral-variant-43);
-    --color-brand-scheme: var(--color-palette-moon-55);
-    --color-brand-scheme-end: var(--color-palette-moon-pale-72);
+    --color-brand-scheme-end: var(--color-palette-brand-72);
     --color-brand: var(--color-palette-brand-53);
     --color-brand-tint: var(--color-palette-brand-93);
     --color-series-1: var(--color-palette-series-1-55);
@@ -918,8 +897,7 @@
       --color-warning: var(--color-palette-warning-84);
       --color-danger: var(--color-palette-danger-72);
       --color-brand-haze: var(--color-palette-neutral-variant-67);
-      --color-brand-scheme: var(--color-palette-moon-pale-85);
-      --color-brand-scheme-end: var(--color-palette-moon-pale-52);
+      --color-brand-scheme-end: var(--color-palette-brand-40);
       --color-brand: var(--color-palette-brand-55);
       --color-brand-tint: var(--color-palette-neutral-13);
       --color-series-1: var(--color-palette-series-1-67);

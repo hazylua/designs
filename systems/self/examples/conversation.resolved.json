@@ -199,8 +199,8 @@
           "mark": {"size":{"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}},
           "hazy": {"color":{"value":"#a8a396","token":"color-brand-haze","via":["color-palette-neutral-variant-67"],"from":"base"}},
           "lua": {"color":{"value":"#f0eae3","token":"color-text","via":["color-palette-neutral-93"],"from":"base"}},
-          "scheme": {"color":{"value":"#efd18e","token":"color-brand-scheme","via":["color-palette-moon-pale-85"],"from":"base"}},
-          "scheme-end": {"color":{"value":"#91793f","token":"color-brand-scheme-end","via":["color-palette-moon-pale-52"],"from":"base"}},
+          "scheme": {"color":{"value":"#da5e17","token":"color-brand","via":["color-palette-brand-55"],"from":"base"}},
+          "scheme-end": {"color":{"value":"#a23f00","token":"color-brand-scheme-end","via":["color-palette-brand-40"],"from":"base"}},
           "name-start": {"color":{"value":"#a8a396","token":"color-brand-haze","via":["color-palette-neutral-variant-67"],"from":"base"}},
           "name-end": {"color":{"value":"#f0eae3","token":"color-text","via":["color-palette-neutral-93"],"from":"base"}},
           "caret": {
