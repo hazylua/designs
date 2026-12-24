@@ -1,36 +1,42 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "wordmark",
-  "description": "The tool's identity and its link home: `hazy`, `lua`, `://` and the tool's name as four runs of text, never an image, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
+  "description": "The tool's identity and its link home: the address `hazylua://` and the tool's name, drawn as shapes from brand/wordmark.json, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
   "semantics": { "destination": { "role": "link" }, "display": { "role": "none" } },
   "name-from": "name",
   "grounds": ["{color-bg}", "{color-surface}"],
   "anatomy": [
-    { "part": "container", "type": "box", "description": "The four runs on one line." },
-    { "part": "hazy", "type": "text", "in": "container", "content": "hazy", "description": "The first run, in the brand haze." },
-    { "part": "lua", "type": "text", "in": "container", "content": "lua", "description": "The second run, in the theme's accent." },
-    { "part": "scheme", "type": "text", "in": "container", "content": "://", "description": "The scheme's separator, in the brand haze." },
-    { "part": "name", "type": "text", "in": "container", "description": "The tool's proper name, as data." },
-    { "part": "caret", "type": "box", "in": "container", "silent": true, "description": "The underscore's place, kept at rest so nothing after the wordmark moves when it shows." },
-    { "part": "caret-mark", "type": "text", "in": "caret", "content": "_", "description": "The underscore, in the brand color." }
+    { "part": "container", "type": "box", "description": "The drawing, and the address it draws, hidden from sight." },
+    { "part": "mark", "type": "drawing", "in": "container", "silent": true, "draws": "name", "description": "The address as one vector image." },
+    { "part": "hazy", "type": "shape", "in": "mark", "description": "\"hazy\", in the brand haze." },
+    { "part": "lua", "type": "shape", "in": "mark", "description": "\"lua\", in the text color." },
+    { "part": "scheme", "type": "shape", "in": "mark", "description": "The colon and the first slash, as tall as the small letters, in moonlight yellow." },
+    { "part": "scheme-end", "type": "shape", "in": "mark", "echo": true, "description": "The second slash, a paler echo of the first." },
+    { "part": "name-start", "type": "shape", "in": "mark", "description": "Every word of a hyphenated name but the last, in the brand haze. The change of color stands for the hyphen, which is not drawn." },
+    { "part": "name-end", "type": "shape", "in": "mark", "description": "The name, or a hyphenated name's last word, in the text color." },
+    { "part": "caret", "type": "shape", "in": "mark", "description": "The underscore, in the brand color. Its place is kept at rest, so nothing after the wordmark moves when it shows." },
+    { "part": "name", "type": "text", "in": "container", "content": "hazylua://", "description": "The address in words, as data: `hazylua://my-tool`, its hyphens kept. A tool that stands apart from hazylua leaves the word out: `://my-tool`." }
   ],
   "base": {
     "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "hazy": { "font": "{font-brand}", "weight": 500, "tracking": -0.03, "color": "{color-brand-haze}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" },
-    "lua": { "font": "{font-brand}", "weight": 500, "tracking": -0.03, "color": "{color-text}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" },
-    "scheme": { "font": "{font-brand}", "weight": 500, "tracking": -0.02, "color": "{color-brand-haze}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" },
-    "name": { "font": "{font-brand}", "weight": 500, "tracking": -0.03, "color": "{color-brand-name}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" },
-    "caret": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "opacity": 0, "transition": "{duration-fast}", "effect": "none" },
-    "caret-mark": { "font": "{font-brand}", "weight": 500, "tracking": 0, "color": "{color-brand}", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr" }
+    "mark": {},
+    "hazy": { "color": "{color-brand-haze}" },
+    "lua": { "color": "{color-text}" },
+    "scheme": { "color": "{color-brand-scheme}" },
+    "scheme-end": { "color": "{color-brand-scheme-end}" },
+    "name-start": { "color": "{color-brand-haze}" },
+    "name-end": { "color": "{color-text}" },
+    "caret": { "color": "{color-brand}", "opacity": 0, "transition": "{duration-fast}", "effect": "none" },
+    "name": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "direction": "ltr", "visible": false }
   },
   "axes": [
     {
       "axis": "size",
       "default": "title",
       "values": {
-        "title": { "description": "At the inline-start of a workbench header.", "look": { "hazy": { "size": "{size-type-title}" }, "lua": { "size": "{size-type-title}" }, "scheme": { "size": "{size-type-title}" }, "name": { "size": "{size-type-title}" }, "caret-mark": { "size": "{size-type-title}" } } },
-        "display": { "description": "The whole screen's title, as a Sign in prompt's.", "look": { "hazy": { "size": "{size-type-display}" }, "lua": { "size": "{size-type-display}" }, "scheme": { "size": "{size-type-display}" }, "name": { "size": "{size-type-display}" }, "caret-mark": { "size": "{size-type-display}" } } },
-        "meta": { "description": "Above the centered title of a reading frame.", "look": { "hazy": { "size": "{size-type-meta}" }, "lua": { "size": "{size-type-meta}" }, "scheme": { "size": "{size-type-meta}" }, "name": { "size": "{size-type-meta}" }, "caret-mark": { "size": "{size-type-meta}" } } }
+        "title": { "description": "At the inline-start of a workbench header.", "look": { "mark": { "size": "{size-type-title}" } } },
+        "display": { "description": "The whole screen's title, as a Sign in prompt's.", "look": { "mark": { "size": "{size-type-display}" } } },
+        "meta": { "description": "Above the centered title of a reading frame.", "look": { "mark": { "size": "{size-type-meta}" } } }
       }
     }
   ],
@@ -39,8 +45,10 @@
     { "state": "focus", "trigger": "focus-visible", "look": { "caret": { "opacity": 1, "effect": "blink" } } }
   ],
   "examples": [
-    { "example": "In a workbench header", "text": { "name": "ledger" } },
-    { "example": "Under the pointer", "state": "hover", "text": { "name": "ledger" } },
-    { "example": "In a reading frame", "picks": { "size": "meta" }, "text": { "name": "chat" } }
+    { "example": "In a workbench header", "text": { "name": "hazylua://ledger" } },
+    { "example": "Under the pointer", "state": "hover", "text": { "name": "hazylua://ledger" } },
+    { "example": "A hyphenated name", "text": { "name": "hazylua://night-ledger" } },
+    { "example": "A tool that stands apart from hazylua", "text": { "name": "://night-ledger" } },
+    { "example": "In a reading frame", "picks": { "size": "meta" }, "text": { "name": "hazylua://chat" } }
   ]
 }

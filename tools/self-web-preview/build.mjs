@@ -4,9 +4,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { definitionFiles } from "../../systems/self/tools/definitions.mjs";
 import { spaceRule } from "../../systems/self/tools/space.mjs";
+import { loadWordmark } from "../../systems/self/tools/wordmark.mjs";
 import { catalogue, cellsOf, layered } from "../../systems/self/impl/html-css-js/tools/gallery.mjs";
 import { cssValue, fontFaces, LAYERS, resolved } from "../../systems/self/impl/html-css-js/tools/generate.mjs";
-import { iconSvg, markup } from "../../systems/self/impl/html-css-js/tools/markup.mjs";
+import { iconSvg, markup, wordmarkMarkup } from "../../systems/self/impl/html-css-js/tools/markup.mjs";
 import { patternAsDef } from "../../systems/self/impl/html-css-js/tools/components.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -16,7 +17,7 @@ const impl = join(system, "impl", "html-css-js");
 
 const LOCALE = "en";
 const MESSAGES = {
-  "site.name": "self web",
+  "site.address": "hazylua://self-web",
   "site.title": "SELF Web {version}",
   "site.source": "Source",
   "mode.label": "Mode",
@@ -145,7 +146,8 @@ const patternFiles = definitionFiles(system, "patterns").filter((d) => read(d.fi
 const patterns = new Map(patternFiles.map((d) => [d.name, read(d.file)]));
 for (const [n, p] of patterns) defs.set(n, patternAsDef(p));
 const icons = read("icons/catalog.json");
-const env = { defs, icons };
+const drawing = loadWordmark(system);
+const env = { defs, icons, wordmark: drawing };
 const tokens = resolved(system);
 const palettes = read("palettes.json");
 const space = spaceRule(read("tokens.json"));
@@ -281,7 +283,7 @@ ${fontFaces(system).filter((f) => f.subset === "latin").map((f) => `<link rel="p
 <aside class="frame-sidebar">
   <div class="frame-side-top">
     <div class="frame-side-head row gap-2 px-2">
-      <a ${part("wordmark", "container")} href="${prefix}index.html"><span ${part("wordmark", "hazy")} dir="ltr">hazy</span><span ${part("wordmark", "lua")} dir="ltr">lua</span><span ${part("wordmark", "scheme")} dir="ltr">://</span><span ${part("wordmark", "name")} dir="ltr">${esc(text("site.name"))}</span><span ${part("wordmark", "caret")} aria-hidden="true"><span ${part("wordmark", "caret-mark")} dir="ltr">_</span></span></a>
+      <a ${part("wordmark", "container")} href="${prefix}index.html">${wordmarkMarkup(text("site.address"), drawing)}</a>
       ${chip(version, { technical: true })}
     </div>
     ${views}

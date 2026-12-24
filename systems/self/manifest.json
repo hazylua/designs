@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "32.0.0",
+  "version": "33.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -29,22 +29,27 @@
         "color-palette-brand-93",
         "color-palette-danger-38",
         "color-palette-danger-72",
-        "color-palette-lua-37",
+        "color-palette-moon-55",
+        "color-palette-moon-pale-52",
+        "color-palette-moon-pale-72",
+        "color-palette-moon-pale-85",
+        "color-palette-moon-pale-90",
         "color-palette-neutral-100",
         "color-palette-neutral-12",
         "color-palette-neutral-13",
         "color-palette-neutral-20",
         "color-palette-neutral-3",
-        "color-palette-neutral-30",
         "color-palette-neutral-8",
         "color-palette-neutral-88",
         "color-palette-neutral-93",
         "color-palette-neutral-95",
         "color-palette-neutral-variant-40",
+        "color-palette-neutral-variant-43",
         "color-palette-neutral-variant-49",
         "color-palette-neutral-variant-56",
         "color-palette-neutral-variant-67",
         "color-palette-neutral-variant-70",
+        "color-palette-night-30",
         "color-palette-series-1-55",
         "color-palette-series-1-67",
         "color-palette-series-2-55",
@@ -81,15 +86,21 @@
         "description": "The brand's one warm hue, on about one percent of a screen: the wordmark's mark, the active item of a Room's navigation, a top-edge stripe. Never a state, never text.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
-      "color-brand-haze": {"type":"color","description":"\"hazy\" and \"://\" in the wordmark.","in":["tokens/light.json","tokens/dark.json"]},
-      "color-brand-lua-fallback": {
+      "color-brand-haze": {
         "type": "color",
-        "description": "\"lua\" in the wordmark, only outside an app, where there is no theme accent to follow.",
-        "in": ["tokens.json"]
+        "description": "\"hazy\" in the wordmark, and the words of a hyphenated tool name before the last.",
+        "in": ["tokens/light.json","tokens/dark.json"]
       },
-      "color-brand-name": {
+      "color-brand-moon": {"type":"color","description":"The moon on the hazylua app icon, in both modes.","in":["tokens.json"]},
+      "color-brand-night": {"type":"color","description":"The tile of the hazylua app icon, in both modes.","in":["tokens.json"]},
+      "color-brand-scheme": {
         "type": "color",
-        "description": "The tool's name in the wordmark, a step quieter than \"lua\".",
+        "description": "The colon and first slash of the wordmark's \"://\", moonlight yellow. Nowhere else: a yellow beside data is a warning.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-brand-scheme-end": {
+        "type": "color",
+        "description": "The second slash of the wordmark's \"://\", an echo of the first, which carries the reading.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-brand-tint": {
@@ -156,14 +167,13 @@
     },
     "ease": {"ease-enter":{"type":"cubicBezier","description":"The easing of an element entering.","in":["tokens.json"]}},
     "font": {
-      "font-brand": {"type":"fontFamily","description":"The wordmark only, at weight 500.","in":["tokens.json"]},
       "font-display": {"type":"fontFamily","description":"The display step only: a screen's or a page's one hero title.","in":["tokens.json"]},
       "font-mono": {
         "type": "fontFamily",
         "description": "Data: numbers, ids, hosts, paths, versions, times, codes, commands and log lines; and labels set in capitals. Ligatures off.",
         "in": ["tokens.json"]
       },
-      "font-sans": {"type":"fontFamily","description":"Everything but data and the wordmark.","in":["tokens.json"]}
+      "font-sans": {"type":"fontFamily","description":"Everything but data. The wordmark is drawn, so it needs no family.","in":["tokens.json"]}
     },
     "line-height": {
       "line-height-type-base": {"type":"number","description":"Body paragraph line height at this density.","in":["tokens/compact.json","tokens/roomy.json"]},
@@ -937,7 +947,7 @@
     {
       "name": "wordmark",
       "file": "components/wordmark.json",
-      "description": "The tool's identity and its link home: `hazy`, `lua`, `://` and the tool's name as four runs of text, never an image, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
+      "description": "The tool's identity and its link home: the address `hazylua://` and the tool's name, drawn as shapes from brand/wordmark.json, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
       "axes": {"size":{"default":"title","values":["title","display","meta"]}},
       "states": ["hover","focus"],
       "grounds": ["color-bg","color-surface"],

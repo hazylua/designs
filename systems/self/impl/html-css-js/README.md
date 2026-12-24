@@ -43,6 +43,19 @@ On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:
 | [base.css](base.css) | The page's text and ground: `color-text` on `color-bg` in `font-sans` at the density's base size |
 | [components.css](components.css) | Every component in SELF, core and extensions, on the markup below |
 | [utilities.css](utilities.css) | Spacing and layout classes |
+| [wordmark.js](wordmark.js) | The wordmark's drawing for any address, below, under the license in [wordmark-LICENSE.txt](wordmark-LICENSE.txt) |
+
+### The wordmark
+
+The wordmark is SVG, a different one for each tool's address. `wordmark.js` is a module with no dependencies that composes it, in a browser, a build or a server:
+
+```js
+import { composeWordmark, wordmarkMarkup } from "@hazylua/self-web/wordmark.js";
+
+link.innerHTML = wordmarkMarkup("hazylua://finances");
+```
+
+`wordmarkMarkup` returns what goes inside the wordmark's container: the drawing, hidden from assistive technology, and the address in words, hidden from sight. `composeWordmark` returns the same drawing as data, `{ viewBox, shapes: [{ part, d }] }`, for an app that writes its own elements; each shape is a `<path data-scope="wordmark" data-part="<part>" fill="currentColor">`, and `components.css` colors it. Both throw on an address that is not `hazylua://` or `://` and a name in lowercase letters, digits and single hyphens.
 
 ### Mode and density
 
@@ -242,7 +255,7 @@ pnpm build          # node tools/build.mjs: dist/self-web.min.css and dist/fonts
 
 SELF's check, `node systems/self/tools/check.mjs` from the repository's root, runs the same comparison with no install, and fails while a file here is stale or a font file is missing. SELF's `tools/release.mjs` writes this package's version and its generated files with every release.
 
-The font files are copied from Fontsource, each family with its license beside it in `fonts/`: the SIL Open Font License 1.1 for IBM Plex and Lilex, the Ubuntu Font Licence 1.0 for Ubuntu.
+The font files are copied from Fontsource, each family with its license beside it in `fonts/`: the SIL Open Font License 1.1 for IBM Plex and Lilex. The wordmark needs none: its letters are outlines in `wordmark.js`.
 
 ## Next
 

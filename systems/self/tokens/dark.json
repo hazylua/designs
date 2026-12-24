@@ -78,12 +78,17 @@
   "color-brand-haze": {
     "$type": "color",
     "$value": "{color-palette-neutral-variant-67}",
-    "$description": "\"hazy\" and \"://\" in the wordmark."
+    "$description": "\"hazy\" in the wordmark, and the words of a hyphenated tool name before the last."
   },
-  "color-brand-name": {
+  "color-brand-scheme": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-56}",
-    "$description": "The tool's name in the wordmark, a step quieter than \"lua\"."
+    "$value": "{color-palette-moon-pale-85}",
+    "$description": "The colon and first slash of the wordmark's \"://\", moonlight yellow. Nowhere else: a yellow beside data is a warning."
+  },
+  "color-brand-scheme-end": {
+    "$type": "color",
+    "$value": "{color-palette-moon-pale-52}",
+    "$description": "The second slash of the wordmark's \"://\", an echo of the first, which carries the reading."
   },
   "color-brand": {
     "$type": "color",

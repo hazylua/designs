@@ -9,6 +9,7 @@ import { format, groundOf, lookOf, MINIMUM, minimumOf, mixHex, ratio, resolveInt
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
 import { namedSpaceProblems, spaceRule, spaceScale } from "./space.mjs";
 import { trackingSteps } from "./tracking.mjs";
+import { brandFileProblems, composeWordmark, loadWordmark, modeTokens, wordmarkProblems } from "./wordmark.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CHECKS = {
@@ -32,8 +33,9 @@ const CHECKS = {
   "components.rounding": "in every example, a framed component placed against a rounded frame's edge is not rounded itself",
   "components.head-line": "the line under a component's or pattern's head is the hairline between its items: 1 wide in color-border, in every look and state",
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
-  "components.contrast": "every text, icon and line of a component meets its contrast minimum on what lies under it",
+  "components.contrast": "every text, icon, line and shape of a component meets its contrast minimum on what lies under it, except a shape that only echoes another",
   "components.icons": "every glyph a component, pattern or interface names is in icons/catalog.json",
+  "components.wordmark": "brand/wordmark.json draws every letter and digit, every address a wordmark is given can be drawn, and the brand's SVG files are what tools/wordmark.mjs writes now",
   "parity.values": "the values STYLES.md states equal the tokens",
   "parity.type-names": "Components and Patterns name a type token, never a bare size",
   "palettes.data": "palettes.json has the shape palettes.schema.json gives, and every color role points at the palette tone it names",
@@ -224,7 +226,7 @@ const distance = (a, b, kind) => {
   const [x, y] = [oklab(simulate(a, kind)), oklab(simulate(b, kind))];
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
-const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", "brand-name", ...SERIES];
+const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", "brand-scheme", ...SERIES];
 const contrast = {};
 const roomFloor = {};
 const modesSeen = new Set();
@@ -255,7 +257,7 @@ for (const { combo, tokens } of Object.values(resolved)) {
   }
   add("text-muted on surface-2", "text-muted", "surface-2", 4.5);
   for (const base of ["bg", "surface", "surface-2"]) add(`brand-haze on ${base}`, "brand-haze", base, 4.5);
-  for (const base of ["bg", "surface"]) add(`brand-name on ${base}`, "brand-name", base, 4.5);
+  for (const base of ["bg", "surface"]) add(`brand-scheme (mark) on ${base}`, "brand-scheme", base, 3);
   add("surface vs bg", "surface", "bg", 1.08);
   add("surface-2 vs surface", "surface-2", "surface", 1.08);
   add("border vs bg", "border", "bg", 1.1);
@@ -435,7 +437,10 @@ for (const { name, where, c } of loaded) {
   const held = {};
   for (const p of c.anatomy) {
     if (parts[p.part]) problem(`two parts are named ${p.part}`);
-    if (p.in && parts[p.in]?.type !== "box") problem(`part ${p.part} is in "${p.in}", which is not an earlier box part`);
+    const holder = p.type === "shape" ? "drawing" : "box";
+    if (p.in ? parts[p.in]?.type !== holder : p.type === "shape") problem(`part ${p.part} is in "${p.in}", which is not an earlier ${holder} part`);
+    if (p.type === "drawing" ? !c.anatomy.some((x) => x.part === p.draws && x.type === "text") : p.draws) problem(`part ${p.part} draws "${p.draws}"; a drawing, and nothing else, draws a text part`);
+    if (p.echo && p.type !== "shape") problem(`part ${p.part} is an echo, but is a ${p.type}`);
     if (p.type === "component") {
       const other = byName.get(p.component);
       if (!other) problem(`part ${p.part} holds "${p.component}", which is not a component`);
@@ -701,7 +706,7 @@ for (const { name, where, c } of loaded) {
   const pairs = [];
   for (const cell of cells) {
     if (cell.state && c.states.find((s) => s.state === cell.state).contrast === "exempt") continue;
-    for (const p of c.anatomy.filter((x) => ["text", "slot", "icon", "line"].includes(x.type))) {
+    for (const p of c.anatomy.filter((x) => ["text", "slot", "icon", "line", "shape"].includes(x.type) && !x.echo)) {
       if (cell.parts[p.part].visible === false) continue;
       const { base, layers, on } = under(cell, p.part);
       const bg = over(base, layers);
@@ -770,6 +775,34 @@ else {
     ...readdirSync(join(root, "examples")).filter((f) => f.endsWith(".interface.json")).map((f) => `examples/${f}`),
   ];
   for (const file of named) for (const g of glyphsIn(JSON.parse(read(file)))) if (!catalog.glyphs[g]) fail(`${file}: the glyph ${g} is not in icons/catalog.json`);
+}
+
+{
+  const drawing = loadWordmark(root);
+  for (const p of wordmarkProblems(drawing)) fail(p);
+  if (!current.fails.length) {
+    for (const p of brandFileProblems(root, drawing, modeTokens(Object.values(resolved)))) fail(p);
+    const addresses = (x, out = []) => {
+      if (Array.isArray(x)) x.forEach((v) => addresses(v, out));
+      else if (x && typeof x === "object") {
+        if (x.component === "wordmark" && x.text?.name !== undefined) out.push(x.text.name);
+        Object.values(x).forEach((v) => addresses(v, out));
+      }
+      return out;
+    };
+    const named = [
+      ...componentDefs.map((d) => [d.file, d.name === "wordmark" ? JSON.parse(read(d.file)).examples.map((e) => ({ component: "wordmark", ...e })) : JSON.parse(read(d.file))]),
+      ...definitionFiles(root, "patterns").map((d) => [d.file, JSON.parse(read(d.file))]),
+      ...readdirSync(join(root, "examples")).filter((f) => f.endsWith(".interface.json")).map((f) => [`examples/${f}`, JSON.parse(read(`examples/${f}`))]),
+    ];
+    for (const [file, def] of named) for (const address of addresses(def)) {
+      try {
+        composeWordmark(address, drawing);
+      } catch (e) {
+        fail(`${file}: ${e.message}`);
+      }
+    }
+  }
 }
 
 section("parity");
