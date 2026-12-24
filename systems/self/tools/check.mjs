@@ -961,9 +961,10 @@ function placedProblems(item, accepts, path, complete) {
     for (const k of Object.keys(item.text ?? {})) if (!["text", "component"].includes(parts[k]?.type) && !(parts[k]?.type === "slot" && parts[k].accepts.text)) out.push(`${path}: gives words to ${k}, which ${name} has no text part for`);
   }
   for (const x of item.show ?? []) if (!parts[x]?.optional) out.push(`${path}: shows ${x}, which is not an optional part of ${name}`);
+  const required = (def.axes ?? []).flatMap((ax) => ax.values[item.picks?.[ax.axis] ?? ax.default]?.requires ?? []);
   for (const [slot, items] of Object.entries(item.fill ?? {})) {
-    const s = parts[slot];
-    if (s?.type !== "slot") {
+    const s = { ...parts[slot], optional: parts[slot]?.optional && !required.includes(slot) };
+    if (s.type !== "slot") {
       out.push(`${path}: fills ${slot}, which is not a slot of ${name}`);
       continue;
     }
@@ -1159,6 +1160,8 @@ current.ok = patterns.size + interfaceFiles.length;
     const pad = { "block-start": 0, "block-end": 0, "inline-start": 0, "inline-end": 0 };
     for (let at = parts[slot]?.in; at; at = parts[at]?.in) {
       const st = look[at] ?? {};
+      const siblings = def.anatomy.filter((a) => a.in === parts[at].in);
+      if (siblings.slice(0, siblings.findIndex((a) => a.part === at)).some((a) => !a.optional)) pad["block-start"] = Infinity;
       for (const side of Object.keys(pad)) {
         const axis = side.split("-")[0];
         const v = st[`padding-${side}`] ?? st[`padding-${axis}`];

@@ -186,14 +186,18 @@ The workbench frame:
     <div data-scope="workbench-frame" data-part="phone-end"><!-- Dot, Sync now --></div>
   </header>
   <main data-scope="workbench-frame" data-part="main">
-    <div data-scope="workbench-frame" data-part="page-head">
-      <div data-scope="workbench-frame" data-part="heading">
-        <h1 data-scope="workbench-frame" data-part="title">Overview</h1>
-        <p data-scope="workbench-frame" data-part="description">December 2026</p>
+    <div data-scope="page" data-part="container">
+      <div data-scope="page" data-part="head">
+        <div data-scope="page" data-part="heading">
+          <h1 data-scope="page" data-part="title">Overview</h1>
+          <p data-scope="page" data-part="description">December 2026</p>
+        </div>
+        <div data-scope="page" data-part="actions"><!-- Buttons --></div>
       </div>
-      <div data-scope="workbench-frame" data-part="page-actions"><!-- Buttons --></div>
+      <div data-scope="page" data-part="lead"><!-- A Notice, the filters or Tabs, when there are any --></div>
+      <div data-scope="page" data-part="sheet"><!-- Sections, or one Table --></div>
+      <!-- With data-look="panels" on the page, <div data-scope="page" data-part="stack"> and Panels in it instead -->
     </div>
-    <!-- Panels -->
   </main>
   <nav data-scope="tab-bar" data-part="container" data-held="workbench-frame.tab-bar">
     <div data-scope="tab-bar" data-part="items">

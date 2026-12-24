@@ -10,6 +10,25 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [34.0.0] - 2026-12-24
+
+A screen of the Workbench frame is one sheet: the title and the content lie on a single `color-surface` area from the sidebar to the window's edge, parted by hairlines. The title on the ground over framed panels stays as the other look of the same component.
+
+### Breaking
+
+- **Workbench frame:** its content is a Page, the frame's part `page`. The parts `page-head`, `heading`, `title`, `description`, `page-actions`, `actions`, `tabs` and `content` are gone, and `main` has no padding or gap. Do: put a Page in `main`, with the same title, line and actions in its parts of the same names (`page-head` is `head`, `page-actions` is `actions`). Then either turn each Panel into a Section and put them in the Page's `sheet`, or set the Page's look to `panels` and put the Panels in its `stack` to keep the old look.
+- **Workbench frame:** the phone's bar lies on `color-bg`, so it is told apart from the sheet under it. Do: nothing on SELF Web; any other app takes the new fill.
+
+### Added
+
+- **Page:** the content area of a frame: the title, an optional line under it, the actions, a lead for a notice, the filters or the views, and the content. Look `sheet` (default) is one `color-surface` sheet; look `panels` is the title on the ground over Panels.
+- **Section:** a titled region of a sheet, parted from the one before by a hairline, with no frame. It lies only on `color-surface`, as a Panel lies only on `color-bg`, so the check catches either one in the wrong look.
+- **Section pair:** two Sections side by side with a hairline between them, equal or two to one.
+
+### Changed
+
+- **Check:** a framed control in a container's body no longer counts as touching the container's top edge when the head lies between them, so an example can put a button in a Panel. A slot that a chosen look requires no longer has to be listed under `show`.
+
 ## [33.0.0] - 2026-12-24
 
 The wordmark is redrawn as an image. Low slashes in the brand color take the place of the typed `://`, `hazy` is gray and `lua` dark, and a hyphenated name shows its words by color, without the hyphen. The moon on a night-blue tile is hazylua's app icon.

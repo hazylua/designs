@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "33.0.0",
+  "version": "34.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "mode": {
@@ -586,6 +586,15 @@
       "slots": []
     },
     {
+      "name": "page",
+      "file": "components/page.json",
+      "description": "What a frame's content area shows: the screen's title and actions, then its content, in one of two looks. Panels sets the title on the ground over framed panels. Sheet makes the whole area one color-surface sheet, with the title in it and its content edge to edge.",
+      "axes": {"look":{"default":"sheet","values":["sheet","panels"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["action","lead-content","panels","sections"]
+    },
+    {
       "name": "pagination",
       "file": "components/pagination.json",
       "description": "Moves a long table a page at a time: previous and next, and between them the page numbers, the current one on a shade, with an ellipsis where pages are left out.",
@@ -645,6 +654,24 @@
       "states": ["hover","focus","disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
+    },
+    {
+      "name": "section-pair",
+      "file": "components/section-pair.json",
+      "description": "Two Sections of a Page's sheet side by side, a hairline between them, as a chart over time beside the list it explains. Both take the row's height. They stack where the pair is narrow.",
+      "axes": {"share":{"default":"even","values":["even","wide"]}},
+      "states": [],
+      "grounds": ["color-surface"],
+      "slots": ["main-section","side-section"]
+    },
+    {
+      "name": "section",
+      "file": "components/section.json",
+      "description": "A titled region of a Page's sheet: its title and actions, then its content, on the sheet's inset under a hairline, with no frame or fill of its own. What a Panel is on the ground, a Section is on a sheet.",
+      "axes": {"body":{"default":"padded","values":["padded","flush"]},"head":{"default":"shown","values":["shown","hidden"]}},
+      "states": [],
+      "grounds": ["color-surface"],
+      "slots": ["action","content"]
     },
     {
       "name": "segmented",
@@ -1189,9 +1216,9 @@
       "name": "workbench-frame",
       "file": "patterns/workbench-frame.json",
       "kind": "frame",
-      "description": "The frame of a tool people work in, led by its Sidebar: the wordmark at its head, the places in groups and the status at its foot; beside it the content, which scrolls alone under the page's head, its title, actions and views. There is no top bar and no footer. Under the window cut it is one column that scrolls as a page, under a bar with the wordmark and the status, with the places in a Tab bar along the bottom edge and the Sidebar as a Drawer.",
+      "description": "The frame of a tool people work in, led by its Sidebar: the wordmark at its head, the places in groups and the status at its foot; beside it a Page, the screen's title, actions and content, which scrolls alone. There is no top bar and no footer. Under the window cut it is one column that scrolls as a page, under a bar with the wordmark and the status, with the places in a Tab bar along the bottom edge and the Sidebar as a Drawer.",
       "grounds": ["color-bg"],
-      "regions": ["phone-status","actions","content"],
+      "regions": ["phone-status","page"],
       "states": [],
       "surfaces": {"main":"desk"}
     },
