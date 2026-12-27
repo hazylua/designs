@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "data-bar",
-  "description": "A magnitude in a table's cell, beside the number it draws: a bar from the start, its length the value's share of the column's largest, in the series color of money out or money in, and an optional tick where the same value stood in the period before. Scaled to its column, so bars in one column compare; never compared across columns. Assistive technology reads the number beside it, so the bar is not read.",
+  "description": "A magnitude in a table's cell, beside the number it draws: a bar from the start of a track the column's width, its length the value's share of the column's largest, in the series color of money out or money in, and an optional tick where the same value stood in the period before. Scaled to its column, so bars in one column compare; never compared across columns. Assistive technology reads the number beside it, so the bar is not read.",
   "semantics": { "display": { "role": "none" } },
   "grounds": ["{color-surface}", "{color-surface-2}"],
   "inputs": {
@@ -14,7 +14,7 @@
     { "part": "tick", "type": "box", "in": "container", "optional": true, "description": "Where the value stood in the period before: a short upright line, outlined in the ground so it reads over the bar." }
   ],
   "base": {
-    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "min-width": 48, "height": 8, "radius": 2, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "min-width": 48, "height": 8, "radius": 2, "fill": "{color-surface-2}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "bar": { "direction": "row", "align": "stretch", "justify": "start", "width": { "input": "share" }, "height": "fill", "radius": 2, "fill": "var:series", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "tick": { "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": { "along": "previous" }, "direction": "row", "align": "stretch", "justify": "start", "width": 2, "height": "fill", "radius": 1, "fill": "{color-border-strong}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" }
   },

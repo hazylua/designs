@@ -10,6 +10,23 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [35.0.0] - 2026-12-27
+
+A sheet has margins and one left edge. Its content is a centered column, and the page's title, the hairlines, the section titles and the tables start on one line.
+
+### Breaking
+
+- **Page:** the sheet look has an inset of `size-space-group` at the sides, 24 under the head and the lead, and its content is a centered column at most 1280 wide. Under the window cut the sheet still runs edge to edge. Panels keeps its insets and takes the same widest measure. Do: nothing for most screens; set `width` to `full` where the content uses the whole area, such as a grid of cameras.
+- **Section:** on a wide window it has no inline padding, so its content starts on its hairline. Its description sits beside the title, and its head is 60 high at least, with actions or without. Do: give a table in a Section the frame `on-sheet` and the padded body. Keep `in-panel` and the flush body for a table with a lead column, group bands or toned rows. Remove any padding of your own that lined content up with the old inset.
+- **Section pair:** a gap of `size-space-group` parts the two, in place of the hairline. Do: nothing.
+- **Data bar:** it lies on a `color-surface-2` track. Do: remove a track of your own.
+
+### Added
+
+- **Page:** the axis `width`: `column` (default) or `full`.
+- **Table:** the frame `on-sheet`, with no inset at either end and no fill under the pointer.
+- **Rule:** One inset, now with a sheet's edge in it.
+
 ## [34.0.1] - 2026-12-24
 
 ### Changed
