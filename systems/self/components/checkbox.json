@@ -8,13 +8,13 @@
   "anatomy": [
     { "part": "container", "type": "box", "description": "The box and its label, on one center, 8 apart." },
     { "part": "box", "type": "box", "in": "container", "description": "The square, 16 across." },
-    { "part": "mark", "type": "icon", "in": "box", "description": "The check, or a dash when mixed; hidden when off." },
+    { "part": "mark", "type": "icon", "in": "box", "description": "A small square, or a dash when mixed; hidden when off." },
     { "part": "label", "type": "text", "in": "container", "description": "What is chosen." }
   ],
   "base": {
     "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "opacity": 1, "cursor": "pointer", "hit-min": "{size-target-min}" },
     "box": { "direction": "row", "align": "center", "justify": "center", "width": 16, "height": 16, "radius": "{size-radius-ctl}", "fill": "{color-surface}", "foreground": "{color-accent-contrast}", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "transition": "{duration-fast}" },
-    "mark": { "size": 12, "glyph": "check", "color": "current", "mirror": false, "visible": false },
+    "mark": { "size": 12, "glyph": "square-filled", "color": "current", "mirror": false, "visible": false },
     "label": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" }
   },
   "axes": [
@@ -23,7 +23,7 @@
       "default": "off",
       "values": {
         "off": { "description": "Not chosen: an empty square." },
-        "on": { "description": "Chosen: the square in color-accent-fill with a check.", "look": { "box": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "mark": { "visible": true } } },
+        "on": { "description": "Chosen: the square in color-accent-fill with a small one in it.", "look": { "box": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "mark": { "visible": true } } },
         "mixed": { "description": "Some of a group chosen: the square in color-accent-fill with a dash.", "look": { "box": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "mark": { "visible": true, "glyph": "minus" } } }
       }
     },

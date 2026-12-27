@@ -88,6 +88,7 @@
     "target": {"source":"lucide","nodes":[["circle",{"cx":12,"cy":12,"r":10}],["circle",{"cx":12,"cy":12,"r":6}],["circle",{"cx":12,"cy":12,"r":2}]]},
     "text": {"source":"lucide","nodes":[["path",{"d":"M21 5H3"}],["path",{"d":"M15 12H3"}],["path",{"d":"M17 19H3"}]]},
     "trash-2": {"source":"lucide","nodes":[["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]]},
+    "square-filled": {"source":"self","fill":true,"nodes":[["rect",{"width":12,"height":12,"x":6,"y":6,"rx":2}]],"description":"A filled square inside a chosen Checkbox; Lucide's square is an outline."},
     "triangle-alert": {"source":"lucide","nodes":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]]},
     "triangle-down": {"source":"self","fill":true,"nodes":[["path",{"d":"M12 18 19 6H5Z"}]],"description":"A filled triangle for a fall beside a figure."},
     "triangle-up": {"source":"self","fill":true,"nodes":[["path",{"d":"M12 6 19 18H5Z"}]],"description":"A filled triangle for a rise beside a figure; Lucide has no filled glyph for it."},

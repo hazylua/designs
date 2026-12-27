@@ -28,7 +28,7 @@ const CHECKS = {
   "components.spacing": "a component's spacing is on the space scale",
   "components.weights": "a state never changes a weight, and 600 is never set above size-type-title",
   "components.case": "capitals only at size-type-overline, and size-type-overline only in capitals",
-  "components.brand": "only the navigation item, the tab, the panel, the prompt, the wordmark's slashes and underscore, and a sign-in prompt's command mark name color-brand",
+  "components.brand": "only the navigation item, the tab, the panel, the prompt, the radio, the wordmark's slashes and underscore, and a sign-in prompt's command mark name color-brand",
   "components.proximity": "a frame's padding is at least the gap it holds",
   "components.rounding": "in every example, a framed component placed against a rounded frame's edge is not rounded itself",
   "components.head-line": "the line under a component's or pattern's head is the hairline between its items: 1 wide in color-border, in every look and state",
@@ -382,7 +382,7 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
 const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
 const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
 const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
-const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt", "wordmark"];
+const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt", "radio", "wordmark"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 function relationProblems(relations, parts) {

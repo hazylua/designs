@@ -651,7 +651,7 @@
     {
       "name": "radio-group",
       "file": "components/radio-group.json",
-      "description": "One choice from a few options, all shown, under a legend: Radios in a column, 8 apart, one chosen. Arrow keys move the choice; Tab enters and leaves the group. For more than about six options, a select.",
+      "description": "One choice from a few options, all shown, under a legend: Radios in a column, 2 apart, one chosen. Arrow keys move the choice; Tab enters and leaves the group. For more than about six options, a select.",
       "axes": {},
       "states": [],
       "grounds": ["color-bg","color-surface"],
@@ -660,7 +660,7 @@
     {
       "name": "radio",
       "file": "components/radio.json",
-      "description": "One option of a Radio group, with its label beside it. The label is part of the target. Only one in a group is chosen.",
+      "description": "One option of a Radio group: an upright bar and its label. The whole option is the target and fills under the pointer, since a bar alone does not say it can be pressed. Only one in a group is chosen.",
       "axes": {"checked":{"default":"off","values":["off","on"]}},
       "states": ["hover","focus","disabled"],
       "grounds": ["color-bg","color-surface"],
