@@ -9836,7 +9836,7 @@
     --table-sort-visibility: hidden;
     --table-column-line: transparent;
     --table-hover-fill: var(--color-surface-2);
-    --table-group-fill: var(--color-bg);
+    --table-group-fill: var(--color-surface-2);
     --table-rail: var(--color-accent);
     --table-focus-ring: var(--color-accent);
     --table-focus-rail: transparent;
@@ -10904,8 +10904,8 @@
     --table-cell-bar-inset-block-start: 23px;
     --table-cell-bar-inset-block-end: 23px;
     --table-column-line: transparent;
-    --table-hover-fill: var(--color-bg);
-    --table-group-fill: var(--color-bg);
+    --table-hover-fill: var(--color-surface-2);
+    --table-group-fill: var(--color-surface-2);
     --table-rail: transparent;
     --table-focus-ring: transparent;
     --table-focus-rail: var(--color-accent);
@@ -11064,10 +11064,10 @@
     --table-lead-border-color: var(--table-rail);
   }
   :where([data-scope="table"][data-part="row"][data-open="yes"]) {
-    --table-row-background-color: var(--color-bg);
-    --self-ground: color-bg;
-    --self-ground-fill: var(--color-bg);
-    --table-name-background-color: var(--color-bg);
+    --table-row-background-color: var(--color-surface-2);
+    --self-ground: color-surface-2;
+    --self-ground-fill: var(--color-surface-2);
+    --table-name-background-color: var(--color-surface-2);
     --table-end-opacity: 1;
     --table-detail-padding-block-end: 16px;
     --table-detail-padding-inline-start: 12px;

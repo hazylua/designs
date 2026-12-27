@@ -1354,9 +1354,9 @@
                                 "group": {
                                   "row": {
                                     "fill": {
-                                      "value": "#ced8e5",
-                                      "token": "color-bg",
-                                      "via": ["color-palette-bg-light"],
+                                      "value": "#ebeef4",
+                                      "token": "color-surface-2",
+                                      "via": ["color-palette-surface-2-light"],
                                       "from": "kind group",
                                       "var": "group-fill"
                                     }
@@ -1364,9 +1364,9 @@
                                   "lead": {"min-height":{"value":32,"from":"kind group"}},
                                   "name": {
                                     "fill": {
-                                      "value": "#ced8e5",
-                                      "token": "color-bg",
-                                      "via": ["color-palette-bg-light"],
+                                      "value": "#ebeef4",
+                                      "token": "color-surface-2",
+                                      "via": ["color-palette-surface-2-light"],
                                       "from": "kind group",
                                       "var": "group-fill"
                                     },
@@ -1462,8 +1462,12 @@
                               "default": "no",
                               "values": {
                                 "yes": {
-                                  "row": {"fill":{"value":"#ced8e5","token":"color-bg","via":["color-palette-bg-light"],"from":"open yes"}},
-                                  "name": {"fill":{"value":"#ced8e5","token":"color-bg","via":["color-palette-bg-light"],"from":"open yes"}},
+                                  "row": {
+                                    "fill": {"value":"#ebeef4","token":"color-surface-2","via":["color-palette-surface-2-light"],"from":"open yes"}
+                                  },
+                                  "name": {
+                                    "fill": {"value":"#ebeef4","token":"color-surface-2","via":["color-palette-surface-2-light"],"from":"open yes"}
+                                  },
                                   "end": {"opacity":{"value":1,"from":"open yes"}},
                                   "detail": {
                                     "padding-block-end": {"value":16,"from":"open yes"},

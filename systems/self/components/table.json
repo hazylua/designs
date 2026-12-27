@@ -966,7 +966,7 @@
           "vars": {
             "column-line": "transparent",
             "hover-fill": "{color-surface-2}",
-            "group-fill": "{color-bg}",
+            "group-fill": "{color-surface-2}",
             "rail": "{color-accent}",
             "focus-ring": "{color-accent}",
             "focus-rail": "transparent"
@@ -1088,11 +1088,11 @@
           }
         },
         "desk": {
-          "description": "Desk: roomy rows 56 high, a category tile and two lines of name, the row's actions shown only under the pointer or focus, rows that open in place, and the page's ground under the pointer. For browsing and acting on one row at a time.",
+          "description": "Desk: roomy rows 56 high, a category tile and two lines of name, the row's actions shown only under the pointer or focus, rows that open in place, and a soft fill under the pointer. For browsing and acting on one row at a time.",
           "vars": {
             "column-line": "transparent",
-            "hover-fill": "{color-bg}",
-            "group-fill": "{color-bg}",
+            "hover-fill": "{color-surface-2}",
+            "group-fill": "{color-surface-2}",
             "rail": "transparent",
             "focus-ring": "transparent",
             "focus-rail": "{color-accent}"
@@ -1653,13 +1653,13 @@
           "description": "Closed: its detail empty."
         },
         "yes": {
-          "description": "Open: its detail under its cells, the row on the page's ground, its actions shown.",
+          "description": "Open: its detail under its cells, the row on a soft fill, its actions shown.",
           "look": {
             "row": {
-              "fill": "{color-bg}"
+              "fill": "{color-surface-2}"
             },
             "name": {
-              "fill": "{color-bg}"
+              "fill": "{color-surface-2}"
             },
             "end": {
               "opacity": 1

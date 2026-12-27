@@ -18,6 +18,7 @@ New colors. Plum and sky takes the place of Ember and ink: plum in place of blac
 
 - **Colors:** every color has a new value, and the brand is violet instead of orange. Do: look at each screen in both modes. A color of your own that was picked to go with the old cream and orange needs a new pick, and an image that holds the old brand colors needs a new export.
 - **`color-bg`** is a wall now, clearly darker than a sheet. Do: use `color-surface-2` for a band inside a sheet, such as a day's row in a list, where it was `color-bg`.
+- **Table:** group bands, an open row and the Desk look's row under the pointer are filled with `color-surface-2`, not the ground. Do: nothing.
 - **Palette tones:** `color-palette-<palette>-<tone>` is now `color-palette-<role>-<mode>`, in `tokens/themes/`. Do: use the color role instead; nothing outside the token files should name one of these.
 - **`color-brand-night` and `color-brand-moon`** are gone, with the icon's tile. Do: use the new `brand/hazylua-icon.svg`.
 - **Icon:** `brand/hazylua-icon.svg` is a line drawing of the moon on a transparent background, in the text color. Do: replace the old tile wherever it is used, and use the moon for a tool with no icon of its own.
