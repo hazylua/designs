@@ -24,7 +24,7 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [tools/resolve.mjs](tools/resolve.mjs) | The resolver: an interface to its resolved specification, `node systems/self/tools/resolve.mjs <interface>`, or `--write` for every example. Tooling, not part of the definition |
 | [tools/manifest.mjs](tools/manifest.mjs) | Writes `manifest.json` from the definitions, `node systems/self/tools/manifest.mjs --write`. Tooling, not part of the definition |
 | [tools/query.mjs](tools/query.mjs) | The questions an agent asks before and while writing an interface, `node systems/self/tools/query.mjs <operation> [<json>]`; see "For agents" below. Tooling, not part of the definition |
-| [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Tooling, not part of the definition |
+| [tools/check.mjs](tools/check.mjs) | The one check, run from the repository's root as `node systems/self/tools/check.mjs`. Its newer messages are in `tools/check-messages.json`. Tooling, not part of the definition |
 | [tools/space.mjs](tools/space.mjs) | Reads the space rule in `tokens.json` (the multiples of `size-space` allowed between components and inside one) for the check and the implementations. Tooling, not part of the definition |
 | [tools/test/](tools/test) | Tests of the resolver, the manifest and the queries, `node --test systems/self/tools/test/*.test.mjs` |
 | [impl/html-css-js/](impl/html-css-js) | SELF Web, Self in plain HTML, CSS and JavaScript: its tokens as custom properties, fonts, the page's text and ground, spacing and layout classes, and every component, written from the definition by its `tools/generate.mjs`. An implementation, not part of the definition |

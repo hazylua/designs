@@ -1,0 +1,4 @@
+{
+  "theme": "The colors of the theme {name} in both modes, written from palettes.json. The mode files point each color at one of them.",
+  "color": "{role} in {mode} mode: tone {tone} of the {palette} palette."
+}

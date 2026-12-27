@@ -227,6 +227,10 @@ const distance = (a, b, kind) => {
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
 const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
+const SERIES_APART = 9;
+const SERIES_FROM_STATES = 3.5;
+const checkMessages = JSON.parse(readFileSync(new URL("check-messages.json", import.meta.url), "utf8"));
+const said = (id, values) => checkMessages[id].replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const contrast = {};
 const roomFloor = {};
 const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, m.default]));
@@ -281,10 +285,10 @@ for (const [mode, { tokens }] of Object.entries(colorSets)) {
     const cvd = Math.min(distance(a, b, "protan"), distance(a, b, "deutan"));
     if (cvd < 6) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} collapse for color-blind readers (${cvd.toFixed(1)}, minimum 6)`);
     else if (cvd < 8) warn(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are close for color-blind readers (${cvd.toFixed(1)}, target 8)`);
-    if (distance(a, b) < 9) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 9)`);
+    if (distance(a, b) < SERIES_APART) fail(said("series.neighbors", { mode, a: SERIES[i], b: SERIES[i + 1], distance: distance(a, b).toFixed(1), min: SERIES_APART }));
   }
   for (const s of SERIES) {
-    for (const other of ["success", "warning", "danger"]) if (distance(v[s], v[other]) < 3.5) fail(`${mode}: color-${s} is too close to color-${other} (${distance(v[s], v[other]).toFixed(1)}, minimum 3.5)`);
+    for (const other of ["success", "warning", "danger"]) if (distance(v[s], v[other]) < SERIES_FROM_STATES) fail(said("series.states", { mode, series: s, state: other, distance: distance(v[s], v[other]).toFixed(1), min: SERIES_FROM_STATES }));
   }
   const room = tokens["color-room"] ? opaqueHexOf(tokens["color-room"]) : null;
   const opacity = tokens["opacity-room"];
@@ -1059,11 +1063,11 @@ for (const { where, p } of patterns.values()) {
     for (const x of p.anatomy) {
       if (x.type === "component" && byName.get(x.component) && !byName.get(x.component).grounds.includes(`{${fillUnder(x.part)}}`)) problem(`${label}: ${x.part} lies on ${fillUnder(x.part)}, which ${x.component} does not list as a ground`);
       if (!["text", "slot", "icon", "line"].includes(x.type) || look[x.part]?.visible === false) continue;
-      for (const [mode, { tokens }] of Object.entries(colorSets)) {
+      for (const { combo, tokens } of Object.entries(colorSets).map(([mode, { tokens }]) => ({ combo: { mode }, tokens }))) {
         const [fg, bg] = [opaqueHexOf(tokens[ink(x.part)]), opaqueHexOf(tokens[fillUnder(x.part)])];
         if (!fg || !bg) problem(`${label}: ${x.part}: cannot measure ${ink(x.part)} on ${fillUnder(x.part)}`);
-        else if (ratio(fg, bg) < MINIMUM[x.type]) problem(`${mode}, ${label}: ${x.part} is ${ratio(fg, bg).toFixed(2)}:1 on ${fillUnder(x.part)}, minimum ${MINIMUM[x.type]}:1`);
-        else if (!measuredPattern.has(`${mode} ${fg} ${bg} ${MINIMUM[x.type]}`) && measuredPattern.add(`${mode} ${fg} ${bg} ${MINIMUM[x.type]}`)) (contrast[mode] ??= []).push({ name: `${p.name} ${label}: ${x.part} on ${fillUnder(x.part)}`, of: { fg: ink(x.part), bg: fillUnder(x.part) }, fg, bg, r: ratio(fg, bg), min: MINIMUM[x.type] });
+        else if (ratio(fg, bg) < MINIMUM[x.type]) problem(`${combo.mode}, ${label}: ${x.part} is ${ratio(fg, bg).toFixed(2)}:1 on ${fillUnder(x.part)}, minimum ${MINIMUM[x.type]}:1`);
+        else if (!measuredPattern.has(`${combo.mode} ${fg} ${bg} ${MINIMUM[x.type]}`) && measuredPattern.add(`${combo.mode} ${fg} ${bg} ${MINIMUM[x.type]}`)) (contrast[combo.mode] ??= []).push({ name: `${p.name} ${label}: ${x.part} on ${fillUnder(x.part)}`, of: { fg: ink(x.part), bg: fillUnder(x.part) }, fg, bg, r: ratio(fg, bg), min: MINIMUM[x.type] });
       }
     }
   }

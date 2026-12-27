@@ -1,6 +1,7 @@
 import { DEFAULT_CONFIG, MODES, type Mode, type RoleSpec } from "../../palettes/index.ts";
 import { isRecord } from "../../shared/numbers.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
+import messages from "../messages.json" with { type: "json" };
 import type { ModeFiles, ThemeConfig, ThemeResult, TokenError, TokenFile, TokenFiles } from "../types.ts";
 
 export const PRIMITIVE_PREFIX = "color-palette-";
@@ -52,6 +53,9 @@ const colorToken = (hex: string, description: string) => ({
   $description: description,
 });
 
+const described = (id: keyof typeof messages, values: Record<string, string | number>): string =>
+  messages[id].replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
+
 const alias = (name: string): string => `{${name}}`;
 
 const withValue = (token: unknown, value: string): Record<string, unknown> => ({ ...(token as Record<string, unknown>), $value: value });
@@ -71,12 +75,12 @@ export function tokenFiles(themes: ThemeResult[], files: ModeFiles): Result<Toke
     if (differing.length) return err({ code: "roles-differ", detail: { theme: id, roles: differing } });
 
     const file: TokenFile = {
-      $description: `The colors of the theme ${name} in both modes, written from palettes.json. The mode files point each color at one of them.`,
+      $description: described("theme", { name }),
     };
     for (const mode of MODES)
       for (const role of names) {
         const color = result.roles[mode][role];
-        if (color) file[primitiveName(role, mode)] = colorToken(color.hex, `${role} in ${mode} mode: tone ${color.tone} of the ${color.palette} palette.`);
+        if (color) file[primitiveName(role, mode)] = colorToken(color.hex, described("color", { role, mode, tone: color.tone, palette: color.palette }));
       }
     out.themes[id] = file;
   }
