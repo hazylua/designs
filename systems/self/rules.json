@@ -537,6 +537,17 @@
         "review": true
       },
       "idea": "unassuming"
+    },
+    {
+      "id": "one-inset",
+      "title": "One inset",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**One inset.**",
+      "verified": {
+        "review": true
+      }
     }
   ]
 }

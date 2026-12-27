@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "section",
-  "description": "A titled region of a Page's sheet: its title and actions, then its content, on the sheet's inset under a hairline, with no frame or fill of its own. What a Panel is on the ground, a Section is on a sheet.",
+  "description": "A titled region of a Page's sheet: its title and actions, then its content, under a hairline, with no frame or fill of its own. The hairline, the title and the content start on one line. What a Panel is on the ground, a Section is on a sheet.",
   "semantics": {
     "display": {
       "role": "region"
@@ -21,13 +21,13 @@
       "part": "head",
       "type": "box",
       "in": "container",
-      "description": "The title and actions, on the sheet's inset."
+      "description": "The title and actions, one height with or without actions, so two Sections side by side start their content on one line."
     },
     {
       "part": "heading",
       "type": "box",
       "in": "head",
-      "description": "The title and the line under it."
+      "description": "The title and the line beside it."
     },
     {
       "part": "title",
@@ -40,7 +40,7 @@
       "type": "text",
       "in": "heading",
       "optional": true,
-      "description": "One line under the title: what the figures are measured against, or where they come from."
+      "description": "A few words beside the title, under it where they don't fit: what the figures are measured against, or where they come from."
     },
     {
       "part": "actions",
@@ -107,7 +107,7 @@
         ],
         "text": "paragraph"
       },
-      "description": "What the section holds: data, controls or paragraphs. A table in it takes the flush body."
+      "description": "What the section holds: data, controls or paragraphs."
     }
   ],
   "base": {
@@ -127,15 +127,15 @@
     },
     "head": {
       "direction": "row",
-      "align": "start",
+      "align": "center",
       "justify": "space-between",
       "width": "fill",
       "height": "hug",
-      "min-height": 24,
+      "min-height": 60,
       "gap": 12,
       "padding-block-start": 24,
       "padding-block-end": 12,
-      "padding-inline": 16,
+      "padding-inline": 0,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
@@ -145,19 +145,20 @@
       "wrap": true
     },
     "heading": {
-      "direction": "column",
-      "align": "stretch",
+      "direction": "row",
+      "align": "baseline",
       "justify": "start",
       "width": "fill",
       "height": "hug",
-      "gap": 4,
+      "gap": 12,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "grow": true
+      "grow": true,
+      "wrap": true
     },
     "title": {
       "font": "{font-sans}",
@@ -173,7 +174,7 @@
       "size": "{size-type-small}",
       "weight": 400,
       "color": "{color-text-muted}",
-      "flow": "paragraph",
+      "flow": "line",
       "wrap": true,
       "overflow": "grow"
     },
@@ -210,7 +211,7 @@
       "gap": 16,
       "padding-block-start": 0,
       "padding-block-end": 24,
-      "padding-inline": 16,
+      "padding-inline": 0,
       "radius": 0,
       "fill": "transparent",
       "foreground": "current",
@@ -234,14 +235,15 @@
       "default": "padded",
       "values": {
         "padded": {
-          "description": "Its content on the sheet's inset, 16 in."
+          "description": "Its content on the section's own line, with space under it. A table here takes the frame on-sheet."
         },
         "flush": {
-          "description": "For a table, which brings its own cells and runs to the sheet's edges: no padding.",
+          "description": "For content that brings its own inset, such as a strip of stats or a table with a lead column or group bands: no padding.",
           "look": {
             "body": {
               "padding-block-end": 0,
-              "padding-inline": 0
+              "padding-inline-start": 0,
+              "padding-inline-end": 0
             }
           }
         }
@@ -274,6 +276,22 @@
     }
   ],
   "states": [],
+  "conditions": [
+    {
+      "condition": "small",
+      "when": {
+        "window-below": 1024
+      },
+      "look": {
+        "head": {
+          "padding-inline": 16
+        },
+        "body": {
+          "padding-inline": 16
+        }
+      }
+    }
+  ],
   "relations": [
     {
       "from": "title",
@@ -760,6 +778,77 @@
                       ],
                       "align": "end",
                       "content": "figure"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "A table on the sheet",
+      "show": [
+        "description"
+      ],
+      "text": {
+        "title": "Money out by category",
+        "description": "3 categories"
+      },
+      "fill": {
+        "content": [
+          {
+            "component": "table",
+            "picks": {
+              "look": "ledger",
+              "frame": "on-sheet"
+            },
+            "text": {
+              "head-name-text": "Category"
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "R$",
+                  "column-align": "end"
+                }
+              ],
+              "rows": [
+                {
+                  "name-text": "Rent",
+                  "columns": [
+                    {
+                      "cell-value": "2.500,00",
+                      "align": "end"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Fuel",
+                  "columns": [
+                    {
+                      "cell-value": "835,50",
+                      "align": "end"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Food",
+                  "columns": [
+                    {
+                      "cell-value": "542,00",
+                      "align": "end"
+                    }
+                  ]
+                },
+                {
+                  "kind": "total",
+                  "name-text": "Total",
+                  "columns": [
+                    {
+                      "cell-value": "3.877,50",
+                      "align": "end"
                     }
                   ]
                 }

@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "section-pair",
-  "description": "Two Sections of a Page's sheet side by side, a hairline between them, as a chart over time beside the list it explains. Both take the row's height. They stack where the pair is narrow.",
+  "description": "Two Sections of a Page's sheet side by side, a gap between them, as a chart over time beside the list it explains. Both take the row's height, and their heads are one height, so the lines of two tables meet. They stack where the pair is narrow.",
   "semantics": {
     "display": {
       "role": "none"
@@ -91,7 +91,8 @@
           "fill",
           "fill"
         ]
-      }
+      },
+      "gap": "{size-space-group}"
     },
     "main": {
       "direction": "column",
@@ -125,9 +126,8 @@
       "fill": "transparent",
       "foreground": "current",
       "border-width": 0,
-      "border-style": "solid",
-      "border-color": "{color-border}",
-      "border-inline-start-width": 1
+      "border-style": "none",
+      "border-color": "transparent"
     },
     "side-section": {
       "font": "{font-sans}",
@@ -178,10 +178,8 @@
             "tracks": [
               "fill"
             ]
-          }
-        },
-        "side": {
-          "border-inline-start-width": 0
+          },
+          "gap": 0
         }
       }
     }
@@ -245,6 +243,148 @@
                       {
                         "label": "Last synced",
                         "value": "Never"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Two tables",
+      "fill": {
+        "main-section": [
+          {
+            "component": "section",
+            "show": [
+              "description"
+            ],
+            "text": {
+              "title": "Money out by category",
+              "description": "3 categories"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "table",
+                  "picks": {
+                    "look": "ledger",
+                    "frame": "on-sheet"
+                  },
+                  "text": {
+                    "head-name-text": "Category"
+                  },
+                  "inputs": {
+                    "columns": [
+                      {
+                        "head-text": "R$",
+                        "column-align": "end"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "name-text": "Rent",
+                        "columns": [
+                          {
+                            "cell-value": "2.500,00",
+                            "align": "end"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Fuel",
+                        "columns": [
+                          {
+                            "cell-value": "835,50",
+                            "align": "end"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Food",
+                        "columns": [
+                          {
+                            "cell-value": "542,00",
+                            "align": "end"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "total",
+                        "name-text": "Total",
+                        "columns": [
+                          {
+                            "cell-value": "3.877,50",
+                            "align": "end"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "side-section": [
+          {
+            "component": "section",
+            "show": [
+              "description"
+            ],
+            "text": {
+              "title": "Money in by category",
+              "description": "2 categories"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "table",
+                  "picks": {
+                    "look": "ledger",
+                    "frame": "on-sheet"
+                  },
+                  "text": {
+                    "head-name-text": "Category"
+                  },
+                  "inputs": {
+                    "columns": [
+                      {
+                        "head-text": "R$",
+                        "column-align": "end"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "name-text": "Salary",
+                        "columns": [
+                          {
+                            "cell-value": "8.500,00",
+                            "align": "end"
+                          }
+                        ]
+                      },
+                      {
+                        "name-text": "Interest",
+                        "columns": [
+                          {
+                            "cell-value": "12,34",
+                            "align": "end"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "total",
+                        "name-text": "Total",
+                        "columns": [
+                          {
+                            "cell-value": "8.512,34",
+                            "align": "end"
+                          }
+                        ]
                       }
                     ]
                   }

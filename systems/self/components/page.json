@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "page",
-  "description": "What a frame's content area shows: the screen's title and actions, then its content, in one of two looks. Panels sets the title on the ground over framed panels. Sheet makes the whole area one color-surface sheet, with the title in it and its content edge to edge.",
+  "description": "What a frame's content area shows: the screen's title and actions, then its content, in one of two looks. Panels sets the title on the ground over framed panels. Sheet makes the whole area one color-surface sheet, with the title on it. The content is a centered column with a widest measure, or the area's full width.",
   "semantics": {
     "display": {
       "role": "region"
@@ -130,7 +130,7 @@
       "type": "box",
       "in": "container",
       "optional": true,
-      "description": "The sheet look's content, edge to edge."
+      "description": "The sheet look's content, on the page's inset, so the title, the hairlines and the content start on one line; edge to edge under the window cut."
     },
     {
       "part": "sections",
@@ -143,14 +143,14 @@
           "table"
         ]
       },
-      "description": "Sections, Section pairs, and a table that is the screen's one content: each brings its own inset.",
+      "description": "Sections, Section pairs, and a table that is the screen's one content.",
       "optional": true
     }
   ],
   "base": {
     "container": {
       "direction": "column",
-      "align": "stretch",
+      "align": "center",
       "justify": "start",
       "width": "fill",
       "height": "fill",
@@ -318,7 +318,7 @@
       "default": "sheet",
       "values": {
         "sheet": {
-          "description": "The whole area one sheet of color-surface: the title on it, then a table or Sections edge to edge, parted by hairlines. A tool's usual look.",
+          "description": "The whole area one sheet of color-surface: the title on it, then Sections or a table on the same inset, parted by hairlines. A tool's usual look.",
           "requires": [
             "sheet",
             "sections"
@@ -328,12 +328,15 @@
               "fill": "{color-surface}"
             },
             "head": {
-              "padding-block-end": 16,
-              "padding-inline": 16
+              "padding-block-end": 24,
+              "padding-inline": "{size-space-group}"
             },
             "lead": {
-              "padding-block-end": 16,
-              "padding-inline": 16
+              "padding-block-end": 24,
+              "padding-inline": "{size-space-group}"
+            },
+            "sheet": {
+              "padding-inline": "{size-space-group}"
             }
           }
         },
@@ -343,6 +346,32 @@
             "stack",
             "panels"
           ]
+        }
+      }
+    },
+    {
+      "axis": "width",
+      "default": "column",
+      "values": {
+        "column": {
+          "description": "A centered column of a widest measure, so a line, a row and a chart stay readable in a wide window.",
+          "look": {
+            "head": {
+              "max-width": 1280
+            },
+            "lead": {
+              "max-width": 1280
+            },
+            "stack": {
+              "max-width": 1280
+            },
+            "sheet": {
+              "max-width": 1280
+            }
+          }
+        },
+        "full": {
+          "description": "The area's full width, for content that uses all of it: a wall of cameras, a wide grid, a long log."
         }
       }
     }
@@ -367,6 +396,9 @@
         "stack": {
           "gap": 16,
           "padding-inline": 16
+        },
+        "sheet": {
+          "padding-inline": 0
         }
       }
     }

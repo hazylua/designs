@@ -1146,25 +1146,6 @@
       }
     },
     {
-      "axis": "frame",
-      "default": "framed",
-      "values": {
-        "framed": {
-          "description": "In its own hairline frame."
-        },
-        "in-panel": {
-          "description": "Inside a Panel's body, which frames it: no frame or fill of its own.",
-          "look": {
-            "container": {
-              "border-width": 0,
-              "fill": "transparent",
-              "radius": 0
-            }
-          }
-        }
-      }
-    },
-    {
       "axis": "head",
       "default": "shown",
       "values": {
@@ -1243,6 +1224,69 @@
         },
         "actions": {
           "description": "Icon buttons at the row's end."
+        }
+      }
+    },
+    {
+      "axis": "frame",
+      "default": "framed",
+      "values": {
+        "framed": {
+          "description": "In its own hairline frame."
+        },
+        "in-panel": {
+          "description": "Inside a Panel's body, which frames it: no frame or fill of its own.",
+          "look": {
+            "container": {
+              "border-width": 0,
+              "fill": "transparent",
+              "radius": 0
+            }
+          }
+        },
+        "on-sheet": {
+          "description": "In a Section, on the sheet: no frame, and no inset at either end, so the first column starts on the section's title and the last ends on the hairline's end. No fill under the pointer, since text would touch its edge. For a table with no lead column, group bands or toned rows, whose fills need an inset.",
+          "vars": {
+            "hover-fill": "transparent"
+          },
+          "look": {
+            "container": {
+              "border-width": 0,
+              "fill": "transparent",
+              "radius": 0
+            },
+            "head-name": {
+              "padding-inline-start": 0,
+              "padding-inline-end": 0
+            },
+            "name": {
+              "padding-inline-start": 0,
+              "padding-inline-end": 0
+            },
+            "head-cell": {
+              "padding-inline-start": 24,
+              "padding-inline-end": 0
+            },
+            "cell": {
+              "padding-inline-start": 24,
+              "padding-inline-end": 0
+            },
+            "head-end": {
+              "padding-inline-end": 0
+            },
+            "end": {
+              "padding-inline-end": 0
+            },
+            "name-bar": {
+              "inset-inline-start": 0
+            },
+            "cell-bar": {
+              "inset-inline-start": 24
+            },
+            "caption": {
+              "padding-inline": 0
+            }
+          }
         }
       }
     },
