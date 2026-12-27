@@ -1,67 +1,78 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { systemPaletteConfig, systemPaletteSchema } from "../api/index.ts";
-import { DEFAULT_CONFIG, generate, type PaletteResult } from "../palettes/index.ts";
-import { primitiveName, standaloneConfig, tokenFiles } from "./index.ts";
+import { DEFAULT_CONFIG, generate } from "../palettes/index.ts";
+import { primitiveName, standaloneConfigs, tokenFiles, type ThemeResult } from "./index.ts";
 
 const systems = new URL("../../../../systems/", import.meta.url);
 const readJson = (url: URL) => JSON.parse(readFileSync(url, "utf8")) as Record<string, unknown>;
 
-function generated(definition: unknown): PaletteResult {
-  const config = standaloneConfig(definition);
-  if (!config.ok) throw new Error(`config error: ${config.error.code}`);
-  const r = generate(config.value);
-  if (!r.ok) throw new Error(`generate error: ${r.error.code}`);
-  return r.value;
+function generated(definition: unknown): ThemeResult[] {
+  const configs = standaloneConfigs(definition);
+  if (!configs.ok) throw new Error(`config error: ${configs.error.code}`);
+  return configs.value.map(({ id, name, config }) => {
+    const r = generate(config);
+    if (!r.ok) throw new Error(`generate error: ${r.error.code}`);
+    return { id, name, result: r.value };
+  });
 }
 
+const theme = (hue: number) => ({
+  name: `Hue ${hue}`,
+  palettes: { ink: { hue, chroma: 12 } },
+  roles: { "color-text": { light: ["ink", 10], dark: ["ink", 90] } },
+});
 const minimal = {
-  palettes: { ink: { source: "#5b6270", chroma: 0 } },
   harmonize: { toward: "ink", amount: 0.5, maxRotation: 15, minChroma: 8 },
-  tones: [10, 90],
-  roles: { "color-text": { light: ["ink", 10], dark: ["ink", 90] }, "color-fixed": { light: ["ink", 10], dark: ["ink", 10] } },
   checks: {},
+  themes: { blue: theme(260), plum: theme(338) },
 };
 const token = (hex: string) => ({ $type: "color", $value: { colorSpace: "srgb", components: [0, 0, 0], hex }, $description: "d" });
-const files = () => ({
-  base: { $description: "base", "color-fixed": token("#000000"), "color-palette-old-1": token("#000000") },
-  light: { "color-text": token("#000000") },
-  dark: { "color-text": token("#ffffff") },
-});
+const files = () => ({ light: { "color-text": token("#000000") }, dark: { "color-text": token("#ffffff") } });
 
-describe("standaloneConfig", () => {
-  test("removes every default palette and role the config does not name", () => {
-    const r = generated(minimal);
-    expect(Object.keys(r.palettes)).toEqual(["ink"]);
-    expect(Object.keys(r.input.roles).toSorted()).toEqual(["color-fixed", "color-text"]);
-    for (const name of Object.keys(DEFAULT_CONFIG.palettes)) expect(r.palettes[name]).toBeUndefined();
+describe("standaloneConfigs", () => {
+  test("removes every default palette and role a theme does not name", () => {
+    for (const { result } of generated(minimal)) {
+      expect(Object.keys(result.palettes)).toEqual(["ink"]);
+      expect(Object.keys(result.input.roles)).toEqual(["color-text"]);
+      for (const name of Object.keys(DEFAULT_CONFIG.palettes)) expect(result.palettes[name]).toBeUndefined();
+    }
   });
 
   test("refuses a config that leaves anything to the defaults", () => {
-    const { harmonize: _, ...noHarmonize } = minimal;
-    const r = standaloneConfig({ ...noHarmonize, harmonize: { toward: "ink" } });
+    const { roles: _, ...noRoles } = theme(260);
+    const r = standaloneConfigs({ ...minimal, harmonize: { toward: "ink" }, themes: { blue: noRoles } });
     expect(r.ok ? null : r.error).toEqual({
       code: "incomplete-config",
-      detail: { missing: ["harmonize.amount", "harmonize.maxRotation", "harmonize.minChroma"] },
+      detail: { missing: ["harmonize.amount", "harmonize.maxRotation", "harmonize.minChroma", "themes.blue.roles"] },
     });
+  });
+
+  test("refuses a config with no theme", () => {
+    const r = standaloneConfigs({ ...minimal, themes: {} });
+    expect(r.ok ? null : r.error.code).toBe("no-themes");
   });
 });
 
 describe("tokenFiles", () => {
-  test("writes primitives first, replaces old ones, and turns roles into aliases", () => {
+  test("writes each theme's colors for both modes, and turns roles into aliases the themes share", () => {
     const r = tokenFiles(generated(minimal), files());
     if (!r.ok) throw new Error(r.error.code);
-    expect(Object.keys(r.value.base)).toEqual(["$description", "color-palette-ink-10", "color-palette-ink-90", "color-fixed"]);
-    expect(r.value.light["color-text"]).toMatchObject({ $type: "color", $value: "{color-palette-ink-10}", $description: "d" });
-    expect(r.value.dark["color-text"]).toMatchObject({ $value: "{color-palette-ink-90}" });
-    expect(r.value.base["color-fixed"]).toMatchObject({ $value: "{color-palette-ink-10}" });
+    expect(Object.keys(r.value.themes)).toEqual(["blue", "plum"]);
+    const names = ["$description", "color-palette-text-light", "color-palette-text-dark"];
+    expect(Object.values(r.value.themes).map((t) => Object.keys(t))).toEqual([names, names]);
+    expect(r.value.themes["blue"]).not.toEqual(r.value.themes["plum"]);
+    expect(r.value.light["color-text"]).toMatchObject({ $type: "color", $value: "{color-palette-text-light}", $description: "d" });
+    expect(r.value.dark["color-text"]).toMatchObject({ $value: "{color-palette-text-dark}" });
   });
 
-  test("refuses a role with no token, and a base token whose tone varies by mode", () => {
-    const unknown = tokenFiles(generated({ ...minimal, roles: { "color-nope": { light: ["ink", 10], dark: ["ink", 10] } } }), files());
+  test("refuses a role with no token, and themes whose roles differ", () => {
+    const nope = { light: ["ink", 10], dark: ["ink", 10] };
+    const other = { ...theme(338), roles: { ...theme(338).roles, "color-nope": nope } };
+    const unknown = tokenFiles(generated({ ...minimal, themes: { plum: other } }), files());
     expect(unknown.ok ? null : unknown.error.code).toBe("unknown-token");
-    const varies = tokenFiles(generated({ ...minimal, roles: { "color-fixed": { light: ["ink", 10], dark: ["ink", 90] } } }), files());
-    expect(varies.ok ? null : varies.error.code).toBe("base-token-varies-by-mode");
+    const differ = tokenFiles(generated({ ...minimal, themes: { blue: theme(260), plum: other } }), files());
+    expect(differ.ok ? null : differ.error).toEqual({ code: "roles-differ", detail: { theme: "plum", roles: ["color-nope"] } });
   });
 });
 
@@ -70,14 +81,14 @@ describe("systems", () => {
 
   test.each(withPalettes)("%s tokens equal what its palettes.json generates", (name) => {
     const dir = new URL(`${name}/`, systems);
-    const result = generated(readJson(new URL("palettes.json", dir)));
-    expect(result.validation.passed).toBe(true);
+    const themes = generated(readJson(new URL("palettes.json", dir)));
+    expect(themes.filter(({ result }) => !result.validation.passed).map(({ id }) => id)).toEqual([]);
     const onDisk = {
-      base: readJson(new URL("tokens.json", dir)),
       light: readJson(new URL("tokens/light.json", dir)),
       dark: readJson(new URL("tokens/dark.json", dir)),
+      themes: Object.fromEntries(themes.map(({ id }) => [id, readJson(new URL(`tokens/themes/${id}.json`, dir))])),
     };
-    const expected = tokenFiles(result, onDisk);
+    const expected = tokenFiles(themes, onDisk);
     if (!expected.ok) throw new Error(expected.error.code);
     expect(onDisk, `run node cli.ts --tokens ../../systems/${name}`).toEqual(expected.value);
   });
@@ -92,10 +103,10 @@ describe("systems", () => {
   });
 
   test("a misspelled key is refused", () => {
-    expect(systemPaletteConfig.safeParse({ ...minimal, palettes: { ink: { sorce: "#5b6270" } } }).success).toBe(false);
+    expect(systemPaletteConfig.safeParse({ ...minimal, themes: { blue: { ...theme(260), palettes: { ink: { sorce: "#5b6270" } } } } }).success).toBe(false);
   });
 
-  test("primitive names are kind first, then palette and tone", () => {
-    expect(primitiveName("series-1", 50)).toBe("color-palette-series-1-50");
+  test("primitive names are kind first, then role and mode", () => {
+    expect(primitiveName("color-series-1", "dark")).toBe("color-palette-series-1-dark");
   });
 });

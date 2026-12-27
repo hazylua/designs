@@ -15,8 +15,9 @@ const roleSpec = z.strictObject({ light: toneRef, dark: toneRef }).describe("A r
 
 const paletteSpec = z
   .strictObject({
-    source: hex.exactOptional().describe("Source color: the palette takes its hue and chroma. Use either source or from."),
-    from: z.string().exactOptional().describe("Name of the palette to derive from. Use either source or from."),
+    source: hex.exactOptional().describe("Source color: the palette takes its hue and chroma. Use one of source, hue and from."),
+    hue: z.number().exactOptional().describe("HCT hue in degrees, stated with chroma in place of a source color. Use one of source, hue and from."),
+    from: z.string().exactOptional().describe("Name of the palette to derive from. Use one of source, hue and from."),
     hueShift: z.number().exactOptional().describe("With from: degrees added to the base palette's hue."),
     chroma: z.number().exactOptional().describe("Chroma to use instead of the source's or the base's."),
     chromaFactor: z.number().exactOptional().describe("With from: caps chroma at this fraction of the base's chroma."),
@@ -67,17 +68,23 @@ export const configOverrides = z
   })
   .describe("Changes to the default config (see getDefaults). An empty object generates the defaults.");
 
+const systemTheme = z
+  .strictObject({
+    name: z.string().describe("The theme's name in words, for a reader."),
+    palettes: z.record(z.string(), paletteSpec).describe("Every palette of the theme, by name."),
+    roles: z.record(z.string(), roleSpec).describe("One role per color token, named as the token. Every theme has the same roles."),
+  })
+  .describe("One color theme, in both modes.");
+
 export const systemPaletteConfig = z
   .strictObject({
     $schema: z.string().exactOptional().describe("Path to this schema, schemas/palettes.schema.json."),
     $description: z.string().exactOptional().describe("What the file is for."),
-    palettes: z.record(z.string(), paletteSpec).describe("Every palette, by name."),
     harmonize: harmonizeSettings,
-    tones: z.array(z.number()).describe("Tones (0 to 100) to generate for every palette."),
-    roles: z.record(z.string(), roleSpec).describe("One role per color token, named as the token."),
     checks: checks,
+    themes: z.record(z.string(), systemTheme).describe("Every color theme, by id."),
   })
-  .describe("A design system's palette config: every palette, setting, role and check stated.");
+  .describe("A design system's palette config: every theme's palettes and roles, and the settings and checks they share.");
 
 export const systemPaletteSchema = (): Record<string, unknown> => ({
   ...z.toJSONSchema(systemPaletteConfig, { target: "draft-2020-12" }),
@@ -96,6 +103,7 @@ export const paletteConfig = z
 
 const traceStep = z.union([
   z.object({ step: z.literal("source"), hex: hexOut, hue: z.number(), chroma: z.number(), tone: z.number() }),
+  z.object({ step: z.literal("stated"), hue: z.number(), chroma: z.number() }),
   z.object({ step: z.literal("chroma"), chroma: z.number() }),
   z.object({ step: z.literal("derive"), from: z.string(), hueShift: z.number(), hue: z.number(), chroma: z.number(), capped: z.boolean() }),
   z.object({ step: z.literal("harmonize"), toward: z.string(), from: z.number(), to: z.number(), rotation: z.number() }),

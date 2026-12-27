@@ -691,12 +691,19 @@ function drawingSvg({ viewBox, shapes }, look, parts) {
   return `<svg viewBox="${viewBox}" aria-hidden="true" style="display:block;flex:none;overflow:visible;inline-size:auto;block-size:${cssLen(look.size)}">${paths.join("")}</svg>`;
 }
 
+function inDefaultTheme(data) {
+  const { theme, ...modifiers } = data.modifiers;
+  if (!theme) return data;
+  const combinations = data.combinations.filter(({ combo }) => combo.theme === theme.default).map(({ combo: { theme: _, ...combo }, tokens }) => ({ combo, tokens }));
+  return { ...data, modifiers, combinations };
+}
+
 function resolveSystem(dir) {
   const check = join(dir, "tools", "check.mjs");
   if (!existsSync(check)) throw new Error(`${dir} has no tools/check.mjs`);
   const run = spawnSync(process.execPath, [check, "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   try {
-    const data = JSON.parse(run.stdout);
+    const data = inDefaultTheme(JSON.parse(run.stdout));
     iconCatalog = data.icons ?? iconCatalog;
     return data;
   } catch {

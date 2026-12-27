@@ -1,8 +1,8 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generate, type ConfigOverrides, type PaletteResult } from "./src/palettes/index.ts";
 import { systemPaletteConfig, systemPaletteSchema } from "./src/api/index.ts";
-import { standaloneConfig, tokenFiles, type TokenFiles } from "./src/tokens/index.ts";
+import { standaloneConfigs, tokenFiles } from "./src/tokens/index.ts";
 
 const args = process.argv.slice(2);
 
@@ -14,6 +14,7 @@ function run(config: ConfigOverrides): PaletteResult {
 }
 
 const read = (path: string) => JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+const write = (path: string, value: unknown) => writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 const readConfig = (path: string | URL): ConfigOverrides => JSON.parse(readFileSync(path, "utf8")) as ConfigOverrides;
 
 if (args[0] === "--examples") {
@@ -41,27 +42,25 @@ if (args[0] === "--examples") {
     for (const issue of parsed.error.issues) console.error(`palettes.json ${issue.path.join(".")}: ${issue.message}`);
     process.exit(2);
   }
-  const config = standaloneConfig(parsed.data);
-  if (!config.ok) {
-    console.error(`config error: ${config.error.code} ${JSON.stringify(config.error.detail)}`);
+  const configs = standaloneConfigs(parsed.data);
+  if (!configs.ok) {
+    console.error(`config error: ${configs.error.code} ${JSON.stringify(configs.error.detail)}`);
     process.exit(2);
   }
-  const paths: Record<keyof TokenFiles, string> = {
-    base: join(dir, "tokens.json"),
-    light: join(dir, "tokens", "light.json"),
-    dark: join(dir, "tokens", "dark.json"),
-  };
-  const result = run(config.value);
-  const files = tokenFiles(result, { base: read(paths.base), light: read(paths.light), dark: read(paths.dark) });
+  const results = configs.value.map(({ id, name, config }) => ({ id, name, result: run(config) }));
+  const modePath = (mode: "light" | "dark") => join(dir, "tokens", `${mode}.json`);
+  const files = tokenFiles(results, { light: read(modePath("light")), dark: read(modePath("dark")) });
   if (!files.ok) {
     console.error(`token error: ${files.error.code} ${JSON.stringify(files.error.detail)}`);
     process.exit(2);
   }
-  for (const key of ["base", "light", "dark"] as const) writeFileSync(paths[key], `${JSON.stringify(files.value[key], null, 2)}\n`);
-  writeFileSync(join(dir, "schemas", "palettes.schema.json"), `${JSON.stringify(systemPaletteSchema(), null, 2)}\n`);
-  const { error, warning } = result.validation.counts;
-  console.log(`wrote ${Object.values(paths).join(", ")}: ${error} errors, ${warning} warnings`);
-  process.exit(result.validation.passed ? 0 : 1);
+  const themesDir = join(dir, "tokens", "themes");
+  mkdirSync(themesDir, { recursive: true });
+  for (const mode of ["light", "dark"] as const) write(modePath(mode), files.value[mode]);
+  for (const [id, file] of Object.entries(files.value.themes)) write(join(themesDir, `${id}.json`), file);
+  write(join(dir, "schemas", "palettes.schema.json"), systemPaletteSchema());
+  for (const { id, result } of results) console.log(`wrote ${id}: ${result.validation.counts.error} errors, ${result.validation.counts.warning} warnings`);
+  process.exit(results.every(({ result }) => result.validation.passed) ? 0 : 1);
 } else {
   const result = run(args[0] ? readConfig(args[0]) : {});
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

@@ -101,6 +101,8 @@ describe("generate", () => {
     expect(errorCode({ palettes: { secondary: { from: "nope" } } })).toBe("unknown-palette");
     expect(errorCode({ palettes: { primary: { from: "secondary" } } })).toBe("palette-cycle");
     expect(errorCode({ palettes: { primary: {} } })).toBe("no-source");
+    expect(errorCode({ palettes: { primary: { hue: 292 } } })).toBe("hue-without-chroma");
+    expect(errorCode({ palettes: { primary: { hue: 292, chroma: 20, source: "#5b6270" } } })).toBe("source-and-from");
     expect(errorCode({ tones: [50, 101] })).toBe("invalid-number");
     expect(errorCode({ roles: { text: { light: ["neutral", 10] } } })).toBe("invalid-role");
     expect(errorCode({ checks: { contrast: [{ fg: "ghost", bg: "surface", min: 3 }] } })).toBe("unknown-role");

@@ -32,15 +32,24 @@ for (const group of document.querySelectorAll("[data-preference]")) {
   });
 }
 
+for (const button of document.querySelectorAll("[data-use-theme]"))
+  button.addEventListener("click", () => {
+    document.documentElement.setAttribute("data-theme", button.dataset.useTheme);
+    localStorage.setItem("self-web-preview.theme", button.dataset.useTheme);
+  });
+
 const atWidth = [...document.querySelectorAll("iframe.at-width-frame")];
 const fitFrame = (frame) => {
   const doc = frame.contentDocument;
   if (!doc?.documentElement) return;
-  for (const name of ["mode", "density"]) doc.documentElement.setAttribute(`data-${name}`, document.documentElement.getAttribute(`data-${name}`));
+  for (const name of ["theme", "mode", "density"]) {
+    const value = document.documentElement.getAttribute(`data-${name}`);
+    if (value) doc.documentElement.setAttribute(`data-${name}`, value);
+  }
   frame.style.blockSize = `${doc.documentElement.scrollHeight}px`;
 };
 for (const frame of atWidth) {
   frame.addEventListener("load", () => fitFrame(frame));
   fitFrame(frame);
 }
-new MutationObserver(() => atWidth.forEach(fitFrame)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-density"] });
+new MutationObserver(() => atWidth.forEach(fitFrame)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-mode", "data-density"] });

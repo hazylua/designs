@@ -91,10 +91,14 @@ export function brandFiles(drawing, { light, dark }) {
 ${shapes.map((s) => `  <path class="${s.part}" d="${s.d}"/>`).join("\n")}
 </svg>
 `;
-  const { size, radius, moon } = drawing.icon;
+  const { size, stroke, moon } = drawing.icon;
+  const ink = (tokens) => `path { fill: ${hex(tokens["color-text"])}; stroke: ${hex(tokens["color-text"])}; }`;
   const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="hazylua">
-  <rect width="${size}" height="${size}" rx="${radius}" fill="${hex(light["color-brand-night"])}"/>
-  <path fill="${hex(light["color-brand-moon"])}" d="${moon}"/>
+  <style>
+    ${ink(light)}
+    @media (prefers-color-scheme: dark) { ${ink(dark)} }
+  </style>
+  <path stroke-width="${stroke}" stroke-linejoin="round" d="${moon}"/>
 </svg>
 `;
   return { "brand/hazylua-logo.svg": logo, "brand/hazylua-icon.svg": icon };

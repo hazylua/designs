@@ -15,6 +15,8 @@ function traceText(step: TraceStep, t: Translate): string {
   switch (step.step) {
     case "source":
       return t("trace.source", step);
+    case "stated":
+      return t("trace.stated", step);
     case "chroma":
       return t("trace.chroma", step);
     case "derive":

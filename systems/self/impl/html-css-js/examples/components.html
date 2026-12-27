@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SELF 35.0.0: every component, drawn by SELF Web's components.css.
+<!-- SELF 36.0.0: every component, drawn by SELF Web's components.css.
      Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. -->
 <html lang="en" dir="ltr" data-mode="system" data-density="compact">
 <head>
@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SELF Web: components</title>
 <link rel="stylesheet" href="../self-web.css">
+<link rel="stylesheet" href="../themes.css">
 <style>
   /* The page's own frame, outside SELF's layers, drawn with SELF's tokens. */
   body { margin: 0; }
@@ -31,11 +32,12 @@
 <main class="stack gap-section p-8">
   <header class="stack gap-block">
     <div class="stack gap-2">
-      <p class="label">SELF 35.0.0 · SELF Web</p>
+      <p class="label">SELF 36.0.0 · SELF Web</p>
       <h1 class="title">Components</h1>
       <p class="words">Every component in SELF, drawn by components.css from its definition: its examples, each value of each axis, and each state. A state is shown by its data-&lt;state&gt; attribute; nothing here behaves yet.</p>
     </div>
     <form class="row wrap gap-4" id="view">
+      <label class="row gap-2"><span class="label">Palette</span> <select name="theme"><option value="plum-and-sky">plum-and-sky</option><option value="walnut-and-sky">walnut-and-sky</option><option value="moss-and-lilac">moss-and-lilac</option><option value="walnut-and-charcoal">walnut-and-charcoal</option><option value="walnut-and-periwinkle">walnut-and-periwinkle</option><option value="walnut-and-denim">walnut-and-denim</option><option value="black-and-sky">black-and-sky</option><option value="midnight-and-mist">midnight-and-mist</option></select></label>
       <label class="row gap-2"><span class="label">Mode</span> <select name="mode"><option value="system">system</option><option value="light">light</option><option value="dark">dark</option></select></label>
       <label class="row gap-2"><span class="label">Density</span> <select name="density"><option value="compact">compact</option><option value="roomy">roomy</option></select></label>
     </form>

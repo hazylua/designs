@@ -33,7 +33,7 @@ test("a changed color is written in its mode's column only", () => {
   const light = system.sets.find((s) => s.combo.mode === "light").tokens["color-bg"];
   const sets = system.sets.map((s) => (s.combo.mode === "dark" ? s : { ...s, tokens: { ...s.tokens, "color-bg": { ...light, components: [1, 1, 1] } } }));
   const { text } = withTokenValues(spec, sets);
-  assert.match(text, /^\| `color-bg` \|[^|]*\| `#ffffff` \| `#070c0e` \|/m);
+  assert.match(text, /^\| `color-bg` \|[^|]*\| `#ffffff` \| `#131016` \|/m);
 });
 
 test("versions compare and step by semantic versioning", () => {

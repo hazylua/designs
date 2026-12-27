@@ -1,128 +1,128 @@
 {
-  "$description": "The dark mode of the neutral theme: every color, each an alias to a palette tone in tokens.json, written from palettes.json. tokens.resolver.json applies it over tokens.json.",
+  "$description": "The dark mode: every color, each an alias to the dark color of the chosen theme (tokens/themes/), written from palettes.json. tokens.resolver.json applies it over the theme.",
   "color-bg": {
     "$type": "color",
-    "$value": "{color-palette-neutral-3}",
+    "$value": "{color-palette-bg-dark}",
     "$description": "Ground: what the page rests on."
   },
   "color-surface": {
     "$type": "color",
-    "$value": "{color-palette-neutral-8}",
+    "$value": "{color-palette-surface-dark}",
     "$description": "Sheet: where content is read."
   },
   "color-surface-2": {
     "$type": "color",
-    "$value": "{color-palette-neutral-13}",
+    "$value": "{color-palette-surface-2-dark}",
     "$description": "Fill within a sheet: title bands, hover, tracks, neutral chips."
   },
   "color-border": {
     "$type": "color",
-    "$value": "{color-palette-neutral-20}",
+    "$value": "{color-palette-border-dark}",
     "$description": "Hairline that separates."
   },
   "color-border-strong": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-49}",
+    "$value": "{color-palette-border-strong-dark}",
     "$description": "Control outlines, dotted edges, the scrollbar thumb."
   },
   "color-text": {
     "$type": "color",
-    "$value": "{color-palette-neutral-93}",
+    "$value": "{color-palette-text-dark}",
     "$description": "Main text."
   },
   "color-text-muted": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-70}",
+    "$value": "{color-palette-text-muted-dark}",
     "$description": "Secondary text; nothing lighter exists."
   },
   "color-accent": {
     "$type": "color",
-    "$value": "{color-palette-accent-93}",
+    "$value": "{color-palette-accent-dark}",
     "$description": "Link, selection, progress, primary action, focus ring."
   },
   "color-accent-hover": {
     "$type": "color",
-    "$value": "{color-palette-accent-100}",
+    "$value": "{color-palette-accent-hover-dark}",
     "$description": "Accent under the pointer."
   },
   "color-accent-fill": {
     "$type": "color",
-    "$value": "{color-palette-accent-93}",
+    "$value": "{color-palette-accent-fill-dark}",
     "$description": "The filled action: a primary button, a checked box or switch, a chosen day. Text and marks on it are color-accent-contrast. Equal to color-accent in both modes: ink, near-black in light and near-white in dark."
   },
   "color-accent-fill-hover": {
     "$type": "color",
-    "$value": "{color-palette-accent-84}",
+    "$value": "{color-palette-accent-fill-hover-dark}",
     "$description": "color-accent-fill under the pointer."
   },
   "color-accent-contrast": {
     "$type": "color",
-    "$value": "{color-palette-accent-8}",
+    "$value": "{color-palette-accent-contrast-dark}",
     "$description": "Text and marks on accent."
   },
   "color-success": {
     "$type": "color",
-    "$value": "{color-palette-success-82}",
+    "$value": "{color-palette-success-dark}",
     "$description": "Good."
   },
   "color-warning": {
     "$type": "color",
-    "$value": "{color-palette-warning-84}",
+    "$value": "{color-palette-warning-dark}",
     "$description": "Needs attention."
   },
   "color-danger": {
     "$type": "color",
-    "$value": "{color-palette-danger-72}",
+    "$value": "{color-palette-danger-dark}",
     "$description": "Bad; destructive."
   },
   "color-brand-haze": {
     "$type": "color",
-    "$value": "{color-palette-neutral-variant-67}",
+    "$value": "{color-palette-brand-haze-dark}",
     "$description": "\"hazy\" in the wordmark, and the words of a hyphenated tool name before the last."
   },
   "color-brand-scheme-end": {
     "$type": "color",
-    "$value": "{color-palette-brand-40}",
+    "$value": "{color-palette-brand-scheme-end-dark}",
     "$description": "The second slash of the wordmark's \"://\", a paler echo of the first, which is in color-brand."
   },
   "color-brand": {
     "$type": "color",
-    "$value": "{color-palette-brand-55}",
-    "$description": "The brand's one warm hue, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
+    "$value": "{color-palette-brand-dark}",
+    "$description": "The theme's one spark of color, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
   },
   "color-brand-tint": {
     "$type": "color",
-    "$value": "{color-palette-neutral-13}",
-    "$description": "The fill of the current item of a Room's navigation: a light tint of the brand, the raised surface in dark mode. Never behind anything else."
+    "$value": "{color-palette-brand-tint-dark}",
+    "$description": "The fill of the current item of a Room's navigation: the wall, one step deeper. Never behind anything else."
   },
   "color-series-1": {
     "$type": "color",
-    "$value": "{color-palette-series-1-67}",
+    "$value": "{color-palette-series-1-dark}",
     "$description": "Chart identity 1 of 6, in this fixed order. Identity, never state."
   },
   "color-series-2": {
     "$type": "color",
-    "$value": "{color-palette-series-2-70}",
+    "$value": "{color-palette-series-2-dark}",
     "$description": "Chart identity 2 of 6, in this fixed order. Identity, never state."
   },
   "color-series-3": {
     "$type": "color",
-    "$value": "{color-palette-series-3-59}",
+    "$value": "{color-palette-series-3-dark}",
     "$description": "Chart identity 3 of 6, in this fixed order. Identity, never state."
   },
   "color-series-4": {
     "$type": "color",
-    "$value": "{color-palette-series-4-67}",
+    "$value": "{color-palette-series-4-dark}",
     "$description": "Chart identity 4 of 6, in this fixed order. Identity, never state."
   },
   "color-series-5": {
     "$type": "color",
-    "$value": "{color-palette-series-5-62}",
+    "$value": "{color-palette-series-5-dark}",
     "$description": "Chart identity 5 of 6, in this fixed order. Identity, never state."
   },
   "color-series-6": {
     "$type": "color",
-    "$value": "{color-palette-series-6-66}",
+    "$value": "{color-palette-series-6-dark}",
     "$description": "Chart identity 6 of 6, in this fixed order. Identity, never state."
   },
   "color-shadow-pop": {

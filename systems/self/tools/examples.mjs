@@ -46,7 +46,6 @@ export const rules = [
   { match: "color-accent*", html: ({ t }) => `<span class="ex-row"><span class="ex-button">${t("example.action")}</span><span class="ex-link">${t("example.link")}</span></span>` },
   { match: ["color-success", "color-warning", "color-danger"], html: ({ name, t }) => `<span class="ex-row"><span class="ex-chip" style="--tone:var(--${name})">${t(`example.tone.${tone(name)}`)}</span></span>${notice(t, name)}` },
 
-  { match: ["color-brand-night", "color-brand-moon"], html: () => `<svg class="ex-icon" viewBox="0 0 ${drawing.icon.size} ${drawing.icon.size}" aria-hidden="true"><rect width="${drawing.icon.size}" height="${drawing.icon.size}" rx="${drawing.icon.radius}" style="fill:var(--color-brand-night)"/><path style="fill:var(--color-brand-moon)" d="${drawing.icon.moon}"/></svg>` },
   { match: "color-brand-*", html: () => wordmark("self") },
   { match: "color-series-*", html: () => `<span class="ex-bars">${[55, 80, 40, 95, 65, 30].map((h, i) => `<span style="block-size:${h}%;background:var(--color-series-${i + 1})"></span>`).join("")}</span>` },
   { match: "color-scrim", html: ({ t }) => `<span class="ex-scrimmed"><span class="ex-sheet">${t("example.sentence")}</span><span class="ex-scrim"></span><span class="ex-dialog">${t("example.confirm")}</span></span>` },
@@ -99,7 +98,6 @@ export const css = `
 .example > .ex-notice:first-child{margin-block-start:0}
 .ex-notice::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;inline-size:var(--size-rail-edge);background:var(--tone)}
 .ex-notice::after{content:"";position:absolute;inset-block:6px;inset-inline-start:12px;inline-size:var(--size-rail-bar);border-radius:var(--size-rail-bar);background:var(--tone)}
-.ex-icon{inline-size:48px;block-size:48px}
 .ex-bars{display:flex;align-items:flex-end;gap:4px;block-size:56px;padding:6px 8px 0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--size-radius-ctl)}
 .ex-bars span{flex:1;min-inline-size:0}
 .ex-scrimmed{position:relative;display:grid;place-items:center}

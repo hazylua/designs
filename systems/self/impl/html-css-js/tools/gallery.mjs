@@ -9,6 +9,7 @@ const MESSAGES = {
   title: "SELF Web: components",
   heading: "Components",
   intro: "Every component in SELF, drawn by components.css from its definition: its examples, each value of each axis, and each state. A state is shown by its data-<state> attribute; nothing here behaves yet.",
+  theme: "Palette",
   mode: "Mode",
   density: "Density",
   index: "Components",
@@ -80,6 +81,7 @@ export function galleryHtml(root, version) {
   const defs = new Map(files.map((d) => [d.name, JSON.parse(readFileSync(join(root, d.file), "utf8"))]));
   const icons = JSON.parse(readFileSync(join(root, "icons", "catalog.json"), "utf8"));
   const env = { defs, icons, wordmark: loadWordmark(root) };
+  const themes = Object.keys(JSON.parse(readFileSync(join(root, "tokens.resolver.json"), "utf8")).modifiers.theme.contexts);
   const groups = catalogue(readFileSync(join(root, "STYLES.md"), "utf8"))
     .map((g) => ({ title: g.title, names: g.names.filter((n) => defs.has(n)) }))
     .filter((g) => g.names.length);
@@ -126,6 +128,7 @@ export function galleryHtml(root, version) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(message("title"))}</title>
 <link rel="stylesheet" href="../self-web.css">
+<link rel="stylesheet" href="../themes.css">
 <style>
 ${STYLE}
 </style>
@@ -139,6 +142,7 @@ ${STYLE}
       <p class="words">${esc(message("intro"))}</p>
     </div>
     <form class="row wrap gap-4" id="view">
+      <label class="row gap-2"><span class="label">${esc(message("theme"))}</span> <select name="theme">${themes.map((t) => `<option value="${t}">${t}</option>`).join("")}</select></label>
       <label class="row gap-2"><span class="label">${esc(message("mode"))}</span> <select name="mode"><option value="system">system</option><option value="light">light</option><option value="dark">dark</option></select></label>
       <label class="row gap-2"><span class="label">${esc(message("density"))}</span> <select name="density"><option value="compact">compact</option><option value="roomy">roomy</option></select></label>
     </form>

@@ -8,7 +8,7 @@ Names in `code` are design tokens, whose values are in [tokens.json](tokens.json
 
 ## Summary
 
-This system makes sleek, dense working tools that look like precise instruments and tell the truth. Two surfaces give it its shape: the Desk, opaque, where the work is read and changed, and the Room around it, the sidebar and menus, drawn as frosted glass. Every screen has one lead, and everything else steps back. Warm stone neutrals like paper, hairlines, small rounding, three weights, labels in sentence case, figures in the sans with tabular digits, a serif for page titles and five tones give it its look, with ink as the mark of action and one ember brand hue marking where the reader is. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
+This system makes sleek, dense working tools that look like precise instruments and tell the truth. Two surfaces give it its shape: the Desk, opaque, where the work is read and changed, and the Room around it, the sidebar and menus, drawn as frosted glass. Every screen has one lead, and everything else steps back. White sheets against a tinted wall, hairlines, small rounding, three weights, labels in sentence case, figures in the sans with tabular digits, a serif for page titles and five tones give it its look, with ink as the mark of action and one spark of color marking where the reader is. It is one style at two densities, compact for tools and roomy for conversation. Two axioms outrank everything else: nothing shifts that the reader did not move, and text outside paragraphs is centered by its capitals, with no line height of its own.
 
 ## 1. Philosophy
 
@@ -61,35 +61,35 @@ Universal principles hold for any interface built this way. Self's own principle
 
 ### Color
 
-Colors are set only by a theme. A theme defines every value below for light and dark, and changes nothing else. Theme and mode are separate choices; mode is light, dark or system. `neutral` is the default and only theme.
+Colors are set only by a theme. A theme defines every value below for light and dark, and changes nothing else. Theme and mode are separate choices; mode is light, dark or system. The themes are Plum and sky, the default, Walnut and sky, Moss and lilac, Walnut and charcoal, Walnut and periwinkle, Walnut and denim, Black and sky, and Midnight and mist. The values below are Plum and sky's. A tool uses the default unless its reader chooses another.
 
-Every color comes from the palette generator, and none is picked by hand. [palettes.json](palettes.json) states Self's palettes, each made from a source color or derived from another, and gives each color token a palette and a tone for each mode. Every tone a token uses is a token of its own, `color-palette-<palette>-<tone>`, and each color below is an alias to one. To change a color, change `palettes.json` and generate the tokens again; the values below follow. The palette is Ember and ink. The primary is a warm stone, and the neutrals carry a trace of it, so the ground reads as paper rather than a blue-gray, a little more for muted text and strong edges. The accent is ink, a palette of its own: near-black in light mode and near-white in dark, so an action is a firm mark rather than a color, and color is left to the brand, the states and the charts. Links are always underlined, so ink links never depend on color. The brand is ember. Success, warning and danger each keep a hue band of their own, unharmonized, so the three never drift toward one another. `color-brand` has a palette of its own, held apart from danger and warning by the palette generator's distinct check. `color-scrim` and the shadow color are black with transparency, outside the palettes.
+Every color comes from the palette generator, and none is picked by hand. [palettes.json](palettes.json) states each theme: its palettes, each a hue and a chroma or derived from another, and, for each color token, a palette and a tone for each mode. Each theme's colors are tokens of their own, `color-palette-<role>-<mode>`, in a file per theme in [tokens/themes/](tokens/themes), and each color below is an alias to one. To change a color, change `palettes.json` and generate the tokens again; the values below follow.
+
+Every theme is made the same way, from few colors. One ink takes the place of black: text, links and the filled action are the same dark hue in light mode, and near-white in dark. One wall color tints the ground, so the Room reads as a painted wall around white sheets. One spark is the brand and marks where the reader is, and nothing else takes it. Dark mode has a ground of its own, close to black, with a trace of color. Links are always underlined, so ink links never depend on color. Success, warning and danger are soft enough to sit beside the ink and the wall, and each keeps to a hue band in every theme: success a blue-green, warning a caramel, danger a brick or a rose. The palette generator's distinct check holds `color-brand` and the three states apart. The charts take the theme's own hues, quietly, in place of a rainbow. `color-scrim` and the shadow color are black with transparency, outside the palettes.
 
 | Token | Role | Light | Dark |
 |---|---|---|---|
-| `color-bg` | Ground: what the page rests on | `#f5f0e9` | `#0c0b08` |
-| `color-surface` | Sheet: where content is read | `#ffffff` | `#191714` |
-| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#f0eae3` | `#23211d` |
-| `color-border` | Hairline that separates | `#e1dcd5` | `#32302c` |
-| `color-border-strong` | Control outlines, dotted edges | `#8b867a` | `#797469` |
-| `color-text` | Main text | `#211f1b` | `#f0eae3` |
-| `color-text-muted` | Secondary text; nothing lighter exists | `#625e53` | `#b1ab9e` |
-| `color-accent` | Link, selection, progress, information, focus ring | `#221f1b` | `#f2eae3` |
-| `color-accent-hover` | Accent under the pointer | `#0d0b07` | `#ffffff` |
-| `color-accent-fill` | A filled action: the primary button, a checked box or switch, a chosen day. Equal to the accent: ink, with the sheet's color on it | `#221f1b` | `#f2eae3` |
-| `color-accent-fill-hover` | The filled action under the pointer | `#33302b` | `#d8d0ca` |
-| `color-accent-contrast` | Text and marks on the filled action | `#ffffff` | `#1a1713` |
-| `color-success` | Good | `#2c6a3d` | `#99dba4` |
-| `color-warning` | Needs attention | `#805600` | `#ffc876` |
-| `color-danger` | Bad; destructive | `#ad1f38` | `#ff9197` |
-| `color-brand-haze` | "hazy" in the wordmark, and the words of a hyphenated tool name before the last | `#6a655a` | `#a8a396` |
-| `color-brand-scheme-end` | The second slash of "://" in the wordmark, an echo of the first | `#ff9563` | `#a23f00` |
-| `color-brand-night` | The app icon's tile (Identity) | `#3b456d` | `#3b456d` |
-| `color-brand-moon` | The moon on the app icon | `#fedf9b` | `#fedf9b` |
-| `color-brand` | The brand's warm hue: where the reader is (Brand), never text or state | `#d35911` | `#da5e17` |
-| `color-brand-tint` | The current navigation item's fill: a light tint of the brand, the raised surface in dark mode | `#ffe6dc` | `#23211d` |
-| `color-room` | The Room's tint: its opaque fill, and its glass at `opacity-room` (Desk and Room) | `#f5f0e9` | `#0c0b08` |
-| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#418f96 #a47e21 #8d6dba #64903f #bb5383 #5e8db7` | `#63afb6 #cfa545 #a07fce #83b05b #e171a2 #76a5d0` |
+| `color-bg` | Ground: what the page rests on | `#ced8e5` | `#131016` |
+| `color-surface` | Sheet: where content is read | `#ffffff` | `#1e1a21` |
+| `color-surface-2` | Fill within a sheet: title bands, hover, tracks, neutral chips | `#ebeef4` | `#2c282f` |
+| `color-border` | Hairline that separates | `#c7ccd5` | `#37333a` |
+| `color-border-strong` | Control outlines, dotted edges | `#826c7a` | `#857f88` |
+| `color-text` | Main text | `#2f1b2b` | `#ebe3e6` |
+| `color-text-muted` | Secondary text; nothing lighter exists | `#5b4856` | `#abb1b9` |
+| `color-accent` | Link, selection, progress, information, focus ring | `#2f1b2b` | `#dce3ed` |
+| `color-accent-hover` | Accent under the pointer | `#1a0817` | `#ffffff` |
+| `color-accent-fill` | A filled action: the primary button, a checked box or switch, a chosen day. Equal to the accent: ink, with the sheet's color on it | `#341f2f` | `#c8d3df` |
+| `color-accent-fill-hover` | The filled action under the pointer | `#4e3648` | `#dce6f3` |
+| `color-accent-contrast` | Text and marks on the filled action | `#ffffff` | `#1a161d` |
+| `color-success` | Good | `#37575e` | `#aac6cc` |
+| `color-warning` | Needs attention | `#78471e` | `#efb58a` |
+| `color-danger` | Bad; destructive | `#803d52` | `#e59cb0` |
+| `color-brand-haze` | "hazy" in the wordmark, and the words of a hyphenated tool name before the last | `#685462` | `#a2a6ad` |
+| `color-brand-scheme-end` | The second slash of "://" in the wordmark, an echo of the first | `#a199d5` | `#726c9f` |
+| `color-brand` | The theme's spark: where the reader is (Brand), never text or state | `#685dae` | `#aca2ed` |
+| `color-brand-tint` | The current navigation item's fill: the wall, one step deeper | `#b3c3d4` | `#2e3d4b` |
+| `color-room` | The Room's tint: its opaque fill, and its glass at `opacity-room` (Desk and Room) | `#ced8e5` | `#131016` |
+| `color-series-1` to `color-series-6` | Chart identity, in this fixed order | `#6b649a #9e6a60 #597a9e #6b5264 #657199 #937053` | `#b2aae5 #cc9387 #7293b9 #e9c8de #9eaad5 #a47f61` |
 | `color-scrim` | Behind a modal layer | Black 45% | Black 45% |
 
 - **Tones** are neutral, accent, success, warning and danger, with no others and no synonyms. A tone is a word, not a token: its color is the token `color-<tone>` (`color-accent`, `color-success`, `color-warning`, `color-danger`), and neutral has no color of its own (see Tint). The words shown belong to the app. A toned component with no tone is neutral.
@@ -114,7 +114,7 @@ Every color comes from the palette generator, and none is picked by hand. [palet
 - **Brand.** `color-brand` marks where the reader is, in these places and no others: the current item of a Room's navigation, as its rail and icon, on a fill of `color-brand-tint`; the current tab, as its underline, and the current open view of a Topbar, along its top edge; the screen's lead panel, as a `size-rail` stripe along its top edge, on one panel at most; a Prompt's mark, and the mark before its command line, on a screen whose whole question is that Prompt; and the wordmark, as its slashes, and as its underscore while the pointer or focus is on it. It is never text, past those one-character marks, and never a state, and its tint fills nothing but the current navigation item, where it says the same thing as the rail.
 - **Money.** In charts and bars, money out is `color-series-3` and money in `color-series-1`, and a balance is in `color-text`. In a list, money in carries a plus sign and the success tone, money out has no sign and the text color, and a transfer between one's own accounts is muted (Amount).
 - **Contrast.** On `color-bg` and `color-surface`: 4.5:1 for `color-text`, `color-text-muted`, `color-accent`, the state colors and `color-brand-haze`; 3:1 for `color-border-strong`, `color-accent-fill`, `color-brand`, series and icons. Also 4.5:1 for `color-text-muted` and `color-brand-haze` on `color-surface-2`, a tone on its own tint, text and muted text on a 12% row, `color-accent-contrast` on `color-accent-fill` and `color-accent-fill-hover`, and `color-surface` on `color-danger`. Steps stay apart: at least 1.08:1 between surfaces, 1.1:1 for `color-border` on `color-bg`, 1.2:1 on `color-surface`.
-- **Series** colors are identity, never state; a series takes a state tone only when it means good or bad, never both kinds in one chart. Neighbors stay distinguishable for color-blind readers, and every series stays apart from the filled action, the brand and the three states, so a bar never reads as a button, a mark of place or a verdict.
+- **Series** colors are identity, never state; a series takes a state tone only when it means good or bad, never both kinds in one chart. They are the theme's own hues, so they are close to each other, and the first shares the brand's. Neighbors stay distinguishable for color-blind readers, and every series stays apart from the three states. A chart with more than one series always names each one, in a legend or beside its mark, and never asks the reader to tell two apart by color alone.
 
 ### Type
 
@@ -208,7 +208,7 @@ Every tool carries the wordmark: the address `hazylua://` and its name, as a pro
 - While the pointer or focus is on it, an underscore in `color-brand` fades in after the name and blinks (Blink), as a terminal waiting for input. Its place is kept at rest, so what follows the wordmark never moves. It is not read out.
 - It is never translated, mirrored or split across lines.
 - It is the link home: at the head of a workbench's sidebar at `size-type-title`; or at `size-type-meta` above a centered title in a reading frame; or at `size-type-display` as the whole title of a Sign in prompt. A single-screen tool MAY let it be the whole title.
-- The app icon of hazylua is [brand/hazylua-icon.svg](brand/hazylua-icon.svg): a crescent moon in `color-brand-moon` on a tile of `color-brand-night`, the same in both modes.
+- The icon of hazylua, and of every tool without one of its own, is [brand/hazylua-icon.svg](brand/hazylua-icon.svg): a crescent moon drawn in one line by hand, in `color-text`, on a transparent background. Where a platform needs a filled tile, the moon keeps its color and lies on `color-surface`.
 
 ### Layout and density
 
@@ -445,7 +445,7 @@ Every pattern is defined in [patterns/](patterns), in a file named for it (Workb
 
 - **Form.** Several values asked for at once: fields in reading order, grouped under legends where they belong together, then the actions. A failure of the whole sits above the actions, and nothing entered is lost.
 - **Confirmation.** A Dialog before what cannot be undone, naming the thing and the outcome. The safe way out comes first; the action is in the danger variant when it destroys something.
-- **Preferences.** Theme, mode and language are ordinary form choices, stored where the first render can read them, so they apply with no flash. Enhanced, they apply at once. The theme choice appears only with two or more palettes. A pseudo-locale is never offered to users.
+- **Preferences.** Theme, mode and language are ordinary form choices, stored where the first render can read them, so they apply with no flash. Enhanced, they apply at once. The theme choice appears only where a tool offers two or more themes, each by its name. A pseudo-locale is never offered to users.
 - **Inner navigation.** A detail layer covers the content while the main view stays live beneath it. It wipes from the inline-start edge and reverses to leave. Back, history and Esc close it, and focus returns to what opened it.
 - **Verdict table.** Each row carries one verdict, computed once. The row's tone, its tint, a Dot, a Chip with the word and a Delta for the distance from the threshold all take that tone. Everything else on the row stays neutral, including any trend. A row with no verdict to act on has no tint. On a narrow table the word moves beside the name.
 - **Threshold.** A Slider in a Field. Beside it: the exact value; a "Recommended" chip, or a button naming and returning to the recommended value; the outcome as a chip. Results update as it moves when enhanced, and on an explicit apply otherwise.

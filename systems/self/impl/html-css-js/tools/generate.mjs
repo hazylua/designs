@@ -68,20 +68,24 @@ export function resolved(root) {
     seen.add(name);
     return refsOf(all[name] ?? {}).some((r) => targets.has(r) || reaches(r, targets, seen));
   };
+  const modeLike = modifiers.find((m) => "light" in m.contexts && "dark" in m.contexts);
   for (const m of modifiers) {
     const own = new Set(Object.keys(m.contexts[m.default]));
-    for (const other of modifiers.filter((o) => o !== m))
+    m.readBy = modeLike !== m && Object.keys(modeLike?.contexts[modeLike.default] ?? {}).some((name) => reaches(name, own)) ? modeLike : null;
+    for (const other of modifiers.filter((o) => o !== m && o !== m.readBy))
       for (const name of Object.keys(other.contexts[other.default]))
         if (reaches(name, own)) throw new Error(`${name}, a ${other.name} token, follows a ${m.name} token: a scope for one modifier would leave it stale in the other's`);
-    m.dependents = Object.keys(foundation).filter((n) => reaches(n, own));
+    m.dependents = m.readBy ? [] : Object.keys(foundation).filter((n) => reaches(n, own));
     m.changes = new Set([...own, ...m.dependents]);
   }
-  return { all, modifiers, modeLike: modifiers.find((m) => "light" in m.contexts && "dark" in m.contexts) };
+  return { all, modifiers, modeLike };
 }
 
+const decl = (defs, names = Object.keys(defs)) => names.map((n) => `    --${n}: ${cssValue(defs[n].$type, defs[n].$value)};`).join("\n");
+
 function tokensCss(root, version) {
-  const { all, modifiers, modeLike } = resolved(root);
-  const decl = (defs, names = Object.keys(defs)) => names.map((n) => `    --${n}: ${cssValue(defs[n].$type, defs[n].$value)};`).join("\n");
+  const { all, modifiers: every, modeLike } = resolved(root);
+  const modifiers = every.filter((m) => !m.readBy);
   const scheme = (m, ctx) => (["light", "dark"].includes(ctx) && "light" in m.contexts && "dark" in m.contexts ? `    color-scheme: ${ctx};\n` : "");
   const block = (selector, m, ctx) => `  ${selector} {\n${scheme(m, ctx)}${decl(m.contexts[ctx])}\n${decl(all, m.dependents)}\n  }`;
   const rules = [];
@@ -98,6 +102,14 @@ function tokensCss(root, version) {
 
   const usage = `/* Set a context on any element, and everything inside follows it:\n   ${modifiers.map((m) => `data-${m.name}="${Object.keys(m.contexts).join(`" | "`)}${m === modeLike ? `" | "system` : ""}" (default ${m.default})`).join("\n   ")} */\n`;
   return `${header("its tokens as custom properties", version)}${usage}\n${properties.join("\n")}\n\n@layer self.tokens {\n${rules.join("\n\n")}\n}\n`;
+}
+
+function themesCss(root, version) {
+  const { modifiers, modeLike } = resolved(root);
+  const themes = modifiers.filter((m) => m.readBy);
+  const usage = themes.map((m) => `/* Link this file after self-web.css to offer other colors than ${m.default}, then set on the page's root:\n   data-${m.name}="${Object.keys(m.contexts).join(`" | "`)}" (default ${m.default})\n   On any other element, set data-${modeLike.name} beside it, because that is what reads the ${m.name}'s colors. */\n`).join("");
+  const rules = themes.flatMap((m) => Object.entries(m.contexts).map(([ctx, defs]) => `  [data-${m.name}="${ctx}"] {\n${decl(defs)}\n  }`));
+  return `${header("its color themes", version)}${usage}\n@layer self.tokens {\n${rules.join("\n\n")}\n}\n`;
 }
 
 const BASE = [
@@ -264,6 +276,7 @@ export function generatedFiles(root = systemRoot) {
   const version = readFileSync(join(root, "VERSION"), "utf8").trim();
   return {
     "tokens.css": tokensCss(root, version),
+    "themes.css": themesCss(root, version),
     "base.css": baseCss(root, version),
     "components.css": componentsFile(root, version),
     "utilities.css": utilitiesCss(root, version),

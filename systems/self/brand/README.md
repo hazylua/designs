@@ -2,9 +2,9 @@
 
 The wordmark's rules are in [STYLES.md](../STYLES.md) ("Identity"). These are notes on the assets.
 
-- **[wordmark.json](wordmark.json)** holds the shapes the wordmark is composed from: each letter and digit, the pairs that sit closer (`kerning`), the drawn `://` (`scheme`), the underscore (`caret`), and the moon of the app icon (`icon`). Its unit is a hundredth of the type size, with y down from the baseline.
+- **[wordmark.json](wordmark.json)** holds the shapes the wordmark is composed from: each letter and digit, the pairs that sit closer (`kerning`), the drawn `://` (`scheme`), the underscore (`caret`), and the moon of the icon (`icon`). Its unit is a hundredth of the type size, with y down from the baseline.
 - **[hazylua-logo.svg](hazylua-logo.svg)** is `hazylua://` on its own, on a transparent background. It uses the tokens when inlined, and otherwise the light or dark values by the system's preference.
-- **[hazylua-icon.svg](hazylua-icon.svg)** is the app icon: the moon on its tile, the same in both modes.
+- **[hazylua-icon.svg](hazylua-icon.svg)** is the icon: a moon drawn in one line by hand, on a transparent background, in the default theme's text color for the system's preference. It is the only icon; a tool with none of its own uses it.
 
 [tools/wordmark.mjs](../tools/wordmark.mjs) writes both SVG files with `--write`, and the check fails when they are out of date.
 
