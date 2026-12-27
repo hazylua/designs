@@ -6559,7 +6559,7 @@
     flex: none;
     inline-size: 16px;
     block-size: 16px;
-    border-radius: 9999px;
+    border-radius: var(--size-radius-ctl);
     background-color: var(--radio-ring-background-color);
     color: inherit;
     border-block-start-width: 1px;
@@ -6591,7 +6591,7 @@
     flex: none;
     inline-size: 6px;
     block-size: 6px;
-    border-radius: 9999px;
+    border-radius: 1px;
     background-color: var(--color-accent-contrast);
     color: inherit;
     border-block-start-width: 0;

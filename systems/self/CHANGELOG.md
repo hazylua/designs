@@ -23,6 +23,7 @@ New colors. Plum and sky takes the place of Ember and ink: plum in place of blac
 - **`color-brand-night` and `color-brand-moon`** are gone, with the icon's tile. Do: use the new `brand/hazylua-icon.svg`.
 - **Icon:** `brand/hazylua-icon.svg` is a line drawing of the moon on a transparent background, in the text color. Do: replace the old tile wherever it is used, and use the moon for a tool with no icon of its own.
 - **Series:** the charts take the theme's own hues, closer to each other than before, and the first shares the brand's. The check asks for a distance of 9 between neighbors, not 15, no longer compares a series with the brand or the filled action, and asks for 3.5 from the three states, not 10. Do: name every series in a legend or beside its mark.
+- **Radio:** it is a square with the corners of a control, and a small square marks the choice. Do: square any radio of your own, and any drawing of one.
 - **`opacity-room`** is 0.95 in light mode, so text on glass keeps its contrast over the darker wall. Do: nothing.
 
 ### Added

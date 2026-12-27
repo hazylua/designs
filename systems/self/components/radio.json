@@ -6,15 +6,15 @@
   "name-from": "label",
   "grounds": ["{color-bg}", "{color-surface}"],
   "anatomy": [
-    { "part": "container", "type": "box", "description": "The circle and its label, on one center, 8 apart." },
-    { "part": "ring", "type": "box", "in": "container", "description": "The circle, 16 across." },
-    { "part": "dot", "type": "box", "in": "ring", "description": "The chosen dot, 6 across; hidden when not chosen." },
+    { "part": "container", "type": "box", "description": "The square and its label, on one center, 8 apart." },
+    { "part": "ring", "type": "box", "in": "container", "description": "The square, 16 across, with the corners of a control." },
+    { "part": "dot", "type": "box", "in": "ring", "description": "The chosen mark, a square 6 across; hidden when not chosen." },
     { "part": "label", "type": "text", "in": "container", "description": "The option." }
   ],
   "base": {
     "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "opacity": 1, "cursor": "pointer", "hit-min": "{size-target-min}" },
-    "ring": { "direction": "row", "align": "center", "justify": "center", "width": 16, "height": 16, "radius": "full", "fill": "{color-surface}", "foreground": "current", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "transition": "{duration-fast}" },
-    "dot": { "direction": "row", "align": "center", "justify": "center", "width": 6, "height": 6, "radius": "full", "fill": "{color-accent-contrast}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "visible": false },
+    "ring": { "direction": "row", "align": "center", "justify": "center", "width": 16, "height": 16, "radius": "{size-radius-ctl}", "fill": "{color-surface}", "foreground": "current", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "transition": "{duration-fast}" },
+    "dot": { "direction": "row", "align": "center", "justify": "center", "width": 6, "height": 6, "radius": 1, "fill": "{color-accent-contrast}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "visible": false },
     "label": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" }
   },
   "axes": [
@@ -22,8 +22,8 @@
       "axis": "checked",
       "default": "off",
       "values": {
-        "off": { "description": "Not chosen: an empty circle." },
-        "on": { "description": "Chosen: the circle in color-accent-fill with a dot.", "look": { "ring": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "dot": { "visible": true } } }
+        "off": { "description": "Not chosen: an empty square." },
+        "on": { "description": "Chosen: the square in color-accent-fill with a smaller square in it.", "look": { "ring": { "fill": "{color-accent-fill}", "border-color": "{color-accent-fill}" }, "dot": { "visible": true } } }
       }
     }
   ],
