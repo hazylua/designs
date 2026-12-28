@@ -19,6 +19,7 @@ jobs:
       - uses: hazylua/agents/checks/pull-request@main
         with:
           ignore: |
+            brand/design-files/**
             systems/*/impl/*/*.css
             systems/*/impl/*/*.html
             systems/*/impl/*/wordmark.js
