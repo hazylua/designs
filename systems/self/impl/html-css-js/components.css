@@ -1,4 +1,4 @@
-/* SELF 36.1.0: its components and patterns
+/* SELF 37.0.0: its components and patterns
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }

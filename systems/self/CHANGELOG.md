@@ -10,6 +10,14 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [37.0.0] - 2026-12-28
+
+The icon sits on an uneven pebble, in black and white.
+
+### Breaking
+
+- **Icon:** `brand/hazylua-icon.svg` is a white moon on a black pebble, and the reverse in dark mode, in place of the bare moon in the text color. It takes no color from the theme. Do: replace the icon wherever it is used, and make its other sizes and formats again from the new file. A file that can't follow the mode uses the light one, and one that must be opaque puts it on white.
+
 ## [36.1.0] - 2026-12-28
 
 A selector for the palettes, which opens in place.
