@@ -6,6 +6,7 @@ export type HueBand = [min: number, max: number];
 
 export type PaletteSpec = {
   source?: string;
+  hue?: number;
   from?: string;
   hueShift?: number;
   chroma?: number;
@@ -55,6 +56,7 @@ export type ConfigErrorCode =
   | "unknown-palette"
   | "palette-cycle"
   | "source-and-from"
+  | "hue-without-chroma"
   | "no-source"
   | "harmonize-self"
   | "invalid-role"
@@ -67,6 +69,7 @@ export type ConfigError = { code: ConfigErrorCode; detail: Record<string, unknow
 
 export type TraceStep =
   | { step: "source"; hex: string; hue: number; chroma: number; tone: number }
+  | { step: "stated"; hue: number; chroma: number }
   | { step: "chroma"; chroma: number }
   | { step: "derive"; from: string; hueShift: number; hue: number; chroma: number; capped: boolean }
   | { step: "harmonize"; toward: string; from: number; to: number; rotation: number }

@@ -21,7 +21,7 @@ test("a value names its token, the aliases it went through and the look that set
   const { spec } = resolveInterface(system, frame([]), { mode: "light", density: "compact" });
   const fill = spec.root.parts.frame.fill;
   assert.equal(fill.token, "color-bg");
-  assert.match(fill.via.at(-1), /^color-palette-neutral-\d+$/);
+  assert.match(fill.via.at(-1), /^color-palette-bg-light$/);
   assert.equal(fill.from, "base");
   assert.match(fill.value, /^#[0-9a-f]{6}$/);
 });

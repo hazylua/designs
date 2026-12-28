@@ -10,59 +10,6 @@
       "description": "What the file is for.",
       "type": "string"
     },
-    "palettes": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "source": {
-            "description": "Source color: the palette takes its hue and chroma. Use either source or from.",
-            "type": "string"
-          },
-          "from": {
-            "description": "Name of the palette to derive from. Use either source or from.",
-            "type": "string"
-          },
-          "hueShift": {
-            "description": "With from: degrees added to the base palette's hue.",
-            "type": "number"
-          },
-          "chroma": {
-            "description": "Chroma to use instead of the source's or the base's.",
-            "type": "number"
-          },
-          "chromaFactor": {
-            "description": "With from: caps chroma at this fraction of the base's chroma.",
-            "type": "number"
-          },
-          "harmonize": {
-            "description": "Rotate the hue toward harmonize.toward.",
-            "type": "boolean"
-          },
-          "hueBand": {
-            "description": "Hue range the palette must stay in; a hue outside moves to the nearest edge.",
-            "type": "array",
-            "prefixItems": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "items": false,
-            "minItems": 2,
-            "maxItems": 2
-          }
-        },
-        "additionalProperties": false,
-        "description": "How a palette is made."
-      },
-      "description": "Every palette, by name."
-    },
     "harmonize": {
       "type": "object",
       "properties": {
@@ -90,61 +37,6 @@
         "minChroma"
       ],
       "additionalProperties": false
-    },
-    "tones": {
-      "type": "array",
-      "items": {
-        "type": "number"
-      },
-      "description": "Tones (0 to 100) to generate for every palette."
-    },
-    "roles": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "light": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "items": false,
-            "minItems": 2,
-            "maxItems": 2,
-            "description": "[palette name, tone 0 to 100]."
-          },
-          "dark": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "items": false,
-            "minItems": 2,
-            "maxItems": 2,
-            "description": "[palette name, tone 0 to 100]."
-          }
-        },
-        "required": [
-          "light",
-          "dark"
-        ],
-        "additionalProperties": false,
-        "description": "A role's palette and tone in each mode."
-      },
-      "description": "One role per color token, named as the token."
     },
     "checks": {
       "type": "object",
@@ -310,16 +202,142 @@
       },
       "additionalProperties": false,
       "description": "What the result is checked against, in both modes."
+    },
+    "themes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The theme's name in words, for a reader."
+          },
+          "palettes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "description": "Source color: the palette takes its hue and chroma. Use one of source, hue and from.",
+                  "type": "string"
+                },
+                "hue": {
+                  "description": "HCT hue in degrees, stated with chroma in place of a source color. Use one of source, hue and from.",
+                  "type": "number"
+                },
+                "from": {
+                  "description": "Name of the palette to derive from. Use one of source, hue and from.",
+                  "type": "string"
+                },
+                "hueShift": {
+                  "description": "With from: degrees added to the base palette's hue.",
+                  "type": "number"
+                },
+                "chroma": {
+                  "description": "Chroma to use instead of the source's or the base's.",
+                  "type": "number"
+                },
+                "chromaFactor": {
+                  "description": "With from: caps chroma at this fraction of the base's chroma.",
+                  "type": "number"
+                },
+                "harmonize": {
+                  "description": "Rotate the hue toward harmonize.toward.",
+                  "type": "boolean"
+                },
+                "hueBand": {
+                  "description": "Hue range the palette must stay in; a hue outside moves to the nearest edge.",
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "additionalProperties": false,
+              "description": "How a palette is made."
+            },
+            "description": "Every palette of the theme, by name."
+          },
+          "roles": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "[palette name, tone 0 to 100]."
+                },
+                "dark": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "[palette name, tone 0 to 100]."
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false,
+              "description": "A role's palette and tone in each mode."
+            },
+            "description": "One role per color token, named as the token. Every theme has the same roles."
+          }
+        },
+        "required": [
+          "name",
+          "palettes",
+          "roles"
+        ],
+        "additionalProperties": false,
+        "description": "One color theme, in both modes."
+      },
+      "description": "Every color theme, by id."
     }
   },
   "required": [
-    "palettes",
     "harmonize",
-    "tones",
-    "roles",
-    "checks"
+    "checks",
+    "themes"
   ],
   "additionalProperties": false,
-  "description": "A design system's palette config: every palette, setting, role and check stated.",
+  "description": "A design system's palette config: every theme's palettes and roles, and the settings and checks they share.",
   "title": "palettes.json"
 }

@@ -1,6 +1,6 @@
 {
   "name": "@hazylua/self-web",
-  "version": "35.0.0",
+  "version": "36.0.0",
   "description": "SELF Web: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
@@ -27,12 +27,14 @@
     ".": "./self-web.css",
     "./self-web.css": "./self-web.css",
     "./tokens.css": "./tokens.css",
+    "./themes.css": "./themes.css",
     "./base.css": "./base.css",
     "./components.css": "./components.css",
     "./utilities.css": "./utilities.css",
     "./fonts.css": "./fonts.css",
     "./wordmark.js": "./wordmark.js",
-    "./self-web.min.css": "./dist/self-web.min.css"
+    "./self-web.min.css": "./dist/self-web.min.css",
+    "./themes.min.css": "./dist/themes.min.css"
   },
   "scripts": {
     "generate": "node tools/generate.mjs --write",

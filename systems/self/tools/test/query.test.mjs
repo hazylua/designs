@@ -49,7 +49,7 @@ test("list_tokens gives a token's value in a context and the aliases it follows"
   const { tokens } = await ask("list_tokens", { names: ["color-bg"], context: { mode: "dark" } });
   assert.equal(tokens.length, 1);
   assert.match(tokens[0].value, /^#[0-9a-f]{6}$/);
-  assert.match(tokens[0].via[0], /^color-palette-neutral-\d+$/);
+  assert.match(tokens[0].via[0], /^color-palette-bg-dark$/);
   assert.equal((await answer("list_tokens", { context: { mode: "sepia" } })).ok, false);
 });
 

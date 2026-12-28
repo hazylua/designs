@@ -1,7 +1,7 @@
 {
   "version": "2025.10",
   "name": "Self",
-  "description": "How the token files combine: tokens.json, then one mode, then one density. Light and compact are the defaults.",
+  "description": "How the token files combine: tokens.json, then one theme, then one mode, then one density. Plum and sky, light and compact are the defaults.",
   "sets": {
     "foundation": {
       "sources": [
@@ -12,8 +12,54 @@
     }
   },
   "modifiers": {
+    "theme": {
+      "description": "The colors, as one of the themes in palettes.json. Each theme states its colors for both modes, and the mode picks between them.",
+      "contexts": {
+        "plum-and-sky": [
+          {
+            "$ref": "tokens/themes/plum-and-sky.json"
+          }
+        ],
+        "walnut-and-sky": [
+          {
+            "$ref": "tokens/themes/walnut-and-sky.json"
+          }
+        ],
+        "moss-and-lilac": [
+          {
+            "$ref": "tokens/themes/moss-and-lilac.json"
+          }
+        ],
+        "walnut-and-charcoal": [
+          {
+            "$ref": "tokens/themes/walnut-and-charcoal.json"
+          }
+        ],
+        "walnut-and-periwinkle": [
+          {
+            "$ref": "tokens/themes/walnut-and-periwinkle.json"
+          }
+        ],
+        "walnut-and-denim": [
+          {
+            "$ref": "tokens/themes/walnut-and-denim.json"
+          }
+        ],
+        "black-and-sky": [
+          {
+            "$ref": "tokens/themes/black-and-sky.json"
+          }
+        ],
+        "midnight-and-mist": [
+          {
+            "$ref": "tokens/themes/midnight-and-mist.json"
+          }
+        ]
+      },
+      "default": "plum-and-sky"
+    },
     "mode": {
-      "description": "Light or dark. The neutral theme is the only theme; a second theme would be a third modifier.",
+      "description": "Light or dark.",
       "contexts": {
         "light": [
           {
@@ -48,6 +94,9 @@
   "resolutionOrder": [
     {
       "$ref": "#/sets/foundation"
+    },
+    {
+      "$ref": "#/modifiers/theme"
     },
     {
       "$ref": "#/modifiers/mode"

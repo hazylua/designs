@@ -1,0 +1,653 @@
+{
+  "$description": "The colors of the theme Midnight and mist in both modes, written from palettes.json. The mode files point each color at one of them.",
+  "color-palette-bg-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8549,
+        0.8667,
+        0.8863
+      ],
+      "hex": "#dadde2"
+    },
+    "$description": "color-bg in light mode: tone 88 of the wall palette."
+  },
+  "color-palette-surface-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "$description": "color-surface in light mode: tone 100 of the sheet palette."
+  },
+  "color-palette-surface-2-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9333,
+        0.9294,
+        0.9412
+      ],
+      "hex": "#eeedf0"
+    },
+    "$description": "color-surface-2 in light mode: tone 94 of the wall-pale palette."
+  },
+  "color-palette-border-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8157,
+        0.8196,
+        0.8314
+      ],
+      "hex": "#d0d1d4"
+    },
+    "$description": "color-border in light mode: tone 84 of the wall-line palette."
+  },
+  "color-palette-border-strong-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4157,
+        0.4471,
+        0.5255
+      ],
+      "hex": "#6a7286"
+    },
+    "$description": "color-border-strong in light mode: tone 48 of the ink-soft palette."
+  },
+  "color-palette-text-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0863,
+        0.1294,
+        0.2157
+      ],
+      "hex": "#162137"
+    },
+    "$description": "color-text in light mode: tone 13 of the ink palette."
+  },
+  "color-palette-text-muted-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.2941,
+        0.3216,
+        0.3961
+      ],
+      "hex": "#4b5265"
+    },
+    "$description": "color-text-muted in light mode: tone 35 of the ink-soft palette."
+  },
+  "color-palette-accent-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0863,
+        0.1294,
+        0.2157
+      ],
+      "hex": "#162137"
+    },
+    "$description": "color-accent in light mode: tone 13 of the ink palette."
+  },
+  "color-palette-accent-hover-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0118,
+        0.0549,
+        0.1373
+      ],
+      "hex": "#030e23"
+    },
+    "$description": "color-accent-hover in light mode: tone 4 of the ink palette."
+  },
+  "color-palette-accent-fill-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1059,
+        0.149,
+        0.2353
+      ],
+      "hex": "#1b263c"
+    },
+    "$description": "color-accent-fill in light mode: tone 15 of the ink palette."
+  },
+  "color-palette-accent-fill-hover-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.2,
+        0.2431,
+        0.3333
+      ],
+      "hex": "#333e55"
+    },
+    "$description": "color-accent-fill-hover in light mode: tone 26 of the ink palette."
+  },
+  "color-palette-accent-contrast-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "$description": "color-accent-contrast in light mode: tone 100 of the sheet palette."
+  },
+  "color-palette-success-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1843,
+        0.3569,
+        0.3882
+      ],
+      "hex": "#2f5b63"
+    },
+    "$description": "color-success in light mode: tone 36 of the success palette."
+  },
+  "color-palette-warning-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4549,
+        0.298,
+        0.0863
+      ],
+      "hex": "#744c16"
+    },
+    "$description": "color-warning in light mode: tone 36 of the warning palette."
+  },
+  "color-palette-danger-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5216,
+        0.2471,
+        0.2941
+      ],
+      "hex": "#853f4b"
+    },
+    "$description": "color-danger in light mode: tone 36 of the danger palette."
+  },
+  "color-palette-brand-haze-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3216,
+        0.349,
+        0.4235
+      ],
+      "hex": "#52596c"
+    },
+    "$description": "color-brand-haze in light mode: tone 38 of the ink-soft palette."
+  },
+  "color-palette-brand-scheme-end-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5373,
+        0.6196,
+        0.8863
+      ],
+      "hex": "#899ee2"
+    },
+    "$description": "color-brand-scheme-end in light mode: tone 66 of the spark-pale palette."
+  },
+  "color-palette-brand-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.2627,
+        0.4,
+        0.7647
+      ],
+      "hex": "#4366c3"
+    },
+    "$description": "color-brand in light mode: tone 45 of the spark palette."
+  },
+  "color-palette-brand-tint-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.749,
+        0.7843,
+        0.8157
+      ],
+      "hex": "#bfc8d0"
+    },
+    "$description": "color-brand-tint in light mode: tone 80 of the wall-bright palette."
+  },
+  "color-palette-series-1-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3176,
+        0.4118,
+        0.651
+      ],
+      "hex": "#5169a6"
+    },
+    "$description": "color-series-1 in light mode: tone 45 of the series-1 palette."
+  },
+  "color-palette-series-2-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6314,
+        0.4471,
+        0.3333
+      ],
+      "hex": "#a17255"
+    },
+    "$description": "color-series-2 in light mode: tone 52 of the series-2 palette."
+  },
+  "color-palette-series-3-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3647,
+        0.502,
+        0.6039
+      ],
+      "hex": "#5d809a"
+    },
+    "$description": "color-series-3 in light mode: tone 52 of the series-3 palette."
+  },
+  "color-palette-series-4-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3216,
+        0.349,
+        0.4235
+      ],
+      "hex": "#52596c"
+    },
+    "$description": "color-series-4 in light mode: tone 38 of the series-4 palette."
+  },
+  "color-palette-series-5-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4588,
+        0.4118,
+        0.5686
+      ],
+      "hex": "#756991"
+    },
+    "$description": "color-series-5 in light mode: tone 47 of the series-5 palette."
+  },
+  "color-palette-series-6-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6353,
+        0.4314,
+        0.4431
+      ],
+      "hex": "#a26e71"
+    },
+    "$description": "color-series-6 in light mode: tone 52 of the series-6 palette."
+  },
+  "color-palette-bg-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0314,
+        0.0549,
+        0.1059
+      ],
+      "hex": "#080e1b"
+    },
+    "$description": "color-bg in dark mode: tone 4 of the ground palette."
+  },
+  "color-palette-surface-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0784,
+        0.098,
+        0.1529
+      ],
+      "hex": "#141927"
+    },
+    "$description": "color-surface in dark mode: tone 9 of the ground palette."
+  },
+  "color-palette-surface-2-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1333,
+        0.1569,
+        0.2118
+      ],
+      "hex": "#222836"
+    },
+    "$description": "color-surface-2 in dark mode: tone 16 of the ground palette."
+  },
+  "color-palette-border-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1765,
+        0.1961,
+        0.2549
+      ],
+      "hex": "#2d3241"
+    },
+    "$description": "color-border in dark mode: tone 21 of the ground palette."
+  },
+  "color-palette-border-strong-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4824,
+        0.5059,
+        0.5725
+      ],
+      "hex": "#7b8192"
+    },
+    "$description": "color-border-strong in dark mode: tone 54 of the ground palette."
+  },
+  "color-palette-text-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.902,
+        0.898,
+        0.9137
+      ],
+      "hex": "#e6e5e9"
+    },
+    "$description": "color-text in dark mode: tone 91 of the chalk palette."
+  },
+  "color-palette-text-muted-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6863,
+        0.6941,
+        0.702
+      ],
+      "hex": "#afb1b3"
+    },
+    "$description": "color-text-muted in dark mode: tone 72 of the wall-line palette."
+  },
+  "color-palette-accent-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8824,
+        0.8863,
+        0.902
+      ],
+      "hex": "#e1e2e6"
+    },
+    "$description": "color-accent in dark mode: tone 90 of the wall-soft palette."
+  },
+  "color-palette-accent-hover-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "$description": "color-accent-hover in dark mode: tone 100 of the sheet palette."
+  },
+  "color-palette-accent-fill-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8078,
+        0.8235,
+        0.8431
+      ],
+      "hex": "#ced2d7"
+    },
+    "$description": "color-accent-fill in dark mode: tone 84 of the wall palette."
+  },
+  "color-palette-accent-fill-hover-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8863,
+        0.898,
+        0.9176
+      ],
+      "hex": "#e2e5ea"
+    },
+    "$description": "color-accent-fill-hover in dark mode: tone 91 of the wall palette."
+  },
+  "color-palette-accent-contrast-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0706,
+        0.0902,
+        0.1451
+      ],
+      "hex": "#121725"
+    },
+    "$description": "color-accent-contrast in dark mode: tone 8 of the ground palette."
+  },
+  "color-palette-success-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6431,
+        0.7804,
+        0.8118
+      ],
+      "hex": "#a4c7cf"
+    },
+    "$description": "color-success in dark mode: tone 78 of the success-soft palette."
+  },
+  "color-palette-warning-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9098,
+        0.7255,
+        0.5098
+      ],
+      "hex": "#e8b982"
+    },
+    "$description": "color-warning in dark mode: tone 78 of the warning-soft palette."
+  },
+  "color-palette-danger-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9098,
+        0.6118,
+        0.651
+      ],
+      "hex": "#e89ca6"
+    },
+    "$description": "color-danger in dark mode: tone 72 of the danger-soft palette."
+  },
+  "color-palette-brand-haze-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6471,
+        0.651,
+        0.6588
+      ],
+      "hex": "#a5a6a8"
+    },
+    "$description": "color-brand-haze in dark mode: tone 68 of the wall-haze palette."
+  },
+  "color-palette-brand-scheme-end-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3647,
+        0.4392,
+        0.6667
+      ],
+      "hex": "#5d70aa"
+    },
+    "$description": "color-brand-scheme-end in dark mode: tone 48 of the spark-low palette."
+  },
+  "color-palette-brand-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.549,
+        0.6588,
+        0.9961
+      ],
+      "hex": "#8ca8fe"
+    },
+    "$description": "color-brand in dark mode: tone 70 of the spark-soft palette."
+  },
+  "color-palette-brand-tint-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.2039,
+        0.2353,
+        0.2667
+      ],
+      "hex": "#343c44"
+    },
+    "$description": "color-brand-tint in dark mode: tone 25 of the wall-bright palette."
+  },
+  "color-palette-series-1-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5922,
+        0.6863,
+        0.949
+      ],
+      "hex": "#97aff2"
+    },
+    "$description": "color-series-1 in dark mode: tone 72 of the series-1 palette."
+  },
+  "color-palette-series-2-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7882,
+        0.5843,
+        0.4667
+      ],
+      "hex": "#c99577"
+    },
+    "$description": "color-series-2 in dark mode: tone 66 of the series-2 palette."
+  },
+  "color-palette-series-3-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4471,
+        0.5843,
+        0.6863
+      ],
+      "hex": "#7295af"
+    },
+    "$description": "color-series-3 in dark mode: tone 60 of the series-3 palette."
+  },
+  "color-palette-series-4-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7922,
+        0.8196,
+        0.9098
+      ],
+      "hex": "#cad1e8"
+    },
+    "$description": "color-series-4 in dark mode: tone 84 of the series-4 palette."
+  },
+  "color-palette-series-5-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.698,
+        0.6471,
+        0.8118
+      ],
+      "hex": "#b2a5cf"
+    },
+    "$description": "color-series-5 in dark mode: tone 70 of the series-5 palette."
+  },
+  "color-palette-series-6-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6824,
+        0.4706,
+        0.4824
+      ],
+      "hex": "#ae787b"
+    },
+    "$description": "color-series-6 in dark mode: tone 56 of the series-6 palette."
+  }
+}

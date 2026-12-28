@@ -10,6 +10,29 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [36.0.0] - 2026-12-27
+
+New colors. Plum and sky takes the place of Ember and ink: plum in place of black, a pale blue-gray wall around white sheets, one violet that marks where the reader is, and a near-black dark mode. Seven more themes come with it. The icon is the moon drawn in one line.
+
+### Breaking
+
+- **Colors:** every color has a new value, and the brand is violet instead of orange. Do: look at each screen in both modes. A color of your own that was picked to go with the old cream and orange needs a new pick, and an image that holds the old brand colors needs a new export.
+- **`color-bg`** is a wall now, clearly darker than a sheet. Do: use `color-surface-2` for a band inside a sheet, such as a day's row in a list, where it was `color-bg`.
+- **Table:** group bands, an open row and the Desk look's row under the pointer are filled with `color-surface-2`, not the ground. Do: nothing.
+- **Palette tones:** `color-palette-<palette>-<tone>` is now `color-palette-<role>-<mode>`, in `tokens/themes/`. Do: use the color role instead; nothing outside the token files should name one of these.
+- **`color-brand-night` and `color-brand-moon`** are gone, with the icon's tile. Do: use the new `brand/hazylua-icon.svg`.
+- **Icon:** `brand/hazylua-icon.svg` is a line drawing of the moon on a transparent background, in the text color. Do: replace the old tile wherever it is used, and use the moon for a tool with no icon of its own.
+- **Series:** the charts take the theme's own hues, closer to each other than before, and the first shares the brand's. The check asks for a distance of 9 between neighbors, not 15, no longer compares a series with the brand or the filled action, and asks for 3.5 from the three states, not 10. Do: name every series in a legend or beside its mark.
+- **Radio:** it is an upright bar, filled with `color-brand` when chosen, and the whole option fills with `color-surface-2` under the pointer. Its parts are `container`, `bar` and `label`; `ring` and `dot` are gone. Do: draw the `bar` part in their place, and give any radio of your own the same bar and hover.
+- **Checkbox:** a chosen one holds a small filled square, the new `square-filled` icon, in place of the check. Do: draw that icon as its `mark`; a mixed one keeps `minus`.
+- **`opacity-room`** is 0.95 in light mode, so text on glass keeps its contrast over the darker wall. Do: nothing.
+
+### Added
+
+- **Themes:** Walnut and sky, Moss and lilac, Walnut and charcoal, Walnut and periwinkle, Walnut and denim, Black and sky, and Midnight and mist, beside Plum and sky. The resolver has a `theme` modifier. In SELF Web, link `themes.css` and set `data-theme` on the page's root.
+- **Check:** every contrast pair and every component is measured in all eight themes, in both modes.
+- **Palette generator:** a palette can state its `hue` and `chroma` in place of a source color, and a `palettes.json` holds several themes.
+
 ## [35.0.0] - 2026-12-27
 
 A sheet has margins and one left edge. Its content is a centered column, and the page's title, the hairlines, the section titles and the tables start on one line.

@@ -76,7 +76,7 @@ export function buildManifest(dir = here) {
     version: readFileSync(join(dir, "VERSION"), "utf8").trim(),
     read: { specification: "STYLES.md", guide: "README.md", rules: "rules.json", changelog: "CHANGELOG.md" },
     contexts: Object.fromEntries(Object.entries(resolver.modifiers).map(([name, m]) => [name, { description: m.description, default: m.default, values: Object.keys(m.contexts) }])),
-    tokens: { resolver: "tokens.resolver.json", palette: { ...(existsSync(join(dir, "palettes.json")) ? { source: "palettes.json" } : {}), names: palette.sort() }, ...sortKeys(tokens, (group) => sortKeys(group)) },
+    tokens: { resolver: "tokens.resolver.json", palette: { ...(existsSync(join(dir, "palettes.json")) ? { source: "palettes.json" } : {}), names: [...new Set(palette)].sort() }, ...sortKeys(tokens, (group) => sortKeys(group)) },
     components,
     patterns,
     rules,

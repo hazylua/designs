@@ -1,0 +1,4 @@
+{
+  "series.neighbors": "{mode}: color-{a} and color-{b} are too close ({distance}, minimum {min})",
+  "series.states": "{mode}: color-{series} is too close to color-{state} ({distance}, minimum {min})"
+}

@@ -21,7 +21,7 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 
 ### The package
 
-Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the five files it loads, `fonts/`, `dist/self-web.min.css` with its fonts, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
+Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the five files it loads, `fonts/`, `themes.css`, `dist/self-web.min.css` with its fonts, `dist/themes.min.css`, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
 
 The package takes this repository's visibility, so it is private, and GitHub's registry asks for a token even to install a public package. In the app, an `.npmrc` sends the scope to GitHub with a token from the environment:
 
@@ -38,6 +38,7 @@ On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:
 |---|---|
 | [self-web.css](self-web.css) | The layer order, then the five files below |
 | [tokens.css](tokens.css) | Every token as a custom property with its SELF name (`color-bg` is `--color-bg`), typed with `@property` where CSS has a type for it, so a value of the wrong kind is dropped instead of drawn |
+| [themes.css](themes.css) | The colors of every theme, for a page that offers or uses one other than the default. `self-web.css` does not load it |
 | [fonts.css](fonts.css) | `@font-face` for each family and weight SELF's components use, served from [fonts/](fonts), `font-display: optional` |
 | [fonts-preload.html](fonts-preload.html) | A `<link rel="preload">` per face in the latin subset, to put in a page's `<head>` so a cold visit has every face by first paint and `font-display: optional` never skips one. Its paths are relative to this folder; rewrite the prefix where the fonts are served from elsewhere |
 | [base.css](base.css) | The page's text and ground: `color-text` on `color-bg` in `font-sans` at the density's base size |
@@ -56,6 +57,18 @@ link.innerHTML = wordmarkMarkup("hazylua://finances");
 ```
 
 `wordmarkMarkup` returns what goes inside the wordmark's container: the drawing, hidden from assistive technology, and the address in words, hidden from sight. `composeWordmark` returns the same drawing as data, `{ viewBox, shapes: [{ part, d }] }`, for an app that writes its own elements; each shape is a `<path data-scope="wordmark" data-part="<part>" fill="currentColor">`, and `components.css` colors it. `wordmark.d.ts` beside it has the types for TypeScript. Both throw on an address that is not `hazylua://` or `://` and a name in lowercase letters, digits and single hyphens.
+
+### Theme
+
+SELF's default colors, Plum and sky, are in `self-web.css`. To offer the others, link `themes.css` after it and set one on the page's root:
+
+```html
+<html lang="en" data-theme="walnut-and-sky" data-mode="system">
+<link rel="stylesheet" href="self-web.css">
+<link rel="stylesheet" href="themes.css">
+```
+
+The values are `plum-and-sky`, `walnut-and-sky`, `moss-and-lilac`, `walnut-and-charcoal`, `walnut-and-periwinkle`, `walnut-and-denim`, `black-and-sky` and `midnight-and-mist`. A theme states its colors for both modes and the mode scope picks between them, so on any element but the root, `data-theme` needs a `data-mode` beside it. To use one theme and offer no choice, set it the same way. The bundle's own copy is `dist/themes.min.css`.
 
 ### Mode and density
 

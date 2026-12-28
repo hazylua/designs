@@ -1,6 +1,6 @@
 # Palette generator
 
-Phase 2A of the Self plan: a deterministic way to generate Self's color palettes from a few source colors, and to check them. Since Self 18.0.0 (phase 2B) every Self color comes from it: `systems/self/palettes.json` is Self's config, and this tool writes the result into Self's token files (see [Design-system tokens](#design-system-tokens)). A changed color still becomes part of Self only through a normal release.
+Phase 2A of the Self plan: a deterministic way to generate Self's color palettes from a few colors, and to check them. Since Self 18.0.0 (phase 2B) every Self color comes from it: `systems/self/palettes.json` is Self's config, and this tool writes the result into Self's token files (see [Design-system tokens](#design-system-tokens)). A changed color still becomes part of Self only through a normal release.
 
 The page is unstyled on purpose (browser defaults, the generated colors as swatches) until it adopts Self.
 
@@ -26,7 +26,7 @@ The code follows domain buckets: each folder under `src/` exposes its public sur
 | Path | What |
 |---|---|
 | `src/palettes/` | The engine. Pure TypeScript in `rules/`, with no DOM, no Node APIs and no I/O, so the page, the CLI, the API and the MCP server run the same code. `rules/defaults.ts` holds every default value with the reason for it; `types.ts` the shapes of the config and the result. `generate()` returns a result: the palettes, or a config error with a stable code. |
-| `src/tokens/` | Generated palettes as a design system's color tokens: `standaloneConfig()` makes a system's config independent of `defaults.ts`, `tokenFiles()` writes the palette tones and turns each role into an alias. Pure; `tokens.test.ts` is also the drift test for every system with a `palettes.json`. |
+| `src/tokens/` | Generated palettes as a design system's color tokens: `standaloneConfigs()` makes a config per theme, independent of `defaults.ts`; `tokenFiles()` writes each theme's colors and turns each role into an alias. Pure; `tokens.test.ts` is also the drift test for every system with a `palettes.json`. |
 | `src/api/` | The HTTP API. `operations.ts` is a table of what it can do; `wire.ts` the Zod schemas of each request and response; `handler.ts` a plain fetch handler (web-standard `Request` in, `Response` out); `openapi.ts` and `llms.ts` build `openapi.json` and `llms.txt` from the same table. |
 | `src/mcp/` | The MCP server: one tool per API operation, with the same schemas. |
 | `src/editor/` | The page: a React island (`PaletteGenerator.tsx`), its state and the changes to it as plain functions (`state.ts`), and its message catalog (`messages.ts`). |
@@ -45,14 +45,14 @@ Everything happens in **HCT** (hue, chroma, tone), Material's color model: hue a
 ### Pipeline
 
 1. **Resolve the config.** The caller's config is merged over `engine/defaults.mjs`: palettes and roles one entry at a time (`null` removes one), `harmonize` key by key, `tones` and each list of checks whole. Any reference to a palette or role that does not exist, a cycle between palettes or an out-of-range number is an error with a stable code (`invalid-color`, `unknown-palette`, `palette-cycle`, `invalid-number`, ...). Nothing falls back silently.
-2. **Resolve each palette's hue and chroma.** A palette comes either from a `source` color (its hue and chroma; `chroma` can override) or `from` another palette (its hue plus `hueShift`, with `chroma` and an optional `chromaFactor` cap relative to the base).
+2. **Resolve each palette's hue and chroma.** A palette comes either from a `source` color (its hue and chroma; `chroma` can override), a stated `hue` and `chroma`, or `from` another palette (its hue plus `hueShift`, with `chroma` and an optional `chromaFactor` cap relative to the base).
 3. **Harmonize** the palettes marked `harmonize`. Material's rule: rotate the hue toward the target (`harmonize.toward`, the primary by default) by `amount` of the difference (0.5), at most `maxRotation` degrees (15). When the target's chroma is below `minChroma` (8) its hue is noise, so nothing rotates. Self 17's accent, `#111111`, is such a grey.
 4. **Hold hue bands.** A palette with a `hueBand` keeps its hue inside it. A hue that harmonization pushed out is moved to the nearest edge. This is what keeps danger red, warning amber and success green next to any primary.
 5. **Generate tones.** Material's `TonalPalette` at every tone in `tones`. The default is Material's 24 tones, dense at both ends where surfaces sit, but any list from 0 to 100 works (`examples/teal-fine-tones` uses 22 tones in steps of 5).
 6. **Resolve roles.** A role is a palette and a tone per mode, for example `primary: light ["primary", 40], dark ["primary", 80]`. The defaults define only the roles the checks need; Self's full role set is in `systems/self/palettes.json`, one role per color token.
 7. **Validate** (below), and return everything with a trace.
 
-The output is `{ generator, input, palettes, roles, validation }`. Each palette carries its final hue, chroma, key color, its tones as hex, and a `trace` of the steps from source to result (source, derive, harmonize, hue band), so any value can be followed back to the input and rule that produced it.
+The output is `{ generator, input, palettes, roles, validation }`. Each palette carries its final hue, chroma, key color, its tones as hex, and a `trace` of the steps from source to result (source or stated hue, derive, harmonize, hue band), so any value can be followed back to the input and rule that produced it.
 
 ### Default palettes
 
@@ -104,10 +104,10 @@ The failing examples are on purpose. They show what the checks catch.
 
 ## Design-system tokens
 
-A design system in `systems/` takes its colors from here by holding a `palettes.json`: a complete config (every palette, `harmonize` setting, tone list, role and check stated, so a change to `defaults.ts` never changes a system), whose roles are named after the system's color tokens. `node cli.ts --tokens <system-folder>` generates it and writes:
+A design system in `systems/` takes its colors from here by holding a `palettes.json`: one or more color themes, each with a name, its palettes and its roles, and the `harmonize` settings and checks they share. Everything is stated, so a change to `defaults.ts` never changes a system. Roles are named after the system's color tokens, and every theme has the same ones. `node cli.ts --tokens <system-folder>` generates it and writes:
 
-- every tone a role uses as a token in `tokens.json`, `color-palette-<palette>-<tone>`, in the config's palette order, replacing the earlier ones;
-- each role token's `$value` as an alias to its tone, in `tokens/light.json` and `tokens/dark.json`, or in `tokens.json` when the role has one tone in both modes. `$type` and `$description` are kept, and a role with no token is an error.
+- each theme's colors in `tokens/themes/<theme>.json`, one token per role and mode, `color-palette-<role>-<mode>`;
+- each role token's `$value` as an alias to its color in that mode, in `tokens/light.json` and `tokens/dark.json`. The aliases are the same for every theme. `$type` and `$description` are kept, and a role with no token is an error.
 
 It also writes `schemas/palettes.schema.json`, the JSON Schema of `palettes.json` made from the same strict Zod schema the API uses (`systemPaletteConfig` in `src/api/wire.ts`), so the system's own check can validate `palettes.json` with no dependencies. The token files stay plain data that the check reads. `src/tokens/tokens.test.ts` regenerates every system that has a `palettes.json` and fails when its files differ, so a color changed by hand, or a generator change that moves a color, fails CI until it is released. The same test parses `palettes.json` with the strict schema, so a misspelled key fails, and fails when the committed `schemas/palettes.schema.json` differs from the generator's, so the config format can't change without every system's copy changing with it.
 

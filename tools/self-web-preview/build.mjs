@@ -47,22 +47,24 @@ const MESSAGES = {
   "overview.title": "SELF Web",
   "overview.components": "Components",
   "overview.tokens": "Tokens",
-  "overview.tones": "Palette tones",
+  "overview.themes": "Palettes",
   "overview.icons": "Icons",
   "overview.use": "Add to a page",
-  "overview.scopes": "Mode and density",
+  "overview.scopes": "Palette, mode and density",
   "overview.scopesWords": "Attributes for any element",
   "overview.files": "Files",
   "overview.layers": "Cascade layers, first to last",
   "overview.notYet": "Not included",
   "overview.notYetWords": "Scripts for menus, popovers, dialogs, drawers, tabs and sliders",
-  "files.self-web.css": "Imports of the five files below",
+  "files.self-web.css": "Imports of the next five files",
   "files.tokens.css": "Custom properties",
   "files.fonts.css": "@font-face rules",
   "files.base.css": "Page text and background",
   "files.components.css": "Components and extensions",
   "files.utilities.css": "Spacing and layout classes",
   "files.self-web.min.css": "All of the above in one file",
+  "files.themes.css": "The other palettes, linked on its own",
+  "scope.theme": "one of the palettes, beside data-mode; needs themes.css",
   "scope.mode": "light (default), dark or system",
   "scope.density": "compact (default) for tools, roomy for conversation",
   "tokens.eyebrow": "tokens.css",
@@ -79,13 +81,10 @@ const MESSAGES = {
   "tokens.group.effect": "Opacity and shadow",
   "tokens.alias": "→ {name}",
   "tokens.count": "{count} tokens",
-  "palettes.eyebrow": "palettes.json · color-palette-<palette>-<tone>",
+  "palettes.eyebrow": "palettes.json · color-palette-<role>-<mode>",
   "palettes.title": "Palettes",
-  "palettes.source": "From {source}",
-  "palettes.derived": "From the {from} palette",
-  "palettes.roles": "Roles",
-  "palettes.role": "Role",
   "palettes.tone": "{palette} {tone}",
+  "palettes.use": "Use on this site",
   "type.eyebrow": "font-* · size-type-* · line-height-type-* · tracking-type-*",
   "type.title": "Type",
   "type.families": "Families",
@@ -272,10 +271,10 @@ function page({ path, view, title, eyebrow, lead, content, sidebar }) {
 <title>${esc(title)} · ${esc(text("site.title", { version }))}</title>
 <script>
   // The reader's mode and density, set before the first paint so nothing changes after it.
-  for (const name of ["mode", "density"]) { const v = localStorage.getItem("self-web-preview." + name); if (v) document.documentElement.setAttribute("data-" + name, v); }
+  for (const name of ["theme", "mode", "density"]) { const v = localStorage.getItem("self-web-preview." + name); if (v) document.documentElement.setAttribute("data-" + name, v); }
 </script>
 ${fontFaces(system).filter((f) => f.subset === "latin").map((f) => `<link rel="preload" href="${prefix}self-web/fonts/${f.file}" as="font" type="font/woff2" crossorigin>`).join("\n")}
-<link rel="stylesheet" href="${prefix}self-web/self-web.min.css">
+<link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css">
 <link rel="stylesheet" href="${prefix}site.css">
 </head>
 <body>
@@ -311,17 +310,16 @@ ${content}
 // ---- Pages ---------------------------------------------------------------------------------------------------------
 
 const tokenNames = Object.keys(tokens.all);
-const paletteTokens = tokenNames.filter((n) => n.startsWith("color-palette-"));
 const hostedAt = `https://hazylua.dev/designs/systems/self/impl/html-css-js/${version}/self-web.min.css`;
 
 function overview() {
   const stats = [
     [text("overview.components"), componentFiles.length],
     [text("overview.tokens"), tokenNames.length],
-    [text("overview.tones"), paletteTokens.length],
+    [text("overview.themes"), Object.keys(palettes.themes).length],
     [text("overview.icons"), Object.keys(icons.glyphs).length],
   ];
-  const files = ["self-web.css", "tokens.css", "fonts.css", "base.css", "components.css", "utilities.css", "self-web.min.css"];
+  const files = ["self-web.css", "tokens.css", "fonts.css", "base.css", "components.css", "utilities.css", "self-web.min.css", "themes.css"];
   const content = [
     `<div class="grid cols-4 gap-4 stats">${stats.map(([l, v]) => stat(l, formatCount.format(v))).join("")}</div>`,
     panel(
@@ -396,31 +394,22 @@ function tokensPage() {
 }
 
 function palettesPage() {
-  const tonesOf = (p) =>
-    paletteTokens
-      .filter((n) => n.startsWith(`color-palette-${p}-`) && /^\d+$/.test(n.slice(`color-palette-${p}-`.length)))
-      .map((n) => ({ name: n, tone: Number(n.slice(`color-palette-${p}-`.length)), hex: tokens.all[n].$value.hex }))
-      .sort((a, b) => a.tone - b.tone);
-  // A tone is light or dark by its own number, so its words take the palette's far end for contrast.
-  const tile = (t) => `<div class="tone stack gap-2" style="background: var(--${t.name}); color: var(--color-palette-neutral-${t.tone >= 60 ? 2 : 100})"><span class="tone-number">${t.tone}</span><span class="tone-hex" dir="ltr">${esc(t.hex)}</span></div>`;
-  const sections = Object.entries(palettes.palettes)
-    .map(([p, def]) => {
-      const tones = tonesOf(p);
-      if (!tones.length) return "";
-      const from = def.source ? text("palettes.source", { source: def.source }) : text("palettes.derived", { from: def.from });
-      return panel(p, `<div class="stack gap-4"><p class="words" dir="ltr">${esc(from)}</p><div class="tones">${tones.map(tile).join("")}</div></div>`, { id: p });
-    })
-    .filter(Boolean);
-  const modes = Object.keys(Object.values(palettes.roles)[0] ?? {});
-  const roles = table({
-    caption: text("tokens.count", { count: formatCount.format(Object.keys(palettes.roles).length) }),
-    head: [text("palettes.role"), ...modes.map((m) => text(`mode.${m}`))],
-    rows: Object.entries(palettes.roles).map(([role, by]) => ({
-      name: `--${role}`,
-      cells: modes.map((m) => ({ text: text("palettes.tone", { palette: by[m][0], tone: by[m][1] }), swatch: `<span class="swatch" data-mode="${m}" style="background: var(--${role})" aria-hidden="true"></span>` })),
-    })),
-  });
-  sections.push(panel(text("palettes.roles"), roles, { id: "roles" }));
+  const themes = Object.entries(palettes.themes);
+  const roles = Object.keys(themes[0][1].roles);
+  const modes = ["light", "dark"];
+  const tile = (theme, role, mode) => {
+    const [palette, tone] = theme.roles[role][mode];
+    return `<li class="tone row gap-2"><span class="swatch" style="background: var(--${role})" aria-hidden="true"></span><span class="tone-name" dir="ltr">${esc(role)}</span><span class="tone-from" dir="ltr">${esc(text("palettes.tone", { palette, tone }))}</span></li>`;
+  };
+  const sections = themes.map(([id, theme]) =>
+    panel(
+      theme.name,
+      `<div class="stack gap-4"><div class="row gap-4"><button ${part("button", "container")} type="button" data-use-theme="${id}">${`<span ${part("button", "label")}>${esc(text("palettes.use"))}</span>`}</button><code dir="ltr">data-theme="${id}"</code></div><div class="grid cols-2 gap-4 halves">${modes
+        .map((mode) => `<div class="theme-mode stack gap-2" data-theme="${id}" data-mode="${mode}"><p>${esc(text(`mode.${mode}`))}</p><ul class="tones" role="list">${roles.map((role) => tile(theme, role, mode)).join("")}</ul></div>`)
+        .join("")}</div></div>`,
+      { id },
+    ),
+  );
   return page({ path: "palettes.html", view: "palettes", title: text("palettes.title"), eyebrow: text("palettes.eyebrow"), content: sections.join("\n") });
 }
 
@@ -559,7 +548,7 @@ function inWindow(name, html) {
  * page's mode and density.
  */
 function atWidth(width, html, prefix, caption) {
-  const doc = `<!doctype html><html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact"><head><meta charset="utf-8"><link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}site.css"></head><body class="at-width">${html}</body></html>`;
+  const doc = `<!doctype html><html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact"><head><meta charset="utf-8"><link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css"><link rel="stylesheet" href="${prefix}site.css"></head><body class="at-width">${html}</body></html>`;
   return `<iframe class="at-width-frame" style="inline-size: ${width}px" title="${esc(caption)}" srcdoc="${esc(doc)}"></iframe>`;
 }
 

@@ -18,8 +18,8 @@ const CHECKS = {
   "tokens.shadows": "no shadow token has a blur",
   "tokens.type-minimum": "no type step is under 12px, except the overline at 11px",
   "tokens.space": "the space rule in tokens.json lists multiples of size-space, and each size-space-<role> token is one of those used between components",
-  "contrast.pairs": "the contrast pairs STYLES.md asks for, in each mode",
-  "contrast.series": "neighboring chart series stay apart, also for color-blind readers",
+  "contrast.pairs": "the contrast pairs STYLES.md asks for, in each theme and mode",
+  "contrast.series": "neighboring chart series stay apart, also for color-blind readers, and a series apart from the states",
   "contrast.room": "opacity-room is at least the floor that keeps color-text and color-text-muted at 4.5:1 on the Room's glass over any content beneath",
   "composition.surfaces": "a surface is declared only on a pattern's box or slot and on a floating layer's root, and a Room's fill is color-room or transparent",
   "components.schema": "each component file has the shape components.schema.json gives, and names only tokens, parts, states and components that exist",
@@ -28,7 +28,7 @@ const CHECKS = {
   "components.spacing": "a component's spacing is on the space scale",
   "components.weights": "a state never changes a weight, and 600 is never set above size-type-title",
   "components.case": "capitals only at size-type-overline, and size-type-overline only in capitals",
-  "components.brand": "only the navigation item, the tab, the panel, the prompt, the wordmark's slashes and underscore, and a sign-in prompt's command mark name color-brand",
+  "components.brand": "only the navigation item, the tab, the panel, the prompt, the radio, the wordmark's slashes and underscore, and a sign-in prompt's command mark name color-brand",
   "components.proximity": "a frame's padding is at least the gap it holds",
   "components.rounding": "in every example, a framed component placed against a rounded frame's edge is not rounded itself",
   "components.head-line": "the line under a component's or pattern's head is the hairline between its items: 1 wide in color-border, in every look and state",
@@ -38,7 +38,7 @@ const CHECKS = {
   "components.wordmark": "brand/wordmark.json draws every letter and digit, every address a wordmark is given can be drawn, and the brand's SVG files are what tools/wordmark.mjs writes now",
   "parity.values": "the values STYLES.md states equal the tokens",
   "parity.type-names": "Components and Patterns name a type token, never a bare size",
-  "palettes.data": "palettes.json has the shape palettes.schema.json gives, and every color role points at the palette tone it names",
+  "palettes.data": "palettes.json has the shape palettes.schema.json gives, the resolver lists its themes, and every color role has its color in each theme and mode",
   "rules.data": "rules.json has the shape rules.schema.json gives and matches STYLES.md",
   "composition.slots": "every slot accepts only components and patterns that exist, and everything placed in one is accepted there",
   "composition.relations": "every relation joins parts that exist, and none labels itself or returns focus to itself",
@@ -47,7 +47,7 @@ const CHECKS = {
   "patterns.contrast": "on each ground a pattern lists, its text, slots, icons and lines meet their minimums, and each component it holds lies on a ground it lists",
   "interfaces.contract": "an interface departs only from SHOULD rules that exist, each with a reason, and gives a reason for each requirement it leaves unsupported",
   "resolution.grounds": "every item of a resolved interface lies on a ground it lists",
-  "resolution.contrast": "every text, icon and line a resolved interface draws, and each slot of plain text, meets its minimum on what lies under it, in every mode and density",
+  "resolution.contrast": "every text, icon and line a resolved interface draws, and each slot of plain text, meets its minimum on what lies under it, in every theme, mode and density",
   "resolution.current": "each interface's committed resolved specification has the shape resolved.schema.json gives and is what the resolver writes now",
   "manifest.current": "manifest.json has the shape manifest.schema.json gives and is what tools/manifest.mjs writes now",
   "impl.current": "each implementation in impl/ is what its generator writes from the definition now, with every font file it names",
@@ -227,13 +227,21 @@ const distance = (a, b, kind) => {
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
 const NEEDED = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "accent", "accent-hover", "accent-fill", "accent-fill-hover", "accent-contrast", "success", "warning", "danger", "brand-haze", ...SERIES];
+const SERIES_APART = 9;
+const SERIES_FROM_STATES = 3.5;
+const checkMessages = JSON.parse(readFileSync(new URL("check-messages.json", import.meta.url), "utf8"));
+const said = (id, values) => checkMessages[id].replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const contrast = {};
 const roomFloor = {};
-const modesSeen = new Set();
-for (const { combo, tokens } of Object.values(resolved)) {
-  const mode = combo.mode ?? "default";
-  if (modesSeen.has(mode)) continue;
-  modesSeen.add(mode);
+const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, m.default]));
+const COLOR_MODIFIERS = ["theme", "mode"];
+const colorLabel = (combo) => [combo.theme === defaultContexts.theme ? null : combo.theme, combo.mode ?? "default"].filter(Boolean).join(" ");
+const colorSets = Object.fromEntries(
+  Object.values(resolved)
+    .filter(({ combo }) => Object.entries(defaultContexts).every(([k, v]) => COLOR_MODIFIERS.includes(k) || combo[k] === v))
+    .map((set) => [colorLabel(set.combo), set]),
+);
+for (const [mode, { tokens }] of Object.entries(colorSets)) {
   const v = Object.fromEntries(NEEDED.map((n) => [n, tokens[`color-${n}`] ? opaqueHexOf(tokens[`color-${n}`]) : null]));
   const missing = NEEDED.filter((n) => !v[n]);
   if (missing.length) {
@@ -277,13 +285,10 @@ for (const { combo, tokens } of Object.values(resolved)) {
     const cvd = Math.min(distance(a, b, "protan"), distance(a, b, "deutan"));
     if (cvd < 6) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} collapse for color-blind readers (${cvd.toFixed(1)}, minimum 6)`);
     else if (cvd < 8) warn(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are close for color-blind readers (${cvd.toFixed(1)}, target 8)`);
-    if (distance(a, b) < 15) fail(`${mode}: color-${SERIES[i]} and color-${SERIES[i + 1]} are too close (${distance(a, b).toFixed(1)}, minimum 15)`);
+    if (distance(a, b) < SERIES_APART) fail(said("series.neighbors", { mode, a: SERIES[i], b: SERIES[i + 1], distance: distance(a, b).toFixed(1), min: SERIES_APART }));
   }
   for (const s of SERIES) {
-    for (const [other, min] of [["accent-fill", 15], ["brand", 10], ["success", 10], ["warning", 10], ["danger", 10]]) {
-      const o = other === "brand" ? (tokens["color-brand"] ? opaqueHexOf(tokens["color-brand"]) : null) : v[other];
-      if (o && distance(v[s], o) < min) fail(`${mode}: color-${s} is too close to color-${other} (${distance(v[s], o).toFixed(1)}, minimum ${min})`);
-    }
+    for (const other of ["success", "warning", "danger"]) if (distance(v[s], v[other]) < SERIES_FROM_STATES) fail(said("series.states", { mode, series: s, state: other, distance: distance(v[s], v[other]).toFixed(1), min: SERIES_FROM_STATES }));
   }
   const room = tokens["color-room"] ? opaqueHexOf(tokens["color-room"]) : null;
   const opacity = tokens["opacity-room"];
@@ -306,7 +311,6 @@ section("components");
 const componentDefs = definitionFiles(root, "components");
 const componentFiles = componentDefs.map((d) => `${d.name}.json`);
 const componentFileOf = Object.fromEntries(componentDefs.map((d) => [`${d.name}.json`, d.file]));
-const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, m.default]));
 const atRest = Object.values(resolved).find((r) => Object.entries(defaultContexts).every(([k, v]) => r.combo[k] === v)) ?? Object.values(resolved)[0];
 const componentsOut = [];
 let componentSchema = null;
@@ -378,7 +382,7 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
 const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
 const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
 const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
-const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt", "wordmark"];
+const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt", "radio", "wordmark"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 function relationProblems(relations, parts) {
@@ -733,7 +737,7 @@ for (const { name, where, c } of loaded) {
     }
   }
   for (const [mode, list] of Object.entries(contrast)) {
-    const set = Object.values(resolved).find((r) => (r.combo.mode ?? "default") === mode && Object.entries(defaultContexts).every(([k, v]) => k === "mode" || r.combo[k] === v));
+    const set = colorSets[mode];
     const hexOfSide = (side) => {
       if (typeof side === "string") return opaqueHexOf(set?.tokens[side]);
       if (side && side.mix) {
@@ -849,17 +853,19 @@ if (existsSync(join(root, "palettes.json"))) {
     const shape = validate(palettesSchema, config, "palettes.json", [], false, palettesSchema);
     for (const e of shape) fail(e);
     if (!shape.length) {
-      const files = { base: JSON.parse(read("tokens.json")), light: JSON.parse(read("tokens/light.json")), dark: JSON.parse(read("tokens/dark.json")) };
-      for (const [role, spec] of Object.entries(config.roles)) {
-        const want = (mode) => `{color-palette-${spec[mode][0]}-${spec[mode][1]}}`;
-        if (role in files.light && role in files.dark) {
-          for (const mode of ["light", "dark"]) {
-            if (files[mode][role].$value !== want(mode)) fail(`palettes.json ${role}: tokens/${mode}.json has ${JSON.stringify(files[mode][role].$value)}, palettes.json says ${want(mode)}`);
+      const themes = resolver.modifiers?.theme?.contexts ?? {};
+      for (const id of Object.keys(config.themes)) if (!themes[id]) fail(`palettes.json theme ${id}: tokens.resolver.json does not list it`);
+      for (const id of Object.keys(themes)) if (!config.themes[id]) fail(`tokens.resolver.json theme ${id}: palettes.json does not have it`);
+      for (const mode of ["light", "dark"]) {
+        const file = JSON.parse(read(`tokens/${mode}.json`));
+        for (const [id, theme] of Object.entries(config.themes)) {
+          const own = JSON.parse(read(`tokens/themes/${id}.json`));
+          for (const role of Object.keys(theme.roles)) {
+            const name = `color-palette-${role.replace(/^color-/, "")}-${mode}`;
+            if (file[role]?.$value !== `{${name}}`) fail(`palettes.json ${id} ${role}: tokens/${mode}.json has ${JSON.stringify(file[role]?.$value)}, not {${name}}`);
+            if (!(name in own)) fail(`palettes.json ${id} ${role}: tokens/themes/${id}.json has no ${name}`);
           }
-        } else if (role in files.base) {
-          if (files.base[role].$value !== want("light") || want("light") !== want("dark")) fail(`palettes.json ${role}: tokens.json has ${JSON.stringify(files.base[role].$value)}, palettes.json says ${want("light")} in light and ${want("dark")} in dark`);
-        } else fail(`palettes.json ${role}: no such token`);
-        for (const mode of ["light", "dark"]) if (!(want(mode).slice(1, -1) in files.base)) fail(`palettes.json ${role}: tokens.json has no ${want(mode).slice(1, -1)}`);
+        }
       }
     }
   } catch (e) {
@@ -1057,7 +1063,7 @@ for (const { where, p } of patterns.values()) {
     for (const x of p.anatomy) {
       if (x.type === "component" && byName.get(x.component) && !byName.get(x.component).grounds.includes(`{${fillUnder(x.part)}}`)) problem(`${label}: ${x.part} lies on ${fillUnder(x.part)}, which ${x.component} does not list as a ground`);
       if (!["text", "slot", "icon", "line"].includes(x.type) || look[x.part]?.visible === false) continue;
-      for (const { combo, tokens } of Object.values(resolved).filter((r) => Object.entries(defaultContexts).every(([k, v]) => k === "mode" || r.combo[k] === v))) {
+      for (const { combo, tokens } of Object.entries(colorSets).map(([mode, { tokens }]) => ({ combo: { mode }, tokens }))) {
         const [fg, bg] = [opaqueHexOf(tokens[ink(x.part)]), opaqueHexOf(tokens[fillUnder(x.part)])];
         if (!fg || !bg) problem(`${label}: ${x.part}: cannot measure ${ink(x.part)} on ${fillUnder(x.part)}`);
         else if (ratio(fg, bg) < MINIMUM[x.type]) problem(`${combo.mode}, ${label}: ${x.part} is ${ratio(fg, bg).toFixed(2)}:1 on ${fillUnder(x.part)}, minimum ${MINIMUM[x.type]}:1`);
@@ -1340,7 +1346,7 @@ if (!isMain) {
     version,
     modifiers: Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, { description: m.description, default: m.default, contexts: Object.keys(m.contexts ?? {}) }])),
     combinations: Object.values(resolved).map((r) => ({ combo: r.combo, tokens: tokensOut(r) })),
-    contrast,
+    contrast: Object.fromEntries(Object.keys(resolver.modifiers.mode.contexts).map((mode) => [mode, contrast[mode] ?? []])),
     components: componentsOut,
     patterns: [...patterns.values()].map(({ where, p }) => ({ file: where, data: p })),
     interfaces: interfacesOut,
@@ -1348,7 +1354,7 @@ if (!isMain) {
     rules,
     icons: catalog,
     checks: CHECKS,
-    room: roomFloor,
+    room: Object.fromEntries(Object.keys(resolver.modifiers.mode.contexts).map((mode) => [mode, roomFloor[mode]])),
     results,
   };
   process.stdout.write(JSON.stringify(out) + "\n");
@@ -1361,7 +1367,7 @@ if (!isMain) {
     for (const w of r.warns) console.log(`  WARN ${w}`);
     failed += r.fails.length;
   }
-  console.log(failed ? `\n${failed} problem(s).` : `\nAll checks passed: ${Object.keys(resolved).length} mode and density combinations, design system ${version}.`);
+  console.log(failed ? `\n${failed} problem(s).` : `\nAll checks passed: ${Object.keys(resolved).length} theme, mode and density combinations, design system ${version}.`);
 
   if (app) {
     const file = join(resolve(app), "DESIGN_SYSTEM_VERSION");

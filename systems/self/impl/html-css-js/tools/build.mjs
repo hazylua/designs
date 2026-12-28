@@ -29,6 +29,11 @@ export function bundle(dir = here) {
   return `/* SELF ${version}, SELF Web: self-web.css in one file. Written by tools/build.mjs. */\n${body}\n`;
 }
 
+export function themes(dir = here) {
+  const version = readFileSync(join(dir, "DESIGN_SYSTEM_VERSION"), "utf8").trim();
+  return `/* SELF ${version}, SELF Web: themes.css in one line. Written by tools/build.mjs. */\n${minify(readFileSync(join(dir, "themes.css"), "utf8"))}\n`;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const problems = generatedProblems();
   if (problems.length) {
@@ -39,7 +44,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, "fonts"), { recursive: true });
   writeFileSync(join(out, "self-web.min.css"), bundle());
+  writeFileSync(join(out, "themes.min.css"), themes());
   for (const f of readdirSync(join(here, "fonts"))) copyFileSync(join(here, "fonts", f), join(out, "fonts", f));
   for (const f of ["wordmark.js", "wordmark-LICENSE.txt"]) copyFileSync(join(here, f), join(out, f));
-  console.log(`wrote ${out}/self-web.min.css, its fonts and wordmark.js`);
+  console.log(`wrote ${out}/self-web.min.css, themes.min.css, its fonts and wordmark.js`);
 }

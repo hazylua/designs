@@ -62,7 +62,7 @@ function resolvePalettes({ palettes, harmonize }: PaletteConfig): Map<string, Re
     const trace: TraceStep[] = [];
     let hue: number;
     let chroma: number;
-    if (entry.source != null && entry.from != null) throw new ConfigProblem("source-and-from", { palette: name });
+    if ([entry.source, entry.from, entry.hue].filter((x) => x != null).length > 1) throw new ConfigProblem("source-and-from", { palette: name });
     if (entry.source != null) {
       const hex = normalizeHex(entry.source);
       if (!hex) throw new ConfigProblem("invalid-color", { palette: name, value: entry.source });
@@ -71,6 +71,11 @@ function resolvePalettes({ palettes, harmonize }: PaletteConfig): Map<string, Re
       chroma = entry.chroma != null ? checkNumber(entry.chroma, `palettes.${name}.chroma`, { min: 0, max: 200 }) : hct.chroma;
       trace.push({ step: "source", hex, hue: round(hct.hue), chroma: round(hct.chroma), tone: round(hct.tone) });
       if (entry.chroma != null) trace.push({ step: "chroma", chroma: round(chroma) });
+    } else if (entry.hue != null) {
+      if (entry.chroma == null) throw new ConfigProblem("hue-without-chroma", { palette: name });
+      hue = checkNumber(entry.hue, `palettes.${name}.hue`, { min: 0, max: 360 });
+      chroma = checkNumber(entry.chroma, `palettes.${name}.chroma`, { min: 0, max: 200 });
+      trace.push({ step: "stated", hue: round(hue), chroma: round(chroma) });
     } else if (entry.from != null) {
       const base = resolve(entry.from, [...chain, name]);
       const shift = checkNumber(entry.hueShift ?? 0, `palettes.${name}.hueShift`, { min: -360, max: 360 });
