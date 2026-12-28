@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "36.0.0",
+  "version": "36.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -71,6 +71,12 @@
         "color-palette-surface-2-light",
         "color-palette-surface-dark",
         "color-palette-surface-light",
+        "color-palette-swatch-ink-dark",
+        "color-palette-swatch-ink-light",
+        "color-palette-swatch-spark-dark",
+        "color-palette-swatch-spark-light",
+        "color-palette-swatch-wall-dark",
+        "color-palette-swatch-wall-light",
         "color-palette-text-dark",
         "color-palette-text-light",
         "color-palette-text-muted-dark",
@@ -155,6 +161,21 @@
       "color-surface-2": {
         "type": "color",
         "description": "Fill within a sheet: title bands, hover, tracks, neutral chips.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-swatch-ink": {
+        "type": "color",
+        "description": "A theme's ink, in the small sample that shows a theme where it is chosen. The same in both modes, so a theme is known by one look. Never outside a Palette swatch.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-swatch-spark": {
+        "type": "color",
+        "description": "A theme's spark in its sample. The same in both modes. Never outside a Palette swatch.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-swatch-wall": {
+        "type": "color",
+        "description": "A theme's second color in its sample: its wall, or its dark ground where the wall is another theme's. The same in both modes. Never outside a Palette swatch.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-text": {"type":"color","description":"Main text.","in":["tokens/light.json","tokens/dark.json"]},
@@ -612,6 +633,40 @@
       "axes": {"edge":{"default":"middle","values":["middle","first","last"]},"current":{"default":"no","values":["no","yes"],"per":"page"}},
       "states": ["page-hover","page-focus","previous-hover","previous-focus","next-hover","next-focus"],
       "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": []
+    },
+    {
+      "name": "palette-picker",
+      "file": "components/palette-picker.json",
+      "description": "Chooses a theme by its colors. A button holds the current theme as a Palette swatch; pressed, the same box grows downward to list every theme, a swatch and a name to a row. Choosing one applies it at once and the list stays open, so each can be tried on the page behind it. The button or Escape closes it.",
+      "axes": {"open":{"default":"no","values":["no","yes"]},"chosen":{"default":"no","values":["no","yes"],"per":"option"}},
+      "states": ["hover","option-hover","focus","option-focus"],
+      "grounds": ["color-bg","color-surface"],
+      "slots": ["option-swatch"]
+    },
+    {
+      "name": "palette-swatch",
+      "file": "components/palette-swatch.json",
+      "description": "A theme in three thin bars: its ink, its wall and its spark, long enough to compare and never read as text. It shows the theme around it, or the one it names, and always comes with the theme's name in words.",
+      "axes": {
+        "theme": {
+          "default": "page",
+          "values": [
+            "page",
+            "plum-and-sky",
+            "walnut-and-sky",
+            "moss-and-lilac",
+            "walnut-and-charcoal",
+            "walnut-and-periwinkle",
+            "walnut-and-denim",
+            "black-and-sky",
+            "midnight-and-mist"
+          ]
+        },
+        "size": {"default":"md","values":["md","sm"]}
+      },
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
       "slots": []
     },
     {

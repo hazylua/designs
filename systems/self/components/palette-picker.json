@@ -1,0 +1,393 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "palette-picker",
+  "description": "Chooses a theme by its colors. A button holds the current theme as a Palette swatch; pressed, the same box grows downward to list every theme, a swatch and a name to a row. Choosing one applies it at once and the list stays open, so each can be tried on the page behind it. The button or Escape closes it.",
+  "semantics": {
+    "action": {
+      "role": "radiogroup",
+      "keys": {
+        "ArrowDown": "next",
+        "ArrowUp": "previous",
+        "Home": "first",
+        "End": "last",
+        "Space": "select",
+        "Escape": "close"
+      },
+      "returns-focus": true
+    }
+  },
+  "name-from": "context",
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "inputs": {
+    "options": {
+      "type": "list",
+      "description": "The themes in the order SELF lists them; exactly one is chosen."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "One box around the button and the list, up to 296 wide, so opening it moves no edge but the last."
+    },
+    {
+      "part": "button",
+      "type": "box",
+      "in": "container",
+      "description": "Opens and closes the list. Its name is the word for palette and the current theme's name, and it says whether the list is open with aria-expanded."
+    },
+    {
+      "part": "current",
+      "type": "component",
+      "component": "palette-swatch",
+      "in": "button",
+      "description": "The current theme."
+    },
+    {
+      "part": "glyph",
+      "type": "icon",
+      "in": "button",
+      "description": "A muted chevron, pointing down, and up while the list is open."
+    },
+    {
+      "part": "options",
+      "type": "box",
+      "in": "container",
+      "optional": true,
+      "description": "The list, a radio group under a hairline."
+    },
+    {
+      "part": "option",
+      "type": "box",
+      "in": "options",
+      "repeat": "options",
+      "description": "One theme, a radio: the whole row is its target."
+    },
+    {
+      "part": "option-swatch",
+      "type": "slot",
+      "in": "option",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "palette-swatch"
+        ]
+      },
+      "description": "The theme, as a small Palette swatch."
+    },
+    {
+      "part": "option-name",
+      "type": "text",
+      "in": "option",
+      "description": "The theme's name."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": "{size-radius-ctl}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "max-width": 296,
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "clip": true
+    },
+    "button": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "{size-control-h}",
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "gap": 8,
+      "padding-inline": 12,
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "ring-width": 0,
+      "ring-offset": 0,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}",
+      "columns": {
+        "tracks": [
+          "fill",
+          "hug"
+        ]
+      }
+    },
+    "current": {},
+    "glyph": {
+      "size": 12,
+      "color": "{color-text-muted}",
+      "glyph": "chevron-down"
+    },
+    "options": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "padding-block": 4,
+      "padding-inline": 4,
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "border-block-start-width": 1
+    },
+    "option": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": 28,
+      "radius": "{size-radius-ctl}",
+      "fill": "transparent",
+      "foreground": "{color-text-muted}",
+      "columns": 2,
+      "gap": 8,
+      "padding-inline": 8,
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "ring-width": 0,
+      "ring-offset": 0,
+      "ring-color": "{color-accent}",
+      "cursor": "pointer",
+      "hit-min": "{size-target-min}",
+      "transition": "{duration-fast}"
+    },
+    "option-swatch": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "option-name": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate"
+    }
+  },
+  "axes": [
+    {
+      "axis": "open",
+      "default": "no",
+      "values": {
+        "no": {
+          "description": "Closed: the button alone."
+        },
+        "yes": {
+          "description": "Open: the list under the button.",
+          "requires": [
+            "options"
+          ],
+          "look": {
+            "glyph": {
+              "glyph": "chevron-up"
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "chosen",
+      "default": "no",
+      "per": "option",
+      "values": {
+        "no": {
+          "description": "Another theme: its name muted."
+        },
+        "yes": {
+          "description": "The current theme: its row filled, its name in full text at 500.",
+          "look": {
+            "option": {
+              "fill": "{color-surface-2}",
+              "foreground": "{color-text}"
+            },
+            "option-name": {
+              "weight": 500
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "state": "hover",
+      "trigger": "pointer-over",
+      "on": "button",
+      "look": {
+        "button": {
+          "fill": "{color-surface-2}"
+        }
+      }
+    },
+    {
+      "state": "option-hover",
+      "trigger": "pointer-over",
+      "on": "option",
+      "look": {
+        "option": {
+          "fill": "{color-surface-2}",
+          "foreground": "{color-text}"
+        }
+      }
+    },
+    {
+      "state": "focus",
+      "trigger": "focus-visible",
+      "on": "button",
+      "look": {
+        "button": {
+          "ring-width": 2
+        }
+      }
+    },
+    {
+      "state": "option-focus",
+      "trigger": "focus-visible",
+      "on": "option",
+      "look": {
+        "option": {
+          "ring-width": 2
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "example": "Closed"
+    },
+    {
+      "example": "Open",
+      "picks": {
+        "open": "yes"
+      },
+      "inputs": {
+        "options": [
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "plum-and-sky",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Plum and sky",
+            "chosen": "yes"
+          },
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "walnut-and-sky",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Walnut and sky"
+          },
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "moss-and-lilac",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Moss and lilac"
+          },
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "walnut-and-charcoal",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Walnut and charcoal"
+          },
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "walnut-and-periwinkle",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Walnut and periwinkle"
+          },
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "walnut-and-denim",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Walnut and denim"
+          },
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "black-and-sky",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Black and sky"
+          },
+          {
+            "option-swatch": [
+              {
+                "component": "palette-swatch",
+                "picks": {
+                  "theme": "midnight-and-mist",
+                  "size": "sm"
+                }
+              }
+            ],
+            "option-name": "Midnight and mist"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -32,11 +32,27 @@ for (const group of document.querySelectorAll("[data-preference]")) {
   });
 }
 
-for (const button of document.querySelectorAll("[data-use-theme]"))
-  button.addEventListener("click", () => {
-    document.documentElement.setAttribute("data-theme", button.dataset.useTheme);
-    localStorage.setItem("self-web-preview.theme", button.dataset.useTheme);
+for (const picker of document.querySelectorAll('[data-scope="palette-picker"][data-part="container"][data-current-name]')) {
+  const button = picker.querySelector('[data-part="button"]');
+  const options = picker.querySelector('[data-part="options"]');
+  const show = (open) => {
+    picker.dataset.open = open ? "yes" : "no";
+    button.setAttribute("aria-expanded", String(open));
+    options.hidden = !open;
+  };
+  const say = () => {
+    const name = options.querySelector('[aria-checked="true"] [data-part="option-name"]').textContent;
+    button.setAttribute("aria-label", picker.dataset.currentName.replace("{name}", name));
+  };
+  button.addEventListener("click", () => show(options.hidden));
+  picker.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || options.hidden) return;
+    show(false);
+    button.focus();
   });
+  new MutationObserver(say).observe(options, { subtree: true, attributeFilter: ["aria-checked"] });
+  say();
+}
 
 const atWidth = [...document.querySelectorAll("iframe.at-width-frame")];
 const fitFrame = (frame) => {

@@ -247,6 +247,45 @@
     },
     "$description": "color-brand-tint in light mode: tone 79 of the wall-bright palette."
   },
+  "color-palette-swatch-ink-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.1608,
+        0.1137
+      ],
+      "hex": "#1a291d"
+    },
+    "$description": "color-swatch-ink in light mode: tone 15 of the ink palette."
+  },
+  "color-palette-swatch-wall-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8745,
+        0.8431,
+        0.9059
+      ],
+      "hex": "#dfd7e7"
+    },
+    "$description": "color-swatch-wall in light mode: tone 87 of the wall palette."
+  },
+  "color-palette-swatch-spark-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4588,
+        0.3608,
+        0.6941
+      ],
+      "hex": "#755cb1"
+    },
+    "$description": "color-swatch-spark in light mode: tone 45 of the spark palette."
+  },
   "color-palette-series-1-light": {
     "$type": "color",
     "$value": {
@@ -571,6 +610,45 @@
       "hex": "#3e384b"
     },
     "$description": "color-brand-tint in dark mode: tone 25 of the wall-bright palette."
+  },
+  "color-palette-swatch-ink-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.1608,
+        0.1137
+      ],
+      "hex": "#1a291d"
+    },
+    "$description": "color-swatch-ink in dark mode: tone 15 of the ink palette."
+  },
+  "color-palette-swatch-wall-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8745,
+        0.8431,
+        0.9059
+      ],
+      "hex": "#dfd7e7"
+    },
+    "$description": "color-swatch-wall in dark mode: tone 87 of the wall palette."
+  },
+  "color-palette-swatch-spark-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4588,
+        0.3608,
+        0.6941
+      ],
+      "hex": "#755cb1"
+    },
+    "$description": "color-swatch-spark in dark mode: tone 45 of the spark palette."
   },
   "color-palette-series-1-dark": {
     "$type": "color",
