@@ -26,5 +26,9 @@
   "states": [
     { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } },
     { "state": "disabled", "trigger": "declared", "exposes": "aria-disabled", "blocks": ["toggle"], "contrast": "exempt", "look": { "container": { "opacity": "{opacity-disabled}", "cursor": "not-allowed" } } }
+  ],
+  "examples": [
+    { "example": "On", "picks": { "on": "on" } },
+    { "example": "Off" }
   ]
 }

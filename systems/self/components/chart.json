@@ -21,6 +21,10 @@
       "type": "list",
       "description": "The second series' values."
     },
+    "projected": {
+      "type": "list",
+      "description": "The projected values, on the same dates as the first series: nothing before its last measured value, which it starts from."
+    },
     "ticks": {
       "type": "list",
       "description": "The value axis's ticks, clean steps."
@@ -70,6 +74,24 @@
       "description": "The series' name."
     },
     {
+      "part": "second-key",
+      "type": "box",
+      "in": "legend",
+      "description": "The second series: its line and its name."
+    },
+    {
+      "part": "second-key-line",
+      "type": "box",
+      "in": "second-key",
+      "description": "The short line in the second series' color."
+    },
+    {
+      "part": "second-key-name",
+      "type": "text",
+      "in": "second-key",
+      "description": "The second series' name."
+    },
+    {
       "part": "frame",
       "type": "box",
       "in": "container",
@@ -111,14 +133,16 @@
       "type": "line",
       "in": "plot",
       "optional": true,
-      "description": "The second series."
+      "description": "The second series.",
+      "values": "other"
     },
     {
       "part": "projection",
       "type": "line",
       "in": "plot",
       "optional": true,
-      "description": "A projection, dashed, starting from the last measured value."
+      "description": "A projection, dashed, starting from the last measured value.",
+      "values": "projected"
     },
     {
       "part": "history",
@@ -217,6 +241,42 @@
       "border-color": "transparent"
     },
     "key-name": {
+      "font": "{font-sans}",
+      "size": "{size-type-meta}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "second-key": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "gap": 6,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "second-key-line": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": 12,
+      "height": 2,
+      "radius": 0,
+      "fill": "{color-series-2}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "second-key-name": {
       "font": "{font-sans}",
       "size": "{size-type-meta}",
       "weight": 400,
@@ -484,7 +544,9 @@
           17,
           16,
           19,
-          21
+          21,
+          null,
+          null
         ],
         "ticks": [
           "30",
@@ -493,7 +555,18 @@
         ],
         "dates": [
           "Mon",
-          "Sun"
+          "Wed"
+        ],
+        "projected": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          21,
+          23,
+          26
         ]
       },
       "text": {
@@ -515,6 +588,15 @@
           13,
           15
         ],
+        "other": [
+          5,
+          6,
+          6,
+          8,
+          7,
+          9,
+          8
+        ],
         "ticks": [
           "20",
           "10",
@@ -527,6 +609,7 @@
       },
       "text": {
         "key-name": "gateway",
+        "second-key-name": "cache",
         "caption": "Requests per second, per service."
       }
     },

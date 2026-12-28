@@ -414,7 +414,7 @@
             },
             "search": {
               "padding-block": 8,
-              "padding-inline": 0
+              "padding-inline": 8
             },
             "navigation": {
               "padding-inline": 4,
@@ -510,7 +510,8 @@
       },
       "look": {
         "container": {
-          "visible": false
+          "visible": false,
+          "collapse": true
         }
       }
     }
@@ -693,7 +694,8 @@
             "glyph": "settings"
           }
         ]
-      }
+      },
+      "window": 1024
     },
     {
       "example": "Grouped list, collapsed to a rail, Reports hovered",
@@ -833,7 +835,8 @@
             "glyph": "panel-left"
           }
         ]
-      }
+      },
+      "window": 1024
     },
     {
       "example": "App rail and tree panel, rail and panel",
@@ -1139,7 +1142,8 @@
             }
           }
         ]
-      }
+      },
+      "window": 1024
     },
     {
       "example": "App rail and tree panel, panel hidden",
@@ -1230,7 +1234,8 @@
           "Finances"
         ],
         "places": []
-      }
+      },
+      "window": 1024
     },
     {
       "example": "Workspace with inset content, desktop",
@@ -1462,7 +1467,8 @@
             "glyph": "ellipsis"
           }
         ]
-      }
+      },
+      "window": 1024
     }
   ]
 }

@@ -498,6 +498,39 @@
       }
     },
     {
+      "id": "close-on-first-line",
+      "title": "A close button sits on its first line's center",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Closing marks.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "hidden-parts-place",
+      "title": "Only what can appear keeps its place",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Hidden parts.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
+      "id": "rows-wrap-text-grows",
+      "title": "Rows wrap and text grows its box",
+      "section": "foundations",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Rows that run out of room.**",
+      "verified": {
+        "review": true
+      }
+    },
+    {
       "id": "rounding-never-nests",
       "title": "Rounded frames never nest",
       "section": "foundations",

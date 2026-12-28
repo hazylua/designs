@@ -49,12 +49,14 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 
 .drawing { contain: layout; display: flex; align-items: flex-start; inline-size: 100%; min-block-size: 48px; }
 .drawing--layer { min-block-size: 440px; }
+.drawing > [data-scope="nav-item"][data-word="hidden"] { inline-size: 40px; }
 .drawing--beside { min-block-size: 560px; }
 
 .window { display: flex; flex-direction: column; inline-size: 100%; overflow: hidden; background-color: var(--color-bg); border: 1px solid var(--color-border); }
 .window--side { flex-direction: row; min-block-size: 560px; }
 .window--pattern { block-size: 560px; }
-.window--composition { block-size: auto; min-block-size: 360px; padding: calc(var(--size-space) * 6); }
+.window--over { block-size: 360px; }
+.window--composition { padding: calc(var(--size-space) * 6); }
 .window--pattern > [data-scope] { flex: 1 1 auto; min-block-size: 0; }
 .window-content { display: flex; flex-direction: column; gap: var(--size-space-block); flex: 1 1 auto; min-inline-size: 0; padding: var(--size-space-block); }
 .window--top .window-content, .window--foot .window-content { min-block-size: 96px; }
@@ -62,7 +64,15 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .ghost { display: flex; flex-direction: column; gap: calc(var(--size-space) * 3); }
 .ghost i { display: block; block-size: 8px; border-radius: var(--size-radius-ctl); background-color: var(--color-surface-2); }
 
-.at-width-frame { display: block; max-inline-size: 100%; block-size: 120px; border: 0; }
+.at-width-scroll { inline-size: 100%; overflow-x: auto; }
+.at-width-frame { display: block; block-size: 120px; border: 0; }
 body.at-width { background: transparent; }
 .window--side > [data-scope] { block-size: auto; }
-[data-scope="work-grid"][data-part="container"][data-frame="in-panel"]:not([data-flow="fit"]) { --work-grid-container-grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); }
+[data-scope="work-grid"][data-frame="in-panel"] { --drawing-columns: var(--columns, 3); }
+[data-scope="work-grid"][data-part="container"][data-frame="in-panel"]:not([data-flow="fit"]) { --work-grid-container-grid-template-columns: repeat(var(--drawing-columns), minmax(0, 1fr)); }
+[data-scope="work-grid"][data-part="container"][data-frame="in-panel"] { background-color: var(--color-surface); }
+[data-frame="in-panel"] [data-scope="work-grid-tile"][data-part="container"] { box-shadow: 0 0 0 1px var(--color-border); }
+
+@media (width < 800px) {
+  [data-scope="work-grid"][data-frame="in-panel"] { --drawing-columns: 1; }
+}

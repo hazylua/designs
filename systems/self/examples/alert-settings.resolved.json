@@ -3,8 +3,8 @@
   "name": "alert-settings",
   "description": "A workbench tool screen for setting when a service raises a latency alert: the threshold and who is told, saved as a form. Written by an agent from the request \"a settings screen for a latency alert: the threshold in milliseconds, who gets notified, a switch to turn the alert on, a color picker for the alert's color, and Save\", through the MCP server's tools.",
   "system": "self",
-  "version": "38.0.0",
-  "written": "38.0.0",
+  "version": "38.1.0",
+  "written": "38.1.0",
   "context": {"theme":"plum-and-sky","mode":"light","density":"compact"},
   "root": {
     "pattern": "workbench-frame",
@@ -137,7 +137,12 @@
             "tracking": {"value":0.06,"from":"base"}
           }
         },
-        "conditions": {"small":{"when":{"window-below":1024},"changes":{"container":{"visible":{"value":false,"from":"condition small"}}}}}
+        "conditions": {
+          "small": {
+            "when": {"window-below":1024},
+            "changes": {"container":{"visible":{"value":false,"from":"condition small"},"collapse":{"value":true,"from":"condition small"}}}
+          }
+        }
       }
     },
     "fill": {
@@ -643,7 +648,7 @@
                                   "touch": {
                                     "when": {"pointer":"coarse"},
                                     "changes": {
-                                      "container": {"height":{"value":{"value":40,"unit":"px"},"token":"size-target-min","from":"condition touch"}},
+                                      "container": {"min-height":{"value":{"value":40,"unit":"px"},"token":"size-target-min","from":"condition touch"}},
                                       "value": {"size":{"value":{"value":1,"unit":"rem"},"token":"size-type-prose","from":"condition touch"}}
                                     }
                                   }
@@ -787,7 +792,7 @@
                                   "touch": {
                                     "when": {"pointer":"coarse"},
                                     "changes": {
-                                      "container": {"height":{"value":{"value":40,"unit":"px"},"token":"size-target-min","from":"condition touch"}},
+                                      "container": {"min-height":{"value":{"value":40,"unit":"px"},"token":"size-target-min","from":"condition touch"}},
                                       "value": {"size":{"value":{"value":1,"unit":"rem"},"token":"size-type-prose","from":"condition touch"}}
                                     }
                                   }

@@ -18,10 +18,10 @@
   ],
   "base": {
     "container": { "direction": "column", "align": "start", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "trigger": { "glyph": "calendar" },
+    "trigger": { "glyph": "calendar", "show": ["icon"] },
     "layer": { "position": "anchored", "offset": 4, "direction": "column", "align": "stretch", "justify": "start", "width": 320, "max-width": "fill", "height": "hug", "gap": 4, "padding-block": 4, "padding-inline": 4, "radius": "{size-radius-card}", "fill": "{color-room}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "shadow": "{shadow-pop}", "visible": false },
     "presets": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
-    "dates": { "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block-start": 12, "padding-block-end": 4, "padding-inline": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "border-block-start-width": 1 },
+    "dates": { "columns": 2, "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block-start": 12, "padding-block-end": 4, "padding-inline": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "border-block-start-width": 1 },
     "footer": { "direction": "row", "align": "center", "justify": "end", "width": "fill", "height": "hug", "gap": 8, "padding-block-start": 4, "padding-block-end": 4, "padding-inline": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" }
   },
   "axes": [],
@@ -36,6 +36,6 @@
     { "from": "layer", "verb": "returns-focus-to", "to": "trigger", "on": "close" }
   ],
   "examples": [
-    { "example": "Open", "state": "open", "text": { "trigger": "1–16 Dec 2026", "from": "From", "to": "To", "apply": "Apply" }, "fill": { "presets": [ { "component": "menu-item", "text": { "label": "This month" } }, { "component": "menu-item", "text": { "label": "Last month" } }, { "component": "menu-item", "text": { "label": "Last 3 months" } }, { "component": "menu-item", "text": { "label": "This year" } } ] } }
+    { "example": "Open", "state": "open", "text": { "trigger": "1–16 Dec 2026", "from": "From", "to": "To", "apply": "Apply" }, "holds": { "from": { "holds": { "control": { "text": { "value": "01/12/2026" } } } }, "to": { "holds": { "control": { "text": { "value": "16/12/2026" } } } } }, "fill": { "presets": [ { "component": "menu-item", "text": { "label": "This month" } }, { "component": "menu-item", "text": { "label": "Last month" } }, { "component": "menu-item", "text": { "label": "Last 3 months" } }, { "component": "menu-item", "text": { "label": "This year" } } ] } }
   ]
 }

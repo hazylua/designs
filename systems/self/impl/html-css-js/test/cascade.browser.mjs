@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { definitionFiles } from "../../../tools/definitions.mjs";
-import { lookOf } from "../../../tools/resolve.mjs";
+import { lookOf, picksOf } from "../../../tools/resolve.mjs";
 import { loadWordmark } from "../../../tools/wordmark.mjs";
 import { componentRules, RESET } from "../tools/components.mjs";
 import { INITIAL, isTerm } from "../tools/look-css.mjs";
@@ -49,7 +49,6 @@ test("components.css draws every component as its resolved look", { timeout: 900
   try {
     for (const [name, def] of defs) for (const condition of [null, ...(def.conditions ?? [])]) {
       const built = componentRules(def, { grounds });
-      const defaults = Object.fromEntries((def.axes ?? []).map((ax) => [ax.axis, ax.default]));
       const cases = uses(def);
       const when = condition?.when ?? {};
       const roomy = Math.max(600, ...(def.conditions ?? []).map((x) => x.when["container-below"] ?? 0));
@@ -59,7 +58,7 @@ test("components.css draws every component as its resolved look", { timeout: 900
           .map((u, i) => {
             const wrap = u.ground ? ` style="--self-ground: ${u.ground.slice(1, -1)}; --self-ground-fill: var(--${u.ground.slice(1, -1)})"` : "";
             const drawn = markup(name, u, env);
-            const look = lookOf(def, { picks: { ...defaults, ...(u.picks ?? {}), ...(u.per ?? {}) }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null });
+            const look = lookOf(def, { picks: { ...picksOf(def, u.picks, u.inputs).picks, ...u.per }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null });
             const inline = (part) => {
               const css = built.cssOf(look, part);
               const own = (v) => v.replace(/@\{([a-z-]+)\}/g, (_, p) => own(css.get(p)?.value ?? INITIAL[p]));
@@ -80,7 +79,7 @@ test("components.css draws every component as its resolved look", { timeout: 900
         const tab = await context.newPage();
         await tab.emulateMedia({ reducedMotion: when["reduced-motion"] ? "reduce" : "no-preference", forcedColors: when["forced-colors"] ? "active" : "none" });
         await tab.goto(pathToFileURL(page).href);
-        const looks = batch.map((u) => lookOf(def, { picks: { ...defaults, ...(u.picks ?? {}), ...(u.per ?? {}) }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null }));
+        const looks = batch.map((u) => lookOf(def, { picks: { ...picksOf(def, u.picks, u.inputs).picks, ...u.per }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null }));
         const props = [...new Set(looks.flatMap((look) => def.anatomy.flatMap((p) => [...built.cssOf(look, p.part).keys()])))].filter((k) => !k.startsWith("--") && !LAYOUT.has(k));
         const found = await tab.evaluate(
           ([scope, count, props]) => {

@@ -16,8 +16,8 @@
     { "part": "value", "type": "text", "in": "row", "description": "The value." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "row": { "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "gap": 24, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "columns": { "tracks": ["hug", "fill"] }, "width": "fill", "height": "hug", "gap": 12, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "row": { "direction": "row", "align": "start", "justify": "start", "columns": "parent", "width": "fill", "height": "hug", "gap": 24, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "term": { "direction": "row", "align": "start", "justify": "start", "width": "hug", "height": "hug", "min-width": 128, "radius": 0, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "label": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },
     "value": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }

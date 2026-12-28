@@ -10,6 +10,33 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [38.1.0] - 2026-12-28
+
+Every example is drawn whole, and the two sites draw it the same way.
+
+### Added
+
+- **Check `components.examples`:** fails when an example, or a choice or state shown on one, leaves out a word, a glyph or a value its drawing needs, or gives one it doesn't show.
+- **Closing marks, Hidden parts, Rows that run out of room** (STYLES, Space and shape): a close button sits on the center of its first line, a part that can't appear gives its place up, and a row wraps before its controls touch.
+- **`collapse`** on a box or an icon: with `visible` false, it takes no room.
+- **Chart:** each line names the input that holds its values, so two series are two lines and not one line drawn twice.
+- **Menu:** the path of a drill-in menu has a row of its own, `trail`, on the same inset as the way back. Do: put `path` inside `trail`.
+- **Reading frame:** `column` holds the conversation and the composer, one above the other. Do: put both inside it.
+- **Examples** for the choices and states that had none, in Button, Switch, Text control, Upload, Panel, Form, Inner navigation, Live data, Polled data, Preferences, Ranges and filters and Verdict table.
+
+### Changed
+
+- **Text control:** one that holds several lines grows with its text on a phone. It stayed one line tall there, and the text ran out of its box.
+- **Sidebar:** on a window under 1024 it takes no room. It was invisible and still pushed the content aside. In the App rail look, the search sits 8 from the panel's edges.
+- **Description list:** values start on one edge under a label of any length.
+- **StatusArea, Dialog, Panel:** the close button and the actions sit on the center of the first line.
+- **Date range:** the From and To fields are as wide as their column.
+- **Breadcrumbs, Source status, Table:** no gap where a mark is hidden for good, and no sliver of an arrow beside a sorted column.
+- **Topbar:** what ends a Command bar sits at its edge on a wide window.
+- **Footer, Table footer:** what doesn't fit wraps, and the rows select is as wide as its number.
+- **SELF gallery:** `tools/preview.mjs` draws components with SELF Web's markup and stylesheets, in the system's own fonts. It had a second renderer, which printed "[object Object]" for a part it didn't know.
+- **SELF Web preview:** an example for a wide window is drawn at that width on a phone too.
+
 ## [38.0.0] - 2026-12-28
 
 Wordmarks leave out `hazylua`.

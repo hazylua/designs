@@ -69,3 +69,16 @@ for (const frame of atWidth) {
   fitFrame(frame);
 }
 new MutationObserver(() => atWidth.forEach(fitFrame)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-mode", "data-density"] });
+
+const fitDrawing = (drawing) => {
+  drawing.style.minBlockSize = "0";
+  const top = drawing.getBoundingClientRect().top;
+  const bottoms = [...drawing.querySelectorAll("[data-scope]")].map((part) => part.getBoundingClientRect()).filter((box) => box.width && box.height).map((box) => box.bottom);
+  drawing.style.minBlockSize = `${Math.ceil(Math.max(top, ...bottoms) - top) + 4}px`;
+};
+const fitted = [...document.querySelectorAll(".drawing--fitted")];
+const fitDrawings = () => fitted.forEach(fitDrawing);
+fitDrawings();
+document.fonts.ready.then(fitDrawings);
+addEventListener("resize", fitDrawings);
+new MutationObserver(fitDrawings).observe(document.documentElement, { attributes: true, attributeFilter: ["data-density"] });

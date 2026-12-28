@@ -1,3 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { layered } from "../impl/html-css-js/tools/gallery.mjs";
+import { markup } from "../impl/html-css-js/tools/markup.mjs";
+import { definitionFiles } from "./definitions.mjs";
+import { exampleFor, filledIn, gapsOf } from "./example-reader.mjs";
 import { composeWordmark, loadWordmark, wordmarkSvg } from "./wordmark.mjs";
 
 const drawing = loadWordmark();
@@ -117,3 +124,23 @@ export const css = `
 .token:hover .ex-enter,.token:focus .ex-enter,.token:focus-within .ex-enter{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.ex-enter{transition-duration:1ms!important}}
 `;
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const read = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
+const defs = new Map(definitionFiles(root, "components").map((d) => [d.name, read(d.file)]));
+const env = { defs, icons: read("icons/catalog.json"), wordmark: drawing };
+
+export const component = {
+  stylesheets: ["impl/html-css-js/fonts.css", "impl/html-css-js/components.css"],
+  fonts: [...readFileSync(join(root, "impl/html-css-js/fonts.css"), "utf8").matchAll(/url\("([^"]+-latin-[^"]+)"\)/g)].map((m) => `impl/html-css-js/${m[1]}`).filter((file) => !file.includes("-latin-ext-")),
+  html: (name, use) => markup(name, use, env),
+  showing(name, choice) {
+    const def = defs.get(name);
+    const example = exampleFor(def, choice);
+    const compares = def.axes.some((ax) => !ax.per);
+    const opens = (name) => Object.values(def.states.find((s) => s.state === name)?.look ?? {}).some((look) => look.visible === true);
+    const use = { ...example, states: example.states.filter((s) => s === choice.state || (compares && opens(s))) };
+    return gapsOf(def, use, defs, env.icons).length ? filledIn(def, use) : use;
+  },
+  layer: (name) => layered(defs.get(name)),
+};

@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "38.0.0",
+  "version": "38.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -1338,6 +1338,9 @@
     {"id":"wordmark-as-title","title":"The wordmark as the whole title","level":"may","scope":"self"},
     {"id":"container-cut","title":"Prefer the container cut","level":"should","scope":"self"},
     {"id":"no-idioms","title":"No idioms","level":"should","scope":"universal"},
+    {"id":"close-on-first-line","title":"A close button sits on its first line's center","level":"must","scope":"self"},
+    {"id":"hidden-parts-place","title":"Only what can appear keeps its place","level":"must","scope":"self"},
+    {"id":"rows-wrap-text-grows","title":"Rows wrap and text grows its box","level":"must","scope":"self"},
     {"id":"rounding-never-nests","title":"Rounded frames never nest","level":"must","scope":"self"},
     {"id":"hairline-under-head","title":"The same hairline parts the first item from the head","level":"must","scope":"self"},
     {"id":"every-key-shown","title":"Shown keys are all the keys","level":"must","scope":"universal"},

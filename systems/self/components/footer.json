@@ -263,7 +263,7 @@
       "weight": 400,
       "color": "current",
       "flow": "line",
-      "wrap": false,
+      "wrap": true,
       "overflow": "grow"
     },
     "end": {

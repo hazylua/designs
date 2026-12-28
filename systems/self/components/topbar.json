@@ -336,8 +336,7 @@
               "padding-inline-end": 8
             },
             "middle": {
-              "justify": "center",
-              "max-width": 480
+              "justify": "center"
             }
           },
           "requires": [
@@ -386,6 +385,7 @@
   "examples": [
     {
       "example": "Breadcrumb bar, desktop",
+      "window": 1024,
       "show": [
         "places",
         "search",
@@ -524,6 +524,7 @@
     },
     {
       "example": "Command bar with tabs, desktop",
+      "window": 1024,
       "picks": {
         "look": "command"
       },
@@ -747,6 +748,7 @@
     },
     {
       "example": "Two tiers, desktop",
+      "window": 1024,
       "picks": {
         "look": "tiers"
       },
@@ -897,6 +899,7 @@
       "show": [
         "end",
         "page",
+        "title",
         "page-views"
       ],
       "text": {

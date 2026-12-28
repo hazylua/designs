@@ -373,5 +373,51 @@
         }
       }
     }
+  ],
+  "examples": [
+    {
+      "example": "An action",
+      "text": {
+        "label": "Import"
+      }
+    },
+    {
+      "example": "With an icon",
+      "show": [
+        "icon"
+      ],
+      "text": {
+        "label": "Add filter"
+      },
+      "glyph": "plus"
+    },
+    {
+      "example": "Primary",
+      "picks": {
+        "variant": "primary"
+      },
+      "text": {
+        "label": "Save"
+      }
+    },
+    {
+      "example": "Danger",
+      "picks": {
+        "variant": "danger"
+      },
+      "text": {
+        "label": "Delete view"
+      }
+    },
+    {
+      "example": "An icon alone",
+      "picks": {
+        "variant": "icon"
+      },
+      "text": {
+        "label": "Close"
+      },
+      "glyph": "x"
+    }
   ]
 }

@@ -103,7 +103,31 @@
             },
             "fill": {
               "content": [
-                "Password"
+                {
+                  "component": "field",
+                  "text": {
+                    "label": "Password"
+                  },
+                  "holds": {
+                    "control": {
+                      "picks": {
+                        "sensitive": "yes"
+                      },
+                      "text": {
+                        "value": "••••••••"
+                      }
+                    }
+                  }
+                },
+                {
+                  "component": "button",
+                  "picks": {
+                    "variant": "primary"
+                  },
+                  "text": {
+                    "label": "Sign in"
+                  }
+                }
               ]
             }
           }

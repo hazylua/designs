@@ -276,7 +276,7 @@ function page({ path, view, title, eyebrow, lead, content, sidebar }) {
   // The reader's mode and density, set before the first paint so nothing changes after it.
   for (const name of ["theme", "mode", "density"]) { const v = localStorage.getItem("self-web-preview." + name); if (v) document.documentElement.setAttribute("data-" + name, v); }
 </script>
-${fontFaces(system).filter((f) => f.subset === "latin").map((f) => `<link rel="preload" href="${prefix}self-web/fonts/${f.file}" as="font" type="font/woff2" crossorigin>`).join("\n")}
+${fontPreloads(prefix)}
 <link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css">
 <link rel="stylesheet" href="${prefix}site.css">
 </head>
@@ -543,6 +543,8 @@ const PLACES = (() => {
 /** Grey lines standing for content: what a frame or a bar frames, which the drawing is not about. */
 const ghost = (n = 4) => `<div class="ghost" aria-hidden="true">${[70, 92, 54, 80, 66, 88].slice(0, n).map((w) => `<i style="inline-size: ${w}%"></i>`).join("")}</div>`;
 
+const overPage = (def) => JSON.stringify([def.base, def.axes]).includes('"position":"page"') || def.anatomy.some((p) => defs.has(p.component) && overPage(defs.get(p.component)));
+
 /** A drawing in its window: a frame component where the frame puts it, a pattern filling the window. */
 function inWindow(name, html) {
   const place = PLACES.get(name);
@@ -551,12 +553,16 @@ function inWindow(name, html) {
   if (patterns.has(name)) {
     const p = patterns.get(name);
     const fills = Object.values(p.base ?? {})[0]?.height === "fill";
-    return `<div class="window window--pattern${p.kind === "composition" && !fills ? " window--composition" : ""}">${html}</div>`;
+    return `<div class="window ${overPage(p) ? "window--over" : p.kind === "frame" || fills ? "window--pattern" : "window--composition"}">${html}</div>`;
   }
   if (place === "top") return `<div class="window window--top">${html}<div class="window-content">${ghost()}</div></div>`;
   if (place === "foot") return `<div class="window window--foot"><div class="window-content">${ghost(3)}</div>${html}</div>`;
   if (place === "side") return `<div class="window window--side">${html}<div class="window-content"><p class="window-title">${esc(text("window.title"))}</p>${ghost(8)}</div></div>`;
   return html;
+}
+
+function fontPreloads(prefix) {
+  return fontFaces(system).filter((f) => f.subset === "latin").map((f) => `<link rel="preload" href="${prefix}self-web/fonts/${f.file}" as="font" type="font/woff2" crossorigin>`).join("\n");
 }
 
 /**
@@ -565,9 +571,11 @@ function inWindow(name, html) {
  * page's mode and density.
  */
 function atWidth(width, html, prefix, caption) {
-  const doc = `<!doctype html><html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact"><head><meta charset="utf-8"><link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css"><link rel="stylesheet" href="${prefix}site.css"></head><body class="at-width">${html}</body></html>`;
-  return `<iframe class="at-width-frame" style="inline-size: ${width}px" title="${esc(caption)}" srcdoc="${esc(doc)}"></iframe>`;
+  const doc = `<!doctype html><html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact"><head><meta charset="utf-8">${fontPreloads(prefix)}<link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css"><link rel="stylesheet" href="${prefix}site.css"></head><body class="at-width">${html}</body></html>`;
+  return `<div class="at-width-scroll"><iframe class="at-width-frame" style="inline-size: ${width}px" title="${esc(caption)}" srcdoc="${esc(doc)}"></iframe></div>`;
 }
+
+const PER_ROW = new Map([["page", 1], ["table-toolbar", 1], ["table-footer", 1], ["bulk-bar", 1], ["pagination", 2]]);
 
 /** The page of one component or one pattern: its examples, axes, states, anatomy and markup. */
 function definitionPage(name) {
@@ -582,11 +590,12 @@ function definitionPage(name) {
   const beside = JSON.stringify(def.axes ?? []).includes('"inline-end"');
   // Columns that line up across rows (a table's) need the row's whole width, or the grid scrolls inside its tile.
   const tracked = Object.values(def.base ?? {}).some((st) => st?.columns?.tracks);
-  const rows = isPattern || tracked || (placed && PLACES.get(name) !== "side") ? 1 : placed || wide || beside ? 2 : layered(def) ? 3 : null;
-  const drawing = (use) => `<div class="drawing${layered(def) ? " drawing--layer" : ""}${beside ? " drawing--beside" : ""}">${inWindow(name, markup(name, use, env))}</div>`;
+  const desktop = (def.examples ?? []).some((ex) => ex.window >= 1024);
+  const rows = PER_ROW.get(name) ?? (isPattern || tracked || desktop || (placed && PLACES.get(name) !== "side") ? 1 : placed || wide || beside ? 2 : 3);
+  const drawing = (use) => `<div class="drawing${layered(def) ? ` drawing--layer${overPage(def) ? "" : " drawing--fitted"}` : ""}${beside ? " drawing--beside" : ""}">${inWindow(name, markup(name, use, env))}</div>`;
   const tile = (caption, use) =>
     `<p class="eyebrow" dir="ltr">${esc(caption)}</p>${use.window ? atWidth(use.window, inWindow(name, markup(name, use, env)), "../", caption) : drawing(use)}`;
-  const grid = (tiles) => workGrid(tiles, { inPanel: true, ...(rows ? { columns: rows } : {}) });
+  const grid = (tiles) => workGrid(tiles, { inPanel: true, columns: Math.min(rows, tiles.length) });
   const cells = isPattern ? (def.examples ?? []).map((ex) => ({ caption: ex.example, use: ex })) : cellsOf(def);
   const examples = (def.examples ?? []).map((ex) => tile(ex.example, ex));
   // cellsOf gives the examples, then each axis value, then each state, in that order and with those captions.

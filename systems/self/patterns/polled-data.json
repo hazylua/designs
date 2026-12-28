@@ -120,5 +120,22 @@
   "rules": [
     "say-what-is-true-now",
     "data-is-set-as-data"
+  ],
+  "examples": [
+    {
+      "example": "Up to date",
+      "text": {
+        "source": "metrics.internal:443",
+        "age": "12 s ago"
+      }
+    },
+    {
+      "example": "Stale, after a failed refresh",
+      "state": "stale",
+      "text": {
+        "source": "metrics.internal:443",
+        "age": "4 min ago"
+      }
+    }
   ]
 }

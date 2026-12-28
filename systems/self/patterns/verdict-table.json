@@ -71,7 +71,184 @@
   "examples": [
     {
       "example": "Three services against a latency threshold",
-      "state": "verdict"
+      "state": "verdict",
+      "holds": {
+        "table": {
+          "text": {
+            "head-name-text": "Service"
+          },
+          "inputs": {
+            "columns": [
+              {
+                "head-text": "p95 latency",
+                "column-align": "end"
+              },
+              {
+                "head-text": "Against 200 ms"
+              },
+              {
+                "head-text": "Distance",
+                "column-align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "name-text": "gateway",
+                "tone": "success",
+                "columns": [
+                  {
+                    "cell-value": "148 ms",
+                    "align": "end",
+                    "content": "figure"
+                  },
+                  {
+                    "cell-value": [
+                      {
+                        "component": "dot",
+                        "picks": {
+                          "tone": "success",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Within"
+                        }
+                      },
+                      {
+                        "component": "chip",
+                        "picks": {
+                          "tone": "success",
+                          "row": "tinted"
+                        },
+                        "text": {
+                          "label": "Within"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "cell-value": [
+                      {
+                        "component": "delta",
+                        "picks": {
+                          "direction": "down"
+                        },
+                        "inputs": {
+                          "value": "52 ms",
+                          "good": "down"
+                        }
+                      }
+                    ],
+                    "align": "end",
+                    "content": "figure"
+                  }
+                ]
+              },
+              {
+                "name-text": "search",
+                "tone": "warning",
+                "columns": [
+                  {
+                    "cell-value": "191 ms",
+                    "align": "end",
+                    "content": "figure"
+                  },
+                  {
+                    "cell-value": [
+                      {
+                        "component": "dot",
+                        "picks": {
+                          "tone": "warning",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Close"
+                        }
+                      },
+                      {
+                        "component": "chip",
+                        "picks": {
+                          "tone": "warning",
+                          "row": "tinted"
+                        },
+                        "text": {
+                          "label": "Close"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "cell-value": [
+                      {
+                        "component": "delta",
+                        "picks": {
+                          "direction": "down"
+                        },
+                        "inputs": {
+                          "value": "9 ms",
+                          "good": "down"
+                        }
+                      }
+                    ],
+                    "align": "end",
+                    "content": "figure"
+                  }
+                ]
+              },
+              {
+                "name-text": "billing",
+                "tone": "danger",
+                "columns": [
+                  {
+                    "cell-value": "264 ms",
+                    "align": "end",
+                    "content": "figure"
+                  },
+                  {
+                    "cell-value": [
+                      {
+                        "component": "dot",
+                        "picks": {
+                          "tone": "danger",
+                          "word": "hidden"
+                        },
+                        "text": {
+                          "label": "Over"
+                        }
+                      },
+                      {
+                        "component": "chip",
+                        "picks": {
+                          "tone": "danger",
+                          "row": "tinted"
+                        },
+                        "text": {
+                          "label": "Over"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "cell-value": [
+                      {
+                        "component": "delta",
+                        "picks": {
+                          "direction": "up"
+                        },
+                        "inputs": {
+                          "value": "64 ms",
+                          "good": "down"
+                        }
+                      }
+                    ],
+                    "align": "end",
+                    "content": "figure"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

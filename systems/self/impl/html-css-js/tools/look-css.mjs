@@ -144,11 +144,11 @@ export const DRAWN = {
     "border-width", "border-style", "border-color", "border-block-start-width", "border-block-end-width", "border-inline-start-width", "border-inline-end-width",
     "border-block-start-color", "border-block-end-color", "border-inline-start-color", "border-inline-end-color", "ring-width", "ring-offset", "ring-color",
     "inset-ring-width", "inset-ring-color", "opacity", "shadow", "cursor", "hit-min", "transition", "effect", "effect-color", "effect-duration", "effect-spread",
-    "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "align-self",
+    "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "collapse", "align-self",
     "text-size", "clip", "grow", "offset", "side", "span",
   ]),
   text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
-  icon: new Set(["size", "color", "visible", "glyph", "mirror"]),
+  icon: new Set(["size", "color", "visible", "collapse", "glyph", "mirror"]),
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "curve", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
   drawing: new Set(["size", "visible"]),
   shape: new Set(["color", "opacity", "transition", "effect"]),
@@ -235,7 +235,7 @@ function boxCss(s, ctx, put) {
   const overlay = s.position === "overlay";
   const grid = s.columns !== undefined;
   const fills = s.width === "fill";
-  put("display", s.visible === false && s.position === "anchored" ? "none" : grid ? (ctx.root && !fills ? "inline-grid" : "grid") : ctx.root && !fills ? "inline-flex" : "flex", "columns", "width", "visible", "position");
+  put("display", s.visible === false && (s.position === "anchored" || s.collapse) ? "none" : grid ? (ctx.root && !fills ? "inline-grid" : "grid") : ctx.root && !fills ? "inline-flex" : "flex", "columns", "width", "visible", "collapse", "position");
   placement(s, ctx, put);
   if (grid) {
     const c = s.columns;
@@ -265,9 +265,9 @@ function boxCss(s, ctx, put) {
   const shrinks = !s.grow && s.width === "hug" && s["max-width"] === "fill" && (s.position ?? "flow") === "flow";
   put("flex", s.grow ? (fromContent ? "1 1 auto" : "1 1 0") : shrinks ? "0 1 auto" : "none", "grow", ...(fromContent ? ["scroll"] : []), ...(shrinks ? ["width", "max-width", "position"] : []));
   if (shrinks) put("min-inline-size", "0", "max-width");
-  if (s.grow) put("min-inline-size", "0", "grow");
+  if (s.grow) put("min-inline-size", ctx.parent?.wrap ? "min-content" : "0", "grow");
   if (s.clip !== undefined) put("overflow", s.clip ? "clip" : "visible", "clip");
-  if (s.clip && s.radius === 0) put("overflow-clip-margin", "0.25em", "clip", "radius");
+  if (s.clip && s.radius === 0) put("overflow-clip-margin", s.width === 0 ? "0px" : "0.25em", "clip", "radius", "width");
   if (s["text-size"]) put("font-size", refCss(s["text-size"], scope), "text-size");
   if (s.gap !== undefined) put("gap", lenCss(s.gap, scope), "gap");
   for (const axis of ["block", "inline"]) {
@@ -464,7 +464,7 @@ function textCss(s, ctx, put) {
 
 function iconCss(s, ctx, put) {
   const { scope } = ctx;
-  put("display", "block");
+  put("display", s.visible === false && s.collapse ? "none" : "block", "visible", "collapse");
   put("flex", "none");
   if (s.size !== undefined) {
     put("inline-size", lenCss(s.size, scope), "size");

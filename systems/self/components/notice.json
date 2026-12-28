@@ -181,7 +181,11 @@
       "direction": "ltr"
     },
     "close": {
-      "content": "message:notice.close"
+      "content": "message:notice.close",
+      "glyph": "x",
+      "position": "overlay",
+      "inset-inline-end": 0,
+      "align-self": "center"
     }
   },
   "axes": [
@@ -206,6 +210,11 @@
           "look": {
             "container": {
               "border-color": "{color-danger}"
+            },
+            "head": {
+              "align": "center",
+              "padding-inline-end": 40,
+              "min-height": 16
             }
           }
         }

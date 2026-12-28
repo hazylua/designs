@@ -84,12 +84,14 @@
       "border-color": "current",
       "border-block-start-color": "transparent",
       "effect": "spin",
+      "collapse": true,
       "visible": false
     },
     "icon": {
       "size": 12,
       "color": "current",
-      "glyph": "clock"
+      "glyph": "clock",
+      "collapse": true
     },
     "text": {
       "font": "{font-sans}",
@@ -251,6 +253,15 @@
     "source-status.offline": "Needs a connection"
   },
   "examples": [
+    {
+      "example": "Waiting",
+      "picks": {
+        "status": "waiting"
+      },
+      "inputs": {
+        "delay": "300 ms"
+      }
+    },
     {
       "example": "Searching"
     },

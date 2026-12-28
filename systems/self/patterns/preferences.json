@@ -78,5 +78,49 @@
   "rules": [
     "the-baseline-needs-nothing",
     "no-language-is-the-default"
+  ],
+  "examples": [
+    {
+      "example": "Mode, language and palette",
+      "show": [
+        "theme"
+      ],
+      "holds": {
+        "mode": {
+          "inputs": {
+            "options": [
+              {
+                "option-text": "System",
+                "chosen": "yes"
+              },
+              "Light",
+              "Dark"
+            ]
+          }
+        },
+        "language": {
+          "inputs": {
+            "options": [
+              {
+                "option-text": "English",
+                "chosen": "yes"
+              },
+              "Português"
+            ]
+          }
+        },
+        "theme": {
+          "inputs": {
+            "options": [
+              {
+                "option-text": "Plum and sky",
+                "chosen": "yes"
+              },
+              "Moss and lilac"
+            ]
+          }
+        }
+      }
+    }
   ]
 }

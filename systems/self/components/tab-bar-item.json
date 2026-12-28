@@ -21,6 +21,6 @@
     { "state": "current", "trigger": "declared", "look": { "container": { "foreground": "{color-text}", "border-block-start-color": "{color-brand}" }, "icon": { "color": "{color-brand}" } }, "exposes": "aria-current" }
   ],
   "examples": [
-    { "example": "Current", "state": "current", "text": { "label": "Overview" } }
+    { "example": "Current", "state": "current", "glyph": "layout-dashboard", "text": { "label": "Overview" } }
   ]
 }

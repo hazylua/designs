@@ -1,4 +1,12 @@
 {
   "series.neighbors": "{mode}: color-{a} and color-{b} are too close ({distance}, minimum {min})",
-  "series.states": "{mode}: color-{series} is too close to color-{state} ({distance}, minimum {min})"
+  "series.states": "{mode}: color-{series} is too close to color-{state} ({distance}, minimum {min})",
+  "examples.none": "{name} has no example",
+  "examples.notShown": "{path} gives {part}, which it does not show",
+  "examples.input": "{path} gives no {name}, which {part} says",
+  "examples.list": "{path} gives no {name}, which {part} repeats",
+  "examples.words": "{path} gives no words for {part}",
+  "examples.values": "{path} gives no {name}, which {part} draws",
+  "examples.glyph": "{path} gives no glyph for {part}",
+  "examples.unknownGlyph": "{path} gives {part} the glyph {glyph}, which the catalog does not have"
 }

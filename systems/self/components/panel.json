@@ -147,7 +147,7 @@
     },
     "head": {
       "direction": "row",
-      "align": "start",
+      "align": "center",
       "justify": "space-between",
       "width": "fill",
       "height": "hug",
@@ -241,7 +241,8 @@
     },
     "close": {
       "content": "message:panel.close",
-      "glyph": "x"
+      "glyph": "x",
+      "align-self": "center"
     }
   },
   "axes": [
@@ -473,6 +474,59 @@
       "text": {
         "title": "Latency",
         "content": "The values stay until new ones arrive."
+      }
+    },
+    {
+      "example": "A table, flush with the frame",
+      "picks": {
+        "body": "flush"
+      },
+      "text": {
+        "title": "Largest"
+      },
+      "fill": {
+        "content": [
+          {
+            "component": "table",
+            "picks": {
+              "look": "ledger",
+              "frame": "in-panel"
+            },
+            "text": {
+              "head-name-text": "Description"
+            },
+            "inputs": {
+              "columns": [
+                {
+                  "head-text": "Amount",
+                  "column-align": "end"
+                }
+              ],
+              "rows": [
+                {
+                  "name-text": "Pão de Açúcar",
+                  "columns": [
+                    {
+                      "cell-value": "187,34",
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                },
+                {
+                  "name-text": "Uber",
+                  "columns": [
+                    {
+                      "cell-value": "23,90",
+                      "align": "end",
+                      "content": "figure"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   ],

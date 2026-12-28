@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { definitionFiles } from "./definitions.mjs";
+import { exampleMessage, gapsOf, variationsOf } from "./example-reader.mjs";
 import { catalogProblems, loadCatalog } from "./icons.mjs";
 import { manifestText } from "./manifest.mjs";
 import { format, groundOf, lookOf, MINIMUM, minimumOf, mixHex, ratio, resolveInterface } from "./resolve.mjs";
@@ -35,6 +36,7 @@ const CHECKS = {
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
   "components.contrast": "every text, icon, line and shape of a component meets its contrast minimum on what lies under it, except a shape that only echoes another",
   "components.icons": "every glyph a component, pattern or interface names is in icons/catalog.json",
+  "components.examples": "every example of a component or pattern, and each choice and state shown on one, gives the words, glyphs and lists its drawing needs, and gives nothing it does not show",
   "components.wordmark": "brand/wordmark.json draws every letter and digit, every address a wordmark is given can be drawn, and the brand's SVG files are what tools/wordmark.mjs writes now",
   "parity.values": "the values STYLES.md states equal the tokens",
   "parity.type-names": "Components and Patterns name a type token, never a bare size",
@@ -1085,6 +1087,13 @@ for (const { where, p } of patterns.values()) {
     return patternHolds(patterns.get(n)?.p ?? {}).some(walk);
   };
   if (patternHolds(p).some(walk)) fail(`${where}: can hold itself through its slots`);
+}
+
+const drawable = new Map([...loaded.map(({ c }) => [c.name, c]), ...[...patterns.values()].filter(({ p }) => p.anatomy).map(({ p }) => [p.name, { ...p, axes: p.axes ?? [], states: (p.states ?? []).filter((s) => s.look) }])]);
+for (const def of catalog ? drawable.values() : []) {
+  const uses = [...(def.examples ?? []).map((ex) => [`example "${ex.example}"`, ex]), ...(def.examples?.length ? variationsOf(def).map((v) => [v.axis ? `${v.axis.axis} ${v.value}` : `state ${v.state}`, v.use]) : [])];
+  if (byName.has(def.name) && !uses.length) fail(exampleMessage("examples.none", { name: def.name }));
+  for (const [label, use] of uses) for (const gap of gapsOf(def, use, drawable, catalog)) fail(`${label}: ${gap}`);
 }
 
 const exampleDir = join(root, "examples");

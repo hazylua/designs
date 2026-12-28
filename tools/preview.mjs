@@ -9,7 +9,6 @@
 //   node tools/preview.mjs --site <folder>  a static site in <folder>, for any static host: a page per system, an index,
 //                                           and the repository's tracked files at ~/<path>, markdown drawn as pages
 //
-// Built, it writes preview/<system>/index.html: one file, nothing fetched, not committed.
 //
 // The page shows what the system's own check resolved (`node <system>/tools/check.mjs --json`), so it can never
 // disagree with the tokens or with what was checked.
@@ -30,8 +29,6 @@
 // those files, as they are on disk, with the message written there; it refuses while the check reports a problem, and
 // it never pushes.
 //
-// Components: a system's components/*.json, as the check resolved them, are drawn in every variant, size and state,
-// straight from their data. Nothing here is a component's code; a cell is a still picture of one resolved look.
 //
 // The page's own colors and fonts are the system's (`color-bg`, `color-surface`, `color-border`, `color-text`,
 // `color-text-muted`, `font-sans`, `font-mono`) where it has tokens by those names, and the browser's own where it does not.
@@ -75,13 +72,6 @@ const MESSAGES = {
   "component.prose": "Prose only",
   "component.rest": "at rest",
   "component.axis": "{axis} {value}",
-  "sample.label": "Save",
-  "sample.iconLabel": "Close",
-  "sample.text": "Saved three values.",
-  "sample.word": "Live",
-  "sample.title": "Could not refresh",
-  "sample.message": "The metrics server isn't responding.",
-  "sample.detail": "metrics.internal:443",
   "component.examples": "Examples",
   "component.anatomy": "Anatomy",
   "component.every": "Every variant and state",
@@ -248,7 +238,7 @@ function shared() {
     };
     return { message, number: (n) => numberFormat.format(n), ratio: (n) => ratioFormat.format(n) };
   }
-  return { hex2, concrete, css, rules, plain, shown, curve, sideCss, pairRatio, messenger };
+  return { hex2, concrete, css, declarations, rules, plain, shown, curve, sideCss, pairRatio, messenger };
 }
 const S = shared();
 
@@ -433,6 +423,29 @@ function client(S, DATA) {
     });
     dialog.addEventListener("close", () => {
       if (!committed && savedNow) location.replace(`${location.pathname}?saved=${savedNow}${location.hash}`);
+    });
+  }
+  const heightOf = (box) => {
+    const parts = [...box.querySelectorAll("[data-scope]")].filter((el) => getComputedStyle(el).visibility !== "hidden");
+    if (parts.some((el) => getComputedStyle(el).position === "fixed")) return "";
+    const boxes = parts.map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+    return `${Math.ceil(Math.max(0, ...boxes.map((r) => r.bottom - box.getBoundingClientRect().top))) + 4}px`;
+  };
+  const fitLayers = (layers) => {
+    for (const drawing of layers) drawing.style.minBlockSize = "0";
+    const heights = layers.map(heightOf);
+    layers.forEach((drawing, i) => (drawing.style.minBlockSize = heights[i]));
+  };
+  const fitWindow = (frame) => {
+    const body = frame.contentDocument?.body;
+    if (body?.getBoundingClientRect().height) frame.style.blockSize = heightOf(body);
+  };
+  for (const frame of document.querySelectorAll(".cmp-window")) frame.addEventListener("load", () => fitWindow(frame));
+  for (const context of document.querySelectorAll(".cmp-context")) {
+    context.addEventListener("contentvisibilityautostatechange", (e) => {
+      if (e.target !== context || e.skipped) return;
+      fitLayers([...context.querySelectorAll(".cmp-drawing--layer")]);
+      for (const frame of context.querySelectorAll(".cmp-window")) fitWindow(frame);
     });
   }
   render();
@@ -850,133 +863,31 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   if (specText) spec = markdown(specText, specOptions);
   const systemFile = (path) => specOptions.linkBase + (specOptions.link ? specOptions.link(path) : path);
 
-  function lineSvg(s, inputs) {
-    const values = Array.isArray(inputs.values) ? inputs.values : [4, 5, 4, 6, 5, 7, 8];
-    const nums = values.filter((v) => typeof v === "number");
-    const [min, max] = [Math.min(...nums), Math.max(...nums)];
-    const span = max - min || 1;
-    const x = (i) => (values.length > 1 ? (i / (values.length - 1)) * 100 : 50);
-    const y = (v) => 8 + (1 - (v - min) / span) * 84;
-    const runs = [];
-    values.forEach((v, i) => {
-      if (typeof v !== "number") return runs.push(null);
-      if (!runs.length || runs.at(-1) === null) runs.push([]);
-      runs.at(-1).push([x(i), y(v)]);
-    });
-    const paths = runs.filter(Boolean);
-    const wash = s.wash ? paths.map((r) => `<path d="M${r[0][0]} 100L${r.map(([a, b]) => `${a} ${b}`).join("L")}L${r.at(-1)[0]} 100z" fill="currentColor" fill-opacity="${s.wash}" stroke="none"/>`).join("") : "";
-    const strokes = paths.map((r) => `<path d="M${r.map(([a, b]) => `${a} ${b}`).join("L")}" fill="none" stroke="currentColor" stroke-width="${typeof s["stroke-width"] === "number" ? s["stroke-width"] : 2}" stroke-linejoin="${s.join ?? "round"}" stroke-linecap="${s.cap ?? "round"}"${s.dash === "dashed" ? ' stroke-dasharray="4 3"' : ""} vector-effect="non-scaling-stroke"/>`).join("");
-    const placed = s.position === "overlay" ? ["position:absolute", ...["block-start", "block-end", "inline-start", "inline-end"].filter((side) => s[`inset-${side}`] !== undefined).map((side) => `inset-${side}:${cssLen(s[`inset-${side}`])}`)] : [`inline-size:${cssExtent(s.width, inputs)}`, `block-size:${cssExtent(s.height, inputs)}`];
-    const style = [`color:${cssColor(s.stroke)}`, ...placed, "display:block", "overflow:visible"].join(";");
-    return `<svg class="cmp-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="${style}">${wash}${strokes}</svg>`;
-  }
-  const fill = (template, inputs) => template.replace(/\{([a-z][a-z0-9-]*)\}/g, (_, k) => (inputs[k] === undefined ? k : String(inputs[k])));
-  function words(component, partName, s, ctx) {
-    const named = component.data["name-from"] === "context" ? component.data.anatomy.find((p) => p.type === "text")?.part : component.data["name-from"];
-    if (ctx.override !== undefined && partName === named) return ctx.override;
-    if (ctx.text?.[partName] !== undefined) return ctx.text[partName];
-    const content = s.content ?? component.data.anatomy.find((p) => p.part === partName)?.content;
-    if (content?.startsWith("message:")) return fill(component.data.messages?.[content.slice(8)] ?? content.slice(8), ctx.inputs);
-    if (content !== undefined) return fill(content, ctx.inputs);
-    if (messages[`sample.${partName}`] !== undefined) return t(`sample.${partName}`);
-    if (partName === component.data["name-from"]) return t(ctx.iconOnly ? "sample.iconLabel" : "sample.label");
-    return t("sample.text");
-  }
-  function drawCell(component, cell, ctx = {}) {
-    const { anatomy, axes } = component.data;
-    const defaults = Object.fromEntries(Object.entries(component.data.inputs ?? {}).filter(([, i]) => i.default !== undefined).map(([k, i]) => [k, i.default]));
-    ctx = { ...ctx, inputs: { ...defaults, ...ctx.inputs } };
-    const required = new Set([...axes.flatMap((ax) => ax.values[cell.picks[ax.axis]].requires ?? []), ...(ctx.show ?? [])]);
-    const present = (p) => !p.optional || required.has(p.part);
-    ctx.iconOnly = axes.some((ax) => (ax.values[cell.picks[ax.axis]].requires ?? []).some((r) => anatomy.find((p) => p.part === r)?.type === "icon"));
-    const lines = (boxName) => (n) => {
-      const inside = (name) => anatomy.filter((p) => p.in === name).flatMap((p) => [p, ...inside(p.part)]);
-      const para = inside(boxName).find((p) => (p.type === "text" || p.type === "slot") && cell.parts[p.part].flow === "paragraph" && cell.parts[p.part].size?.startsWith?.("{"));
-      if (!para) return "auto";
-      const holder = cell.parts[para.in];
-      const step = cell.parts[para.part].size.slice(6, -1);
-      const pad = (typeof holder["padding-block"] === "number" ? holder["padding-block"] : 0) * 2 + (typeof holder["border-width"] === "number" ? holder["border-width"] : 0) * 2;
-      return `calc(${n} * var(--size-${step}) * var(--line-height-${step}) + ${pad}px)`;
-    };
-    const drawItem = (x, item) => {
-      const saved = ctx;
-      if (x.type === "component") ctx = { ...ctx, item };
-      else {
-        const text = { ...ctx.text };
-        const inputs = { ...ctx.inputs };
-        for (const [k, v] of Object.entries(item)) {
-          if (component.data.inputs?.[k]) inputs[k] = v;
-          else if (anatomy.some((q) => q.part === k)) text[k] = v;
-        }
-        ctx = { ...ctx, text, inputs };
-      }
-      const out = draw(x);
-      ctx = saved;
-      return out;
-    };
-    const draw = (p, text) => {
-      const s = cell.parts[p.part];
-      if (p.type === "box") {
-        const each = (x) => (["text", "component", "box"].includes(x.type) && Array.isArray(ctx.inputs[x.repeat]) ? ctx.inputs[x.repeat].map((item) => (typeof item === "object" && item !== null ? drawItem(x, item) : draw(x, String(item)))) : [draw(x), draw(x), draw(x)]);
-        const inside = anatomy.filter((x) => x.in === p.part && present(x)).flatMap((x) => (x.repeat ? each(x) : [draw(x, x.type === "text" ? text : undefined)])).join("");
-        const fx = s.effect && s.effect !== "none" ? ` fx-${s.effect}` : "";
-        const n = ctx.numbered?.get(p.part);
-        return `<span class="cmp-box${fx}"${n ? ` data-n="${n.n}" data-depth="${n.depth}"` : ""}${p.surface ? ` data-surface="${p.surface}"` : ""} style="${esc(boxCss(s, cell.ground, ctx.inputs, lines(p.part), p.in ? cell.parts[p.in] : undefined))}">${inside}</span>`;
-      }
-      const sample = p.type === "slot" && !ctx.fill?.[p.part] && !p.accepts?.text ? component.examples?.find((ex) => ex.fill?.[p.part])?.fill : undefined;
-      if (sample) ctx = { ...ctx, fill: { ...ctx.fill, [p.part]: sample[p.part] } };
-      if (p.type === "slot" && ctx.fill?.[p.part]) {
-        const under = typeof cell.parts[p.in]?.fill === "string" && cell.parts[p.in].fill.startsWith("{") ? cell.parts[p.in].fill : cell.ground;
-        return ctx.fill[p.part].map((item) => (typeof item === "string" ? `<span class="cmp-text" style="${esc(textCss(s))}">${esc(item)}</span>` : placedItem(item, under))).join("");
-      }
-      if (p.type === "text" || p.type === "slot") {
-        const line = s.effect === "wave" ? `;--fx-line:${s.color === "current" ? cssColor(cell.parts[p.in].foreground) : cssColor(s.color)}` : "";
-        const cls = s.visible === false ? "cmp-hidden" : `cmp-text${s.effect === "wave" ? " fx-wave-text" : ""}`;
-        return `<span class="${cls}"${s.direction === "ltr" ? ' dir="ltr"' : ""} style="${esc(textCss(s) + line)}">${esc(text ?? words(component, p.part, s, ctx))}</span>`;
-      }
-      if (p.type === "icon") return glyph(ctx.glyph ? { ...s, glyph: ctx.glyph } : s);
-      if (p.type === "drawing") {
-        const text = anatomy.find((x) => x.part === p.draws);
-        return drawingSvg(examples.compose(words(component, text.part, cell.parts[text.part], ctx)), s, cell.parts);
-      }
-      if (p.type === "line") return lineSvg(s, ctx.inputs);
-      if (p.type === "component") {
-        const held = components.find((x) => x.name === p.component);
-        if (!held) return "";
-        const given = ctx.item ?? ctx.holds?.[p.part];
-        const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(p.picks ?? {}), ...(s.picks ?? {}), ...(given?.picks ?? {}) };
-        const ground = held.data.grounds.includes(cell.ground) ? cell.ground : held.data.grounds[0];
-        const heldCell = held.cells.find((x) => !x.condition && x.state === (given?.state ?? s.state ?? null) && x.ground === ground && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
-        if (!heldCell) return "";
-        const content = s.content ?? p.content;
-        const said = text !== undefined ? text : ctx.text?.[p.part] !== undefined ? ctx.text[p.part] : content === undefined ? undefined : content.startsWith("message:") ? fill(component.data.messages?.[content.slice(8)] ?? content.slice(8), ctx.inputs) : fill(content, ctx.inputs);
-        const out = given
-          ? drawCell(held, heldCell, { inputs: given.inputs ?? held.examples?.[0]?.inputs ?? {}, text: given.text, show: [...(s.show ?? []), ...(given.show ?? [])], holds: given.holds, fill: given.fill, glyph: s.glyph })
-          : drawCell(held, heldCell, { inputs: held.examples?.[0]?.inputs ?? {}, override: said, show: s.show, glyph: s.glyph });
-        return s.visible === false ? `<span style="visibility:hidden;display:inline-flex">${out}</span>` : out;
-      }
-      return "";
-    };
-    return draw(anatomy.find((p) => !p.in));
+  const { component: drawing } = examples;
+  const preloads = (drawing?.fonts ?? []).map((file) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${esc(systemFile(file))}">`).join("");
+  const stylesheets = preloads + (drawing?.stylesheets ?? []).map((file) => `<link rel="stylesheet" href="${esc(systemFile(file))}">`).join("");
+  function draw(name, use, combo, ground = use.ground) {
+    if (!drawing) return "";
+    const on = ground ? `--self-ground:${ground.slice(1, -1)};--self-ground-fill:${cssColor(ground)}` : "";
+    const { anatomy, base } = components.find((c) => c.name === name).data;
+    const wide = drawing.layer(name) || base?.[anatomy.find((p) => !p.in).part]?.width === "fill";
+    const html = drawing.html(name, { ...use, ground });
+    if (!use.window) return `<div class="cmp-drawing${drawing.layer(name) ? " cmp-drawing--layer" : ""}${wide ? " cmp-drawing--wide" : ""}" style="${esc(on)}">${html}</div>`;
+    const k = key(combo);
+    const scheme = meta.scopes.find((s) => s.key === k)?.scheme;
+    const doc = `<!doctype html><html lang="${LOCALE}" dir="${DIRECTION}"><head><meta charset="utf-8">${stylesheets}<style>:root{${scheme ? `color-scheme:${scheme};` : ""}${S.declarations(byKey[k])}}*{box-sizing:border-box}body{margin:0;font-family:var(--font-sans);font-size:var(--size-type-body);line-height:1;color:var(--color-text);background:${cssColor(ground ?? "{color-bg}")};${on}}</style></head><body>${html}</body></html>`;
+    return `<div class="cmp-scroll"><iframe loading="lazy" class="cmp-window" style="inline-size:${use.window}px" title="${esc(use.example ?? name)}" srcdoc="${esc(doc)}"></iframe></div>`;
   }
   const components = data.components ?? [];
-  function placedItem(item, ground) {
-    const held = components.find((x) => x.name === item.component);
-    if (!held) return "";
-    const picks = { ...Object.fromEntries(held.data.axes.map((ax) => [ax.axis, ax.default])), ...(item.picks ?? {}) };
-    const on = held.data.grounds.includes(ground) ? ground : held.data.grounds[0];
-    const heldCell = held.cells.find((x) => !x.condition && x.state === (item.state ?? null) && x.ground === on && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
-    return heldCell ? drawCell(held, heldCell, { inputs: item.inputs ?? {}, show: item.show, text: item.text, fill: item.fill, holds: item.holds }) : "";
-  }
   const gridDef = components.find((x) => x.name === "work-grid");
   const tileDef = components.find((x) => x.name === "work-grid-tile");
   const restOf = (def, picks) => def?.cells.find((x) => !x.condition && x.state === null && x.ground === def.data.grounds[0] && Object.entries(picks).every(([k, v]) => x.picks[k] === v));
   const SURFACE = { "{color-bg}": "ground", "{color-surface}": "card", "{color-surface-2}": "band" };
-  function workGrid(count, inside, { role, label, scope, fills = false }) {
+  function workGrid(count, inside, { role, label, scope, ground, fills = false }) {
     const cell = restOf(gridDef, { flow: count === "fit" ? "fit" : "fixed" });
     const style = (cell
       ? boxCss(cell.parts.container, cell.ground, { columns: count === "fit" ? 1 : count })
-      : `display:inline-grid;min-inline-size:100%;gap:1px;grid-template-columns:${count === "fit" ? "repeat(auto-fill,minmax(192px,1fr))" : `repeat(${count},minmax(max-content,1fr))`}`) + (fills ? ";grid-template-columns:minmax(0,1fr)" : "");
+      : `display:inline-grid;min-inline-size:100%;gap:1px;grid-template-columns:${count === "fit" ? "repeat(auto-fill,minmax(192px,1fr))" : `repeat(${count},minmax(max-content,1fr))`}`) + (role === "list" ? `;background-color:${cssColor(ground)}${fills ? ";grid-template-columns:minmax(0,1fr)" : ""}` : `;grid-template-columns:max-content repeat(${count - 1},minmax(max-content,1fr))`);
     return `<span class="cmp-grid ${scope}" role="${role}" aria-label="${esc(label)}" style="${esc(style)}">${inside}</span>`;
   }
   const gridRow = (tiles) => `<span role="row" style="display:contents">${tiles.join("")}</span>`;
@@ -1010,9 +921,11 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const cellAt = (tp, v, col, ground) => cellOf({ ...tp, ...rowPick(v), ...col.picks }, col.state, ground);
     const differs = (v, ground) => columns.some((col) => JSON.stringify(cellAt(atDefaults, v, col, ground)?.parts) !== JSON.stringify(cellAt(atDefaults, v, col)?.parts));
     const corner = `${esc(rowAxis?.axis ?? "")}${colAxis ? ` / ${esc(colAxis.axis)}` : ""}`;
-    const matrix = (tp, values, ground, label, scope) => {
+    const derived = new Set((c.data.derive ?? []).map((rule) => rule.axis));
+    const asked = (tp, v, col) => ({ ...Object.fromEntries(Object.entries(tp).filter(([axis, value]) => !derived.has(axis) || value !== atDefaults[axis])), ...rowPick(v), ...col.picks });
+    const matrix = (tp, values, ground, label, scope, combo) => {
       const headRow = gridRow([tile(corner, "{color-surface-2}", "columnheader"), ...columns.map((col) => tile(esc(col.label), "{color-surface-2}", "columnheader"))]);
-      const bodyRows = values.map((v) => gridRow([tile(esc(v), "{color-surface-2}", "rowheader"), ...columns.map((col) => { const cell = cellAt(tp, v, col, ground); return tile(cell ? drawCell(c, cell) : "", ground, "cell"); })]));
+      const bodyRows = values.map((v) => gridRow([tile(esc(v), "{color-surface-2}", "rowheader"), ...columns.map((col) => tile(draw(c.name, { ...drawing?.showing(c.name, { picks: asked(tp, v, col), state: col.state }), window: undefined }, combo, ground), ground, "cell"))]));
       return `<div class="cmp-table"><p class="cmp-caption mono">${label}</p><div class="cmp-scroll">${workGrid(columns.length + 1, headRow + bodyRows.join(""), { role: "table", label, scope })}</div></div>`;
     };
     const root = c.data.anatomy.find((p) => !p.in)?.part;
@@ -1022,17 +935,17 @@ async function render(dir, { served = false, site = null, focus = null, data: re
         const scope = `scope c-${key(cb)}`;
         const where = varying.map((m) => cb[m]).join(" ");
         const caption = (rest) => [where, rest].filter(Boolean).join(" \u00b7 ");
-        const inner = tableSets.map((tp) => matrix(tp, rowValues, grounds[0], caption(Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ")), scope)).join("");
+        const inner = tableSets.map((tp) => matrix(tp, repeated && tp !== atDefaults && rowAxis ? [rowAxis.default] : rowValues, grounds[0], caption(Object.entries(tp).map(([axis, value]) => t("component.axis", { axis, value })).join(" ")), scope, cb)).join("");
         const onGrounds = grounds
           .slice(1)
           .map((g) => {
             const rows = rowValues.filter((v) => differs(v, g));
             if (!rows.length) return "";
-            return matrix(atDefaults, rows, g, caption(t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") || "—" })), scope);
+            return matrix(atDefaults, rows, g, caption(t("component.onGround", { ground: g.slice(1, -1), choices: Object.entries(atDefaults).map(([axis, value]) => message("component.axis", { axis, value })).join(", ") || "—" })), scope, cb);
           })
           .join("");
         const examples = (c.examples ?? []).length
-          ? `<div class="cmp-table"><p class="cmp-caption mono">${caption(t("component.examples"))}</p>${workGrid(stretches ? 1 : "fit", c.examples.map((ex) => tile(`<span class="cmp-drawing">${drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, holds: ex.holds })}</span><span class="cmp-figcaption">${esc(ex.example)}</span>`, ex.ground, "listitem")).join(""), { role: "list", label: t("component.examples"), scope, fills: stretches })}</div>`
+          ? `<div class="cmp-table"><p class="cmp-caption mono">${caption(t("component.examples"))}</p>${workGrid(stretches || drawing?.layer(c.name) ? 1 : "fit", c.examples.map((ex) => tile(`<span class="cmp-figcaption">${esc(ex.example)}</span>${draw(c.name, { ...ex, ground: grounds[0] }, cb)}`, grounds[0], "listitem")).join(""), { role: "list", label: t("component.examples"), scope, ground: grounds[0], fills: stretches || drawing?.layer(c.name) })}</div>`
           : "";
         return `<div class="cmp-context">${inner}${onGrounds}${examples}</div>`;
       })
@@ -1070,23 +983,23 @@ async function render(dir, { served = false, site = null, focus = null, data: re
     const root = c.data.anatomy.find((p) => !p.in)?.part;
     const stretches = c.data.base?.[root]?.width === "fill";
     const examples = c.examples ?? [];
-    const draw = (ex, extra = {}) => drawCell(c, ex, { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, holds: ex.holds, ...extra });
-    const first = examples[0] ?? c.cells.find((x) => !x.condition && x.state === null && x.ground === c.data.grounds[0] && c.data.axes.every((ax) => x.picks[ax.axis] === ax.default));
+    const shown = (ex) => draw(c.name, ex, defaults);
+    const first = examples[0];
     const boxes = c.data.anatomy.filter((p) => p.type === "box");
     const depth = (part) => { const p = c.data.anatomy.find((x) => x.part === part); return p?.in ? 1 + depth(p.in) : 0; };
     const numbered = new Map(boxes.map((p, i) => [p.part, { n: i + 1, depth: Math.min(depth(p.part), 5) }]));
-    const showAll = c.data.anatomy.filter((p) => p.optional).map((p) => p.part);
+    const withNumbers = (html) => html.replace(/data-scope="([^"]+)" data-part="([^"]+)"/g, (tag, scope, part) => (scope === c.name && numbered.has(part) ? `${tag} data-n="${numbered.get(part).n}" data-depth="${numbered.get(part).depth}"` : tag));
     const byBox = (box) => c.data.anatomy.filter((p) => p.in === box && p.type !== "box");
     const partItem = (p, n) =>
       `<li class="show-part${n ? "" : " show-part--inner"}"><span class="show-n mono">${n ?? ""}</span><span><span class="show-part-name">${esc(p.part)}</span>${p.optional ? ` <span class="show-opt mono">${t("component.optional")}</span>` : ""} <span class="show-muted">${esc(p.description ?? "")}</span>${measures(c.data.base?.[p.part]) ? `<span class="show-measure mono">${esc(measures(c.data.base[p.part]))}</span>` : ""}</span></li>`;
     const parts = boxes.map((b) => partItem(b, numbered.get(b.part).n) + byBox(b.part).map((p) => partItem(p)).join("")).join("");
     const grid = examples.length
-      ? `<section class="show-section"><h3 class="show-label mono">${t("component.examples")}</h3><ul class="show-examples${stretches ? " show-examples--wide" : ""}">${examples.map((ex) => `<li class="show-example"><p class="show-label mono">${esc(ex.example)}</p><span class="cmp-drawing">${draw(ex)}</span></li>`).join("")}</ul></section>`
+      ? `<section class="show-section"><h3 class="show-label mono">${t("component.examples")}</h3><ul class="show-examples${stretches ? " show-examples--wide" : ""}">${examples.map((ex) => `<li class="show-example"><p class="show-label mono">${esc(ex.example)}</p>${shown(ex)}</li>`).join("")}</ul></section>`
       : "";
     const anatomy = first
-      ? `<section class="show-section"><h3 class="show-label mono">${t("component.anatomy")}</h3><div class="show-anatomy"><div class="show-anatomy-drawing cmp-drawing">${draw(first, { show: [...new Set([...(first.show ?? []), ...showAll])], numbered })}</div><ol class="show-parts">${parts}</ol></div></section>`
+      ? `<section class="show-section"><h3 class="show-label mono">${t("component.anatomy")}</h3><div class="show-anatomy"><div class="show-anatomy-drawing">${withNumbers(shown({ ...first, window: undefined }))}</div><ol class="show-parts">${parts}</ol></div></section>`
       : "";
-    return `<article class="cmp show${stretches ? " show--fills" : ""}" id="component-${esc(e.slug)}"><header class="show-head"><p class="show-label mono">${t("component.eyebrow", { system: data.name, version: data.version, place })}</p><h1 class="show-title">${esc(e.name.charAt(0).toUpperCase() + e.name.slice(1).replace(/-/g, " "))}</h1><div class="show-words">${markdown(e.md, specOptions).html}</div><p class="show-label mono"><a href="${esc(systemFile(c.file))}">${esc(c.file)}</a></p></header>${first ? `<div class="show-hero cmp-drawing">${draw(first)}</div>` : ""}${grid}${anatomy}<section class="show-section"><h3 class="show-label mono">${t("component.every")}</h3><div class="cmp-drawn">${drawn(c)}</div></section></article>`;
+    return `<article class="cmp show${stretches ? " show--fills" : ""}" id="component-${esc(e.slug)}"><header class="show-head"><p class="show-label mono">${t("component.eyebrow", { system: data.name, version: data.version, place })}</p><h1 class="show-title">${esc(e.name.charAt(0).toUpperCase() + e.name.slice(1).replace(/-/g, " "))}</h1><div class="show-words">${markdown(e.md, specOptions).html}</div><p class="show-label mono"><a href="${esc(systemFile(c.file))}">${esc(c.file)}</a></p></header>${first ? `<div class="show-hero">${shown(first)}</div>` : ""}${grid}${anatomy}<section class="show-section"><h3 class="show-label mono">${t("component.every")}</h3><div class="cmp-drawn">${drawn(c)}</div></section></article>`;
   }
   const catalogue = componentCatalogue(specText);
   const bySlug = new Map(components.map((c) => [c.name, c]));
@@ -1097,8 +1010,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   if (focus?.sample) {
     const c = bySlug.get(focus.components?.[0]);
     const ex = c?.examples?.[0];
-    const cell = ex ?? c?.cells.find((x) => !x.condition && x.state === null && x.ground === c.data.grounds[0] && c.data.axes.every((ax) => x.picks[ax.axis] === ax.default));
-    if (cell) sample = { ground: cell.ground, html: drawCell(c, cell, ex ? { inputs: ex.inputs ?? {}, show: ex.show, text: ex.text, fill: ex.fill, holds: ex.holds } : {}) };
+    if (ex) sample = { ground: ex.ground, html: draw(c.name, ex, defaults) };
   }
   const entry = (e) => {
     const c = bySlug.get(e.slug);
@@ -1170,8 +1082,8 @@ body{margin:0;background:var(--color-bg,Canvas);color:var(--color-text,CanvasTex
 p,li,td,th,figcaption{line-height:var(--line-height-type-body,1.45)}
 h1,h2,h3,h4,h5,h6,p,ul,ol,figure{margin:0}
 ul,ol{padding-inline-start:20px}
-a{color:var(--color-accent,LinkText)}
-:focus-visible{outline:2px solid var(--color-accent,Highlight);outline-offset:2px}
+a:not([data-scope]){color:var(--color-accent,LinkText)}
+:focus-visible:not([data-scope]){outline:2px solid var(--color-accent,Highlight);outline-offset:2px}
 [id]{scroll-margin-block-start:64px}
 code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--size-type-small,.8125rem);direction:ltr;unicode-bidi:isolate}
 .muted,.role,.note,.pair__min,.context,.follows,.unit,.adjust__legend,.num > span{color:var(--color-text-muted,GrayText)}
@@ -1219,11 +1131,11 @@ code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--s
 #adjust-changed{font-weight:600}
 #adjust-low{color:var(--color-danger,CanvasText);font-weight:600}
 .adjustbar__actions{display:flex;gap:8px;margin-inline-start:auto}
-button,.adjust input{font:inherit;font-size:var(--size-type-small,.8125rem);block-size:var(--size-control-h,28px);border:1px solid var(--color-border-strong,GrayText);border-radius:var(--size-radius-ctl,4px);background:var(--color-surface,Field);color:var(--color-text,FieldText);padding-inline:8px;min-inline-size:0;line-height:1}
-button{cursor:pointer;font-weight:600}
+button:not([data-scope]),.adjust input{font:inherit;font-size:var(--size-type-small,.8125rem);block-size:var(--size-control-h,28px);border:1px solid var(--color-border-strong,GrayText);border-radius:var(--size-radius-ctl,4px);background:var(--color-surface,Field);color:var(--color-text,FieldText);padding-inline:8px;min-inline-size:0;line-height:1}
+button:not([data-scope]){cursor:pointer;font-weight:600}
 button.primary{background:var(--color-accent,ButtonText);color:var(--color-accent-contrast,ButtonFace);border-color:transparent}
 #adjust-result{color:var(--color-text-muted,GrayText);font-size:var(--size-type-small,.8125rem)}
-button:disabled{opacity:var(--opacity-disabled,.55);cursor:default}
+button:disabled:not([data-scope]){opacity:var(--opacity-disabled,.55);cursor:default}
 main{min-inline-size:0;max-inline-size:1240px;padding:24px 16px 48px;display:grid;gap:32px}
 section{display:grid;gap:12px;min-inline-size:0}
 h2{font-size:var(--size-type-title,1.125rem);font-weight:600;padding-block-end:8px;border-block-end:1px solid var(--color-border,GrayText)}
@@ -1318,12 +1230,17 @@ dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field
 .cmp-status--data{color:var(--color-text,CanvasText);font-weight:600}
 .cmp-drawn{grid-column:1/-1;display:grid;gap:12px;min-inline-size:0;contain:inline-size}
 @media (min-width:40rem){.cmp-groups{grid-template-columns:max-content minmax(0,1fr)}}
-.cmp-context{display:grid;gap:16px;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
+.cmp-context{content-visibility:auto;contain-intrinsic-size:auto 800px;display:grid;gap:16px;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
 .cmp-table{display:grid;gap:8px;min-inline-size:0}
 .cmp-caption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
 .cmp-scroll{overflow-x:auto;max-inline-size:100%}
 /* A drawing in a tile has no definite height to fill, so a part that fills takes its content's height. */
-.cmp-drawing{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;min-inline-size:0}
+.cmp-drawing{display:flex;align-items:flex-start;align-self:stretch;min-inline-size:0;contain:layout;color:var(--color-text,CanvasText)}
+.cmp-drawing--layer{min-block-size:440px}
+[role=table] .cmp-drawing{max-inline-size:min(1040px,80vw)}
+[role=table] .cmp-drawing--wide{min-inline-size:320px}
+.cmp-grid>[role=listitem]{box-shadow:0 0 0 1px var(--color-border,GrayText)}
+.cmp-window{display:block;block-size:480px;border:0}
 .cmp-figcaption{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText);line-height:1}
 .cmp-groups--focus .cmp-list{background:none;border:0}
 .cmp-groups--focus .cmp{padding:0}
@@ -1339,7 +1256,6 @@ dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field
 .show-examples{list-style:none;margin:0;padding:0;display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .show-examples--wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .show-example{display:flex;flex-direction:column;gap:8px;min-inline-size:0}
-.show--fills .show-hero,.show--fills .show-example .cmp-drawing,.show--fills .show-anatomy-drawing{align-items:stretch}
 .show-anatomy{display:grid;gap:24px 48px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:56rem){.show-anatomy{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
 .show-anatomy [data-n]{outline:1px dashed var(--color-border-strong,GrayText);outline-offset:-1px}
@@ -1357,21 +1273,8 @@ dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field
 .show-opt{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText);text-transform:uppercase;letter-spacing:.06em}
 .show-measure{display:block;margin-block-start:2px;font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
 body.sample{min-block-size:100vh;box-sizing:border-box;padding:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-${ROOM_CSS}.cmp-icon{flex:none;display:block}[dir=rtl] .cmp-icon--mirror{transform:scaleX(-1)}
-.cmp-line{flex:none}
-.fx-pulse{animation:fx-pulse var(--fx-duration,2.4s) ease-out infinite}
-@keyframes fx-pulse{from{box-shadow:0 0 0 0 var(--fx-color)}to{box-shadow:0 0 0 var(--fx-spread,6px) transparent}}
-.fx-blink{animation:fx-blink 1.1s steps(1) infinite}
-@keyframes fx-blink{50%{opacity:0}}
-.fx-spin{animation:fx-spin 1s linear infinite}
-@keyframes fx-spin{to{transform:rotate(1turn)}}
-.fx-glow{box-shadow:0 0 0 1px color-mix(in srgb,var(--fx-color) 50%,transparent),0 0 2px 1px color-mix(in srgb,var(--fx-color) 30%,transparent)}
-.cmp-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.fx-wave{border-color:transparent!important;background:linear-gradient(var(--fx-fill),var(--fx-fill)) padding-box,linear-gradient(90deg,var(--color-border-strong) 30%,var(--color-accent) 50%,var(--color-border-strong) 70%) 0 0/300% 100% border-box!important;animation:fx-wave 2s linear infinite}
-.fx-wave-text{color:transparent!important;background:linear-gradient(90deg,var(--color-text-muted) 30%,var(--color-text) 50%,var(--color-text-muted) 70%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;text-decoration-color:var(--fx-line,currentColor);animation:fx-wave-text 2s linear infinite}
-@keyframes fx-wave{from{background-position:0 0,100% 0}to{background-position:0 0,0 0}}
-@keyframes fx-wave-text{from{background-position:100% 0}to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}.fx-wave,.fx-wave-text,.fx-pulse,.fx-blink,.fx-spin{animation:none}}
+${ROOM_CSS}
+@media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}}
 ${examples.css ?? ""}
 `;
 
@@ -1384,7 +1287,7 @@ ${examples.css ?? ""}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t("page.title", { name: data.name, version: data.version })}</title>
-<style>${style}</style>
+${stylesheets}<style>${style}</style>
 </head>
 <body${sample ? ` class="sample" style="background:${esc(cssColor(sample.ground))}"` : ""}>
 ${sample ? sample.html : `<main>\n${drawn.join("\n")}\n</main>`}
@@ -1401,7 +1304,7 @@ ${sample ? sample.html : `<main>\n${drawn.join("\n")}\n</main>`}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t("page.title", { name: data.name, version: data.version })}</title>
-<style>${style}</style>
+${stylesheets}<style>${style}</style>
 <noscript><style>.adjust,.adjustbar{display:none}</style></noscript>
 </head>
 <body>
@@ -1580,6 +1483,8 @@ function repoFile(path) {
   if (tracked.includes(clean)) {
     const text = readFileSync(join(repo, ...clean.split("/")), "utf8");
     if (clean.endsWith(".svg")) return { status: 200, type: "image/svg+xml; charset=utf-8", body: text };
+    if (clean.endsWith(".css")) return { status: 200, type: "text/css; charset=utf-8", body: text };
+    if (clean.endsWith(".woff2")) return { status: 200, type: "font/woff2", body: readFileSync(join(repo, ...clean.split("/"))) };
     if (!clean.endsWith(".md")) return { status: 200, type: "text/plain; charset=utf-8", body: text };
     return { status: 200, type: "text/html; charset=utf-8", body: filePage(clean, markdown(text, { tokenNames: new Set(), linkBase: "" }).html) };
   }

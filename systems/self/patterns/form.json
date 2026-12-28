@@ -146,5 +146,50 @@
     "say-what-is-true-now",
     "nothing-shifts",
     "everyone-reaches-everything"
+  ],
+  "examples": [
+    {
+      "example": "Adding an account",
+      "show": [
+        "secondary"
+      ],
+      "fill": {
+        "fields": [
+          {
+            "component": "field",
+            "text": {
+              "label": "Name"
+            },
+            "holds": {
+              "control": {
+                "text": {
+                  "value": "Nubank card"
+                }
+              }
+            }
+          },
+          {
+            "component": "field",
+            "text": {
+              "label": "Type"
+            },
+            "holds": {
+              "control": {
+                "picks": {
+                  "kind": "select"
+                },
+                "text": {
+                  "value": "Credit card"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "text": {
+        "secondary": "Cancel",
+        "primary": "Add account"
+      }
+    }
   ]
 }
