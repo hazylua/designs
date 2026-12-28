@@ -209,7 +209,7 @@ Every tool carries the wordmark: the address `hazylua://` and its name, as a pro
 - While the pointer or focus is on it, an underscore in `color-brand` fades in after the name and blinks (Blink), as a terminal waiting for input. Its place is kept at rest, so what follows the wordmark never moves. It is not read out.
 - It is never translated, mirrored or split across lines.
 - It is the link home: at the head of a workbench's sidebar at `size-type-title`; or at `size-type-meta` above a centered title in a reading frame; or at `size-type-display` as the whole title of a Sign in prompt. A single-screen tool MAY let it be the whole title.
-- The icon of hazylua, and of every tool without one of its own, is [brand/hazylua-icon.svg](brand/hazylua-icon.svg): a crescent moon drawn in one line by hand, in `color-text`, on a transparent background. Where a platform needs a filled tile, the moon takes `color-bg` on a tile of `color-accent-fill`, both in the light mode's values.
+- The icon of hazylua, and of every tool without one of its own, is [brand/hazylua-icon.svg](brand/hazylua-icon.svg): a crescent moon drawn in one line by hand, on an uneven pebble. It is black and white only, in every theme: a white moon on a black pebble in light mode, the reverse in dark. Outside the pebble it is transparent. Where a file can't follow the mode, use the light one; where a platform needs a filled image, put it on white.
 
 ### Layout and density
 

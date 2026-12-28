@@ -1,6 +1,6 @@
 {
   "name": "@hazylua/self-web",
-  "version": "36.1.0",
+  "version": "37.0.0",
   "description": "SELF Web: SELF in plain HTML, CSS and JavaScript. Its tokens as custom properties, its fonts, the page's text and ground, and spacing and layout classes, all written from SELF's definition.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
