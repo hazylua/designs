@@ -1,0 +1,65 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {
+      "h": 554,
+      "page": "new",
+      "title": "The chosen set",
+      "w": 1880,
+      "x": 0,
+      "y": 0
+    },
+    "Saved.dc.html": {
+      "h": 1880,
+      "page": "saved",
+      "title": "Saved icons",
+      "w": 1320,
+      "x": 0,
+      "y": 0
+    },
+    "lookout.dc.html": {
+      "h": 400,
+      "page": "new",
+      "title": "lookout and its easter eggs",
+      "w": 900,
+      "x": 980,
+      "y": 674
+    },
+    "rewind-mockingbird.dc.html": {
+      "h": 400,
+      "page": "new",
+      "title": "rewind: mockingbirds",
+      "w": 900,
+      "x": 0,
+      "y": 674
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-28T04:53:44Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "new",
+    "view": "canvas"
+  },
+  "notes": {},
+  "order": [
+    "Main.dc.html",
+    "rewind-mockingbird.dc.html",
+    "lookout.dc.html",
+    "Saved.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "new",
+      "name": "New ideas"
+    },
+    {
+      "id": "saved",
+      "name": "Saved icons"
+    }
+  ],
+  "title": "Project icons"
+}
