@@ -10,6 +10,18 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [38.0.0] - 2026-12-28
+
+Wordmarks leave out `hazylua`.
+
+### Breaking
+
+- **Wordmark:** a tool's address starts at `://`, such as `://finances`. Only hazylua's own site keeps the word before it, as `hazylua://home`, unless a tool's owner asks for it. Do: pass `://` and the tool's name to the wordmark, in place of `hazylua://` and the name. The drawing and its colors don't change.
+
+### Changed
+
+- **Examples:** the wordmark, sidebar, top bar, Sign in prompt and frames show `://` addresses.
+
 ## [37.0.0] - 2026-12-28
 
 The icon sits on an uneven pebble, in black and white.

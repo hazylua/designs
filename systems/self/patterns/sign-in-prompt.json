@@ -201,7 +201,7 @@
       "holds": {
         "wordmark": {
           "text": {
-            "name": "hazylua://finances"
+            "name": "://finances"
           }
         },
         "prompt": {
@@ -279,7 +279,7 @@
       "holds": {
         "wordmark": {
           "text": {
-            "name": "hazylua://finances"
+            "name": "://finances"
           }
         },
         "prompt": {
