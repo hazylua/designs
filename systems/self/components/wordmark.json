@@ -35,7 +35,7 @@
       "default": "title",
       "values": {
         "title": { "description": "At the inline-start of a workbench header.", "look": { "mark": { "size": "{size-type-title}" } } },
-        "display": { "description": "The whole screen's title, as a Sign in prompt's.", "look": { "mark": { "size": "{size-type-display}" } } },
+        "display": { "description": "The whole screen's title, as a Sign in screen's or a Sign in prompt's.", "look": { "mark": { "size": "{size-type-display}" } } },
         "meta": { "description": "Above the centered title of a reading frame.", "look": { "mark": { "size": "{size-type-meta}" } } }
       }
     }

@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "38.1.0",
+  "version": "39.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -1244,9 +1244,9 @@
       "name": "sign-in",
       "file": "patterns/sign-in.json",
       "kind": "frame",
-      "description": "The frame of a screen shown before a person is known: the tool's wordmark over one panel that asks who they are, centered in the window. Nothing else is on the screen, so the panel's title takes the title step and its one action the full width.",
+      "description": "The frame of a screen shown before a person is known, for a tool that asks for more than a password: one sheet centered in the window, the tool's wordmark large on a hatched side and the form beside it. The wordmark is the screen's title, so nothing else repeats what the button says. In a narrow window the hatched side is a band over the form.",
       "grounds": ["color-bg"],
-      "regions": ["content"],
+      "regions": ["fields"],
       "states": [],
       "surfaces": {"card":"desk"}
     },

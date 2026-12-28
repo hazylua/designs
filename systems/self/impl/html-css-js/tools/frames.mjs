@@ -106,6 +106,7 @@ const MECHANICS = {
   "sign-in": (def) => {
     const s = def.name;
     const p = (n) => `:where(${part(s, n)})`;
+    const h = (n) => `:where(${held(s, n)})`;
     return `  /* sign-in: what its looks cannot say yet */
   :where(body:has(> ${part(s, "screen")})) {
     margin: 0;
@@ -113,20 +114,20 @@ const MECHANICS = {
   ${p("screen")} {
     min-block-size: 100dvh;
   }
-  /* The panel is the screen's only region: roomy, its title at the title step, its one action the panel's width and
-     taller than a form's usual button. */
-  ${p("card")} > :where([data-scope="panel"][data-part="container"]) {
-    --panel-head-padding-block-end: var(--size-space-block);
-    --panel-body-padding-inline: var(--size-space-section);
-    --panel-body-padding-block-end: var(--size-space-section);
+  ${p("identity")}, ${p("identity")} > :where(h1), ${h("wordmark")} {
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
-  ${p("card")} > :where([data-scope="panel"]) > :where([data-scope="panel"][data-part="head"]) {
-    padding: var(--size-space-section) var(--size-space-section) var(--size-space-block);
+  ${p("identity")} > :where(h1) {
+    display: flex;
+    margin: 0;
   }
-  ${p("card")} :where([data-scope="panel"][data-part="title"]) {
-    font-size: var(--size-type-title);
+  ${h("wordmark")} > :where([data-scope="wordmark"][data-part="mark"]) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
-  ${p("card")} :where(form [data-scope="button"][data-part="container"][type="submit"]) {
+  ${h("action")} {
     inline-size: 100%;
     block-size: 40px;
   }`;
