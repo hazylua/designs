@@ -14,7 +14,7 @@ Serve the folder with any static server and open `index.html`. Plain Node 20 or 
 |---|---|
 | Overview | How to link the package, its files, its cascade layers, the theme, mode and density scopes |
 | Tokens | Every token in `tokens.css` with its value, a column per mode or density where it changes, and color swatches drawn by the package in each mode |
-| Palettes | Every theme in both modes: each color role with the palette and tone it takes. "Use on this site" draws every page in that theme |
+| Palettes | Every theme in both modes: each color role with the palette and tone it takes. The Palette picker at its top draws every page in the theme chosen |
 | Type | The font families with the faces `fonts.css` serves, and each type step with its size, line height and tracking |
 | Space and layout | The space scale, the layout classes at work, and every class in `utilities.css` |
 | Components | Every component by name in a list per group, then a page for each: its examples, each value of each axis, each state, its anatomy and its markup. A frame part (topbar, sidebar, footer) is drawn in a window with the content around it, and an example with a `window` width in a frame of that width |

@@ -68,7 +68,7 @@ SELF's default colors, Plum and sky, are in `self-web.css`. To offer the others,
 <link rel="stylesheet" href="themes.css">
 ```
 
-The values are `plum-and-sky`, `walnut-and-sky`, `moss-and-lilac`, `walnut-and-charcoal`, `walnut-and-periwinkle`, `walnut-and-denim`, `black-and-sky` and `midnight-and-mist`. A theme states its colors for both modes and the mode scope picks between them, so on any element but the root, `data-theme` needs a `data-mode` beside it. To use one theme and offer no choice, set it the same way. The bundle's own copy is `dist/themes.min.css`.
+The values are `plum-and-sky`, `walnut-and-sky`, `moss-and-lilac`, `walnut-and-charcoal`, `walnut-and-periwinkle`, `walnut-and-denim`, `black-and-sky` and `midnight-and-mist`. A theme states its colors for both modes and the mode scope picks between them, so on any element but the root, `data-theme` needs a `data-mode` beside it. The three colors of a Palette swatch are the same in both modes and need none: `data-theme` on a swatch draws that theme's sample in a page of any other. To use one theme and offer no choice, set it the same way. The bundle's own copy is `dist/themes.min.css`.
 
 ### Mode and density
 

@@ -107,8 +107,17 @@ function tokensCss(root, version) {
 function themesCss(root, version) {
   const { modifiers, modeLike } = resolved(root);
   const themes = modifiers.filter((m) => m.readBy);
-  const usage = themes.map((m) => `/* Link this file after self-web.css to offer other colors than ${m.default}, then set on the page's root:\n   data-${m.name}="${Object.keys(m.contexts).join(`" | "`)}" (default ${m.default})\n   On any other element, set data-${modeLike.name} beside it, because that is what reads the ${m.name}'s colors. */\n`).join("");
-  const rules = themes.flatMap((m) => Object.entries(m.contexts).map(([ctx, defs]) => `  [data-${m.name}="${ctx}"] {\n${decl(defs)}\n  }`));
+  const usage = themes.map((m) => `/* Link this file after self-web.css to offer other colors than ${m.default}, then set on the page's root:\n   data-${m.name}="${Object.keys(m.contexts).join(`" | "`)}" (default ${m.default})\n   On any other element, set data-${modeLike.name} beside it, because that is what reads the ${m.name}'s colors. A color that is the same in both modes needs none. */\n`).join("");
+  const modes = Object.values(modeLike.contexts);
+  const steady = (m) =>
+    Object.keys(modes[0]).filter((name) => {
+      const sources = modes.map((mode) => refsOf(mode[name] ?? {})[0]);
+      return Object.values(m.contexts).every((defs) => sources.every((r) => defs[r]) && new Set(sources.map((r) => cssValue(defs[r].$type, defs[r].$value))).size === 1);
+    });
+  const rules = themes.flatMap((m) => {
+    const names = steady(m);
+    return Object.entries(m.contexts).map(([ctx, defs]) => `  [data-${m.name}="${ctx}"] {\n${decl(defs)}\n${decl(modes[0], names)}\n  }`);
+  });
   return `${header("its color themes", version)}${usage}\n@layer self.tokens {\n${rules.join("\n\n")}\n}\n`;
 }
 

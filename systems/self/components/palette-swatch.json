@@ -1,0 +1,198 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "palette-swatch",
+  "description": "A theme in three thin bars: its ink, its wall and its spark, long enough to compare and never read as text. It shows the theme around it, or the one it names, and always comes with the theme's name in words.",
+  "semantics": {
+    "display": {
+      "role": "none"
+    }
+  },
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}"
+  ],
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "silent": true,
+      "description": "The three bars in a row, 2 apart, as wide as its place."
+    },
+    {
+      "part": "ink",
+      "type": "box",
+      "in": "container",
+      "description": "Three sevenths of the width."
+    },
+    {
+      "part": "wall",
+      "type": "box",
+      "in": "container",
+      "description": "Three sevenths of the width."
+    },
+    {
+      "part": "spark",
+      "type": "box",
+      "in": "container",
+      "description": "The last seventh, as the spark is the rarest color on a page."
+    }
+  ],
+  "base": {
+    "container": {
+      "columns": {
+        "tracks": [
+          {
+            "fill": 3
+          },
+          {
+            "fill": 3
+          },
+          "fill"
+        ]
+      },
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "gap": 2,
+      "width": "fill",
+      "height": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "ink": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "fill",
+      "height": "fill",
+      "radius": 2,
+      "fill": "{color-swatch-ink}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "inset-ring-width": 1,
+      "inset-ring-color": {
+        "alpha": [
+          "{color-text}",
+          0.22
+        ]
+      }
+    },
+    "wall": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "fill",
+      "height": "fill",
+      "radius": 2,
+      "fill": "{color-swatch-wall}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "inset-ring-width": 1,
+      "inset-ring-color": {
+        "alpha": [
+          "{color-text}",
+          0.22
+        ]
+      }
+    },
+    "spark": {
+      "direction": "row",
+      "align": "center",
+      "justify": "center",
+      "width": "fill",
+      "height": "fill",
+      "radius": 2,
+      "fill": "{color-swatch-spark}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "inset-ring-width": 1,
+      "inset-ring-color": {
+        "alpha": [
+          "{color-text}",
+          0.22
+        ]
+      }
+    }
+  },
+  "axes": [
+    {
+      "axis": "theme",
+      "default": "page",
+      "values": {
+        "page": {
+          "description": "The theme around it."
+        },
+        "plum-and-sky": {
+          "description": "Plum and sky."
+        },
+        "walnut-and-sky": {
+          "description": "Walnut and sky."
+        },
+        "moss-and-lilac": {
+          "description": "Moss and lilac."
+        },
+        "walnut-and-charcoal": {
+          "description": "Walnut and charcoal."
+        },
+        "walnut-and-periwinkle": {
+          "description": "Walnut and periwinkle."
+        },
+        "walnut-and-denim": {
+          "description": "Walnut and denim."
+        },
+        "black-and-sky": {
+          "description": "Black and sky."
+        },
+        "midnight-and-mist": {
+          "description": "Midnight and mist."
+        }
+      }
+    },
+    {
+      "axis": "size",
+      "default": "md",
+      "values": {
+        "md": {
+          "description": "8 high, in a button."
+        },
+        "sm": {
+          "description": "6 high, in a list.",
+          "look": {
+            "container": {
+              "height": 6
+            }
+          }
+        }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    {
+      "example": "The theme around it"
+    },
+    {
+      "example": "Walnut and sky",
+      "picks": {
+        "theme": "walnut-and-sky"
+      }
+    },
+    {
+      "example": "Small, Moss and lilac",
+      "picks": {
+        "theme": "moss-and-lilac",
+        "size": "sm"
+      }
+    }
+  ]
+}

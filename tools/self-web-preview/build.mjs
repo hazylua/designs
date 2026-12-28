@@ -84,7 +84,9 @@ const MESSAGES = {
   "palettes.eyebrow": "palettes.json · color-palette-<role>-<mode>",
   "palettes.title": "Palettes",
   "palettes.tone": "{palette} {tone}",
-  "palettes.use": "Use on this site",
+  "palettes.choose": "Draw this site in",
+  "palettes.current": "Palette: {name}",
+  "palettes.label": "Palette",
   "type.eyebrow": "font-* · size-type-* · line-height-type-* · tracking-type-*",
   "type.title": "Type",
   "type.families": "Families",
@@ -393,6 +395,20 @@ function tokensPage() {
   return page({ path: "tokens.html", view: "tokens", title: text("tokens.title"), eyebrow: text("tokens.eyebrow"), content: sections.join("\n") });
 }
 
+const swatch = (held, size, theme) =>
+  `<span ${part("palette-swatch", "container")}${theme ? ` data-theme="${theme}"` : ""} data-size="${size}"${held ? ` data-held="${held}"` : ""} aria-hidden="true">${["ink", "wall", "spark"].map((bar) => `<span ${part("palette-swatch", bar)}></span>`).join("")}</span>`;
+
+function palettePicker() {
+  const themes = Object.entries(palettes.themes);
+  const options = themes
+    .map(([id, theme], i) => `<button ${part("palette-picker", "option")} type="button" role="radio" value="${id}" data-chosen="${i ? "no" : "yes"}" aria-checked="${!i}"><span ${part("palette-picker", "option-swatch")}>${swatch("", "sm", id)}</span><span ${part("palette-picker", "option-name")}>${esc(theme.name)}</span></button>`)
+    .join("");
+  return `<div ${part("palette-picker", "container")} data-open="no" data-current-name="${esc(text("palettes.current", { name: "{name}" }))}">
+<button ${part("palette-picker", "button")} type="button" aria-expanded="false" aria-controls="palette-options" aria-label="${esc(text("palettes.current", { name: themes[0][1].name }))}">${swatch("palette-picker.current", "md")}${iconSvg(icons, "chevron-down", { "data-scope": "palette-picker", "data-part": "glyph" })}</button>
+<div ${part("palette-picker", "options")} id="palette-options" role="radiogroup" aria-label="${esc(text("palettes.label"))}" data-preference="theme" hidden>${options}</div>
+</div>`;
+}
+
 function palettesPage() {
   const themes = Object.entries(palettes.themes);
   const roles = Object.keys(themes[0][1].roles);
@@ -404,13 +420,13 @@ function palettesPage() {
   const sections = themes.map(([id, theme]) =>
     panel(
       theme.name,
-      `<div class="stack gap-4"><div class="row gap-4"><button ${part("button", "container")} type="button" data-use-theme="${id}">${`<span ${part("button", "label")}>${esc(text("palettes.use"))}</span>`}</button><code dir="ltr">data-theme="${id}"</code></div><div class="grid cols-2 gap-4 halves">${modes
+      `<div class="stack gap-4"><code dir="ltr">data-theme="${id}"</code><div class="grid cols-2 gap-4 halves">${modes
         .map((mode) => `<div class="theme-mode stack gap-2" data-theme="${id}" data-mode="${mode}"><p>${esc(text(`mode.${mode}`))}</p><ul class="tones" role="list">${roles.map((role) => tile(theme, role, mode)).join("")}</ul></div>`)
         .join("")}</div></div>`,
       { id },
     ),
   );
-  return page({ path: "palettes.html", view: "palettes", title: text("palettes.title"), eyebrow: text("palettes.eyebrow"), content: sections.join("\n") });
+  return page({ path: "palettes.html", view: "palettes", title: text("palettes.title"), eyebrow: text("palettes.eyebrow"), content: [`<div class="stack gap-2"><p class="eyebrow">${esc(text("palettes.choose"))}</p>${palettePicker()}</div>`, ...sections].join("\n") });
 }
 
 function typePage() {

@@ -29,6 +29,9 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .index-name { color: var(--color-text); text-decoration: none; }
 .index-name:hover, .index-name:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
 
+[data-scope="palette-picker"] [hidden] { display: none; }
+[data-scope="palette-picker"][data-open="yes"] [data-part="glyph"] { transform: scaleY(-1); }
+
 .swatch { inline-size: 16px; block-size: 16px; flex: none; border-radius: var(--size-radius-ctl); box-shadow: inset 0 0 0 1px var(--color-border); }
 .theme-mode { padding: var(--size-space-block); box-shadow: inset 0 0 0 1px var(--color-border); }
 .tones { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--size-space); }

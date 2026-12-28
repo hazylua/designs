@@ -95,6 +95,21 @@
     "$value": "{color-palette-brand-tint-dark}",
     "$description": "The fill of the current item of a Room's navigation: the wall, one step deeper. Never behind anything else."
   },
+  "color-swatch-ink": {
+    "$type": "color",
+    "$value": "{color-palette-swatch-ink-dark}",
+    "$description": "A theme's ink, in the small sample that shows a theme where it is chosen. The same in both modes, so a theme is known by one look. Never outside a Palette swatch."
+  },
+  "color-swatch-wall": {
+    "$type": "color",
+    "$value": "{color-palette-swatch-wall-dark}",
+    "$description": "A theme's second color in its sample: its wall, or its dark ground where the wall is another theme's. The same in both modes. Never outside a Palette swatch."
+  },
+  "color-swatch-spark": {
+    "$type": "color",
+    "$value": "{color-palette-swatch-spark-dark}",
+    "$description": "A theme's spark in its sample. The same in both modes. Never outside a Palette swatch."
+  },
   "color-series-1": {
     "$type": "color",
     "$value": "{color-palette-series-1-dark}",

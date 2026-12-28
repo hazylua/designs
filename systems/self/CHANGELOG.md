@@ -10,6 +10,17 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [36.1.0] - 2026-12-28
+
+A selector for the palettes, which opens in place.
+
+### Added
+
+- **Palette picker:** a button holding the current theme's colors that grows into the list of every theme. Choosing one applies it at once. SELF Web draws it; an app opens it, moves the choice and sets `data-theme`, as with every component.
+- **Palette swatch:** a theme in three thin bars, for the picker and anywhere a theme is named.
+- **`color-swatch-ink`, `color-swatch-wall`, `color-swatch-spark`:** each theme's three sample colors, the same in both modes. In `themes.css` they need no `data-mode` beside `data-theme`.
+- **Preview:** the Palettes page of the SELF Web preview has the picker at its top, in place of a button per theme.
+
 ## [36.0.0] - 2026-12-27
 
 New colors. Plum and sky takes the place of Ember and ink: plum in place of black, a pale blue-gray wall around white sheets, one violet that marks where the reader is, and a near-black dark mode. Seven more themes come with it. The icon is the moon drawn in one line.

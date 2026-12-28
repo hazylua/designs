@@ -3,8 +3,8 @@
   "name": "conversation",
   "description": "A reading-frame tool for a conversation with a model: the conversation and its composer, and on a large screen the session's cost beside it.",
   "system": "self",
-  "version": "36.0.0",
-  "written": "36.0.0",
+  "version": "36.1.0",
+  "written": "36.1.0",
   "context": {"theme":"plum-and-sky","mode":"dark","density":"roomy"},
   "root": {
     "pattern": "reading-frame",
