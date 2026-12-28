@@ -36,7 +36,7 @@
       "default": "no",
       "values": {
         "no": { "description": "Nothing chosen yet." },
-        "yes": { "description": "A file is chosen: solid color-success with its 12% tint.", "requires": ["status"], "look": { "container": { "border-style": "solid", "border-color": "{color-success}", "fill": { "mix": ["ground", "{color-success}", 0.12] } } } }
+        "yes": { "description": "A file is chosen: solid color-success with its 12% tint, and the file's name in place of the hint.", "requires": ["status"], "look": { "container": { "border-style": "solid", "border-color": "{color-success}", "fill": { "mix": ["ground", "{color-success}", 0.12] } }, "hint": { "visible": false } } }
       }
     }
   ],
@@ -44,5 +44,5 @@
     { "state": "hover", "trigger": "pointer-over", "look": { "container": { "border-style": "solid", "border-color": "{color-accent}" } } },
     { "state": "focus", "trigger": "focus-visible", "look": { "container": { "border-style": "solid", "border-color": "{color-accent}" } } }
   ],
-  "examples": [{ "example": "Loaded", "picks": { "loaded": "yes" }, "inputs": { "file": "tokens.json", "size": "4.2 KB" } }]
+  "examples": [{ "example": "Empty" }, { "example": "Loaded", "picks": { "loaded": "yes" }, "inputs": { "file": "tokens.json", "size": "4.2 KB" } }]
 }

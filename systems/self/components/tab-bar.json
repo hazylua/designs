@@ -16,6 +16,6 @@
   "axes": [],
   "states": [],
   "examples": [
-    { "example": "Four places", "fill": { "items": [ { "component": "tab-bar-item", "state": "current", "text": { "label": "Overview" } }, { "component": "tab-bar-item", "text": { "label": "Transactions" } }, { "component": "tab-bar-item", "text": { "label": "Reports" } }, { "component": "tab-bar-item", "text": { "label": "More" } } ] } }
+    { "example": "Four places", "fill": { "items": [ { "component": "tab-bar-item", "state": "current", "glyph": "layout-dashboard", "text": { "label": "Overview" } }, { "component": "tab-bar-item", "glyph": "arrow-left-right", "text": { "label": "Transactions" } }, { "component": "tab-bar-item", "glyph": "chart-column", "text": { "label": "Reports" } }, { "component": "tab-bar-item", "glyph": "ellipsis", "text": { "label": "More" } } ] } }
   ]
 }

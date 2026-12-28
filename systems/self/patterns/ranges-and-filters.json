@@ -178,6 +178,26 @@
                   }
                 }
               ]
+            },
+            "holds": {
+              "from": {
+                "holds": {
+                  "control": {
+                    "text": {
+                      "value": "01/12/2026"
+                    }
+                  }
+                }
+              },
+              "to": {
+                "holds": {
+                  "control": {
+                    "text": {
+                      "value": "16/12/2026"
+                    }
+                  }
+                }
+              }
             }
           }
         ],
@@ -250,6 +270,17 @@
             }
           }
         ]
+      },
+      "holds": {
+        "search": {
+          "picks": {
+            "kind": "search",
+            "filled": "placeholder"
+          },
+          "text": {
+            "value": "Search transactions"
+          }
+        }
       }
     }
   ]

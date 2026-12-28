@@ -91,7 +91,7 @@
     "separator": {
       "size": 12,
       "color": "{color-border-strong}",
-      "glyph": "slash"
+      "glyph": "slash", "collapse": true
     },
     "crumb-text": {
       "font": "{font-sans}",

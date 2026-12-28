@@ -51,7 +51,24 @@
   ],
   "examples": [
     {
-      "example": "Deleting a saved view"
+      "example": "Deleting a saved view",
+      "holds": {
+        "dialog": {
+          "text": {
+            "title": "Delete the view “Monthly groceries”?",
+            "content": "It can’t be restored.",
+            "secondary": "Cancel",
+            "primary": "Delete view"
+          },
+          "holds": {
+            "primary": {
+              "picks": {
+                "variant": "danger"
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

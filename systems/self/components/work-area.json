@@ -38,6 +38,6 @@
   "states": [],
   "examples": [
     { "example": "Waiting for an enhancement", "text": { "message": "This chart needs JavaScript to draw. The table below holds the same values." } },
-    { "example": "Ready", "picks": { "state": "ready" }, "text": { "result": "The chart, drawn." } }
+    { "example": "Ready", "picks": { "state": "ready" }, "fill": { "result": [{ "component": "table", "picks": { "frame": "in-panel" }, "text": { "head-name-text": "Service" }, "inputs": { "columns": [{ "head-text": "Requests", "column-align": "end" }], "rows": [{ "name-text": "gateway", "columns": [{ "cell-value": "1,284", "align": "end", "content": "figure" }] }, { "name-text": "cache", "columns": [{ "cell-value": "912", "align": "end", "content": "figure" }] }] } }] } }
   ]
 }

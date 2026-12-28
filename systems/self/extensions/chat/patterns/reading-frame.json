@@ -78,9 +78,15 @@
       "description": "The stream and, from the window cut, the aside, centered up to 1040."
     },
     {
+      "part": "column",
+      "type": "box",
+      "in": "body",
+      "description": "The stream's column: what is read, one thing under another."
+    },
+    {
       "part": "stream",
       "type": "slot", "surface": "desk",
-      "in": "body",
+      "in": "column",
       "accepts": {
         "components": [
           "conversation",
@@ -184,6 +190,23 @@
       "scroll": "block",
       "grow": true
     },
+    "column": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 24,
+      "padding-block-start": 24,
+      "min-width": 0,
+      "grow": true
+    },
     "stream": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
@@ -242,12 +265,24 @@
       "fill": {
         "stream": [
           {
-            "component": "conversation"
+            "component": "conversation",
+            "text": {
+              "asked": "How many requests did the gateway answer at its peak?",
+              "answered": "1,284 a second, at 14:02. The cache answered 912 a second at the same minute."
+            }
           },
           {
-            "component": "composer"
+            "component": "composer",
+            "show": ["attach"],
+            "text": {
+              "text": "Which route took most of them?",
+              "footnote": "Answers can be wrong. Check what matters."
+            }
           }
         ]
+      },
+      "text": {
+        "title": "Gateway at its peak"
       }
     }
   ]

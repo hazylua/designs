@@ -324,6 +324,10 @@
           "$ref": "#/$defs/partName",
           "description": "For a drawing: the text part whose words it draws. That part is hidden from sight and read in its place."
         },
+        "values": {
+          "$ref": "#/$defs/inputName",
+          "description": "For a line: the list input it draws. Absent, `values`."
+        },
         "echo": {
           "type": "boolean",
           "description": "For a shape: it repeats what another shape already carries, so no contrast minimum holds it."
@@ -1180,6 +1184,10 @@
           "type": "boolean",
           "description": "Children that do not fit on one line wrap to the next."
         },
+        "collapse": {
+          "type": "boolean",
+          "description": "With visible false, the box gives up its place too, so what follows moves up to it."
+        },
         "visible": {
           "type": "boolean",
           "description": "false hides the part and keeps its place."
@@ -1389,6 +1397,10 @@
         },
         "color": {
           "$ref": "#/$defs/color"
+        },
+        "collapse": {
+          "type": "boolean",
+          "description": "With visible false, the glyph gives up its place too, so what follows moves up to it."
         },
         "visible": {
           "type": "boolean"
@@ -2099,6 +2111,17 @@
                   "$ref": "#/$defs/placed"
                 }
               }
+            },
+            "holds": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/partName"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "description": "A use of the held component: its picks, inputs, show, state, text and holds."
+              },
+              "description": "For a held component that appears once, what it is drawn with beyond what its holder's look picks, as an example's."
             },
             "glyph": {
               "type": "string",

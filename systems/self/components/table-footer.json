@@ -288,7 +288,7 @@
           {
             "component": "text-control",
             "picks": {
-              "kind": "select"
+              "kind": "select", "width": "hug"
             },
             "show": [
               "chevron"

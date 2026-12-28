@@ -21,6 +21,6 @@
   "axes": [],
   "states": [],
   "examples": [
-    { "example": "With an action", "show": ["icon", "message", "action"], "text": { "title": "No transactions in this range", "message": "Your accounts were synced 2 minutes ago. Try a longer range.", "action": "Show the last 3 months" } }
+    { "example": "With an action", "show": ["icon", "message", "action"], "glyph": "receipt", "text": { "title": "No transactions in this range", "message": "Your accounts were synced 2 minutes ago. Try a longer range.", "action": "Show the last 3 months" } }
   ]
 }

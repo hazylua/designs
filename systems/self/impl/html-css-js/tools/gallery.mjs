@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { definitionFiles } from "../../../tools/definitions.mjs";
+import { variationsOf } from "../../../tools/example-reader.mjs";
 import { loadWordmark } from "../../../tools/wordmark.mjs";
 import { markup } from "./markup.mjs";
 
@@ -40,18 +41,9 @@ export function catalogue(styles) {
   return groups;
 }
 
-/**
- * What one component shows: its examples, then each axis value, then each state, as [{ caption, use }]. A value or a
- * state is drawn on the first example, so it has the example's words, items and the state that opens it.
- */
 export function cellsOf(def) {
-  const out = (def.examples ?? []).map((ex) => ({ caption: ex.example, use: ex }));
-  const { example, ...first } = def.examples?.[0] ?? {};
-  const with_ = (change) => ({ ...first, ...change, picks: { ...first.picks, ...change.picks }, states: [...(first.state ? [first.state] : []), ...(change.states ?? [])], state: undefined });
-  for (const ax of def.axes ?? [])
-    for (const v of Object.keys(ax.values)) out.push({ caption: `${ax.axis}: ${v}${v === ax.default ? ` ${message("default")}` : ""}`, use: with_(ax.per ? { per: { [ax.axis]: v } } : { picks: { [ax.axis]: v } }) });
-  for (const s of def.states ?? []) out.push({ caption: message("state", { name: s.state }), use: with_({ states: [s.state] }) });
-  return out;
+  const captionOf = ({ axis, value, state }) => (axis ? `${axis.axis}: ${value}${value === axis.default ? ` ${message("default")}` : ""}` : message("state", { name: state }));
+  return [...(def.examples ?? []).map((ex) => ({ caption: ex.example, use: ex })), ...variationsOf(def).map((v) => ({ caption: captionOf(v), use: v.use }))];
 }
 
 const STYLE = `  /* The page's own frame, outside SELF's layers, drawn with SELF's tokens. */

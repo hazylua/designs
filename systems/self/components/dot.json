@@ -50,6 +50,9 @@
   "states": [],
   "examples": [
     { "example": "Healthy", "picks": { "tone": "success" }, "text": { "label": "Healthy" } },
-    { "example": "Live", "picks": { "tone": "accent", "pulse": "live" }, "text": { "label": "Live" } }
+    { "example": "Live", "picks": { "tone": "accent", "pulse": "live" }, "text": { "label": "Live" } },
+    { "example": "Connecting", "picks": { "pulse": "connecting" }, "text": { "label": "Connecting" } },
+    { "example": "Reconnecting", "picks": { "tone": "warning", "pulse": "reconnecting" }, "text": { "label": "Reconnecting" } },
+    { "example": "Failing", "picks": { "tone": "danger" }, "text": { "label": "Failing" } }
   ]
 }

@@ -137,5 +137,81 @@
   "rules": [
     "nothing-shifts",
     "everyone-reaches-everything"
+  ],
+  "examples": [
+    {
+      "example": "A service opened over the list",
+      "state": "open",
+      "show": [
+        "detail"
+      ],
+      "fill": {
+        "main": [
+          {
+            "component": "panel",
+            "text": {
+              "title": "Services"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "description-list",
+                  "inputs": {
+                    "rows": [
+                      {
+                        "label": "gateway",
+                        "value": "148 ms"
+                      },
+                      {
+                        "label": "search",
+                        "value": "191 ms"
+                      },
+                      {
+                        "label": "billing",
+                        "value": "264 ms"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "content": [
+          {
+            "component": "panel",
+            "show": [
+              "close"
+            ],
+            "text": {
+              "title": "gateway"
+            },
+            "fill": {
+              "content": [
+                {
+                  "component": "description-list",
+                  "inputs": {
+                    "rows": [
+                      {
+                        "label": "Region",
+                        "value": "sa-east-1"
+                      },
+                      {
+                        "label": "p95 latency",
+                        "value": "148 ms"
+                      },
+                      {
+                        "label": "Requests",
+                        "value": "1,284 a second"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   ]
 }

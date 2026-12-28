@@ -109,10 +109,16 @@
       "description": "The level's name where there is no way back, as a sheet's first step names the row it acts on."
     },
     {
-      "part": "path",
-      "type": "text",
+      "part": "trail",
+      "type": "box",
       "in": "header",
       "optional": true,
+      "description": "The path's row, on the way back's inset."
+    },
+    {
+      "part": "path",
+      "type": "text",
+      "in": "trail",
       "description": "From the third level on, the levels drilled through, in muted words under the way back."
     },
     {
@@ -284,9 +290,10 @@
     "header": {
       "direction": "column",
       "align": "stretch",
-      "justify": "start",
+      "justify": "center",
       "width": "fill",
       "height": "hug",
+      "min-height": 36,
       "padding-block-end": 4,
       "radius": 0,
       "fill": "transparent",
@@ -410,6 +417,20 @@
       "wrap": false,
       "overflow": "truncate",
       "align": "center"
+    },
+    "trail": {
+      "direction": "row",
+      "align": "center",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "padding-inline": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
     },
     "path": {
       "font": "{font-sans}",
@@ -908,7 +929,7 @@
         "level": "drilled"
       },
       "show": [
-        "path"
+        "trail"
       ],
       "text": {
         "back-text": "Groceries",

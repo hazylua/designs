@@ -97,7 +97,8 @@
       "height": "fill",
       "gap": 8,
       "padding-block": 8,
-      "padding-inline": 12,
+      "padding-inline-start": 12,
+      "padding-inline-end": 40,
       "radius": {
         "start-end": "{size-radius-ctl}",
         "end-end": "{size-radius-ctl}"
@@ -136,10 +137,15 @@
       "wrap": false,
       "overflow": "grow",
       "direction": "ltr",
-      "content": "{time}"
+      "content": "{time}",
+      "align-self": "center"
     },
     "close": {
-      "content": "message:statusarea.close"
+      "content": "message:statusarea.close",
+      "glyph": "x",
+      "position": "overlay",
+      "inset-inline-end": 4,
+      "align-self": "center"
     }
   },
   "axes": [
@@ -308,9 +314,6 @@
   ],
   "examples": [
     {
-      "example": "Empty"
-    },
-    {
       "example": "A message",
       "picks": {
         "content": "message",
@@ -322,6 +325,9 @@
       "text": {
         "text": "Saved to tokens.json."
       }
+    },
+    {
+      "example": "Empty"
     }
   ]
 }

@@ -915,7 +915,8 @@
             }
           }
         ]
-      }
+      },
+      "window": 1024
     },
     {
       "example": "A site with breadcrumbs and a footer of columns",
@@ -1179,7 +1180,8 @@
             }
           }
         ]
-      }
+      },
+      "window": 1024
     }
   ]
 }

@@ -149,6 +149,9 @@
       "wrap": false,
       "overflow": "grow"
     },
+    "reveal": {
+      "glyph": "eye"
+    },
     "chevron": {
       "size": 12,
       "glyph": "chevron-down",
@@ -354,7 +357,7 @@
       },
       "look": {
         "container": {
-          "height": "{size-target-min}"
+          "min-height": "{size-target-min}"
         },
         "value": {
           "size": "{size-type-prose}"
@@ -399,6 +402,29 @@
       },
       "text": {
         "value": "••••••••"
+      }
+    },
+    {
+      "example": "A search, before anything is typed",
+      "picks": {
+        "kind": "search",
+        "filled": "placeholder"
+      },
+      "show": [
+        "shortcut"
+      ],
+      "text": {
+        "value": "Search transactions",
+        "shortcut-text": "/"
+      }
+    },
+    {
+      "example": "Several lines",
+      "picks": {
+        "kind": "multi"
+      },
+      "text": {
+        "value": "Requests per second for each service over the last hour, with the gateway at its peak of 1,284 and the cache at 912."
       }
     }
   ]
