@@ -203,12 +203,12 @@ Never a Unicode character as an icon: a drawn vector icon or none. Icons are Luc
 
 ### Identity
 
-Every tool carries the wordmark: the address `hazylua://` and its name, as a protocol starts an address. `hazy` is in `color-brand-haze` and `lua` in `color-text`; the slashes are drawn low, as tall as the small letters, the colon and first slash in `color-brand` and the second in the paler `color-brand-scheme-end`; then the tool's proper name, as data, in `color-text`. The accent is for action, so the wordmark does not take it.
+Every tool carries the wordmark: `://` and its name, as a protocol starts an address. The slashes are drawn low, as tall as the small letters, the colon and first slash in `color-brand` and the second in the paler `color-brand-scheme-end`; then the tool's proper name, as data, in `color-text`. The accent is for action, so the wordmark does not take it.
 
+- Only hazylua's own site puts `hazylua` before the slashes: `hazylua://home`. `hazy` is in `color-brand-haze` and `lua` in `color-text`. A tool leaves it out unless its owner asks for it.
 - It is drawn, never set in a font: one vector image per address, composed from the shapes in [brand/wordmark.json](brand/wordmark.json), on a transparent background. The letters are Familjen Grotesk's at weight 500, as outlines, so a tool serves no font for them. How the shapes go together is in [brand/README.md](brand/README.md).
-- A hyphen in the name is not drawn. The words before the last take `color-brand-haze` and the last takes `color-text`, so `hazylua://night-ledger` reads as two words by color. The address in words keeps its hyphen.
+- A hyphen in the name is not drawn. The words before the last take `color-brand-haze` and the last takes `color-text`, so `://night-ledger` reads as two words by color. The address in words keeps its hyphen.
 - The address in words goes with the drawing, hidden from sight, and is what assistive technology reads.
-- A tool that stands apart from hazylua, such as an extension in a public store, leaves `hazylua` out and starts at `://`.
 - While the pointer or focus is on it, an underscore in `color-brand` fades in after the name and blinks (Blink), as a terminal waiting for input. Its place is kept at rest, so what follows the wordmark never moves. It is not read out.
 - It is never translated, mirrored or split across lines.
 - It is the link home: at the head of a workbench's sidebar at `size-type-title`; or at `size-type-meta` above a centered title in a reading frame; or at `size-type-display` as the whole title of a Sign in prompt. A single-screen tool MAY let it be the whole title.

@@ -8,7 +8,7 @@ The design files are made in Claude Design. They are private, so the links open 
 
 | Design file | Copied here | Version | Date |
 |---|---|---|---|
-| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798441819-e933` | 2026-12-28 |
+| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798447522-4626` | 2026-12-28 |
 | [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798443835-8fe1` | 2026-12-28 |
 
 The design files are where the brand is changed. These are copies of one version, so when a design file changes, copy it again and update the table.
@@ -31,6 +31,8 @@ Some values live in SELF, and SELF wins where a copy differs from it: the wordma
 | <img src="icons/python-scripts.svg" width="48" alt=""> | python-scripts | Snake |
 
 A project's icon sits on an uneven pebble. SELF's sits on a cut slab, because it's a system the projects are built on.
+
+[tools/brand-icons/](../tools/brand-icons) draws the icons above, except the moon, from a small data file. How an icon should look is on the "Drawing an icon" and "Icon backgrounds" boards of the Brand Guidelines.
 
 ## What's here
 

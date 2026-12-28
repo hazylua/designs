@@ -194,7 +194,7 @@
                   "size": "meta"
                 },
                 "text": {
-                  "name": "hazylua://finances"
+                  "name": "://finances"
                 }
               }
             ],
@@ -938,7 +938,7 @@
                   "size": "meta"
                 },
                 "text": {
-                  "name": "hazylua://finances"
+                  "name": "://finances"
                 }
               }
             ],

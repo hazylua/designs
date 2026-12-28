@@ -10,7 +10,7 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
-## [37.1.0] - 2026-12-28
+## [38.1.0] - 2026-12-28
 
 Every example is drawn whole, and the two sites draw it the same way.
 
@@ -36,6 +36,18 @@ Every example is drawn whole, and the two sites draw it the same way.
 - **Footer, Table footer:** what doesn't fit wraps, and the rows select is as wide as its number.
 - **SELF gallery:** `tools/preview.mjs` draws components with SELF Web's markup and stylesheets, in the system's own fonts. It had a second renderer, which printed "[object Object]" for a part it didn't know.
 - **SELF Web preview:** an example for a wide window is drawn at that width on a phone too.
+
+## [38.0.0] - 2026-12-28
+
+Wordmarks leave out `hazylua`.
+
+### Breaking
+
+- **Wordmark:** a tool's address starts at `://`, such as `://finances`. Only hazylua's own site keeps the word before it, as `hazylua://home`, unless a tool's owner asks for it. Do: pass `://` and the tool's name to the wordmark, in place of `hazylua://` and the name. The drawing and its colors don't change.
+
+### Changed
+
+- **Examples:** the wordmark, sidebar, top bar, Sign in prompt and frames show `://` addresses.
 
 ## [37.0.0] - 2026-12-28
 

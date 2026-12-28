@@ -3,8 +3,8 @@
   "name": "alert-settings",
   "description": "A workbench tool screen for setting when a service raises a latency alert: the threshold and who is told, saved as a form. Written by an agent from the request \"a settings screen for a latency alert: the threshold in milliseconds, who gets notified, a switch to turn the alert on, a color picker for the alert's color, and Save\", through the MCP server's tools.",
   "system": "self",
-  "version": "37.1.0",
-  "written": "37.1.0",
+  "version": "38.1.0",
+  "written": "38.1.0",
   "context": {"theme":"plum-and-sky","mode":"light","density":"compact"},
   "root": {
     "pattern": "workbench-frame",

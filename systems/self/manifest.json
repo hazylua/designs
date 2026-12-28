@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "37.1.0",
+  "version": "38.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -1033,7 +1033,7 @@
     {
       "name": "wordmark",
       "file": "components/wordmark.json",
-      "description": "The tool's identity and its link home: the address `hazylua://` and the tool's name, drawn as shapes from brand/wordmark.json, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
+      "description": "The tool's identity and its link home: the address, `://` and the tool's name, drawn as shapes from brand/wordmark.json, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
       "axes": {"size":{"default":"title","values":["title","display","meta"]}},
       "states": ["hover","focus"],
       "grounds": ["color-bg","color-surface"],

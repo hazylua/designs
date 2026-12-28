@@ -8,7 +8,7 @@ import { exampleFor, filledIn, gapsOf } from "./example-reader.mjs";
 import { composeWordmark, loadWordmark, wordmarkSvg } from "./wordmark.mjs";
 
 const drawing = loadWordmark();
-export const wordmark = (name) => wordmarkSvg(`hazylua://${name}`, drawing);
+export const wordmark = (name) => wordmarkSvg(`://${name}`, drawing);
 
 export const compose = (address) => composeWordmark(address, drawing);
 

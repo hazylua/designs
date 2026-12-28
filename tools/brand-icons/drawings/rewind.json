@@ -1,0 +1,19 @@
+{
+  "label": "Singing mockingbird",
+  "background": {
+    "shape": "pebble",
+    "seed": 201
+  },
+  "seed": 2,
+  "scale": 0.72,
+  "marks": [
+    {
+      "line": "M8 41C11 34 8.500 28 10 20C12 8 25 5 31 12L43 7.500L34 19L43.500 25L31.500 27.500C30.500 33 31 37 34 41",
+      "width": 4,
+      "roughness": 0.22
+    },
+    {
+      "dot": [22, 18, 2.7]
+    }
+  ]
+}
