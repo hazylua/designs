@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { definitionFiles } from "./definitions.mjs";
-import { gapsOf, variationsOf } from "./example-reader.mjs";
+import { exampleMessage, gapsOf, variationsOf } from "./example-reader.mjs";
 import { catalogProblems, loadCatalog } from "./icons.mjs";
 import { manifestText } from "./manifest.mjs";
 import { format, groundOf, lookOf, MINIMUM, minimumOf, mixHex, ratio, resolveInterface } from "./resolve.mjs";
@@ -1092,7 +1092,7 @@ for (const { where, p } of patterns.values()) {
 const drawable = new Map([...loaded.map(({ c }) => [c.name, c]), ...[...patterns.values()].filter(({ p }) => p.anatomy).map(({ p }) => [p.name, { ...p, axes: p.axes ?? [], states: (p.states ?? []).filter((s) => s.look) }])]);
 for (const def of catalog ? drawable.values() : []) {
   const uses = [...(def.examples ?? []).map((ex) => [`example "${ex.example}"`, ex]), ...(def.examples?.length ? variationsOf(def).map((v) => [v.axis ? `${v.axis.axis} ${v.value}` : `state ${v.state}`, v.use]) : [])];
-  if (byName.has(def.name) && !uses.length) fail(`${def.name} has no example`);
+  if (byName.has(def.name) && !uses.length) fail(exampleMessage("examples.none", { name: def.name }));
   for (const [label, use] of uses) for (const gap of gapsOf(def, use, drawable, catalog)) fail(`${label}: ${gap}`);
 }
 

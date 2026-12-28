@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
 import { lookOf, picksOf } from "./resolve.mjs";
+
+const messages = JSON.parse(readFileSync(new URL("check-messages.json", import.meta.url), "utf8"));
+export const exampleMessage = (key, values) => messages[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -118,17 +122,18 @@ export function variationsOf(def) {
 
 export function gapsOf(def, use, defs, icons, path = def.name) {
   const out = [];
+  const gap = (key, values) => out.push(exampleMessage(key, { path, ...values }));
   const axes = def.axes ?? [];
   const defaults = Object.fromEntries(Object.entries(def.inputs ?? {}).filter(([, i]) => i.default !== undefined).map(([k, i]) => [k, i.default]));
   const inputs = { ...defaults, ...(use.inputs ?? {}) };
   const picks = { ...Object.fromEntries(axes.map((ax) => [ax.axis, ax.default])), ...(use.picks ?? {}) };
   const required = new Set([...axes.flatMap((ax) => ax.values[picks[ax.axis]]?.requires ?? []), ...(use.show ?? [])]);
   const named = def["name-from"] === "context" ? def.anatomy.find((p) => p.type === "text")?.part : def["name-from"];
-  for (const p of def.anatomy) if (p.optional && !required.has(p.part) && isGiven(def, p.part, use)) out.push(`${path} gives ${p.part}, which it does not show`);
+  for (const p of def.anatomy) if (p.optional && !required.has(p.part) && isGiven(def, p.part, use)) gap("examples.notShown", { part: p.part });
   const looks = (scope) => lookOf(def, { picks: { ...picks, ...use.per, ...scope.per }, states: statesOf(use), ground: use.ground ?? def.grounds?.[0] });
   const wordsIn = (template, scope, part) => {
     const said = template.startsWith("message:") ? def.messages?.[template.slice(8)] ?? "" : template;
-    for (const [, name] of said.matchAll(/\{([a-z][a-z0-9-]*)\}/g)) if (scope.inputs?.[name] === undefined && inputs[name] === undefined) out.push(`${path} gives no ${name}, which ${part} says`);
+    for (const [, name] of said.matchAll(/\{([a-z][a-z0-9-]*)\}/g)) if (scope.inputs?.[name] === undefined && inputs[name] === undefined) gap("examples.input", { name, part });
   };
   const visit = (p, scope) => {
     const look = looks(scope)[p.part] ?? {};
@@ -141,19 +146,19 @@ export function gapsOf(def, use, defs, icons, path = def.name) {
         else {
           const list = scope.inputs?.[x.repeat] ?? inputs[x.repeat];
           if (!Array.isArray(list)) {
-            if (["text", "component", "box"].includes(x.type)) out.push(`${path} gives no ${x.repeat}, which ${x.part} repeats`);
+            if (["text", "component", "box"].includes(x.type)) gap("examples.list", { name: x.repeat, part: x.part });
           } else for (const item of list) visit(x, x.type === "component" && isObject(item) ? { ...scope, said: undefined, per: undefined, item } : scopeOf(def, x, item, { ...scope, said: undefined, per: undefined }));
         }
       }
     } else if (p.type === "text") {
       if (scope.text?.[p.part] !== undefined || scope.said !== undefined || use.text?.[p.part] !== undefined || (use.override !== undefined && p.part === named)) return;
       if (content !== undefined) wordsIn(content, scope, p.part);
-      else out.push(`${path} gives no words for ${p.part}`);
+      else gap("examples.words", { part: p.part });
     } else if (p.type === "line") {
-      if (!Array.isArray(inputs[p.values ?? "values"])) out.push(`${path} gives no ${p.values ?? "values"}, which ${p.part} draws`);
+      if (!Array.isArray(inputs[p.values ?? "values"])) gap("examples.values", { name: p.values ?? "values", part: p.part });
     } else if (p.type === "icon") {
       const glyph = scope.glyphs?.[p.part] ?? (["icon", "glyph"].includes(p.part) && use.glyph ? use.glyph : look.glyph);
-      if (!icons.glyphs[glyph]) out.push(`${path} gives no glyph for ${p.part}${glyph ? `: the catalog has no ${glyph}` : ""}`);
+      if (!icons.glyphs[glyph]) gap(glyph ? "examples.unknownGlyph" : "examples.glyph", { part: p.part, glyph });
     } else if (p.type === "slot") {
       for (const [i, item] of (scope.fill?.[p.part] ?? use.fill?.[p.part] ?? []).entries()) if (isObject(item) && defs.has(item.component)) out.push(...gapsOf(defs.get(item.component), item, defs, icons, `${path} > ${p.part}[${i}] ${item.component}`));
     } else if (p.type === "component" && defs.has(p.component)) {
