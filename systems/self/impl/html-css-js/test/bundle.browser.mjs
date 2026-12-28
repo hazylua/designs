@@ -17,7 +17,7 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 6
     execFileSync(process.execPath, [join(pkg, "tools", "build.mjs"), join(dir, "dist")]);
     const page = readFileSync(join(pkg, "examples", "components.html"), "utf8");
     mkdirSync(join(dir, "examples"));
-    writeFileSync(join(dir, "examples", "bundled.html"), page.replace('href="../self-web.css"', 'href="../dist/self-web.min.css"'));
+    writeFileSync(join(dir, "examples", "bundled.html"), page.replace('href="../self-web.css"', 'href="../dist/self-web.min.css"').replace('href="../themes.css"', 'href="../dist/themes.min.css"'));
     const styles = async (url) => {
       const tab = await browser.newPage();
       await tab.goto(url);
