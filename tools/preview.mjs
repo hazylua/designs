@@ -1134,7 +1134,7 @@ async function render(dir, { served = false, site = null, focus = null, data: re
   groups.unshift({ id: "overview" });
 
   /* -------- assets: the wordmark from the tokens, and the standalone file */
-  const wordmark = examples.wordmark ?? ((tool) => `<span dir="ltr">hazylua://${esc(tool)}</span>`);
+  const wordmark = examples.wordmark ?? ((tool) => `<span dir="ltr">://${esc(tool)}</span>`);
   const modeContexts = darkModifier ? modifiers[darkModifier].contexts : [null];
   const marks = modeContexts
     .map((ctx) => `<figure class="mark ${ctx ? `scope c-${key(withContext(darkModifier, ctx))}` : "live"}"${ctx ? ` aria-label="${t("assets.wordmarkIn", { context: ctx })}"` : ""}><span class="mark__title">${wordmark("designs")}</span><span class="mark__meta">${wordmark("designs")}</span>${ctx ? `<figcaption class="mono">${esc(ctx)}</figcaption>` : ""}</figure>`)

@@ -17,7 +17,7 @@ const impl = join(system, "impl", "html-css-js");
 
 const LOCALE = "en";
 const MESSAGES = {
-  "site.address": "hazylua://self-web",
+  "site.address": "://self-web",
   "site.title": "SELF Web {version}",
   "site.source": "Source",
   "mode.label": "Mode",
@@ -271,6 +271,7 @@ function page({ path, view, title, eyebrow, lead, content, sidebar }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(text("site.title", { version }))}</title>
+<link rel="icon" type="image/svg+xml" href="${prefix}icon.svg">
 <script>
   // The reader's mode and density, set before the first paint so nothing changes after it.
   for (const name of ["theme", "mode", "density"]) { const v = localStorage.getItem("self-web-preview." + name); if (v) document.documentElement.setAttribute("data-" + name, v); }
@@ -677,4 +678,5 @@ const pages = {
 };
 for (const [path, html] of Object.entries(pages)) writeFileSync(join(out, path), html);
 for (const f of ["site.css", "site.js"]) writeFileSync(join(out, f), readFileSync(join(here, f), "utf8"));
+writeFileSync(join(out, "icon.svg"), readFileSync(join(repo, "brand", "icons", "self.svg"), "utf8"));
 console.log(`wrote ${Object.keys(pages).length} pages to ${out}`);

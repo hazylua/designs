@@ -53,7 +53,7 @@ The wordmark is SVG, a different one for each tool's address. `wordmark.js` is a
 ```js
 import { composeWordmark, wordmarkMarkup } from "@hazylua/self-web/wordmark.js";
 
-link.innerHTML = wordmarkMarkup("hazylua://finances");
+link.innerHTML = wordmarkMarkup("://finances");
 ```
 
 `wordmarkMarkup` returns what goes inside the wordmark's container: the drawing, hidden from assistive technology, and the address in words, hidden from sight. `composeWordmark` returns the same drawing as data, `{ viewBox, shapes: [{ part, d }] }`, for an app that writes its own elements; each shape is a `<path data-scope="wordmark" data-part="<part>" fill="currentColor">`, and `components.css` colors it. `wordmark.d.ts` beside it has the types for TypeScript. Both throw on an address that is not `hazylua://` or `://` and a name in lowercase letters, digits and single hyphens.

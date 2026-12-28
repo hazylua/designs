@@ -43,5 +43,5 @@ test("a missing letter is a problem", () => {
 test("SELF Web's module draws what the definition does, on the gallery's markup", () => {
   for (const address of ["hazylua://night-ledger", "://night-ledger", "hazylua://"]) assert.deepEqual(composeWeb(address), composeWordmark(address, drawing));
   const gallery = readFileSync(new URL("../../impl/html-css-js/examples/components.html", import.meta.url), "utf8");
-  assert.ok(gallery.includes(wordmarkMarkup("hazylua://night-ledger")));
+  assert.ok(gallery.includes(wordmarkMarkup("://night-ledger")));
 });
