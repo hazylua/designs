@@ -66,6 +66,7 @@ export const rules = [
   { match: "font-*", html: ({ name, t }) => `<span class="ex-sheet" style="font-family:var(--${name})">${t("example.sentence")}</span>` },
   { match: "size-type-*", html: ({ name, t }) => reading(t, `font-size:var(--${name})`) },
 
+  { match: "size-wordmark-*", html: ({ name }) => wordmark("self").replace("<svg", `<svg style="block-size:var(--${name});inline-size:auto"`) },
   { match: "size-space", html: () => `<span class="ex-steps">${[1, 2, 3, 4, 6, 8].map((n) => `<span style="inline-size:calc(var(--size-space) * ${n});block-size:calc(var(--size-space) * ${n})"></span>`).join("")}</span>` },
   { match: "size-radius-card", html: ({ t }) => sheet(t) },
   { match: "size-radius-bubble", html: ({ t }) => `<span class="ex-bubble">${t("example.bubble")}</span>` },

@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "38.1.0",
+  "version": "40.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -296,7 +296,20 @@
       },
       "size-type-prose": {"type":"dimension","description":"16px. Roomy body; fields on touch.","in":["tokens.json"]},
       "size-type-small": {"type":"dimension","description":"13px. A label that names a value, a field's label, supporting text.","in":["tokens.json"]},
-      "size-type-title": {"type":"dimension","description":"20px. A section's or a dialog's title.","in":["tokens.json"]}
+      "size-type-title": {"type":"dimension","description":"20px. A section's or a dialog's title.","in":["tokens.json"]},
+      "size-wordmark-display": {"type":"dimension","description":"44px. The wordmark as a screen's whole title.","in":["tokens.json"]},
+      "size-wordmark-icon": {"type":"dimension","description":"34px. The tool's icon across from its wordmark at the head of a sidebar.","in":["tokens.json"]},
+      "size-wordmark-meta": {"type":"dimension","description":"13px. The wordmark above the centered title of a reading frame.","in":["tokens.json"]},
+      "size-wordmark-sidebar": {
+        "type": "dimension",
+        "description": "30px. The wordmark at the head of a sidebar, with the tool's icon across from it.",
+        "in": ["tokens.json"]
+      },
+      "size-wordmark-title": {
+        "type": "dimension",
+        "description": "22px. The wordmark in a top bar, or at the head of a sidebar that holds more than the name.",
+        "in": ["tokens.json"]
+      }
     }
   },
   "components": [
@@ -982,6 +995,15 @@
       "slots": []
     },
     {
+      "name": "tool-icon",
+      "file": "components/tool-icon.json",
+      "description": "The tool's own icon in the brand color, at the inline-end of a sidebar's head, across from the wordmark. It is the tool's icon file redrawn in two colors: the pebble, or a system's cut slab, in color-brand and the drawing on it in color-surface. The wordmark beside it already names the tool and is its link home, so the icon is silent and does nothing.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
       "name": "topbar",
       "file": "components/topbar.json",
       "description": "The band across the top of a tool, in the Room: the wordmark, where the reader is, a search, and what applies everywhere at the inline-end. Three looks: a Breadcrumb bar, a Command bar with a row of open views under it, and Two tiers, the sections on top and the page's own head under them.",
@@ -1034,7 +1056,7 @@
       "name": "wordmark",
       "file": "components/wordmark.json",
       "description": "The tool's identity and its link home: the address, `://` and the tool's name, drawn as shapes from brand/wordmark.json, never translated, mirrored or split across lines. Under the pointer or focus an underscore blinks after the name, as a terminal waiting for input.",
-      "axes": {"size":{"default":"title","values":["title","display","meta"]}},
+      "axes": {"size":{"default":"title","values":["title","sidebar","display","meta"]}},
       "states": ["hover","focus"],
       "grounds": ["color-bg","color-surface"],
       "slots": []

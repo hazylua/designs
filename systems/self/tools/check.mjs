@@ -384,7 +384,7 @@ function validate(s, v, path, errs = [], tokens = true, schema = componentSchema
 const refOf = (v) => (typeof v === "string" && /^\{[^{}]+\}$/.test(v) ? v.slice(1, -1) : null);
 const SPACE = spaceScale(spaceRule(JSON.parse(read("tokens.json"))));
 const BETWEEN = (({ between, unit }) => between.map((m) => m * unit))(spaceRule(JSON.parse(read("tokens.json"))));
-const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt", "radio", "wordmark"];
+const BRAND_PLACES = ["nav-item", "tab", "view-tab", "panel", "tab-bar-item", "prompt", "radio", "wordmark", "tool-icon"];
 const SPACE_PROPS = ["gap", "padding-block", "padding-inline", "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end"];
 
 function relationProblems(relations, parts) {
@@ -444,7 +444,8 @@ for (const { name, where, c } of loaded) {
     if (parts[p.part]) problem(`two parts are named ${p.part}`);
     const holder = p.type === "shape" ? "drawing" : "box";
     if (p.in ? parts[p.in]?.type !== holder : p.type === "shape") problem(`part ${p.part} is in "${p.in}", which is not an earlier ${holder} part`);
-    if (p.type === "drawing" ? !c.anatomy.some((x) => x.part === p.draws && x.type === "text") : p.draws) problem(`part ${p.part} draws "${p.draws}"; a drawing, and nothing else, draws a text part`);
+    if (p.type === "drawing" ? !p.art && !c.anatomy.some((x) => x.part === p.draws && x.type === "text") : p.draws || p.art) problem(`part ${p.part} draws "${p.draws ?? p.art}"; a drawing, and nothing else, draws a text part or the tool's icon`);
+    if (p.on && (p.type !== "shape" || parts[p.on]?.type !== "shape" || parts[p.on].in !== p.in)) problem(`part ${p.part} is on "${p.on}", which is not an earlier shape of its drawing`);
     if (p.echo && p.type !== "shape") problem(`part ${p.part} is an echo, but is a ${p.type}`);
     if (p.type === "component") {
       const other = byName.get(p.component);
@@ -689,6 +690,7 @@ for (const { name, where, c } of loaded) {
   const isTranslucent = (expr) => Boolean(expr && expr.alpha);
   const under = (cell, part) => {
     const layers = [];
+    if (parts[part].on) return { base: colorSide(cell.parts[parts[part].on].color), layers, on: `its ${parts[part].on}` };
     for (let box = parentOf(part); box; box = parentOf(box)) {
       const fill = cell.parts[box].fill;
       if (fill === undefined || fill === "transparent") continue;

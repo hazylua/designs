@@ -79,6 +79,7 @@
       "accepts": {
         "components": [
           "wordmark",
+          "tool-icon",
           "chip",
           "workspace-switcher",
           "button",
@@ -226,7 +227,7 @@
       "direction": "column",
       "align": "stretch",
       "justify": "start",
-      "width": 248,
+      "width": 239,
       "height": "fill",
       "radius": 0,
       "fill": "transparent",
@@ -397,7 +398,7 @@
       "default": "list",
       "values": {
         "list": {
-          "description": "Grouped list: 248 wide, the wordmark and the version at its head, Nav items under group names, the status at its foot."
+          "description": "Grouped list: 240 wide with its hairline, the wordmark and the version at its head, Nav items under group names, the status at its foot."
         },
         "tree": {
           "description": "App rail and tree: a 48 rail of apps on color-surface-2, then a 240 panel with its title and buttons over a hairline, and the app's places as Tree items, which fold.",

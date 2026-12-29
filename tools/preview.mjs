@@ -1093,7 +1093,7 @@ code,.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--s
 .band h1{font-size:var(--size-type-body,.875rem);font-weight:600}
 .band__check{display:grid;gap:4px}
 .chip{display:inline-flex;align-items:center;block-size:20px;padding-inline:8px;border-radius:999px;background:var(--color-surface-2,ButtonFace);font-size:var(--size-type-meta,.75rem);font-weight:600}
-.wordmark{display:block;block-size:var(--size-type-title,1.125rem);inline-size:auto;flex:none;overflow:visible}
+.wordmark{display:block;block-size:var(--size-wordmark-title,1.375rem);inline-size:auto;flex:none;overflow:visible}
 .modifiers{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
 .shell{display:grid;grid-template-columns:minmax(0,1fr)}
 .side{padding:12px 16px 0;display:grid;gap:12px;min-inline-size:0}
