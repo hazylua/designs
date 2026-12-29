@@ -58,6 +58,19 @@ link.innerHTML = wordmarkMarkup("://finances");
 
 `wordmarkMarkup` returns what goes inside the wordmark's container: the drawing, hidden from assistive technology, and the address in words, hidden from sight. `composeWordmark` returns the same drawing as data, `{ viewBox, shapes: [{ part, d }] }`, for an app that writes its own elements; each shape is a `<path data-scope="wordmark" data-part="<part>" fill="currentColor">`, and `components.css` colors it. `wordmark.d.ts` beside it has the types for TypeScript. Both throw on an address that is not `hazylua://` or `://` and a name in lowercase letters, digits and single hyphens.
 
+### The tool's icon
+
+At the head of a sidebar the tool's icon stands across from the wordmark. Take the two paths from your own icon file, the pebble and the drawing on it:
+
+```html
+<div data-scope="tool-icon" data-part="container" aria-hidden="true">
+  <svg data-scope="tool-icon" data-part="mark" viewBox="1 1 46 46" aria-hidden="true">
+    <path data-scope="tool-icon" data-part="ground" fill="currentColor" d="…" />
+    <path data-scope="tool-icon" data-part="figure" fill="currentColor" d="…" />
+  </svg>
+</div>
+```
+
 ### Theme
 
 SELF's default colors, Plum and sky, are in `self-web.css`. To offer the others, link `themes.css` after it and set one on the page's root:
@@ -188,7 +201,7 @@ The workbench frame:
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <body>
 <div data-scope="workbench-frame" data-part="frame">
-  <!-- A Sidebar, look list: the wordmark and the Drawer's close button in its head-content, the places, the foot -->
+  <!-- A Sidebar, look list: the wordmark, the tool's icon and the Drawer's close button in its head-content, the places, the foot -->
   <div data-scope="sidebar" data-part="container" data-look="list" data-held="workbench-frame.sidebar" id="sidebar" popover>
     …
     <button data-scope="button" data-part="container" data-variant="icon" type="button" popovertarget="sidebar" popovertargetaction="hide" aria-label="Close">…</button>

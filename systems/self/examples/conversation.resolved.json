@@ -3,8 +3,8 @@
   "name": "conversation",
   "description": "A reading-frame tool for a conversation with a model: the conversation and its composer, and on a large screen the session's cost beside it.",
   "system": "self",
-  "version": "39.0.0",
-  "written": "39.0.0",
+  "version": "41.0.0",
+  "written": "41.0.0",
   "context": {"theme":"plum-and-sky","mode":"dark","density":"roomy"},
   "root": {
     "pattern": "reading-frame",
@@ -213,7 +213,7 @@
             "border-style": {"value":"none","from":"base"},
             "border-color": {"value":"transparent","from":"base"}
           },
-          "mark": {"size":{"value":{"value":0.75,"unit":"rem"},"token":"size-type-meta","from":"size meta"}},
+          "mark": {"size":{"value":{"value":0.8125,"unit":"rem"},"token":"size-wordmark-meta","from":"size meta"}},
           "hazy": {"color":{"value":"#a2a6ad","token":"color-brand-haze","via":["color-palette-brand-haze-dark"],"from":"base"}},
           "lua": {"color":{"value":"#ebe3e6","token":"color-text","via":["color-palette-text-dark"],"from":"base"}},
           "scheme": {"color":{"value":"#aca2ed","token":"color-brand","via":["color-palette-brand-dark"],"from":"base"}},

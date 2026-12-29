@@ -236,6 +236,7 @@ export function resolveInterface(system, iface, context = iface.context ?? {}) {
     const exempt = states.some((s) => def.states.find((x) => x.state === s)?.contrast === "exempt");
     const fillOf = (part) => resolvedParts[part]?.fill?.value;
     const under = (part) => {
+      if (parts[part].on) return resolvedParts[parts[part].on]?.color?.value;
       const layers = [];
       for (let box = parts[part].in; box; box = parts[box].in) {
         const f = fillOf(box);

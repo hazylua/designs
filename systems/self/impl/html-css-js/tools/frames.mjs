@@ -41,6 +41,13 @@ const MECHANICS = {
     margin: 0;
     overflow: visible;
   }
+  ${h("sidebar")} :where(${part("tool-icon", "container")}) {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  ${h("sidebar")} :where(${part("sidebar", "head")}:has(${part("tool-icon", "container")})) {
+    gap: 0;
+  }
   ${close},
   ${p("phone-bar")},
   ${h("tab-bar")} {
@@ -82,6 +89,7 @@ const MECHANICS = {
     /* In the Drawer, the close button sits at the head's inline-end. */
     ${hs(":popover-open")} :where(${part("sidebar", "head")}) {
       justify-content: space-between;
+      gap: calc(var(--size-space) * 2);
     }
     /* The bar scrolls away with the page: the Tab bar is the fixed edge. */
     ${p("phone-bar")} {

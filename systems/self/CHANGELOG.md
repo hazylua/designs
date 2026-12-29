@@ -10,7 +10,7 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
-## [39.0.0] - 2026-12-28
+## [41.0.0] - 2026-12-29
 
 The Sign in screen is one sheet in two halves, with the tool's name large on a hatched one.
 
@@ -26,6 +26,21 @@ The Sign in screen is one sheet in two halves, with the tool's name large on a h
 ### Changed
 
 - **Sign in's example** gives the wordmark a name. It drew the slashes alone.
+
+## [40.0.0] - 2026-12-29
+
+The wordmark is bigger, most of all in a sidebar, where the tool's icon now stands across from it.
+
+### Breaking
+
+- **Wordmark:** it's a tenth bigger: 22 high in a top bar, 44 as the whole title of a screen, and 13 above a centered title. Do: nothing where SELF Web draws it. A tool that draws its own wordmark takes the new sizes.
+- **Sidebar:** 240 wide with its hairline, from 249. Do: delete an override of `--sidebar-panel-inline-size` that set 239.
+
+### Added
+
+- **Wordmark, size `sidebar`:** 30 high, for the head of a sidebar. Do: set it on the sidebar's wordmark. Keep `title` where the head also holds a version, a search or a switcher.
+- **Tool icon:** the tool's icon in the brand color, at the end of a sidebar's head. Do: put it after the wordmark, with the two paths of your own icon file.
+- **`size-wordmark-meta`, `size-wordmark-title`, `size-wordmark-sidebar`, `size-wordmark-display`, `size-wordmark-icon`:** the brand's sizes, apart from the text's.
 
 ## [38.1.0] - 2026-12-28
 

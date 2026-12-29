@@ -1,4 +1,4 @@
-/* SELF 39.0.0: its components and patterns
+/* SELF 41.0.0: its components and patterns
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -7647,7 +7647,7 @@
     --sidebar-panel-padding-block: 0;
     --sidebar-panel-padding-inline: 0;
     --sidebar-panel-border-inline-end-width: initial;
-    --sidebar-panel-inline-size: 248px;
+    --sidebar-panel-inline-size: 239px;
     --sidebar-panel-overflow: visible;
     --sidebar-panel-overflow-clip-margin: 0px;
     --sidebar-panel-visibility: initial;
@@ -12008,6 +12008,47 @@
     font-variant-ligatures: normal;
   }
 
+  /* tool-icon */
+  :where([data-scope="tool-icon"][data-part="container"]) {
+    display: inline-flex;
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: fit-content;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-text);
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+    text-transform: none;
+  }
+  :where([data-scope="tool-icon"][data-part="mark"]) {
+    display: block;
+    flex: none;
+    overflow: visible;
+    inline-size: auto;
+    block-size: var(--size-wordmark-icon);
+  }
+  :where([data-scope="tool-icon"][data-part="ground"]) {
+    color: var(--color-brand);
+  }
+  :where([data-scope="tool-icon"][data-part="figure"]) {
+    color: var(--color-surface);
+  }
+
   /* topbar */
   :where([data-scope="topbar"][data-part="container"]) {
     --topbar-bar-padding-inline: 16px;
@@ -13083,13 +13124,16 @@
     clip-path: inset(50%);
   }
   :where([data-scope="wordmark"][data-part="container"]:is([data-size="title"], :not([data-size]))) {
-    --wordmark-mark-block-size: var(--size-type-title);
+    --wordmark-mark-block-size: var(--size-wordmark-title);
+  }
+  :where([data-scope="wordmark"][data-part="container"][data-size="sidebar"]) {
+    --wordmark-mark-block-size: var(--size-wordmark-sidebar);
   }
   :where([data-scope="wordmark"][data-part="container"][data-size="display"]) {
-    --wordmark-mark-block-size: var(--size-type-display);
+    --wordmark-mark-block-size: var(--size-wordmark-display);
   }
   :where([data-scope="wordmark"][data-part="container"][data-size="meta"]) {
-    --wordmark-mark-block-size: var(--size-type-meta);
+    --wordmark-mark-block-size: var(--size-wordmark-meta);
   }
   :where([data-scope="wordmark"][data-part="container"]:is(:hover, [data-hover])) {
     --wordmark-caret-opacity: 1;
@@ -16355,6 +16399,13 @@
     margin: 0;
     overflow: visible;
   }
+  :where([data-held="workbench-frame.sidebar"]) :where([data-scope="tool-icon"][data-part="container"]) {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  :where([data-held="workbench-frame.sidebar"]) :where([data-scope="sidebar"][data-part="head"]:has([data-scope="tool-icon"][data-part="container"])) {
+    gap: 0;
+  }
   :where([data-held="workbench-frame.sidebar"] [popovertargetaction="hide"]),
   :where([data-scope="workbench-frame"][data-part="phone-bar"]),
   :where([data-held="workbench-frame.tab-bar"]) {
@@ -16396,6 +16447,7 @@
     /* In the Drawer, the close button sits at the head's inline-end. */
     :where([data-held="workbench-frame.sidebar"]:popover-open) :where([data-scope="sidebar"][data-part="head"]) {
       justify-content: space-between;
+      gap: calc(var(--size-space) * 2);
     }
     /* The bar scrolls away with the page: the Tab bar is the fixed edge. */
     :where([data-scope="workbench-frame"][data-part="phone-bar"]) {
