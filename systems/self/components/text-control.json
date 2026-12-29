@@ -217,14 +217,15 @@
           }
         },
         "search": {
-          "description": "A single line that searches the list or table it sits over: a muted magnifier at its start, 240 wide, and its shortcut key at its end when it has one.",
+          "description": "A single line that searches the list or table it sits over: a muted magnifier at its start, 240 wide or as wide as a narrower place allows, and its shortcut key at its end when it has one.",
           "requires": [
             "icon"
           ],
           "look": {
             "container": {
               "justify": "start",
-              "width": 240
+              "width": 240,
+              "max-width": "fill"
             }
           }
         }

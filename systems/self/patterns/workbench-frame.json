@@ -217,7 +217,10 @@
                 }
               },
               {
-                "component": "tool-icon"
+                "component": "tool-icon",
+                "inputs": {
+                  "tool": "finances"
+                }
               }
             ],
             "places": [

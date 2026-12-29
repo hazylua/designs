@@ -1,4 +1,4 @@
-/* SELF 41.0.0: its components and patterns
+/* SELF 41.1.0: its components and patterns
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -11608,6 +11608,7 @@
     --text-control-container-gap: 8px;
     --text-control-container-inline-size: 100%;
     --text-control-container-justify-content: space-between;
+    --text-control-container-max-inline-size: none;
     --text-control-container-min-block-size: auto;
     --text-control-container-opacity: 1;
     --text-control-container-outline-width: 0;
@@ -11662,6 +11663,7 @@
     transition-property: background-color, border-color, color, outline-color, box-shadow, opacity;
     transition-duration: var(--duration-fast);
     min-block-size: var(--text-control-container-min-block-size);
+    max-inline-size: var(--text-control-container-max-inline-size);
     text-transform: none;
   }
   :where([data-scope="text-control"][data-part="icon"]) {
@@ -11782,6 +11784,7 @@
   :where([data-scope="text-control"][data-part="container"][data-kind="search"]) {
     --text-control-container-display: inline-flex;
     --text-control-container-justify-content: flex-start;
+    --text-control-container-max-inline-size: 100%;
     --text-control-container-inline-size: 240px;
   }
   :where([data-scope="text-control"][data-part="container"][data-content="technical"]) {

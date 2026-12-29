@@ -137,7 +137,8 @@ export function gapsOf(def, use, defs, icons, path = def.name) {
   };
   const visit = (p, scope) => {
     const look = looks(scope)[p.part] ?? {};
-    if (look.visible === false) return;
+    const drawn = def.anatomy.some((x) => x.draws === p.part);
+    if (look.visible === false && !drawn) return;
     const content = look.content ?? p.content;
     if (p.type === "box") {
       for (const x of def.anatomy.filter((x) => x.in === p.part && (!x.optional || required.has(x.part) || isGiven(def, x.part, scope)))) {
@@ -152,7 +153,7 @@ export function gapsOf(def, use, defs, icons, path = def.name) {
       }
     } else if (p.type === "text") {
       if (scope.text?.[p.part] !== undefined || scope.said !== undefined || use.text?.[p.part] !== undefined || (use.override !== undefined && p.part === named)) return;
-      if (content !== undefined) wordsIn(content, scope, p.part);
+      if (content !== undefined && !drawn) wordsIn(content, scope, p.part);
       else gap("examples.words", { part: p.part });
     } else if (p.type === "line") {
       if (!Array.isArray(inputs[p.values ?? "values"])) gap("examples.values", { name: p.values ?? "values", part: p.part });

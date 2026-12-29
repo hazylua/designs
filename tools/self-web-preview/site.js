@@ -62,6 +62,7 @@ const fitFrame = (frame) => {
     const value = document.documentElement.getAttribute(`data-${name}`);
     if (value) doc.documentElement.setAttribute(`data-${name}`, value);
   }
+  frame.style.blockSize = "0";
   frame.style.blockSize = `${doc.documentElement.scrollHeight}px`;
 };
 for (const frame of atWidth) {
