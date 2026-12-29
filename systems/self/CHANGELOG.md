@@ -18,7 +18,7 @@ A Dialog says what it is about in its head, splits its parts by function, and ke
 
 - **Dialog:** the head has a glyph in a square of the dialog's tone, and an optional line under the title; `content` holds Dialog sections, not text or fields; the frame has no padding or gap of its own, and its shadow is `shadow-modal`. Do: give every Dialog a glyph and a tone, put what it holds in one Dialog section per function, and drop your own padding around the head, the body and the actions.
 - **Dialog, `primary`:** is optional, for a dialog that only offers a way out, such as one at work. Do: in an interface file, list `primary` under `show` where the dialog has one.
-- **Progress of a job** is the new Progress, not a Meter. Do: replace a Meter that shows an upload, a download or an export with Progress, at the full width of its place.
+- **Progress of a job** is the new Progress, not a Meter. Do: replace a Meter that shows an upload, a download or an export in a place of its own with Progress, at the full width of that place. In a line of text, such as a sidebar's status, the Meter for a table cell stays.
 
 ### Added
 

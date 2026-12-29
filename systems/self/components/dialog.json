@@ -45,7 +45,7 @@
         "neutral": { "description": "Asking or working: the filled action's ink.", "vars": { "tone": "{color-accent-fill}", "on-tone": "{color-accent-contrast}" } },
         "success": { "description": "It is done.", "vars": { "tone": "{color-success}", "on-tone": "{color-surface}" } },
         "warning": { "description": "It needs attention.", "vars": { "tone": "{color-warning}", "on-tone": "{color-surface}" } },
-        "danger": { "description": "Something will be destroyed.", "vars": { "tone": "{color-danger}", "on-tone": "{color-surface}" } }
+        "danger": { "description": "Something failed, or will be destroyed.", "vars": { "tone": "{color-danger}", "on-tone": "{color-surface}" } }
       }
     }
   ],
