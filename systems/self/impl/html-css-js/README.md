@@ -192,7 +192,7 @@ The rules follow the order a look resolves in: the base, each axis value, each l
 
 ## Frames
 
-`components.css` draws every pattern with parts as it draws a component: its parts by `data-scope="<pattern>"` and `data-part="<part>"`, and each component it holds with `data-held="<pattern>.<part>"`. A frame is a whole screen, and some of what makes it one is not a look yet; [tools/frames.mjs](tools/frames.mjs) writes that, by pattern, after every component: the window's height, a phone's safe areas, a stable scrollbar gutter, the parts shown on one side of the window cut only (the Drawer's close button, the phone's bar, the Tab bar), the Sidebar as a Drawer (a native popover, so it opens and closes with no script), the Tab bar fixed to the bottom edge, sign in's roomier panel and full-width submit button, and the sign in prompt's window height and safe areas.
+`components.css` draws every pattern with parts as it draws a component: its parts by `data-scope="<pattern>"` and `data-part="<part>"`, and each component it holds with `data-held="<pattern>.<part>"`. A frame is a whole screen, and some of what makes it one is not a look yet; [tools/frames.mjs](tools/frames.mjs) writes that, by pattern, after every component: the window's height, a phone's safe areas, a stable scrollbar gutter, the parts shown on one side of the window cut only (the Drawer's close button, the phone's bar, the Tab bar), the Sidebar as a Drawer (a native popover, so it opens and closes with no script), the Tab bar fixed to the bottom edge, sign in's full-width submit button, and the sign in prompt's window height and safe areas.
 
 The workbench frame:
 
@@ -238,8 +238,18 @@ Sign in:
 
 ```html
 <main data-scope="sign-in" data-part="screen">
-  <a data-scope="wordmark" data-part="container" data-size="title" data-held="sign-in.wordmark" href="/">…</a>
-  <div data-scope="sign-in" data-part="card"><!-- one Panel with the form --></div>
+  <div data-scope="sign-in" data-part="card" data-surface="desk">
+    <div data-scope="sign-in" data-part="sides">
+      <div data-scope="sign-in" data-part="identity">
+        <h1><a data-scope="wordmark" data-part="container" data-size="display" data-held="sign-in.wordmark" href="/">…</a></h1>
+      </div>
+      <form data-scope="sign-in" data-part="ask" method="post">
+        <div data-scope="sign-in" data-part="fields"><!-- Fields --></div>
+        <!-- a Notice with data-held="sign-in.failure" when the last try failed -->
+        <button data-scope="button" data-part="container" data-variant="primary" data-held="sign-in.action" type="submit">…</button>
+      </form>
+    </div>
+  </div>
 </main>
 ```
 
