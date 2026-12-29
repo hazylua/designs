@@ -1,0 +1,34 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "progress",
+  "description": "How far a job has come: its percentage at size-type-headline, an optional amount at the inline-end, and under them a bar as wide as its place, hatched with a shade of its fill. It is always in the accent, because a job near its end is no warning.",
+  "semantics": { "display": { "role": "progressbar" } },
+  "name-from": "context",
+  "grounds": ["{color-bg}", "{color-surface}"],
+  "inputs": {
+    "value": { "type": "number", "min": 0, "max": 1, "description": "The share done, from 0 to 1." },
+    "shown": { "type": "text", "description": "The share as it reads, formatted in the locale." }
+  },
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The figures and the bar." },
+    { "part": "figures", "type": "box", "in": "container", "description": "The percentage at the start, the amount at the end, on one baseline." },
+    { "part": "number", "type": "text", "in": "figures", "description": "The share done." },
+    { "part": "detail", "type": "text", "in": "figures", "optional": true, "description": "How much of the whole that is, or the time left." },
+    { "part": "bar", "type": "box", "in": "container", "description": "The track, inset on color-surface-2 with a hairline." },
+    { "part": "fill", "type": "box", "in": "bar", "description": "The share done, hatched with a shade of the accent." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "figures": { "direction": "row", "align": "baseline", "justify": "space-between", "width": "fill", "height": "hug", "gap": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "number": { "font": "{font-sans}", "size": "{size-type-headline}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{shown}" },
+    "detail": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow", "numeric": "tabular" },
+    "bar": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": 16, "radius": "{size-radius-ctl}", "fill": "{color-surface-2}", "foreground": "current", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "clip": true },
+    "fill": { "direction": "row", "align": "stretch", "justify": "end", "width": { "input": "value" }, "height": "fill", "radius": 0, "fill": "{color-accent-fill}", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "pattern": { "kind": "hatch", "color": { "mix": ["{color-accent-fill}", "{color-surface}", 0.16] }, "gap": 4 } }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    { "example": "43%, with its amount", "show": ["detail"], "inputs": { "value": 0.43, "shown": "43%" }, "text": { "detail": "36 of 84 MB" } },
+    { "example": "8%", "inputs": { "value": 0.08, "shown": "8%" } }
+  ]
+}

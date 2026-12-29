@@ -10,6 +10,30 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [42.0.0] - 2026-12-29
+
+A Dialog says what it is about in its head, splits its parts by function, and keeps its actions at the foot.
+
+### Breaking
+
+- **Dialog:** the head has a glyph in a square of the dialog's tone, and an optional line under the title; `content` holds Dialog sections, not text or fields; the frame has no padding or gap of its own, and its shadow is `shadow-modal`. Do: give every Dialog a glyph and a tone, put what it holds in one Dialog section per function, and drop your own padding around the head, the body and the actions.
+- **Dialog, `primary`:** is optional, for a dialog that only offers a way out, such as one at work. Do: in an interface file, list `primary` under `show` where the dialog has one.
+- **Progress of a job** is the new Progress, not a Meter. Do: replace a Meter that shows an upload, a download or an export with Progress, at the full width of its place.
+
+### Added
+
+- **Dialog section:** one function of a Dialog, under a hairline.
+- **Progress:** the percentage, an optional amount and a bar 16 high as wide as its place.
+- **Dialog, `tone`:** neutral, success, warning or danger, on the glyph's square. `tertiary` is a second decision between the way out and the primary.
+- **Field, `label: beside`:** the label at the start of the control's line, 96 wide, and back over it in a window under 512. **`holds: choice`:** a Segmented in place of the Text control.
+- **Text control and Segmented, `width: share`:** the width a line leaves over, beside a label.
+- **Output, `frame: bare`:** no dotted box.
+- **Tokens** `shadow-modal` and `color-shadow-modal`: 6 down, dark enough to be seen on the scrim, and never in the accent.
+
+### Changed
+
+- **Dialog:** the primary button is drawn as one. It looked like the secondary before, unless a dialog picked another look.
+
 ## [41.1.0] - 2026-12-29
 
 The search stays inside the sidebar, and the examples show the right tool.
