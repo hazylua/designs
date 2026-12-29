@@ -10,7 +10,7 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
-## [40.1.0] - 2026-12-29
+## [41.1.0] - 2026-12-29
 
 The search stays inside the sidebar, and the examples show the right tool.
 
@@ -21,9 +21,26 @@ The search stays inside the sidebar, and the examples show the right tool.
 ### Changed
 
 - **Text control, kind `search`:** 240 wide, or as wide as its place where that is narrower. It stuck out of a Sidebar by 5, and out of an App rail's tree by 8.
-- **Wordmark:** `://` is no longer its default name, so a wordmark always says whose it is. The Reading frame's and Sign in's examples showed only `://`.
+- **Wordmark:** `://` is no longer its default name, so a wordmark always says whose it is. The Reading frame's example showed only `://`.
 - **Check `components.examples`:** also fails when an example's wordmark has no name.
 - **SELF Web preview:** an example drawn at a window's width no longer keeps a tall empty space under it on some page loads.
+
+## [41.0.0] - 2026-12-29
+
+The Sign in screen is one sheet in two halves, with the tool's name large on a hatched one.
+
+### Breaking
+
+- **Sign in:** the wordmark moves into the sheet at the display size and is the screen's title, the sheet is 760 wide at most, and the pattern holds the form itself instead of a Panel. Its parts are now `sides`, `identity`, `ask`, `fields`, `failure` and `action` inside `card`; `content` is gone. Do: rebuild the screen from the new parts, drop the Panel and its "Sign in" title, and put the fields in `fields`. In SELF Web the markup is in its README, "Sign in". Sign in prompt is unchanged.
+
+### Added
+
+- **Sign in:** a failed try has a place of its own over the button, and the button doesn't move when it shows. In a narrow window the hatched half is a band over the form.
+- **Examples** of Sign in after a wrong password and on a phone.
+
+### Changed
+
+- **Sign in's example** gives the wordmark a name. It drew the slashes alone.
 
 ## [40.0.0] - 2026-12-29
 

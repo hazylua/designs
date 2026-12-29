@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/patterns.schema.json",
   "name": "sign-in",
-  "description": "The frame of a screen shown before a person is known: the tool's wordmark over one panel that asks who they are, centered in the window. Nothing else is on the screen, so the panel's title takes the title step and its one action the full width.",
+  "description": "The frame of a screen shown before a person is known, for a tool that asks for more than a password: one sheet centered in the window, the tool's wordmark large on a hatched side and the form beside it. The wordmark is the screen's title, so nothing else repeats what the button says. In a narrow window the hatched side is a band over the form.",
   "kind": "frame",
   "grounds": [
     "{color-bg}"
@@ -10,39 +10,75 @@
     {
       "part": "screen",
       "type": "box",
-      "description": "The whole window, on color-bg, with the wordmark and the card centered in it."
-    },
-    {
-      "part": "wordmark",
-      "type": "component",
-      "in": "screen",
-      "component": "wordmark",
-      "picks": {
-        "size": "title"
-      },
-      "description": "The tool's name and its link home."
+      "description": "The whole window, on color-bg, with the card centered in it."
     },
     {
       "part": "card",
       "type": "box",
-      "surface": "desk",
       "in": "screen",
-      "description": "The column the panel takes, 360 wide at most."
+      "surface": "desk",
+      "description": "The sheet, 760 wide at most: one frame around both sides."
     },
     {
-      "part": "content",
-      "type": "slot",
+      "part": "sides",
+      "type": "box",
       "in": "card",
+      "description": "The two sides, or one over the other where the card is narrow."
+    },
+    {
+      "part": "identity",
+      "type": "box",
+      "in": "sides",
+      "description": "The hatched side, the color of the window, a hairline between it and the form."
+    },
+    {
+      "part": "wordmark",
+      "type": "component",
+      "in": "identity",
+      "component": "wordmark",
+      "picks": {
+        "size": "display"
+      },
+      "description": "The tool's name and its link home, as the screen's title."
+    },
+    {
+      "part": "ask",
+      "type": "box",
+      "in": "sides",
+      "description": "The form, at the foot of its side, so its button lines up with the wordmark and stays where it is when a failure shows over it."
+    },
+    {
+      "part": "fields",
+      "type": "slot",
+      "in": "ask",
       "accepts": {
         "components": [
-          "panel",
-          "notice"
-        ],
-        "patterns": [
-          "form"
+          "field",
+          "checkbox"
         ]
       },
-      "description": "One Panel holding the sign-in form; its submit button takes the panel's width."
+      "description": "What the tool asks for, in reading order, each with its label."
+    },
+    {
+      "part": "failure",
+      "type": "component",
+      "in": "ask",
+      "component": "notice",
+      "picks": {
+        "tone": "danger"
+      },
+      "optional": true,
+      "description": "Why the last try failed, over the button."
+    },
+    {
+      "part": "action",
+      "type": "component",
+      "in": "ask",
+      "component": "button",
+      "picks": {
+        "variant": "primary"
+      },
+      "description": "Signs in; it takes the form's width, 40 high, and shows busy while sending."
     }
   ],
   "base": {
@@ -58,11 +94,26 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "gap": 24,
+      "gap": 0,
       "padding-block": 40,
       "padding-inline": 16
     },
     "card": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": "{size-radius-card}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "max-width": 760,
+      "clip": true
+    },
+    "sides": {
       "direction": "column",
       "align": "stretch",
       "justify": "start",
@@ -74,9 +125,58 @@
       "border-width": 0,
       "border-style": "none",
       "border-color": "transparent",
-      "max-width": 360
+      "columns": {
+        "tracks": [
+          "fill",
+          "fill"
+        ]
+      },
+      "min-height": 360
     },
-    "content": {
+    "identity": {
+      "direction": "column",
+      "align": "start",
+      "justify": "end",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "{color-bg}",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "pattern": {
+        "kind": "hatch",
+        "color": {
+          "mix": [
+            "{color-bg}",
+            "{color-text}",
+            0.06
+          ]
+        },
+        "gap": 6
+      },
+      "padding-block": 40,
+      "padding-inline": 40,
+      "border-inline-end-width": 1
+    },
+    "ask": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "end",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16,
+      "padding-block": 40,
+      "padding-inline": 40
+    },
+    "fields": {
       "font": "{font-sans}",
       "size": "{size-type-body}",
       "weight": 400,
@@ -86,6 +186,34 @@
       "overflow": "grow"
     }
   },
+  "conditions": [
+    {
+      "condition": "narrow",
+      "when": {
+        "container-below": 512
+      },
+      "look": {
+        "sides": {
+          "columns": {
+            "tracks": [
+              "fill"
+            ]
+          },
+          "min-height": 0
+        },
+        "identity": {
+          "padding-block": 24,
+          "padding-inline": 24,
+          "border-inline-end-width": 0,
+          "border-block-end-width": 1
+        },
+        "ask": {
+          "padding-block": 24,
+          "padding-inline": 24
+        }
+      }
+    }
+  ],
   "rules": [
     "wordmark-as-title",
     "nothing-shifts",
@@ -99,43 +227,149 @@
           "text": {
             "name": "://ledger"
           }
+        },
+        "action": {
+          "text": {
+            "label": "Sign in"
+          }
         }
       },
       "fill": {
-        "content": [
+        "fields": [
           {
-            "component": "panel",
+            "component": "field",
             "text": {
-              "title": "Sign in"
+              "label": "Email"
             },
-            "fill": {
-              "content": [
-                {
-                  "component": "field",
-                  "text": {
-                    "label": "Password"
-                  },
-                  "holds": {
-                    "control": {
-                      "picks": {
-                        "sensitive": "yes"
-                      },
-                      "text": {
-                        "value": "••••••••"
-                      }
-                    }
-                  }
-                },
-                {
-                  "component": "button",
-                  "picks": {
-                    "variant": "primary"
-                  },
-                  "text": {
-                    "label": "Sign in"
-                  }
+            "holds": {
+              "control": {
+                "text": {
+                  "value": "ana@example.com"
                 }
-              ]
+              }
+            }
+          },
+          {
+            "component": "field",
+            "text": {
+              "label": "Password"
+            },
+            "holds": {
+              "control": {
+                "picks": {
+                  "sensitive": "yes"
+                },
+                "text": {
+                  "value": "••••••••••••"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "After a wrong password",
+      "show": [
+        "failure"
+      ],
+      "holds": {
+        "wordmark": {
+          "text": {
+            "name": "://ledger"
+          }
+        },
+        "action": {
+          "text": {
+            "label": "Sign in"
+          }
+        },
+        "failure": {
+          "text": {
+            "message": "Wrong email or password."
+          }
+        }
+      },
+      "fill": {
+        "fields": [
+          {
+            "component": "field",
+            "text": {
+              "label": "Email"
+            },
+            "holds": {
+              "control": {
+                "state": "invalid",
+                "text": {
+                  "value": "ana@example.com"
+                }
+              }
+            }
+          },
+          {
+            "component": "field",
+            "text": {
+              "label": "Password"
+            },
+            "holds": {
+              "control": {
+                "state": "invalid",
+                "picks": {
+                  "sensitive": "yes"
+                },
+                "text": {
+                  "value": "••••••••••••"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "On a phone",
+      "window": 390,
+      "holds": {
+        "wordmark": {
+          "text": {
+            "name": "://ledger"
+          }
+        },
+        "action": {
+          "text": {
+            "label": "Sign in"
+          }
+        }
+      },
+      "fill": {
+        "fields": [
+          {
+            "component": "field",
+            "text": {
+              "label": "Email"
+            },
+            "holds": {
+              "control": {
+                "text": {
+                  "value": "ana@example.com"
+                }
+              }
+            }
+          },
+          {
+            "component": "field",
+            "text": {
+              "label": "Password"
+            },
+            "holds": {
+              "control": {
+                "picks": {
+                  "sensitive": "yes"
+                },
+                "text": {
+                  "value": "••••••••••••"
+                }
+              }
             }
           }
         ]

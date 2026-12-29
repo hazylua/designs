@@ -36,7 +36,7 @@
       "values": {
         "title": { "description": "At the inline-start of a top bar, or of a sidebar's head that holds more than the name.", "look": { "mark": { "size": "{size-wordmark-title}" } } },
         "sidebar": { "description": "At the head of a sidebar, with the tool's icon across from it.", "look": { "mark": { "size": "{size-wordmark-sidebar}" } } },
-        "display": { "description": "The whole screen's title, as a Sign in prompt's.", "look": { "mark": { "size": "{size-wordmark-display}" } } },
+        "display": { "description": "The whole screen's title, as a Sign in screen's or a Sign in prompt's.", "look": { "mark": { "size": "{size-wordmark-display}" } } },
         "meta": { "description": "Above the centered title of a reading frame.", "look": { "mark": { "size": "{size-wordmark-meta}" } } }
       }
     }
