@@ -328,7 +328,7 @@
           "enum": [
             "icon"
           ],
-          "description": "For a drawing that draws no text: the tool's own icon, from its icon file. The examples show hazylua's."
+          "description": "For a drawing that draws no text: the tool's own icon, from its icon file. An example names the tool in the input `tool`."
         },
         "on": {
           "$ref": "#/$defs/partName",

@@ -94,6 +94,13 @@
   "examples": [
     {
       "example": "Signing in with a password",
+      "holds": {
+        "wordmark": {
+          "text": {
+            "name": "://ledger"
+          }
+        }
+      },
       "fill": {
         "content": [
           {

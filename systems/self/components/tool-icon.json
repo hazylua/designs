@@ -11,6 +11,17 @@
     "{color-bg}",
     "{color-surface}"
   ],
+  "inputs": {
+    "tool": {
+      "type": "enum",
+      "values": [
+        "hazylua",
+        "finances"
+      ],
+      "default": "hazylua",
+      "description": "Whose icon an example shows. An app draws the paths of its own icon file."
+    }
+  },
   "anatomy": [
     {
       "part": "container",
@@ -68,7 +79,13 @@
   "states": [],
   "examples": [
     {
-      "example": "At a sidebar's head"
+      "example": "At a sidebar's head",
+      "inputs": {
+        "tool": "finances"
+      }
+    },
+    {
+      "example": "A tool with no icon of its own"
     }
   ]
 }

@@ -15,7 +15,7 @@
     { "part": "name-start", "type": "shape", "in": "mark", "description": "Every word of a hyphenated name but the last, in the brand haze. The change of color stands for the hyphen, which is not drawn." },
     { "part": "name-end", "type": "shape", "in": "mark", "description": "The name, or a hyphenated name's last word, in the text color." },
     { "part": "caret", "type": "shape", "in": "mark", "description": "The underscore, in the brand color. Its place is kept at rest, so nothing after the wordmark moves when it shows." },
-    { "part": "name", "type": "text", "in": "container", "content": "://", "description": "The address in words, as data: `://my-tool`, its hyphens kept. Only hazylua's own site puts the word before it: `hazylua://home`." }
+    { "part": "name", "type": "text", "in": "container", "description": "The address in words, as data: `://my-tool`, its hyphens kept. Only hazylua's own site puts the word before it: `hazylua://home`." }
   ],
   "base": {
     "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },

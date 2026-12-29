@@ -137,7 +137,7 @@ export function gapsOf(def, use, defs, icons, path = def.name) {
   };
   const visit = (p, scope) => {
     const look = looks(scope)[p.part] ?? {};
-    if (look.visible === false) return;
+    if (look.visible === false && !def.anatomy.some((x) => x.draws === p.part)) return;
     const content = look.content ?? p.content;
     if (p.type === "box") {
       for (const x of def.anatomy.filter((x) => x.in === p.part && (!x.optional || required.has(x.part) || isGiven(def, x.part, scope)))) {

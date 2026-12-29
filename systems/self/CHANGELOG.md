@@ -10,6 +10,21 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [40.1.0] - 2026-12-29
+
+The search stays inside the sidebar, and the examples show the right tool.
+
+### Added
+
+- **Tool icon, input `tool`:** names whose icon an example shows, so finances has its sprout in the Workbench frame. An app still draws the paths of its own icon file.
+
+### Changed
+
+- **Text control, kind `search`:** 240 wide, or as wide as its place where that is narrower. It stuck out of a Sidebar by 5, and out of an App rail's tree by 8.
+- **Wordmark:** `://` is no longer its default name, so a wordmark always says whose it is. The Reading frame's and Sign in's examples showed only `://`.
+- **Check `components.examples`:** also fails when an example's wordmark has no name.
+- **SELF Web preview:** an example drawn at a window's width no longer keeps a tall empty space under it on some page loads.
+
 ## [40.0.0] - 2026-12-29
 
 The wordmark is bigger, most of all in a sidebar, where the tool's icon now stands across from it.

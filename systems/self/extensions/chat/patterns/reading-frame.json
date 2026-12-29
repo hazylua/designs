@@ -262,6 +262,13 @@
   "examples": [
     {
       "example": "A conversation",
+      "holds": {
+        "wordmark": {
+          "text": {
+            "name": "://chat"
+          }
+        }
+      },
       "fill": {
         "stream": [
           {

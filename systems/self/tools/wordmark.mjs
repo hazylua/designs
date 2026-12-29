@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultRoot = resolve(here, "..");
 const FILE = "brand/wordmark.json";
+const toolIcons = JSON.parse(readFileSync(join(defaultRoot, "brand/tool-icons.json"), "utf8"));
 const CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 
 export const loadWordmark = (root = defaultRoot) => JSON.parse(readFileSync(join(root, FILE), "utf8"));
@@ -48,8 +49,11 @@ export function composeWordmark(address, drawing) {
   return { viewBox: `0 ${top} ${round(x + drawing.caret.before + drawing.caret.advance)} ${height}`, shapes };
 }
 
-export function composeIcon({ icon }) {
-  return { viewBox: `1 1 ${icon.size - 2} ${icon.size - 2}`, shapes: [{ part: "ground", d: icon.ground }, { part: "figure", d: icon.moon, stroke: icon.stroke }] };
+export function composeIcon({ icon }, tool = "hazylua") {
+  const viewBox = `1 1 ${icon.size - 2} ${icon.size - 2}`;
+  if (tool === "hazylua") return { viewBox, shapes: [{ part: "ground", d: icon.ground }, { part: "figure", d: icon.moon, stroke: icon.stroke }] };
+  const { ground, figure } = toolIcons[tool];
+  return { viewBox, shapes: [{ part: "ground", d: ground }, { part: "figure", d: figure }] };
 }
 
 export function wordmarkProblems(drawing) {
