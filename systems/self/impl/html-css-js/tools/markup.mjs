@@ -1,7 +1,7 @@
 import { isGiven, pointedAt, scopeOf } from "../../../tools/example-reader.mjs";
 import { lineMarks } from "../../../tools/line.mjs";
 import { lookOf, picksOf } from "../../../tools/resolve.mjs";
-import { composeWordmark } from "../../../tools/wordmark.mjs";
+import { composeIcon, composeWordmark } from "../../../tools/wordmark.mjs";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const attrs = (a) =>
@@ -105,8 +105,8 @@ export function markup(name, use, env) {
     if (p.type === "icon") return iconSvg(env.icons, sc.glyphs?.[p.part] ?? ((p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph), own(p));
     if (p.type === "drawing") {
       const text = anatomy.find((x) => x.part === p.draws);
-      const { viewBox, shapes } = composeWordmark(words(text, lookFor(sc)[text.part] ?? {}, sc), env.wordmark);
-      return `<svg${attrs(own(p, { viewBox, "aria-hidden": "true" }))}>${shapes.map((x) => `<path${attrs(own(x, { fill: "currentColor", d: x.d }))}/>`).join("")}</svg>`;
+      const { viewBox, shapes } = p.art ? composeIcon(env.wordmark) : composeWordmark(words(text, lookFor(sc)[text.part] ?? {}, sc), env.wordmark);
+      return `<svg${attrs(own(p, { viewBox, "aria-hidden": "true" }))}>${shapes.map((x) => `<path${attrs(own(x, { fill: "currentColor", ...(x.stroke ? { stroke: "currentColor", "stroke-width": x.stroke } : {}), d: x.d }))}/>`).join("")}</svg>`;
     }
     if (p.type === "line") return lineSvg(s, inputs[p.values ?? "values"] ?? [], inputs, own(p));
     if (p.type === "component") {

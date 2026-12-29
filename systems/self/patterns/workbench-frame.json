@@ -210,11 +210,14 @@
               {
                 "component": "wordmark",
                 "picks": {
-                  "size": "title"
+                  "size": "sidebar"
                 },
                 "text": {
                   "name": "://finances"
                 }
+              },
+              {
+                "component": "tool-icon"
               }
             ],
             "places": [

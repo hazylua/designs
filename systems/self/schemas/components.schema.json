@@ -284,7 +284,7 @@
             "component",
             "slot"
           ],
-          "description": "A box holds other parts; text is a message from the catalog or a value; an icon is a drawn glyph named from the icon catalog; a line is a series of values drawn as a path; a drawing is one vector image made of the shapes in it, composed from the text part `draws` names; a shape is one color of a drawing; a component is another component of the system, at the choices `picks` names. A slot is where the caller places content of its own: what it accepts and how many."
+          "description": "A box holds other parts; text is a message from the catalog or a value; an icon is a drawn glyph named from the icon catalog; a line is a series of values drawn as a path; a drawing is one vector image made of the shapes in it, composed from the text part `draws` names, or the tool's icon; a shape is one color of a drawing; a component is another component of the system, at the choices `picks` names. A slot is where the caller places content of its own: what it accepts and how many."
         },
         "in": {
           "$ref": "#/$defs/partName",
@@ -323,6 +323,16 @@
         "draws": {
           "$ref": "#/$defs/partName",
           "description": "For a drawing: the text part whose words it draws. That part is hidden from sight and read in its place."
+        },
+        "art": {
+          "enum": [
+            "icon"
+          ],
+          "description": "For a drawing that draws no text: the tool's own icon, from its icon file. The examples show hazylua's."
+        },
+        "on": {
+          "$ref": "#/$defs/partName",
+          "description": "For a shape: the earlier shape of the same drawing it lies on. Its contrast is measured against that shape's color."
         },
         "values": {
           "$ref": "#/$defs/inputName",
@@ -621,6 +631,12 @@
       "pattern": "^\\{size-type-[a-z]+\\}$",
       "x-token-type": "dimension",
       "description": "A type step; there is no other size for text."
+    },
+    "wordmarkSizeRef": {
+      "type": "string",
+      "pattern": "^\\{size-wordmark-[a-z]+\\}$",
+      "x-token-type": "dimension",
+      "description": "A size of the wordmark."
     },
     "fontRef": {
       "type": "string",
@@ -1855,8 +1871,8 @@
       ],
       "properties": {
         "size": {
-          "$ref": "#/$defs/typeSizeRef",
-          "description": "The type step it is drawn at: its box is as high as a line of that step."
+          "$ref": "#/$defs/wordmarkSizeRef",
+          "description": "How high its box is."
         },
         "visible": {
           "type": "boolean"

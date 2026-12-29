@@ -48,6 +48,10 @@ export function composeWordmark(address, drawing) {
   return { viewBox: `0 ${top} ${round(x + drawing.caret.before + drawing.caret.advance)} ${height}`, shapes };
 }
 
+export function composeIcon({ icon }) {
+  return { viewBox: `1 1 ${icon.size - 2} ${icon.size - 2}`, shapes: [{ part: "ground", d: icon.ground }, { part: "figure", d: icon.moon, stroke: icon.stroke }] };
+}
+
 export function wordmarkProblems(drawing) {
   const out = [];
   if (!drawing.source?.version) out.push("brand/wordmark.json names no source version");
