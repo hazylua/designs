@@ -735,7 +735,8 @@ for (const { name, where, c } of loaded) {
         if (!behind) problem(`${p.part}'s highlight in ${cellName(cell)}: its color cannot be measured`);
         else if (!measured.has(kh)) {
           measured.add(kh);
-          pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part} on its highlight`, fg, bg: behind, min });
+          const plain = pairs.at(-1);
+          pairs.push({ ...plain, name: [plain.name, "highlighted"].join(", "), bg: behind });
         }
       }
       const lineExpr = ["underline", "highlight"].includes(cell.parts[p.part].decoration) ? cell.parts[p.part]["decoration-color"] : undefined;
