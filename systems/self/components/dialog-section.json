@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "dialog-section",
+  "description": "One function of a Dialog, such as the fields that say where a file goes: the Dialog's full width, under a hairline, on the Dialog's own sheet.",
+  "semantics": { "display": { "role": "none" } },
+  "name-from": "context",
+  "grounds": ["{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The section, a hairline over it." },
+    { "part": "content", "type": "slot", "in": "container", "accepts": { "components": ["field", "fieldset", "notice", "description-list", "output", "progress", "checkbox", "radio-group", "switch"], "patterns": ["form"], "text": "paragraph" }, "description": "What this part of the decision needs." }
+  ],
+  "base": {
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "padding-block": 24, "padding-inline": 24, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "border-block-start-width": 1 },
+    "content": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }
+  },
+  "axes": [],
+  "states": [],
+  "examples": [
+    { "example": "Facts", "fill": { "content": [{ "component": "description-list", "inputs": { "rows": [{ "label": "Visibility", "value": "Private" }, { "label": "Playlist", "value": "Path of Exile" }] } }] } },
+    { "example": "A sentence", "fill": { "content": ["Starting a new buffer will delete 12 min 40 s."] } }
+  ]
+}

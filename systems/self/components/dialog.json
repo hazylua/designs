@@ -1,46 +1,68 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "dialog",
-  "description": "A floating layer that blocks for a decision, over color-scrim. Its title and actions stay while a long body scrolls. Actions sit at the inline-end, the secondary before the primary. Opens at the baseline where the platform allows; otherwise it is its own page.",
+  "description": "A floating layer that blocks for a decision, over color-scrim. Its head says what it is about, with a glyph in a square, a title and an optional line under it. What it needs comes in one Dialog section per function, each under a hairline, and the actions sit in a row of their own at the foot, at the inline-end, the secondary before the primary. Head and actions stay while a long body scrolls. Opens at the baseline where the platform allows; otherwise it is its own page.",
   "semantics": { "display": { "role": "dialog", "keys": { "Escape": "close" }, "blocks": true, "returns-focus": true } },
   "name-from": "title",
   "grounds": ["{color-bg}"],
   "anatomy": [
     { "part": "page", "type": "box", "description": "The scrim over the page, which it centers the dialog on." },
-    { "part": "container", "type": "box", "surface": "desk", "in": "page", "description": "The dialog." },
-    { "part": "head", "type": "box", "in": "container", "description": "The title and the close button." },
-    { "part": "title", "type": "text", "in": "head", "description": "The decision, as a question or a name." },
-    { "part": "close", "type": "component", "component": "button", "in": "head", "picks": { "variant": "icon" }, "description": "Closes it without deciding." },
+    { "part": "container", "type": "box", "in": "page", "surface": "desk", "description": "The dialog: one sheet, every row its full width." },
+    { "part": "head", "type": "box", "in": "container", "description": "What it is about, and the close button." },
+    { "part": "mark", "type": "box", "in": "head", "silent": true, "description": "The square its glyph sits in, filled with its tone." },
+    { "part": "glyph", "type": "icon", "in": "mark", "description": "What it is about, from the catalog." },
+    { "part": "heading", "type": "box", "in": "head", "description": "The title and the line under it." },
+    { "part": "title", "type": "text", "in": "heading", "description": "The decision, as a question or a name, or what is happening." },
+    { "part": "detail", "type": "text", "in": "heading", "optional": true, "description": "The thing it is about, such as a file's name." },
+    { "part": "close", "type": "component", "in": "head", "component": "button", "picks": { "variant": "icon" }, "description": "Closes it without deciding." },
     { "part": "body", "type": "box", "in": "container", "description": "What the decision needs; it scrolls when long." },
-    { "part": "content", "type": "slot", "in": "body", "accepts": { "components": ["field", "fieldset", "notice", "description-list", "output"], "patterns": ["form"], "text": "paragraph" }, "description": "What the decision needs: paragraphs, and the fields or facts it rests on." },
-    { "part": "actions", "type": "box", "in": "container", "description": "The actions, at the inline-end." },
-    { "part": "secondary", "type": "component", "component": "button", "in": "actions", "picks": { "variant": "secondary" }, "description": "The way out." },
-    { "part": "primary", "type": "component", "component": "button", "in": "actions", "description": "The decision." }
+    { "part": "content", "type": "slot", "in": "body", "accepts": { "components": ["dialog-section"] }, "description": "Its sections, one per function." },
+    { "part": "actions", "type": "box", "in": "container", "description": "The actions, at the foot, at the inline-end, under a hairline." },
+    { "part": "secondary", "type": "component", "in": "actions", "component": "button", "picks": { "variant": "secondary" }, "description": "The way out." },
+    { "part": "tertiary", "type": "component", "in": "actions", "component": "button", "picks": { "variant": "danger" }, "optional": true, "description": "A second decision, such as deleting instead of saving, between the way out and the primary." },
+    { "part": "primary", "type": "component", "in": "actions", "component": "button", "picks": { "variant": "primary" }, "optional": true, "description": "The decision." }
   ],
-  "messages": {
-    "dialog.close": "Close"
-  },
+  "messages": { "dialog.close": "Close" },
   "base": {
     "page": { "position": "page", "direction": "column", "align": "center", "justify": "center", "width": "fill", "height": "fill", "padding-block": 16, "padding-inline": 16, "radius": 0, "fill": "{color-scrim}", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "max-width": 520, "height": "hug", "max-height": "fill", "gap": 16, "padding-block": 24, "padding-inline": 24, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "shadow": "{shadow-pop}" },
-    "head": { "direction": "row", "align": "center", "justify": "space-between", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "max-width": 520, "height": "hug", "max-height": "fill", "gap": 0, "radius": "{size-radius-card}", "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border}", "shadow": "{shadow-modal}", "clip": true },
+    "head": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "padding-block": 16, "padding-inline-start": 24, "padding-inline-end": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "mark": { "direction": "row", "align": "center", "justify": "center", "width": 40, "height": 40, "radius": "{size-radius-ctl}", "fill": "var:tone", "foreground": "var:on-tone", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "glyph": { "size": 20, "color": "current", "mirror": false },
+    "heading": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "grow": true, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "title": { "font": "{font-sans}", "size": "{size-type-title}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
+    "detail": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow" },
     "close": { "content": "message:dialog.close", "glyph": "x" },
-    "body": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "scroll": "block", "grow": true },
+    "body": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 0, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "scroll": "block", "grow": true },
     "content": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },
-    "actions": { "direction": "row", "align": "center", "justify": "end", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "wrap": true }
+    "actions": { "direction": "row", "align": "center", "justify": "end", "width": "fill", "height": "hug", "gap": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "wrap": true, "padding-block": 16, "padding-inline": 24, "border-block-start-width": 1 }
   },
-  "axes": [],
+  "axes": [
+    {
+      "axis": "tone",
+      "default": "neutral",
+      "values": {
+        "neutral": { "description": "Asking or working: the filled action's ink.", "vars": { "tone": "{color-accent-fill}", "on-tone": "{color-accent-contrast}" } },
+        "success": { "description": "It is done.", "vars": { "tone": "{color-success}", "on-tone": "{color-surface}" } },
+        "warning": { "description": "It needs attention.", "vars": { "tone": "{color-warning}", "on-tone": "{color-surface}" } },
+        "danger": { "description": "Something failed, or will be destroyed.", "vars": { "tone": "{color-danger}", "on-tone": "{color-surface}" } }
+      }
+    }
+  ],
   "states": [],
   "relations": [
     { "from": "title", "verb": "labels", "to": "self" },
     { "from": "content", "verb": "describes", "to": "self" },
+    { "from": "detail", "verb": "describes", "to": "self" },
     { "from": "close", "verb": "closes", "to": "self", "on": "press" },
     { "from": "secondary", "verb": "closes", "to": "self", "on": "press" },
     { "from": "self", "verb": "closes", "to": "self", "on": "escape" },
     { "from": "self", "verb": "returns-focus-to", "to": "opener", "on": "close" }
   ],
   "examples": [
-    { "example": "A decision", "text": { "title": "Save three values?", "content": "They are written to the token files and committed. Nothing is pushed.", "secondary": "Cancel", "primary": "Save" } }
+    { "example": "Asking for values", "glyph": "upload", "show": ["detail", "primary"], "text": { "title": "Upload to YouTube", "detail": "45 s, 84 MB", "secondary": "Cancel", "primary": "Upload clip" }, "fill": { "content": [{ "component": "dialog-section", "fill": { "content": [{ "component": "field", "text": { "label": "Title" }, "holds": { "control": { "text": { "value": "Path of Exile 2, 29 December 18.42" } } } }] } }, { "component": "dialog-section", "fill": { "content": [{ "component": "field", "picks": { "label": "beside", "holds": "choice" }, "text": { "label": "Visibility" }, "holds": { "choice": { "inputs": { "options": [{ "option-text": "Private", "chosen": "yes" }, "Unlisted", "Public"] } } } }, { "component": "field", "picks": { "label": "beside" }, "text": { "label": "Playlist" }, "holds": { "control": { "picks": { "kind": "select" }, "text": { "value": "Path of Exile" } } } }] } }] } },
+    { "example": "Working, with its progress", "glyph": "upload", "show": ["detail"], "text": { "title": "Uploading to YouTube", "detail": "Path of Exile 2, 29 December 18.42", "secondary": "Cancel upload" }, "fill": { "content": [{ "component": "dialog-section", "fill": { "content": [{ "component": "progress", "show": ["detail"], "inputs": { "value": 0.43, "shown": "43%" }, "text": { "detail": "36 of 84 MB" } }] } }, { "component": "dialog-section", "fill": { "content": [{ "component": "description-list", "inputs": { "rows": [{ "label": "Visibility", "value": "Private" }, { "label": "Playlist", "value": "Path of Exile" }] } }] } }] } },
+    { "example": "Done", "glyph": "check", "picks": { "tone": "success" }, "show": ["detail", "primary"], "text": { "title": "Uploaded to YouTube", "detail": "Path of Exile 2, 29 December 18.42", "secondary": "Copy link", "primary": "Open video" }, "fill": { "content": [{ "component": "dialog-section", "fill": { "content": [{ "component": "output", "picks": { "frame": "bare" }, "text": { "text": "https://youtu.be/dQ7mK2xV9sA" } }] } }, { "component": "dialog-section", "fill": { "content": [{ "component": "description-list", "inputs": { "rows": [{ "label": "Visibility", "value": "Private" }, { "label": "Playlist", "value": "Path of Exile" }] } }] } }] } },
+    { "example": "Before something is deleted", "glyph": "trash-2", "picks": { "tone": "danger" }, "show": ["detail", "tertiary", "primary"], "text": { "title": "Start a new buffer", "detail": "Path of Exile 2", "secondary": "Cancel", "tertiary": "Delete buffer", "primary": "Save buffer" }, "fill": { "content": [{ "component": "dialog-section", "fill": { "content": ["Starting a new buffer will delete 12 min 40 s."] } }] } }
   ]
 }

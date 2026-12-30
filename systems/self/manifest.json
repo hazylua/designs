@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "41.1.0",
+  "version": "42.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -155,6 +155,11 @@
         "description": "Chart identity 6 of 6, in this fixed order. Identity, never state.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
+      "color-shadow-modal": {
+        "type": "color",
+        "description": "The color of shadow-modal, under a dialog, where it lies on the scrim.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
       "color-shadow-pop": {"type":"color","description":"The color of shadow-pop, under a floating layer.","in":["tokens/light.json","tokens/dark.json"]},
       "color-success": {"type":"color","description":"Good.","in":["tokens/light.json","tokens/dark.json"]},
       "color-surface": {"type":"color","description":"Sheet: where content is read.","in":["tokens/light.json","tokens/dark.json"]},
@@ -234,7 +239,10 @@
       "tracking-type-small": {"type":"number","description":"Letter spacing of size-type-small, in em, from the tracking rule.","in":["tokens.json"]},
       "tracking-type-title": {"type":"number","description":"Letter spacing of size-type-title, in em, from the tracking rule.","in":["tokens.json"]}
     },
-    "shadow": {"shadow-pop":{"type":"shadow","description":"Under a floating layer, 3 down, no blur.","in":["tokens.json"]}},
+    "shadow": {
+      "shadow-modal": {"type":"shadow","description":"Under a dialog, 6 down, no blur.","in":["tokens.json"]},
+      "shadow-pop": {"type":"shadow","description":"Under a floating layer, 3 down, no blur.","in":["tokens.json"]}
+    },
     "size": {
       "size-control-h": {"type":"dimension","description":"32px. The height of a button or control in a form or a bar.","in":["tokens.json"]},
       "size-control-h-sm": {"type":"dimension","description":"24px. The height of a button or control in a row, a table or a panel's head.","in":["tokens.json"]},
@@ -453,10 +461,19 @@
       "slots": []
     },
     {
+      "name": "dialog-section",
+      "file": "components/dialog-section.json",
+      "description": "One function of a Dialog, such as the fields that say where a file goes: the Dialog's full width, under a hairline, on the Dialog's own sheet.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-surface"],
+      "slots": ["content"]
+    },
+    {
       "name": "dialog",
       "file": "components/dialog.json",
-      "description": "A floating layer that blocks for a decision, over color-scrim. Its title and actions stay while a long body scrolls. Actions sit at the inline-end, the secondary before the primary. Opens at the baseline where the platform allows; otherwise it is its own page.",
-      "axes": {},
+      "description": "A floating layer that blocks for a decision, over color-scrim. Its head says what it is about, with a glyph in a square, a title and an optional line under it. What it needs comes in one Dialog section per function, each under a hairline, and the actions sit in a row of their own at the foot, at the inline-end, the secondary before the primary. Head and actions stay while a long body scrolls. Opens at the baseline where the platform allows; otherwise it is its own page.",
+      "axes": {"tone":{"default":"neutral","values":["neutral","success","warning","danger"]}},
       "states": [],
       "grounds": ["color-bg"],
       "slots": ["content"],
@@ -498,7 +515,12 @@
       "name": "field",
       "file": "components/field.json",
       "description": "A label above its control, with an optional description, and its error beside the control. A field that can fail keeps one empty line for the error, so it appears without moving anything; the error clears when corrected, with no close button. A field with a limit shows its count against it under the control, at the end, and past the limit says by how much, in words.",
-      "axes": {"failing":{"default":"never","values":["never","can","failed"]},"counted":{"default":"no","values":["no","within","past"]}},
+      "axes": {
+        "holds": {"default":"control","values":["control","choice"]},
+        "label": {"default":"above","values":["above","beside"]},
+        "failing": {"default":"never","values":["never","can","failed"]},
+        "counted": {"default":"no","values":["no","within","past"]}
+      },
       "states": ["disabled"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -625,7 +647,7 @@
       "name": "output",
       "file": "components/output.json",
       "description": "Generated text to take away, selected whole with one click. It does not wrap, because a line broken at a hyphen misreads; it scrolls inside itself and can take focus.",
-      "axes": {},
+      "axes": {"frame":{"default":"dotted","values":["dotted","bare"]}},
       "states": ["focus"],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -708,6 +730,15 @@
       "surfaces": {"layer":"room"}
     },
     {
+      "name": "progress",
+      "file": "components/progress.json",
+      "description": "How far a job has come: its percentage at size-type-headline, an optional amount at the inline-end, and under them a bar as wide as its place, hatched with a shade of its fill. It is always in the accent, because a job near its end is no warning.",
+      "axes": {},
+      "states": [],
+      "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
       "name": "prompt",
       "file": "components/prompt.json",
       "description": "A command line that asks for one value and takes it on Enter: a mark in the brand color, the value in the mono, and its submit button at the inline-end showing the key. For a screen whose whole question is one value, such as a password.",
@@ -758,7 +789,7 @@
       "description": "Self's toggle: an exclusive choice among two or more, a well with its options in their own order, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
       "axes": {
         "kind": {"default":"choices","values":["choices","links"]},
-        "width": {"default":"hug","values":["hug","fill"]},
+        "width": {"default":"hug","values":["hug","fill","share"]},
         "size": {"default":"md","values":["md","sm"]},
         "chosen": {"default":"no","values":["no","yes"],"per":"option"}
       },
@@ -979,7 +1010,7 @@
         "content": {"default":"text","values":["text","technical"]},
         "filled": {"default":"value","values":["value","placeholder"]},
         "sensitive": {"default":"no","values":["no","yes"]},
-        "width": {"default":"fill","values":["fill","hug","wide"]}
+        "width": {"default":"fill","values":["fill","share","hug","wide"]}
       },
       "states": ["hover","focus","invalid","disabled"],
       "grounds": ["color-bg","color-surface"],

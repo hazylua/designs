@@ -36,7 +36,8 @@
       "default": "hug",
       "values": {
         "hug": { "description": "As wide as its options." },
-        "fill": { "description": "The width its place gives, the options growing to share it, as a toggle across a narrow panel.", "look": { "container": { "width": "fill" }, "option": { "grow": true } } }
+        "fill": { "description": "The width its place gives, the options growing to share it, as a toggle across a narrow panel.", "look": { "container": { "width": "fill" }, "option": { "grow": true } } },
+        "share": { "description": "The width a line leaves over, beside a label.", "look": { "container": { "width": "fill", "grow": true, "min-height": "{size-control-h}" }, "option": { "grow": true } } }
       }
     },
     {

@@ -1,4 +1,4 @@
-/* SELF 41.1.0: its tokens as custom properties
+/* SELF 42.0.0: its tokens as custom properties
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 /* Set a context on any element, and everything inside follows it:
    data-mode="light" | "dark" | "system" (default light)
@@ -664,6 +664,11 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --color-shadow-modal {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 @property --opacity-room {
   syntax: "<number>";
   inherits: true;
@@ -755,6 +760,7 @@
     --duration-enter: 200ms;
     --ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
     --shadow-pop: 0px 3px 0px 0px var(--color-shadow-pop);
+    --shadow-modal: 0px 6px 0px 0px var(--color-shadow-modal);
     --color-palette-bg-light: #ced8e5;
     --color-palette-surface-light: #ffffff;
     --color-palette-surface-2-light: #ebeef4;
@@ -840,6 +846,7 @@
     --color-series-5: var(--color-palette-series-5-light);
     --color-series-6: var(--color-palette-series-6-light);
     --color-shadow-pop: rgb(0 0 0 / 0.16);
+    --color-shadow-modal: rgb(0 0 0 / 0.44);
     --opacity-room: 0.95;
     --size-type-base: var(--size-type-body);
     --line-height-type-base: var(--line-height-type-body);
@@ -880,9 +887,11 @@
     --color-series-5: var(--color-palette-series-5-light);
     --color-series-6: var(--color-palette-series-6-light);
     --color-shadow-pop: rgb(0 0 0 / 0.16);
+    --color-shadow-modal: rgb(0 0 0 / 0.44);
     --opacity-room: 0.95;
     --color-room: var(--color-bg);
     --shadow-pop: 0px 3px 0px 0px var(--color-shadow-pop);
+    --shadow-modal: 0px 6px 0px 0px var(--color-shadow-modal);
   }
 
   [data-mode="dark"] {
@@ -916,9 +925,11 @@
     --color-series-5: var(--color-palette-series-5-dark);
     --color-series-6: var(--color-palette-series-6-dark);
     --color-shadow-pop: rgb(0 0 0 / 0.6);
+    --color-shadow-modal: var(--color-palette-surface-2-dark);
     --opacity-room: 0.85;
     --color-room: var(--color-bg);
     --shadow-pop: 0px 3px 0px 0px var(--color-shadow-pop);
+    --shadow-modal: 0px 6px 0px 0px var(--color-shadow-modal);
   }
 
   [data-density="compact"] {
@@ -972,9 +983,11 @@
     --color-series-5: var(--color-palette-series-5-light);
     --color-series-6: var(--color-palette-series-6-light);
     --color-shadow-pop: rgb(0 0 0 / 0.16);
+    --color-shadow-modal: rgb(0 0 0 / 0.44);
     --opacity-room: 0.95;
     --color-room: var(--color-bg);
     --shadow-pop: 0px 3px 0px 0px var(--color-shadow-pop);
+    --shadow-modal: 0px 6px 0px 0px var(--color-shadow-modal);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -1009,9 +1022,11 @@
       --color-series-5: var(--color-palette-series-5-dark);
       --color-series-6: var(--color-palette-series-6-dark);
       --color-shadow-pop: rgb(0 0 0 / 0.6);
+      --color-shadow-modal: var(--color-palette-surface-2-dark);
       --opacity-room: 0.85;
       --color-room: var(--color-bg);
       --shadow-pop: 0px 3px 0px 0px var(--color-shadow-pop);
+      --shadow-modal: 0px 6px 0px 0px var(--color-shadow-modal);
     }
   }
 }

@@ -154,6 +154,11 @@
     },
     "$description": "The color of shadow-pop, under a floating layer."
   },
+  "color-shadow-modal": {
+    "$type": "color",
+    "$value": "{color-palette-surface-2-dark}",
+    "$description": "The color of shadow-modal, under a dialog, where it lies on the scrim."
+  },
   "opacity-room": {
     "$type": "number",
     "$value": 0.85,

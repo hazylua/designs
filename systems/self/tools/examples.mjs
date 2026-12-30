@@ -57,6 +57,7 @@ export const rules = [
   { match: "color-series-*", html: () => `<span class="ex-bars">${[55, 80, 40, 95, 65, 30].map((h, i) => `<span style="block-size:${h}%;background:var(--color-series-${i + 1})"></span>`).join("")}</span>` },
   { match: "color-scrim", html: ({ t }) => `<span class="ex-scrimmed"><span class="ex-sheet">${t("example.sentence")}</span><span class="ex-scrim"></span><span class="ex-dialog">${t("example.confirm")}</span></span>` },
   { match: "color-shadow-pop", html: ({ t }) => menu(t, "shadow-pop") },
+  { match: ["color-shadow-modal", "shadow-modal"], html: ({ t }) => menu(t, "shadow-modal") },
 
   { match: "shadow-*-up", html: ({ name, t }) => footer(t, name) },
   { match: ["shadow-pop", "shadow-*-pop"], html: ({ name, t }) => menu(t, name) },
@@ -112,7 +113,7 @@ export const css = `
 .ex-scrimmed > *{grid-area:1 / 1}
 .ex-scrimmed .ex-sheet{inline-size:100%}
 .ex-scrim{inline-size:100%;block-size:100%;background:var(--color-scrim);border-radius:var(--size-radius-card)}
-.ex-dialog{background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--size-radius-card);box-shadow:var(--shadow-pop);padding:6px 8px;font-size:var(--size-type-small);font-weight:600;line-height:1}
+.ex-dialog{background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--size-radius-card);box-shadow:var(--shadow-modal);padding:6px 8px;font-size:var(--size-type-small);font-weight:600;line-height:1}
 .ex-menu{display:inline-grid;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--size-radius-ctl);font-size:var(--size-type-small);line-height:1}
 .ex-menu span{padding:6px 8px}
 .ex-menu span + span{border-block-start:1px solid var(--color-border)}

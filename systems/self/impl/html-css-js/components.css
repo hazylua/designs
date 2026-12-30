@@ -1,4 +1,4 @@
-/* SELF 41.1.0: its components and patterns
+/* SELF 42.0.0: its components and patterns
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -2298,8 +2298,58 @@
     font-variant-ligatures: normal;
   }
 
+  /* dialog-section */
+  :where([data-scope="dialog-section"][data-part="container"]) {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex: none;
+    gap: 12px;
+    padding-block-start: 24px;
+    padding-block-end: 24px;
+    padding-inline-start: 24px;
+    padding-inline-end: 24px;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    --self-ground: inherit;
+    --self-ground-fill: inherit;
+    color: var(--color-text);
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+    border-block-start-color: var(--color-border);
+    border-block-end-width: 0;
+    border-block-end-style: solid;
+    border-block-end-color: var(--color-border);
+    border-inline-start-width: 0;
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--color-border);
+    border-inline-end-width: 0;
+    border-inline-end-style: solid;
+    border-inline-end-color: var(--color-border);
+    text-transform: none;
+  }
+  :where([data-scope="dialog-section"][data-part="content"]) {
+    display: contents;
+    font-family: var(--font-sans);
+    font-size: var(--size-type-body);
+    font-weight: 400;
+    color: inherit;
+    line-height: var(--line-height-type-body);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: calc(var(--tracking-type-body) * 1em);
+    font-variant-ligatures: normal;
+  }
+
   /* dialog */
   :where([data-scope="dialog"][data-part="page"]) {
+    --dialog-tone: var(--color-accent-fill);
+    --dialog-on-tone: var(--color-accent-contrast);
     display: flex;
     position: fixed;
     z-index: 100;
@@ -2342,11 +2392,8 @@
     align-items: stretch;
     justify-content: flex-start;
     flex: none;
-    gap: 16px;
-    padding-block-start: 24px;
-    padding-block-end: 24px;
-    padding-inline-start: 24px;
-    padding-inline-end: 24px;
+    overflow: clip;
+    gap: 0;
     max-inline-size: 520px;
     max-block-size: 100%;
     inline-size: 100%;
@@ -2368,22 +2415,86 @@
     border-inline-end-width: 1px;
     border-inline-end-style: solid;
     border-inline-end-color: var(--color-border);
-    box-shadow: var(--shadow-pop), 0 0 #0000;
+    box-shadow: var(--shadow-modal), 0 0 #0000;
   }
   :where([data-scope="dialog"][data-part="head"]) {
     display: flex;
     position: relative;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex: none;
-    gap: 8px;
+    gap: 12px;
+    padding-block-start: 16px;
+    padding-block-end: 16px;
+    padding-inline-start: 24px;
+    padding-inline-end: 16px;
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
     background-color: transparent;
     --self-ground: inherit;
     --self-ground-fill: inherit;
+    color: inherit;
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+  }
+  :where([data-scope="dialog"][data-part="mark"]) {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--size-radius-ctl);
+    background-color: var(--dialog-tone);
+    color: var(--dialog-on-tone);
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+  }
+  :where([data-scope="dialog"][data-part="glyph"]) {
+    display: block;
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    color: inherit;
+    --self-mirror: none;
+  }
+  :where([data-scope="dialog"][data-part="heading"]) {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    gap: 8px;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -2410,6 +2521,18 @@
     letter-spacing: calc(var(--tracking-type-title) * 1em);
     font-variant-ligatures: normal;
   }
+  :where([data-scope="dialog"][data-part="detail"]) {
+    font-family: var(--font-sans);
+    font-size: var(--size-type-small);
+    font-weight: 400;
+    color: var(--color-text-muted);
+    line-height: 1;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: calc(var(--tracking-type-small) * 1em);
+    font-variant-ligatures: normal;
+  }
   :where([data-scope="dialog"][data-part="body"]) {
     display: flex;
     position: relative;
@@ -2418,7 +2541,7 @@
     justify-content: flex-start;
     flex: 1 1 auto;
     min-inline-size: 0;
-    gap: 12px;
+    gap: 0;
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
@@ -2462,6 +2585,10 @@
     flex-wrap: wrap;
     flex: none;
     gap: 8px;
+    padding-block-start: 16px;
+    padding-block-end: 16px;
+    padding-inline-start: 24px;
+    padding-inline-end: 24px;
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
@@ -2469,18 +2596,30 @@
     --self-ground: inherit;
     --self-ground-fill: inherit;
     color: inherit;
-    border-block-start-width: 0;
-    border-block-start-style: none;
-    border-block-start-color: transparent;
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+    border-block-start-color: var(--color-border);
     border-block-end-width: 0;
-    border-block-end-style: none;
-    border-block-end-color: transparent;
+    border-block-end-style: solid;
+    border-block-end-color: var(--color-border);
     border-inline-start-width: 0;
-    border-inline-start-style: none;
-    border-inline-start-color: transparent;
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--color-border);
     border-inline-end-width: 0;
-    border-inline-end-style: none;
-    border-inline-end-color: transparent;
+    border-inline-end-style: solid;
+    border-inline-end-color: var(--color-border);
+  }
+  :where([data-scope="dialog"][data-part="page"][data-tone="success"]) {
+    --dialog-tone: var(--color-success);
+    --dialog-on-tone: var(--color-surface);
+  }
+  :where([data-scope="dialog"][data-part="page"][data-tone="warning"]) {
+    --dialog-tone: var(--color-warning);
+    --dialog-on-tone: var(--color-surface);
+  }
+  :where([data-scope="dialog"][data-part="page"][data-tone="danger"]) {
+    --dialog-tone: var(--color-danger);
+    --dialog-on-tone: var(--color-surface);
   }
 
   /* dot */
@@ -2735,14 +2874,18 @@
 
   /* field */
   :where([data-scope="field"][data-part="container"]) {
+    --field-container-align-items: stretch;
+    --field-container-flex-direction: column;
+    --field-container-gap: 8px;
+    --field-head-inline-size: 100%;
     --field-head-opacity: 1;
     display: flex;
     position: relative;
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: var(--field-container-flex-direction);
+    align-items: var(--field-container-align-items);
     justify-content: flex-start;
     flex: none;
-    gap: 8px;
+    gap: var(--field-container-gap);
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
@@ -2772,7 +2915,7 @@
     justify-content: flex-start;
     flex: none;
     gap: 4px;
-    inline-size: 100%;
+    inline-size: var(--field-head-inline-size);
     block-size: auto;
     border-radius: 0;
     background-color: transparent;
@@ -2878,6 +3021,20 @@
     text-overflow: clip;
     letter-spacing: calc(var(--tracking-type-small) * 1em);
     font-variant-ligatures: normal;
+  }
+  :where([data-scope="field"][data-part="container"][data-label="beside"]) {
+    --field-container-flex-direction: row;
+    --field-container-align-items: center;
+    --field-container-gap: 12px;
+    --field-head-inline-size: 96px;
+  }
+  @media (width < 512px) {
+    :where([data-scope="field"][data-part="container"]) {
+      --field-container-flex-direction: column;
+      --field-container-align-items: stretch;
+      --field-container-gap: 8px;
+      --field-head-inline-size: 100%;
+    }
   }
   :where([data-scope="field"][data-part="container"][data-disabled]) {
     --field-head-opacity: var(--opacity-disabled);
@@ -5332,6 +5489,20 @@
 
   /* output */
   :where([data-scope="output"][data-part="container"]) {
+    --output-container-border-color: var(--color-border-strong);
+    --output-container-border-width: 1px;
+    --output-container-padding-block: 8px;
+    --output-container-padding-inline: 12px;
+    --output-container-background-image: radial-gradient(circle, var(--output-container-border-color) 0.75px, transparent 1px), radial-gradient(circle, var(--output-container-border-color) 0.75px, transparent 1px), radial-gradient(circle, var(--output-container-border-color) 0.75px, transparent 1px), radial-gradient(circle, var(--output-container-border-color) 0.75px, transparent 1px);
+    --output-container-border-block-end-color: transparent;
+    --output-container-border-block-end-style: solid;
+    --output-container-border-block-start-color: transparent;
+    --output-container-border-block-start-style: solid;
+    --output-container-border-inline-end-color: transparent;
+    --output-container-border-inline-end-style: solid;
+    --output-container-border-inline-start-color: transparent;
+    --output-container-border-inline-start-style: solid;
+    --output-container-border-radius: var(--size-radius-ctl);
     --output-container-outline-width: 0;
     display: flex;
     position: relative;
@@ -5339,28 +5510,28 @@
     align-items: center;
     justify-content: flex-start;
     flex: none;
-    padding-block-start: 8px;
-    padding-block-end: 8px;
-    padding-inline-start: 12px;
-    padding-inline-end: 12px;
+    padding-block-start: var(--output-container-padding-block);
+    padding-block-end: var(--output-container-padding-block);
+    padding-inline-start: var(--output-container-padding-inline);
+    padding-inline-end: var(--output-container-padding-inline);
     inline-size: 100%;
     block-size: auto;
-    border-radius: var(--size-radius-ctl);
+    border-radius: var(--output-container-border-radius);
     background-color: transparent;
     color: var(--color-text);
-    border-block-start-width: 1px;
-    border-block-start-style: solid;
-    border-block-start-color: transparent;
-    border-block-end-width: 1px;
-    border-block-end-style: solid;
-    border-block-end-color: transparent;
-    border-inline-start-width: 1px;
-    border-inline-start-style: solid;
-    border-inline-start-color: transparent;
-    border-inline-end-width: 1px;
-    border-inline-end-style: solid;
-    border-inline-end-color: transparent;
-    background-image: radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px), radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px), radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px), radial-gradient(circle, var(--color-border-strong) 0.75px, transparent 1px);
+    border-block-start-width: var(--output-container-border-width);
+    border-block-start-style: var(--output-container-border-block-start-style);
+    border-block-start-color: var(--output-container-border-block-start-color, var(--output-container-border-color));
+    border-block-end-width: var(--output-container-border-width);
+    border-block-end-style: var(--output-container-border-block-end-style);
+    border-block-end-color: var(--output-container-border-block-end-color, var(--output-container-border-color));
+    border-inline-start-width: var(--output-container-border-width);
+    border-inline-start-style: var(--output-container-border-inline-start-style);
+    border-inline-start-color: var(--output-container-border-inline-start-color, var(--output-container-border-color));
+    border-inline-end-width: var(--output-container-border-width);
+    border-inline-end-style: var(--output-container-border-inline-end-style);
+    border-inline-end-color: var(--output-container-border-inline-end-color, var(--output-container-border-color));
+    background-image: var(--output-container-background-image);
     background-size: 4px 2px, 4px 2px, 2px 4px, 2px 4px;
     background-position: 0 0, 0 100%, 0 0, 100% 0;
     background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
@@ -5389,6 +5560,22 @@
     font-variant-numeric: tabular-nums;
     direction: ltr;
     unicode-bidi: isolate;
+  }
+  :where([data-scope="output"][data-part="container"][data-frame="bare"]) {
+    --output-container-padding-block: 0;
+    --output-container-padding-inline: 0;
+    --output-container-border-radius: 2px;
+    --output-container-border-width: 0;
+    --output-container-border-color: transparent;
+    --output-container-border-block-start-style: none;
+    --output-container-border-block-start-color: initial;
+    --output-container-border-block-end-style: none;
+    --output-container-border-block-end-color: initial;
+    --output-container-border-inline-start-style: none;
+    --output-container-border-inline-start-color: initial;
+    --output-container-border-inline-end-style: none;
+    --output-container-border-inline-end-color: initial;
+    --output-container-background-image: none;
   }
   :where([data-scope="output"][data-part="container"]:is(:focus-visible, :has(:focus-visible), [data-focus])) {
     --output-container-outline-width: 2px;
@@ -6776,6 +6963,141 @@
     --popover-layer-visibility: initial;
   }
 
+  /* progress */
+  :where([data-scope="progress"][data-part="container"]) {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex: none;
+    gap: 12px;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-text);
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+    text-transform: none;
+  }
+  :where([data-scope="progress"][data-part="figures"]) {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    flex: none;
+    gap: 12px;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+  }
+  :where([data-scope="progress"][data-part="number"]) {
+    font-family: var(--font-sans);
+    font-size: var(--size-type-headline);
+    font-weight: 500;
+    color: inherit;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: calc(var(--tracking-type-headline) * 1em);
+    font-variant-ligatures: normal;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  :where([data-scope="progress"][data-part="detail"]) {
+    font-family: var(--font-sans);
+    font-size: var(--size-type-body);
+    font-weight: 400;
+    color: var(--color-text-muted);
+    line-height: 1;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: calc(var(--tracking-type-body) * 1em);
+    font-variant-ligatures: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  :where([data-scope="progress"][data-part="bar"]) {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex: none;
+    overflow: clip;
+    inline-size: 100%;
+    block-size: 16px;
+    border-radius: var(--size-radius-ctl);
+    background-color: var(--color-surface-2);
+    color: inherit;
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+    border-block-start-color: var(--color-border);
+    border-block-end-width: 1px;
+    border-block-end-style: solid;
+    border-block-end-color: var(--color-border);
+    border-inline-start-width: 1px;
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--color-border);
+    border-inline-end-width: 1px;
+    border-inline-end-style: solid;
+    border-inline-end-color: var(--color-border);
+  }
+  :where([data-scope="progress"][data-part="fill"]) {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-end;
+    flex: none;
+    inline-size: calc(var(--value, 0) * 100%);
+    align-self: stretch;
+    border-radius: 0;
+    background-color: var(--color-accent-fill);
+    background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-accent-fill), var(--color-surface) 16%) 0 0.5px, transparent 1.5px 4px);
+    color: inherit;
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+  }
+
   /* prompt */
   :where([data-scope="prompt"][data-part="container"]) {
     --prompt-container-border-color: var(--color-border-strong);
@@ -7455,7 +7777,10 @@
   :where([data-scope="segmented"][data-part="container"]) {
     --segmented-container-block-size: var(--size-control-h);
     --segmented-container-display: inline-flex;
+    --segmented-container-flex: none;
     --segmented-container-inline-size: fit-content;
+    --segmented-container-min-block-size: auto;
+    --segmented-container-min-inline-size: auto;
     --segmented-container-opacity: 1;
     --segmented-option-count-background-color: var(--color-surface-2);
     --segmented-option-count-color: var(--color-text-muted);
@@ -7475,7 +7800,7 @@
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
-    flex: none;
+    flex: var(--segmented-container-flex);
     padding-block-start: 2px;
     padding-block-end: 2px;
     padding-inline-start: 2px;
@@ -7498,6 +7823,8 @@
     border-inline-end-style: solid;
     border-inline-end-color: var(--color-border);
     opacity: var(--segmented-container-opacity);
+    min-inline-size: var(--segmented-container-min-inline-size);
+    min-block-size: var(--segmented-container-min-block-size);
     text-transform: none;
   }
   :where([data-scope="segmented"][data-part="option"]) {
@@ -7591,6 +7918,15 @@
   }
   :where([data-scope="segmented"][data-part="container"][data-width="fill"]) {
     --segmented-container-display: flex;
+    --segmented-container-inline-size: 100%;
+    --segmented-option-flex: 1 1 0;
+    --segmented-option-min-inline-size: 0;
+  }
+  :where([data-scope="segmented"][data-part="container"][data-width="share"]) {
+    --segmented-container-display: flex;
+    --segmented-container-flex: 1 1 0;
+    --segmented-container-min-inline-size: 0;
+    --segmented-container-min-block-size: var(--size-control-h);
     --segmented-container-inline-size: 100%;
     --segmented-option-flex: 1 1 0;
     --segmented-option-min-inline-size: 0;
@@ -11605,11 +11941,13 @@
     --text-control-container-block-size: var(--size-control-h);
     --text-control-container-cursor: text;
     --text-control-container-display: flex;
+    --text-control-container-flex: none;
     --text-control-container-gap: 8px;
     --text-control-container-inline-size: 100%;
     --text-control-container-justify-content: space-between;
     --text-control-container-max-inline-size: none;
     --text-control-container-min-block-size: auto;
+    --text-control-container-min-inline-size: auto;
     --text-control-container-opacity: 1;
     --text-control-container-outline-width: 0;
     --text-control-value-leading: var(--line-height-type-body);
@@ -11629,7 +11967,7 @@
     flex-direction: row;
     align-items: var(--text-control-container-align-items);
     justify-content: var(--text-control-container-justify-content);
-    flex: none;
+    flex: var(--text-control-container-flex);
     gap: var(--text-control-container-gap);
     padding-block-start: var(--text-control-container-padding-block);
     padding-block-end: var(--text-control-container-padding-block);
@@ -11664,6 +12002,7 @@
     transition-duration: var(--duration-fast);
     min-block-size: var(--text-control-container-min-block-size);
     max-inline-size: var(--text-control-container-max-inline-size);
+    min-inline-size: var(--text-control-container-min-inline-size);
     text-transform: none;
   }
   :where([data-scope="text-control"][data-part="icon"]) {
@@ -11795,6 +12134,11 @@
   }
   :where([data-scope="text-control"][data-part="container"][data-filled="placeholder"]) {
     --text-control-value-color: var(--color-text-muted);
+  }
+  :where([data-scope="text-control"][data-part="container"][data-width="share"]) {
+    --text-control-container-flex: 1 1 0;
+    --text-control-container-min-inline-size: 0;
+    --text-control-container-min-block-size: var(--size-control-h);
   }
   :where([data-scope="text-control"][data-part="container"][data-width="hug"]) {
     --text-control-container-display: inline-flex;

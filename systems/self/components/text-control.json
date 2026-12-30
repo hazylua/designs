@@ -288,6 +288,15 @@
         "fill": {
           "description": "The width its place gives."
         },
+        "share": {
+          "description": "The width a line leaves over, beside a label.",
+          "look": {
+            "container": {
+              "grow": true,
+              "min-height": "{size-control-h}"
+            }
+          }
+        },
         "hug": {
           "description": "As wide as its value, for a short choice in a line of words, such as the rows a table's page holds.",
           "look": {

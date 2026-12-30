@@ -3,8 +3,8 @@
   "name": "alert-settings",
   "description": "A workbench tool screen for setting when a service raises a latency alert: the threshold and who is told, saved as a form. Written by an agent from the request \"a settings screen for a latency alert: the threshold in milliseconds, who gets notified, a switch to turn the alert on, a color picker for the alert's color, and Save\", through the MCP server's tools.",
   "system": "self",
-  "version": "41.1.0",
-  "written": "41.1.0",
+  "version": "42.0.0",
+  "written": "42.0.0",
   "context": {"theme":"plum-and-sky","mode":"light","density":"compact"},
   "root": {
     "pattern": "workbench-frame",
@@ -494,7 +494,7 @@
                           {
                             "component": "field",
                             "file": "components/field.json",
-                            "picks": {"failing":"can","counted":"no"},
+                            "picks": {"holds":"control","label":"above","failing":"can","counted":"no"},
                             "ground": {"value":"#ffffff","token":"color-surface","via":["color-palette-surface-light"]},
                             "parts": {
                               "container": {
@@ -660,12 +660,25 @@
                                 "head": {"opacity":{"value":0.55,"token":"opacity-disabled","from":"state disabled"}},
                                 "control": {"state":{"value":"disabled","from":"state disabled"}}
                               }
+                            },
+                            "conditions": {
+                              "phone": {
+                                "when": {"window-below":512},
+                                "changes": {
+                                  "container": {
+                                    "direction": {"value":"column","from":"condition phone"},
+                                    "align": {"value":"stretch","from":"condition phone"},
+                                    "gap": {"value":8,"from":"condition phone"}
+                                  },
+                                  "head": {"width":{"value":"fill","from":"condition phone"}}
+                                }
+                              }
                             }
                           },
                           {
                             "component": "field",
                             "file": "components/field.json",
-                            "picks": {"failing":"never","counted":"no"},
+                            "picks": {"holds":"control","label":"above","failing":"never","counted":"no"},
                             "ground": {"value":"#ffffff","token":"color-surface","via":["color-palette-surface-light"]},
                             "parts": {
                               "container": {
@@ -803,6 +816,19 @@
                               "disabled": {
                                 "head": {"opacity":{"value":0.55,"token":"opacity-disabled","from":"state disabled"}},
                                 "control": {"state":{"value":"disabled","from":"state disabled"}}
+                              }
+                            },
+                            "conditions": {
+                              "phone": {
+                                "when": {"window-below":512},
+                                "changes": {
+                                  "container": {
+                                    "direction": {"value":"column","from":"condition phone"},
+                                    "align": {"value":"stretch","from":"condition phone"},
+                                    "gap": {"value":8,"from":"condition phone"}
+                                  },
+                                  "head": {"width":{"value":"fill","from":"condition phone"}}
+                                }
                               }
                             }
                           }

@@ -54,11 +54,29 @@
       "example": "Deleting a saved view",
       "holds": {
         "dialog": {
+          "glyph": "trash-2",
+          "picks": {
+            "tone": "danger"
+          },
+          "show": [
+            "primary"
+          ],
           "text": {
             "title": "Delete the view “Monthly groceries”?",
-            "content": "It can’t be restored.",
             "secondary": "Cancel",
             "primary": "Delete view"
+          },
+          "fill": {
+            "content": [
+              {
+                "component": "dialog-section",
+                "fill": {
+                  "content": [
+                    "It can’t be restored."
+                  ]
+                }
+              }
+            ]
           },
           "holds": {
             "primary": {

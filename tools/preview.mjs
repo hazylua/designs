@@ -1204,7 +1204,7 @@ th,td{padding:6px 8px;text-align:start;vertical-align:top;border-block-end:1px s
 th{font-size:var(--size-type-meta,.75rem);font-weight:600;color:var(--color-text-muted,GrayText);background:var(--color-surface-2,ButtonFace)}
 tbody tr:last-child td{border-block-end:0}
 .tokref{text-decoration-style:dotted}
-dialog{inline-size:min(640px,calc(100% - 32px));background:var(--color-surface,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);box-shadow:var(--shadow-pop,none);padding:16px}
+dialog{inline-size:min(640px,calc(100% - 32px));background:var(--color-surface,Canvas);color:var(--color-text,CanvasText);border:1px solid var(--color-border,GrayText);border-radius:var(--size-radius-card,4px);box-shadow:var(--shadow-modal,none);padding:16px}
 dialog[open]{display:grid;gap:12px}
 dialog::backdrop{background:var(--color-scrim,rgb(0 0 0 / .45))}
 dialog h2{border:0;padding:0}
