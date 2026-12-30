@@ -18,6 +18,7 @@ const defs = new Map(definitionFiles(root, "components").map((d) => [d.name, JSO
 const icons = JSON.parse(readFileSync(join(root, "icons", "catalog.json"), "utf8"));
 const env = { defs, icons, wordmark: loadWordmark() };
 const grounds = new Set([...defs.values()].flatMap((d) => d.grounds ?? []));
+const PAGE_GROUND = "{color-bg}";
 const LAYOUT = new Set(["display", "inline-size", "block-size", "width", "height", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "top", "bottom", "left", "right", "min-inline-size", "min-block-size", "max-inline-size", "max-block-size"]);
 
 function uses(def) {
@@ -30,7 +31,8 @@ function uses(def) {
   for (const ax of axes) for (const v of Object.keys(ax.values)) singles.push(one(ax, v));
   const pairs = [];
   for (const [i, a] of axes.entries()) for (const b of axes.slice(i + 1)) for (const va of Object.keys(a.values)) for (const vb of Object.keys(b.values)) pairs.push(join(one(a, va), one(b, vb)));
-  const groundsOn = [undefined, ...new Set(axes.flatMap((ax) => Object.values(ax.values).flatMap((v) => Object.keys(v["on-ground"] ?? {}))))];
+  const drawnOn = [...new Set(axes.flatMap((ax) => Object.values(ax.values).flatMap((v) => Object.keys(v["on-ground"] ?? {}))))];
+  const groundsOn = drawnOn.includes(PAGE_GROUND) ? drawnOn : [undefined, ...drawnOn];
   const out = [];
   for (const g of groundsOn) {
     for (const p of singles) for (const st of stateSets) out.push({ ...p, states: st, ground: g });

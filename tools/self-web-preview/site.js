@@ -54,6 +54,27 @@ for (const picker of document.querySelectorAll('[data-scope="palette-picker"][da
   say();
 }
 
+const RESTED = 300;
+const LEFT = 100;
+[...document.querySelectorAll('[data-scope="preview-card"][data-part="container"]:not([data-open])')].forEach((card, at) => {
+  const link = card.querySelector('[data-scope="link"][data-part="container"]');
+  const layer = card.querySelector('[data-part="layer"]');
+  let waiting;
+  const set = (open, after = 0) => {
+    clearTimeout(waiting);
+    const apply = () => card.toggleAttribute("data-open", open);
+    if (after) waiting = setTimeout(apply, after);
+    else apply();
+  };
+  layer.id ||= `preview-card-${at}`;
+  link.setAttribute("aria-describedby", layer.id);
+  card.addEventListener("pointerenter", (event) => event.pointerType !== "touch" && set(true, RESTED));
+  card.addEventListener("pointerleave", (event) => event.pointerType !== "touch" && set(false, LEFT));
+  link.addEventListener("focus", () => link.matches(":focus-visible") && set(true));
+  link.addEventListener("blur", () => set(false));
+  document.addEventListener("keydown", (event) => event.key === "Escape" && set(false));
+});
+
 const atWidth = [...document.querySelectorAll("iframe.at-width-frame")];
 const fitFrame = (frame) => {
   const doc = frame.contentDocument;

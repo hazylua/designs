@@ -117,6 +117,19 @@
     },
     "$description": "color-accent-hover in light mode: tone 4 of the ink palette."
   },
+  "color-palette-link-line-light": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.4078,
+        0.5451,
+        0.7255
+      ],
+      "hex": "#688bb9"
+    },
+    "$description": "color-link-line in light mode: tone 57 of the wall-deep palette."
+  },
   "color-palette-accent-fill-light": {
     "$type": "color",
     "$value": {
@@ -480,6 +493,19 @@
       "hex": "#ffffff"
     },
     "$description": "color-accent-hover in dark mode: tone 100 of the sheet palette."
+  },
+  "color-palette-link-line-dark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3373,
+        0.4745,
+        0.651
+      ],
+      "hex": "#5679a6"
+    },
+    "$description": "color-link-line in dark mode: tone 50 of the wall-deep palette."
   },
   "color-palette-accent-fill-dark": {
     "$type": "color",

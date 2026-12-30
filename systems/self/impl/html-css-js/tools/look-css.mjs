@@ -147,7 +147,7 @@ export const DRAWN = {
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "collapse", "align-self",
     "text-size", "clip", "grow", "offset", "side", "span",
   ]),
-  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
+  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "highlight-color", "highlight-share", "transition", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
   icon: new Set(["size", "color", "visible", "collapse", "glyph", "mirror"]),
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "curve", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
   drawing: new Set(["size", "visible"]),
@@ -235,7 +235,8 @@ function boxCss(s, ctx, put) {
   const overlay = s.position === "overlay";
   const grid = s.columns !== undefined;
   const fills = s.width === "fill";
-  put("display", s.visible === false && (s.position === "anchored" || s.collapse) ? "none" : grid ? (ctx.root && !fills ? "inline-grid" : "grid") : ctx.root && !fills ? "inline-flex" : "flex", "columns", "width", "visible", "collapse", "position");
+  const inline = s.direction === "inline";
+  put("display", inline ? "inline" : s.visible === false && (s.position === "anchored" || s.collapse) ? "none" : grid ? (ctx.root && !fills ? "inline-grid" : "grid") : ctx.root && !fills ? "inline-flex" : "flex", "columns", "width", "visible", "collapse", "position", ...(inline ? ["direction"] : []));
   placement(s, ctx, put);
   if (grid) {
     const c = s.columns;
@@ -257,7 +258,7 @@ function boxCss(s, ctx, put) {
   if (s.span) put("grid-column", s.span === "rest" ? "2 / -1" : "1 / -1", "span");
   if (s.visible === false && s.position !== "anchored") put("visibility", "hidden", "visible");
   else if (s.visible === true) put("visibility", "inherit", "visible");
-  if (s.direction) put("flex-direction", s.direction, "direction");
+  if (s.direction && !inline) put("flex-direction", s.direction, "direction");
   if (s.align) put("align-items", FLEX[s.align], "align");
   if (s.justify) put("justify-content", FLEX[s.justify], "justify");
   if (s.wrap !== undefined) put("flex-wrap", s.wrap ? "wrap" : "nowrap", "wrap");
@@ -430,7 +431,22 @@ function textCss(s, ctx, put) {
     if (s.overflow !== "grow") put("min-inline-size", "0", "overflow");
   }
   if (s.decoration !== undefined) {
-    put("text-decoration-line", s.decoration, "decoration");
+    put("text-decoration-line", s.decoration === "highlight" ? "none" : s.decoration, "decoration");
+    if (s.decoration === "highlight") {
+      const layer = (color) => `linear-gradient(${color}, ${color})`;
+      const line = s["decoration-color"] === undefined || s["decoration-color"] === "current" ? "currentColor" : colorCss(s["decoration-color"], scope);
+      put("background-image", `${layer(line)}, ${layer(colorCss(s["highlight-color"] ?? "transparent", scope))}`, "decoration", "decoration-color", "highlight-color");
+      put("background-size", `100% ${lenCss(s["decoration-thickness"] ?? 1, scope)}, 100% ${pct(s["highlight-share"] ?? 0)}`, "decoration", "decoration-thickness", "highlight-share");
+      put("background-position", "0 100%", "decoration");
+      put("background-repeat", "no-repeat", "decoration");
+      put("padding", "1px 2px", "decoration");
+      put("margin-inline", "-2px", "decoration");
+      if (s.transition !== undefined) {
+        put("transition-property", "background-size", "transition");
+        put("transition-timing-function", "var(--ease-enter)", "transition");
+        put("transition-duration", durationCss(s.transition, scope), "transition");
+      }
+    } else if (ctx.has("decoration", "highlight")) put("background-image", "none", "decoration");
     if (s.decoration === "underline") {
       put("text-underline-offset", lenCss(s["decoration-offset"] ?? 0, scope), "decoration", "decoration-offset");
       put("text-decoration-thickness", lenCss(s["decoration-thickness"] ?? 1, scope), "decoration", "decoration-thickness");
@@ -464,7 +480,9 @@ function textCss(s, ctx, put) {
 
 function iconCss(s, ctx, put) {
   const { scope } = ctx;
-  put("display", s.visible === false && s.collapse ? "none" : "block", "visible", "collapse");
+  const inline = ctx.parent?.direction === "inline";
+  put("display", s.visible === false && s.collapse ? "none" : inline ? "inline-block" : "block", "visible", "collapse");
+  if (inline && ctx.parent.gap !== undefined) put("margin-inline-start", lenCss(ctx.parent.gap, scope));
   put("flex", "none");
   if (s.size !== undefined) {
     put("inline-size", lenCss(s.size, scope), "size");

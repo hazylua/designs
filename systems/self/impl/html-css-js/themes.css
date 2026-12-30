@@ -1,4 +1,4 @@
-/* SELF 42.0.0: its color themes
+/* SELF 43.0.0: its color themes
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 /* Link this file after self-web.css to offer other colors than plum-and-sky, then set on the page's root:
    data-theme="plum-and-sky" | "walnut-and-sky" | "moss-and-lilac" | "walnut-and-charcoal" | "walnut-and-periwinkle" | "walnut-and-denim" | "black-and-sky" | "midnight-and-mist" (default plum-and-sky)
@@ -15,6 +15,7 @@
     --color-palette-text-muted-light: #5b4856;
     --color-palette-accent-light: #2f1b2b;
     --color-palette-accent-hover-light: #1a0817;
+    --color-palette-link-line-light: #6d8ca9;
     --color-palette-accent-fill-light: #341f2f;
     --color-palette-accent-fill-hover-light: #4e3648;
     --color-palette-accent-contrast-light: #ffffff;
@@ -43,6 +44,7 @@
     --color-palette-text-muted-dark: #abb1b9;
     --color-palette-accent-dark: #dce3ed;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #5b7a96;
     --color-palette-accent-fill-dark: #c8d3df;
     --color-palette-accent-fill-hover-dark: #dce6f3;
     --color-palette-accent-contrast-dark: #1a161d;
@@ -77,6 +79,7 @@
     --color-palette-text-muted-light: #5e4a3c;
     --color-palette-accent-light: #311d0f;
     --color-palette-accent-hover-light: #1a0a01;
+    --color-palette-link-line-light: #6f8caa;
     --color-palette-accent-fill-light: #352112;
     --color-palette-accent-fill-hover-light: #503928;
     --color-palette-accent-contrast-light: #ffffff;
@@ -105,6 +108,7 @@
     --color-palette-text-muted-dark: #acb1b9;
     --color-palette-accent-dark: #dde3ed;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #5e7a97;
     --color-palette-accent-fill-dark: #c9d2e0;
     --color-palette-accent-fill-hover-dark: #dde6f4;
     --color-palette-accent-contrast-dark: #1e160f;
@@ -139,6 +143,7 @@
     --color-palette-text-muted-light: #475348;
     --color-palette-accent-light: #162519;
     --color-palette-accent-hover-light: #041107;
+    --color-palette-link-line-light: #8f83aa;
     --color-palette-accent-fill-light: #1a291d;
     --color-palette-accent-fill-hover-light: #324134;
     --color-palette-accent-contrast-light: #ffffff;
@@ -167,6 +172,7 @@
     --color-palette-text-muted-dark: #b4aeb9;
     --color-palette-accent-dark: #e7e0ed;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #7d7197;
     --color-palette-accent-fill-dark: #d6cfdf;
     --color-palette-accent-fill-hover-dark: #eae2f3;
     --color-palette-accent-contrast-dark: #131914;
@@ -201,6 +207,7 @@
     --color-palette-text-muted-light: #5e4a3c;
     --color-palette-accent-light: #311d0f;
     --color-palette-accent-hover-light: #1a0a01;
+    --color-palette-link-line-light: #6f8caa;
     --color-palette-accent-fill-light: #352112;
     --color-palette-accent-fill-hover-light: #503928;
     --color-palette-accent-contrast-light: #ffffff;
@@ -229,6 +236,7 @@
     --color-palette-text-muted-dark: #acb1b9;
     --color-palette-accent-dark: #dde3ed;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #5e7a97;
     --color-palette-accent-fill-dark: #c9d2e0;
     --color-palette-accent-fill-hover-dark: #dde6f4;
     --color-palette-accent-contrast-dark: #191716;
@@ -263,6 +271,7 @@
     --color-palette-text-muted-light: #5b473c;
     --color-palette-accent-light: #301d11;
     --color-palette-accent-hover-light: #1a0a02;
+    --color-palette-link-line-light: #7688b6;
     --color-palette-accent-fill-light: #352115;
     --color-palette-accent-fill-hover-light: #4f392b;
     --color-palette-accent-contrast-light: #ffffff;
@@ -291,6 +300,7 @@
     --color-palette-text-muted-dark: #acb0bf;
     --color-palette-accent-dark: #dde2f5;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #6476a3;
     --color-palette-accent-fill-dark: #cad1e9;
     --color-palette-accent-fill-hover-dark: #dee5fe;
     --color-palette-accent-contrast-dark: #17171f;
@@ -325,6 +335,7 @@
     --color-palette-text-muted-light: #5c473a;
     --color-palette-accent-light: #311d0f;
     --color-palette-accent-hover-light: #1a0a02;
+    --color-palette-link-line-light: #688bb9;
     --color-palette-accent-fill-light: #362113;
     --color-palette-accent-fill-hover-light: #503829;
     --color-palette-accent-contrast-light: #ffffff;
@@ -353,6 +364,7 @@
     --color-palette-text-muted-dark: #a7b1c2;
     --color-palette-accent-dark: #d7e3f8;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #5679a6;
     --color-palette-accent-fill-dark: #c2d3ed;
     --color-palette-accent-fill-hover-dark: #d7e6ff;
     --color-palette-accent-contrast-dark: #14181e;
@@ -387,6 +399,7 @@
     --color-palette-text-muted-light: #505052;
     --color-palette-accent-light: #212224;
     --color-palette-accent-hover-light: #0d0e10;
+    --color-palette-link-line-light: #6c8caa;
     --color-palette-accent-fill-light: #252628;
     --color-palette-accent-fill-hover-light: #3d3d40;
     --color-palette-accent-contrast-light: #ffffff;
@@ -415,6 +428,7 @@
     --color-palette-text-muted-dark: #abb1ba;
     --color-palette-accent-dark: #dbe3ee;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #5a7a98;
     --color-palette-accent-fill-dark: #c7d3e1;
     --color-palette-accent-fill-hover-dark: #dbe7f5;
     --color-palette-accent-contrast-dark: #181718;
@@ -449,6 +463,7 @@
     --color-palette-text-muted-light: #4b5265;
     --color-palette-accent-light: #162137;
     --color-palette-accent-hover-light: #030e23;
+    --color-palette-link-line-light: #748c9f;
     --color-palette-accent-fill-light: #1b263c;
     --color-palette-accent-fill-hover-light: #333e55;
     --color-palette-accent-contrast-light: #ffffff;
@@ -477,6 +492,7 @@
     --color-palette-text-muted-dark: #afb1b3;
     --color-palette-accent-dark: #e1e2e6;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #627a8c;
     --color-palette-accent-fill-dark: #ced2d7;
     --color-palette-accent-fill-hover-dark: #e2e5ea;
     --color-palette-accent-contrast-dark: #121725;

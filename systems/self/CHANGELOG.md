@@ -10,6 +10,21 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [43.0.0] - 2026-12-30
+
+Links are highlighted instead of underlined, and a link can show a card of what is on the other side.
+
+### Breaking
+
+- **Link:** a thin line in the wall's hue under the words with a pale strip standing on it, in place of the underline. The strip rises to cover the words when pointed at. The link runs in the line of text around it and breaks across lines as the text does, where before it was one block. Its keyboard ring is square. Do: drop your own underline, hover and focus styles on links, and check each link that sits in a row or a grid of your own, since it no longer makes a box unless its place does.
+- **Links:** the Link and the link-variant button no longer look alike. A Link goes somewhere and is highlighted; the button acts and keeps its plain underline. Do: use a Link for whatever changes the page or its address.
+
+### Added
+
+- **Preview card:** what is on the other side of a Link, in a card under it: a name and two to four facts. It opens for a resting pointer or the keyboard, and never on a touch screen.
+- **Token** `color-link-line`: the line under a Link, in each theme's own wall hue.
+- **Component files:** `direction: inline` for a box that runs in the text around it; `decoration: highlight` with `highlight-color`, `highlight-share` and `transition` for text; `point`, `focus` and `leave` for what sets off a relation.
+
 ## [42.0.0] - 2026-12-29
 
 A Dialog says what it is about in its head, splits its parts by function, and keeps its actions at the foot.

@@ -1,18 +1,18 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "link",
-  "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words wrap only where its place is narrower than they are. It is underlined in every state, offset 2, so it never depends on its color alone: in the accent with a lighter line in running text, in the text's own color over a strong edge where it names a row. A link that leaves the tool ends with a glyph that says so.",
+  "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words break across lines as that text does. It is highlighted in every state, so it never depends on its color alone: a thin line under the words with a pale strip of the same hue standing on it. Pointed at, the strip rises to cover the words, which moves nothing. A link that leaves the tool ends with a glyph that says so.",
   "semantics": { "destination": { "role": "link", "keys": { "Enter": "activate" } } },
   "name-from": "label",
   "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
   "anatomy": [
     { "part": "container", "type": "box", "description": "The link: its words, the glyph after them and the hit area, which reaches size-target-min on a coarse pointer without taking space." },
     { "part": "label", "type": "text", "in": "container", "description": "Where it goes, in a few words of the text it sits in." },
-    { "part": "icon", "type": "icon", "in": "container", "optional": true, "description": "external-link after the words, only where the link leaves the tool." }
+    { "part": "icon", "type": "icon", "in": "container", "optional": true, "description": "external-link after the words, on the last word's line, only where the link leaves the tool." }
   ],
   "base": {
-    "container": { "direction": "row", "align": "baseline", "justify": "start", "width": "hug", "max-width": "fill", "height": "hug", "gap": 2, "radius": 2, "fill": "transparent", "foreground": "{color-accent}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
-    "label": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow", "decoration": "underline", "decoration-offset": 2, "decoration-thickness": 1, "decoration-color": { "alpha": ["{color-accent}", 0.75] } },
+    "container": { "direction": "inline", "align": "baseline", "justify": "start", "width": "hug", "height": "hug", "gap": 4, "radius": 0, "fill": "transparent", "foreground": "{color-accent}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 4, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
+    "label": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow", "decoration": "highlight", "decoration-thickness": 1, "decoration-color": "{color-link-line}", "highlight-color": { "alpha": ["{color-link-line}", 0.35] }, "highlight-share": 0.38, "transition": "{duration-enter}" },
     "icon": { "size": 12, "glyph": "external-link", "color": "current", "mirror": false }
   },
   "axes": [
@@ -20,23 +20,28 @@
       "axis": "tone",
       "default": "accent",
       "values": {
-        "accent": { "description": "In running text: the accent, over a lighter line of it." },
+        "accent": { "description": "In running text: the accent.", "on-ground": { "{color-bg}": { "look": { "label": { "decoration-color": { "mix": ["{color-link-line}", "{color-text}", 0.25] } } } } } },
         "quiet": {
-          "description": "Naming a row, a cell's figure or a place in a list: the text's own color and weight over a strong edge, turning to the accent when pointed at, so a column of names stays one column of text.",
-          "look": { "container": { "foreground": "{color-text}" }, "label": { "decoration-color": "{color-border-strong}" } }
+          "description": "Naming a row, a cell's figure or a place in a list: the text's own color and weight, turning to the accent when pointed at, so a column of names stays one column of text.",
+          "look": { "container": { "foreground": "{color-text}" } },
+          "on-ground": { "{color-bg}": { "look": { "label": { "decoration-color": { "mix": ["{color-link-line}", "{color-text}", 0.25] } } } } }
         }
       }
     }
   ],
+  "conditions": [
+    { "condition": "forced-colors", "when": { "forced-colors": true }, "look": { "label": { "decoration": "underline", "decoration-offset": 2, "decoration-color": "current" } } }
+  ],
   "states": [
-    { "state": "hover", "trigger": "pointer-over", "look": { "container": { "foreground": "{color-accent-hover}" }, "label": { "decoration-color": "{color-accent-hover}", "decoration-thickness": 2 } } },
-    { "state": "pressed", "trigger": "pointer-down", "as": "hover", "look": { "container": { "transition": 0 } } },
+    { "state": "hover", "trigger": "pointer-over", "look": { "container": { "foreground": "{color-accent-hover}" }, "label": { "highlight-share": 1 } } },
+    { "state": "pressed", "trigger": "pointer-down", "as": "hover", "look": { "container": { "transition": 0 }, "label": { "transition": 0 } } },
     { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } }
   ],
   "examples": [
     { "example": "In running text", "text": { "label": "Recurring payments" } },
     { "example": "Naming a row", "picks": { "tone": "quiet" }, "text": { "label": "Conta Corrente" } },
     { "example": "Pointed at", "state": "hover", "text": { "label": "Recurring payments" } },
+    { "example": "From the keyboard", "state": "focus", "text": { "label": "Recurring payments" } },
     { "example": "Leaving the tool", "show": ["icon"], "text": { "label": "Organizze API" } }
   ]
 }
