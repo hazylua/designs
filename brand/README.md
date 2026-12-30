@@ -8,8 +8,8 @@ The design files are made in Claude Design. They are private, so the links open 
 
 | Design file | Copied here | Version | Date |
 |---|---|---|---|
-| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798447522-4626` | 2026-12-28 |
-| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798443835-8fe1` | 2026-12-28 |
+| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798669365-7461` | 2026-12-30 |
+| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798669367-ffff` | 2026-12-30 |
 
 The design files are where the brand is changed. These are copies of one version, so when a design file changes, copy it again and update the table.
 
@@ -37,7 +37,6 @@ A project's icon sits on an uneven pebble. SELF's sits on a cut slab, because it
 ## What's here
 
 - **[icons/](icons)** holds the chosen icons above. Each is white on black in light mode and the reverse in dark. `moon-black.svg`, `moon-white.svg` and `moon-square.svg` are the moon in one fixed version, for places that don't follow the mode.
-- **[icons/mockingbirds/](icons/mockingbirds)** holds five full mockingbirds kept beside rewind's icon.
-- **[icons/saved/](icons/saved)** holds every icon kept for later, named by project and drawing. lookout's easter eggs are `lookout-cat.svg` and `lookout-peeking.svg`.
+- **[icons/saved/](icons/saved)** holds every icon kept for later, named by project and drawing. The five full mockingbirds are the `rewind-little-mockingbird-*.svg` files. lookout's easter eggs are `lookout-cat.svg` and `lookout-peeking.svg`.
 - **[wordmarks/](wordmarks)** holds each wordmark for light and dark backgrounds. The letters are outlines of Familjen Grotesk, under [its own license](../systems/self/brand/LICENSE).
 - **[design-files/](design-files)** holds the boards of both design files. Open a `.dc.html` file in a browser to see it. `canvas.json` says where each board sits and what it's called. The only change from the originals is that images point to the SVG files here.
