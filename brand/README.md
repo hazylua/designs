@@ -8,7 +8,7 @@ The design files are made in Claude Design. They are private, so the links open 
 
 | Design file | Copied here | Version | Date |
 |---|---|---|---|
-| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798669365-7461` | 2026-12-30 |
+| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798669509-4b20` | 2026-12-30 |
 | [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798669367-ffff` | 2026-12-30 |
 
 The design files are where the brand is changed. These are copies of one version, so when a design file changes, copy it again and update the table.
