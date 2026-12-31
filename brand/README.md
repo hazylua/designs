@@ -8,8 +8,8 @@ The design files are made in Claude Design. They are private, so the links open 
 
 | Design file | Copied here | Version | Date |
 |---|---|---|---|
-| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798669509-4b20` | 2026-12-30 |
-| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798669367-ffff` | 2026-12-30 |
+| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798714650-8877` | 2026-12-31 |
+| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798714631-0d56` | 2026-12-31 |
 
 The design files are where the brand is changed. These are copies of one version, so when a design file changes, copy it again and update the table.
 
@@ -25,7 +25,7 @@ Some values live in SELF, and SELF wins where a copy differs from it: the wordma
 | <img src="icons/undertone.svg" width="48" alt=""> | undertone | Low wave |
 | <img src="icons/my-history.svg" width="48" alt=""> | my-history | Snail |
 | <img src="icons/finances.svg" width="48" alt=""> | finances | Sprout |
-| <img src="icons/self.svg" width="48" alt=""> | SELF | Fingerprint |
+| <img src="icons/self.svg" width="48" alt=""> | SELF | Fingerprint in one line |
 | <img src="icons/agents.svg" width="48" alt=""> | agents | Robot |
 | <img src="icons/userscripts.svg" width="48" alt=""> | userscripts | Monkey |
 | <img src="icons/python-scripts.svg" width="48" alt=""> | python-scripts | Snake |
