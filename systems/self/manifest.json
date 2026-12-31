@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "42.0.0",
+  "version": "43.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -53,6 +53,8 @@
         "color-palette-brand-tint-light",
         "color-palette-danger-dark",
         "color-palette-danger-light",
+        "color-palette-link-line-dark",
+        "color-palette-link-line-light",
         "color-palette-series-1-dark",
         "color-palette-series-1-light",
         "color-palette-series-2-dark",
@@ -119,6 +121,11 @@
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-danger": {"type":"color","description":"Bad; destructive.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-link-line": {
+        "type": "color",
+        "description": "The line under a Link, in the wall's own hue. The strip behind the words is this color at 35%, so both step away from whatever they lie on.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
       "color-room": {
         "type": "color",
         "description": "The Room's tint: its opaque fill wherever glass is not drawn, and the color its glass is laid in.",
@@ -565,7 +572,7 @@
     {
       "name": "link",
       "file": "components/link.json",
-      "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words wrap only where its place is narrower than they are. It is underlined in every state, offset 2, so it never depends on its color alone: in the accent with a lighter line in running text, in the text's own color over a strong edge where it names a row. A link that leaves the tool ends with a glyph that says so.",
+      "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words break across lines as that text does. It is highlighted in every state, so it never depends on its color alone: a thin line under the words with a pale strip of the same hue standing on it. Pointed at, the strip rises to cover the words, which moves nothing. A link that leaves the tool ends with a glyph that says so.",
       "axes": {"tone":{"default":"accent","values":["accent","quiet"]}},
       "states": ["hover","pressed","focus"],
       "grounds": ["color-bg","color-surface","color-surface-2"],
@@ -728,6 +735,16 @@
       "grounds": ["color-bg","color-surface"],
       "slots": [],
       "surfaces": {"layer":"room"}
+    },
+    {
+      "name": "preview-card",
+      "file": "components/preview-card.json",
+      "description": "What is on the other side of a Link, shown before going there: the place's name and two to four facts about it, such as a count, an amount and a next date. It opens when a pointer rests on the link or the keyboard reaches it, under the link and over the page, so nothing moves. It holds nothing to press, repeats only what the link's own page shows, and is never the one place a fact is found: on a touch screen it doesn't open, and a tap follows the link.",
+      "axes": {},
+      "states": ["open"],
+      "grounds": ["color-bg","color-surface","color-surface-2"],
+      "slots": ["trigger"],
+      "surfaces": {"layer":"desk"}
     },
     {
       "name": "progress",

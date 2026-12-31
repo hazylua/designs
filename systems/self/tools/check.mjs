@@ -728,7 +728,18 @@ for (const { name, where, c } of loaded) {
       if (measured.has(k)) continue;
       measured.add(k);
       pairs.push({ name: `${c.name} ${[c.axes.map((ax) => cell.picks[ax.axis]).join(" "), cell.state, cell.condition].filter(Boolean).join(", ")}: ${p.part} on ${on}`, fg, bg, min });
-      const lineExpr = cell.parts[p.part].decoration === "underline" ? cell.parts[p.part]["decoration-color"] : undefined;
+      if (cell.parts[p.part].decoration === "highlight") {
+        const strip = cell.parts[p.part]["highlight-color"];
+        const behind = isTranslucent(strip) ? (colorSide(strip.alpha[0]) ? { mix: [bg, colorSide(strip.alpha[0]), strip.alpha[1]] } : null) : colorSide(strip);
+        const kh = sideKey([fg, behind, min]);
+        if (!behind) problem(`${p.part}'s highlight in ${cellName(cell)}: its color cannot be measured`);
+        else if (!measured.has(kh)) {
+          measured.add(kh);
+          const plain = pairs.at(-1);
+          pairs.push({ ...plain, name: [plain.name, "highlighted"].join(", "), bg: behind });
+        }
+      }
+      const lineExpr = ["underline", "highlight"].includes(cell.parts[p.part].decoration) ? cell.parts[p.part]["decoration-color"] : undefined;
       if (lineExpr !== undefined && lineExpr !== "current") {
         const line = isTranslucent(lineExpr) ? (colorSide(lineExpr.alpha[0]) ? { mix: [bg, colorSide(lineExpr.alpha[0]), lineExpr.alpha[1]] } : null) : colorSide(lineExpr);
         const kl = sideKey([line, bg, MINIMUM.line]);

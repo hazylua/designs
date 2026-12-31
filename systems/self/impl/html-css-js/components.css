@@ -1,4 +1,4 @@
-/* SELF 42.0.0: its components and patterns
+/* SELF 43.0.0: its components and patterns
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -3763,20 +3763,22 @@
     --link-container-color: var(--color-accent);
     --link-container-outline-width: 0;
     --link-container-transition-duration: var(--duration-fast);
-    --link-label-text-decoration-color: color-mix(in srgb, var(--color-accent) 75%, transparent);
-    --link-label-text-decoration-thickness: 1px;
-    display: inline-flex;
+    --link-label-background-image: linear-gradient(var(--color-link-line), var(--color-link-line)), linear-gradient(color-mix(in srgb, var(--color-link-line) 35%, transparent), color-mix(in srgb, var(--color-link-line) 35%, transparent));
+    --link-label-background-size: 100% 1px, 100% 38%;
+    --link-label-text-decoration-color: currentColor;
+    --link-label-text-decoration-line: none;
+    --link-label-text-decoration-thickness: auto;
+    --link-label-text-underline-offset: auto;
+    --link-label-transition-duration: var(--duration-enter);
+    display: inline;
     position: relative;
-    flex-direction: row;
     align-items: baseline;
     justify-content: flex-start;
-    flex: 0 1 auto;
-    min-inline-size: 0;
-    gap: 2px;
-    max-inline-size: 100%;
+    flex: none;
+    gap: 4px;
     inline-size: fit-content;
     block-size: auto;
-    border-radius: 2px;
+    border-radius: 0;
     background-color: transparent;
     color: var(--link-container-color);
     border-block-start-width: 0;
@@ -3794,7 +3796,7 @@
     outline-width: var(--link-container-outline-width);
     outline-style: solid;
     outline-color: var(--color-accent);
-    outline-offset: 2px;
+    outline-offset: 4px;
     cursor: pointer;
     transition-property: background-color, border-color, color, outline-color, box-shadow, opacity;
     transition-duration: var(--link-container-transition-duration);
@@ -3814,14 +3816,24 @@
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
-    text-decoration-line: underline;
-    text-underline-offset: 2px;
+    text-decoration-line: var(--link-label-text-decoration-line);
+    background-image: var(--link-label-background-image);
+    background-size: var(--link-label-background-size);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding: 1px 2px;
+    margin-inline: -2px;
+    transition-property: background-size;
+    transition-timing-function: var(--ease-enter);
+    transition-duration: var(--link-label-transition-duration);
+    font-variant-ligatures: normal;
+    text-underline-offset: var(--link-label-text-underline-offset);
     text-decoration-thickness: var(--link-label-text-decoration-thickness);
     text-decoration-color: var(--link-label-text-decoration-color);
-    font-variant-ligatures: normal;
   }
   :where([data-scope="link"][data-part="icon"]) {
-    display: block;
+    display: inline-block;
+    margin-inline-start: 4px;
     flex: none;
     inline-size: 12px;
     block-size: 12px;
@@ -3830,18 +3842,34 @@
   }
   :where([data-scope="link"][data-part="container"][data-tone="quiet"]) {
     --link-container-color: var(--color-text);
-    --link-label-text-decoration-color: var(--color-border-strong);
+  }
+  @container style(--self-ground: color-bg) {
+    :where([data-scope="link"][data-part="container"]:is([data-tone="accent"], :not([data-tone]))) {
+      --link-label-background-image: linear-gradient(color-mix(in srgb, var(--color-link-line), var(--color-text) 25%), color-mix(in srgb, var(--color-link-line), var(--color-text) 25%)), linear-gradient(color-mix(in srgb, var(--color-link-line) 35%, transparent), color-mix(in srgb, var(--color-link-line) 35%, transparent));
+    }
+  }
+  @container style(--self-ground: color-bg) {
+    :where([data-scope="link"][data-part="container"][data-tone="quiet"]) {
+      --link-label-background-image: linear-gradient(color-mix(in srgb, var(--color-link-line), var(--color-text) 25%), color-mix(in srgb, var(--color-link-line), var(--color-text) 25%)), linear-gradient(color-mix(in srgb, var(--color-link-line) 35%, transparent), color-mix(in srgb, var(--color-link-line) 35%, transparent));
+    }
+  }
+  @media (forced-colors: active) {
+    :where([data-scope="link"][data-part="container"]) {
+      --link-label-text-decoration-line: underline;
+      --link-label-text-underline-offset: 2px;
+      --link-label-text-decoration-thickness: 1px;
+      --link-label-text-decoration-color: currentColor;
+    }
   }
   :where([data-scope="link"][data-part="container"]:is(:hover, [data-hover])) {
     --link-container-color: var(--color-accent-hover);
-    --link-label-text-decoration-thickness: 2px;
-    --link-label-text-decoration-color: var(--color-accent-hover);
+    --link-label-background-size: 100% 1px, 100% 100%;
   }
   :where([data-scope="link"][data-part="container"]:is(:active, [data-pressed])) {
     --link-container-color: var(--color-accent-hover);
-    --link-label-text-decoration-thickness: 2px;
-    --link-label-text-decoration-color: var(--color-accent-hover);
+    --link-label-background-size: 100% 1px, 100% 100%;
     --link-container-transition-duration: 0ms;
+    --link-label-transition-duration: 0ms;
   }
   :where([data-scope="link"][data-part="container"]:is(:focus-visible, :has(:focus-visible), [data-focus])) {
     --link-container-outline-width: 2px;
@@ -6961,6 +6989,177 @@
   :where([data-scope="popover"][data-part="container"]:is([data-open], [aria-expanded="true"], :has(:is([data-scope="popover"], [data-held^="popover."]):is([aria-expanded="true"])))) {
     --popover-layer-display: flex;
     --popover-layer-visibility: initial;
+  }
+
+  /* preview-card */
+  :where([data-scope="preview-card"][data-part="container"]) {
+    --preview-card-layer-display: none;
+    --preview-card-layer-visibility: initial;
+    display: inline;
+    position: relative;
+    align-items: baseline;
+    justify-content: flex-start;
+    flex: none;
+    inline-size: fit-content;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    --self-ground: inherit;
+    --self-ground-fill: inherit;
+    color: var(--color-text);
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+    text-transform: none;
+  }
+  :where([data-scope="preview-card"][data-part="trigger"]) {
+    display: contents;
+    color: inherit;
+    line-height: inherit;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    font-variant-ligatures: normal;
+  }
+  :where([data-scope="preview-card"][data-part="layer"]) {
+    display: var(--preview-card-layer-display);
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-start: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex: none;
+    gap: 12px;
+    padding-block-start: 16px;
+    padding-block-end: 16px;
+    padding-inline-start: 16px;
+    padding-inline-end: 16px;
+    max-inline-size: 100vw;
+    inline-size: 256px;
+    block-size: auto;
+    border-radius: var(--size-radius-card);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+    border-block-start-color: var(--color-border);
+    border-block-end-width: 1px;
+    border-block-end-style: solid;
+    border-block-end-color: var(--color-border);
+    border-inline-start-width: 1px;
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--color-border);
+    border-inline-end-width: 1px;
+    border-inline-end-style: solid;
+    border-inline-end-color: var(--color-border);
+    box-shadow: var(--shadow-pop), 0 0 #0000;
+    visibility: var(--preview-card-layer-visibility);
+  }
+  :where([data-scope="preview-card"][data-part="title"]) {
+    font-family: var(--font-sans);
+    font-size: var(--size-type-prose);
+    font-weight: 600;
+    color: inherit;
+    line-height: var(--line-height-type-prose);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: calc(var(--tracking-type-prose) * 1em);
+    font-variant-ligatures: normal;
+  }
+  :where([data-scope="preview-card"][data-part="facts"]) {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex: none;
+    gap: 12px;
+    padding-block-start: 12px;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+    border-block-start-color: var(--color-border);
+    border-block-end-width: 0;
+    border-block-end-style: solid;
+    border-block-end-color: var(--color-border);
+    border-inline-start-width: 0;
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--color-border);
+    border-inline-end-width: 0;
+    border-inline-end-style: solid;
+    border-inline-end-color: var(--color-border);
+  }
+  :where([data-scope="preview-card"][data-part="fact"]) {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    flex: none;
+    gap: 16px;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+  }
+  :where([data-scope="preview-card"][data-part="label"]) {
+    font-family: var(--font-sans);
+    font-size: var(--size-type-small);
+    font-weight: 400;
+    color: var(--color-text-muted);
+    line-height: 1;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: calc(var(--tracking-type-small) * 1em);
+    font-variant-ligatures: normal;
+  }
+  :where([data-scope="preview-card"][data-part="value"]) {
+    font-family: var(--font-sans);
+    font-size: var(--size-type-small);
+    font-weight: 400;
+    color: inherit;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: clip visible;
+    text-overflow: ellipsis;
+    min-inline-size: 0;
+    letter-spacing: calc(var(--tracking-type-small) * 1em);
+    font-variant-ligatures: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  :where([data-scope="preview-card"][data-part="container"][data-open]) {
+    --preview-card-layer-display: flex;
+    --preview-card-layer-visibility: initial;
   }
 
   /* progress */

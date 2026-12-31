@@ -1,0 +1,299 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "preview-card",
+  "description": "What is on the other side of a Link, shown before going there: the place's name and two to four facts about it, such as a count, an amount and a next date. It opens when a pointer rests on the link or the keyboard reaches it, under the link and over the page, so nothing moves. It holds nothing to press, repeats only what the link's own page shows, and is never the one place a fact is found: on a touch screen it doesn't open, and a tap follows the link.",
+  "semantics": {
+    "display": {
+      "role": "none",
+      "keys": {
+        "Escape": "close"
+      }
+    }
+  },
+  "grounds": [
+    "{color-bg}",
+    "{color-surface}",
+    "{color-surface-2}"
+  ],
+  "inputs": {
+    "facts": {
+      "type": "list",
+      "description": "The facts, each a label and its value, two to four."
+    }
+  },
+  "anatomy": [
+    {
+      "part": "container",
+      "type": "box",
+      "description": "The link and its card, in the line of text the link sits in."
+    },
+    {
+      "part": "trigger",
+      "type": "slot",
+      "in": "container",
+      "max": 1,
+      "accepts": {
+        "components": [
+          "link"
+        ]
+      },
+      "description": "The link it previews."
+    },
+    {
+      "part": "layer",
+      "type": "box",
+      "surface": "desk",
+      "in": "container",
+      "description": "The card, anchored to the link. It is read as the link's description."
+    },
+    {
+      "part": "title",
+      "type": "text",
+      "in": "layer",
+      "description": "The name of the place, as its page titles it."
+    },
+    {
+      "part": "facts",
+      "type": "box",
+      "in": "layer",
+      "description": "The facts, under a hairline."
+    },
+    {
+      "part": "fact",
+      "type": "box",
+      "in": "facts",
+      "repeat": "facts",
+      "description": "One fact on a line."
+    },
+    {
+      "part": "label",
+      "type": "text",
+      "in": "fact",
+      "description": "What the value is, at the inline-start."
+    },
+    {
+      "part": "value",
+      "type": "text",
+      "in": "fact",
+      "description": "The value, at the inline-end, so every value ends on one edge."
+    }
+  ],
+  "base": {
+    "container": {
+      "direction": "inline",
+      "align": "baseline",
+      "justify": "start",
+      "width": "hug",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "{color-text}",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent"
+    },
+    "trigger": {
+      "font": "inherit",
+      "size": "inherit",
+      "weight": "inherit",
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "layer": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": 256,
+      "height": "hug",
+      "radius": "{size-radius-card}",
+      "fill": "{color-surface}",
+      "foreground": "{color-text}",
+      "border-width": 1,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "position": "anchored",
+      "offset": 8,
+      "max-width": "fill",
+      "gap": 12,
+      "padding-block": 16,
+      "padding-inline": 16,
+      "shadow": "{shadow-pop}",
+      "visible": false
+    },
+    "title": {
+      "font": "{font-sans}",
+      "size": "{size-type-prose}",
+      "weight": 600,
+      "color": "current",
+      "flow": "paragraph",
+      "wrap": true,
+      "overflow": "grow"
+    },
+    "facts": {
+      "direction": "column",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "solid",
+      "border-color": "{color-border}",
+      "gap": 12,
+      "padding-block-start": 12,
+      "border-block-start-width": 1
+    },
+    "fact": {
+      "direction": "row",
+      "align": "baseline",
+      "justify": "space-between",
+      "width": "fill",
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "gap": 16
+    },
+    "label": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "{color-text-muted}",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "grow"
+    },
+    "value": {
+      "font": "{font-sans}",
+      "size": "{size-type-small}",
+      "weight": 400,
+      "color": "current",
+      "flow": "line",
+      "wrap": false,
+      "overflow": "truncate",
+      "numeric": "tabular"
+    }
+  },
+  "axes": [],
+  "states": [
+    {
+      "state": "open",
+      "trigger": "declared",
+      "look": {
+        "layer": {
+          "visible": true
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "trigger",
+      "verb": "opens",
+      "to": "layer",
+      "on": "point",
+      "description": "After the pointer has rested 300ms, so crossing a page of links opens none."
+    },
+    {
+      "from": "trigger",
+      "verb": "opens",
+      "to": "layer",
+      "on": "focus",
+      "description": "At once."
+    },
+    {
+      "from": "layer",
+      "verb": "describes",
+      "to": "trigger"
+    },
+    {
+      "from": "container",
+      "verb": "closes",
+      "to": "layer",
+      "on": "leave",
+      "description": "100ms after the pointer has left the link and the card, so it can cross from one to the other, and at once when focus moves on."
+    },
+    {
+      "from": "layer",
+      "verb": "closes",
+      "to": "layer",
+      "on": "escape",
+      "description": "Focus stays on the link."
+    }
+  ],
+  "examples": [
+    {
+      "example": "At rest",
+      "inputs": {
+        "facts": [
+          {
+            "label": "Payments",
+            "value": "14"
+          },
+          {
+            "label": "Every month",
+            "value": "R$ 1.284,30"
+          },
+          {
+            "label": "Next",
+            "value": "Electricity, Jan 5"
+          }
+        ]
+      },
+      "text": {
+        "title": "Recurring payments"
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "link",
+            "text": {
+              "label": "recurring payments"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "example": "Pointed at",
+      "state": "open",
+      "inputs": {
+        "facts": [
+          {
+            "label": "Payments",
+            "value": "14"
+          },
+          {
+            "label": "Every month",
+            "value": "R$ 1.284,30"
+          },
+          {
+            "label": "Next",
+            "value": "Electricity, Jan 5"
+          }
+        ]
+      },
+      "text": {
+        "title": "Recurring payments"
+      },
+      "fill": {
+        "trigger": [
+          {
+            "component": "link",
+            "text": {
+              "label": "recurring payments"
+            },
+            "state": "hover"
+          }
+        ]
+      }
+    }
+  ]
+}

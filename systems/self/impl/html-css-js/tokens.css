@@ -1,4 +1,4 @@
-/* SELF 42.0.0: its tokens as custom properties
+/* SELF 43.0.0: its tokens as custom properties
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 /* Set a context on any element, and everything inside follows it:
    data-mode="light" | "dark" | "system" (default light)
@@ -284,6 +284,11 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --color-palette-link-line-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 @property --color-palette-accent-fill-light {
   syntax: "<color>";
   inherits: true;
@@ -424,6 +429,11 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --color-palette-link-line-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 @property --color-palette-accent-fill-dark {
   syntax: "<color>";
   inherits: true;
@@ -560,6 +570,11 @@
   initial-value: transparent;
 }
 @property --color-accent-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-link-line {
   syntax: "<color>";
   inherits: true;
   initial-value: transparent;
@@ -770,6 +785,7 @@
     --color-palette-text-muted-light: #5b4856;
     --color-palette-accent-light: #2f1b2b;
     --color-palette-accent-hover-light: #1a0817;
+    --color-palette-link-line-light: #6d8ca9;
     --color-palette-accent-fill-light: #341f2f;
     --color-palette-accent-fill-hover-light: #4e3648;
     --color-palette-accent-contrast-light: #ffffff;
@@ -798,6 +814,7 @@
     --color-palette-text-muted-dark: #abb1b9;
     --color-palette-accent-dark: #dce3ed;
     --color-palette-accent-hover-dark: #ffffff;
+    --color-palette-link-line-dark: #5b7a96;
     --color-palette-accent-fill-dark: #c8d3df;
     --color-palette-accent-fill-hover-dark: #dce6f3;
     --color-palette-accent-contrast-dark: #1a161d;
@@ -826,6 +843,7 @@
     --color-text-muted: var(--color-palette-text-muted-light);
     --color-accent: var(--color-palette-accent-light);
     --color-accent-hover: var(--color-palette-accent-hover-light);
+    --color-link-line: var(--color-palette-link-line-light);
     --color-accent-fill: var(--color-palette-accent-fill-light);
     --color-accent-fill-hover: var(--color-palette-accent-fill-hover-light);
     --color-accent-contrast: var(--color-palette-accent-contrast-light);
@@ -867,6 +885,7 @@
     --color-text-muted: var(--color-palette-text-muted-light);
     --color-accent: var(--color-palette-accent-light);
     --color-accent-hover: var(--color-palette-accent-hover-light);
+    --color-link-line: var(--color-palette-link-line-light);
     --color-accent-fill: var(--color-palette-accent-fill-light);
     --color-accent-fill-hover: var(--color-palette-accent-fill-hover-light);
     --color-accent-contrast: var(--color-palette-accent-contrast-light);
@@ -905,6 +924,7 @@
     --color-text-muted: var(--color-palette-text-muted-dark);
     --color-accent: var(--color-palette-accent-dark);
     --color-accent-hover: var(--color-palette-accent-hover-dark);
+    --color-link-line: var(--color-palette-link-line-dark);
     --color-accent-fill: var(--color-palette-accent-fill-dark);
     --color-accent-fill-hover: var(--color-palette-accent-fill-hover-dark);
     --color-accent-contrast: var(--color-palette-accent-contrast-dark);
@@ -963,6 +983,7 @@
     --color-text-muted: var(--color-palette-text-muted-light);
     --color-accent: var(--color-palette-accent-light);
     --color-accent-hover: var(--color-palette-accent-hover-light);
+    --color-link-line: var(--color-palette-link-line-light);
     --color-accent-fill: var(--color-palette-accent-fill-light);
     --color-accent-fill-hover: var(--color-palette-accent-fill-hover-light);
     --color-accent-contrast: var(--color-palette-accent-contrast-light);
@@ -1002,6 +1023,7 @@
       --color-text-muted: var(--color-palette-text-muted-dark);
       --color-accent: var(--color-palette-accent-dark);
       --color-accent-hover: var(--color-palette-accent-hover-dark);
+      --color-link-line: var(--color-palette-link-line-dark);
       --color-accent-fill: var(--color-palette-accent-fill-dark);
       --color-accent-fill-hover: var(--color-palette-accent-fill-hover-dark);
       --color-accent-contrast: var(--color-palette-accent-contrast-dark);

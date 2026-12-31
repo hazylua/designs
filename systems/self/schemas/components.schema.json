@@ -858,8 +858,10 @@
         "direction": {
           "enum": [
             "row",
-            "column"
-          ]
+            "column",
+            "inline"
+          ],
+          "description": "How its children run. `inline` sets them in the line of text around the box, which breaks between words wherever that line does; only for a box that holds words, a glyph after them, or such a box and its layer."
         },
         "align": {
           "enum": [
@@ -1310,8 +1312,24 @@
         "decoration": {
           "enum": [
             "none",
-            "underline"
-          ]
+            "underline",
+            "highlight"
+          ],
+          "description": "`underline` is a line at `decoration-offset` under the words. `highlight` is a line at the foot of each line of words, reaching 2 past them at both ends, with a strip of `highlight-color` standing on it, behind the words, as tall as `highlight-share` of the line."
+        },
+        "highlight-color": {
+          "$ref": "#/$defs/color",
+          "description": "The strip's color, for a `highlight`."
+        },
+        "highlight-share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much of the line's height the strip covers, for a `highlight`: 1 covers the words."
+        },
+        "transition": {
+          "$ref": "#/$defs/duration",
+          "description": "How long the strip of a `highlight` takes to rise or fall, at `ease-enter`. 0 is at once."
         },
         "decoration-offset": {
           "$ref": "#/$defs/length"
@@ -2046,13 +2064,16 @@
           "enum": [
             "press",
             "escape",
+            "point",
+            "focus",
+            "leave",
             "press-outside",
             "change",
             "submit",
             "back",
             "close"
           ],
-          "description": "What sets it off. Absent for a standing relation such as `labels`."
+          "description": "What sets it off: `point` is a pointer that rests on it, `focus` the keyboard reaching it, `leave` both gone. Absent for a standing relation such as `labels`."
         },
         "description": {
           "type": "string"

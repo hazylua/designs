@@ -102,7 +102,7 @@ export function markup(name, use, env) {
       return `<${tag}${attrs(own(p))}>${inside}</${tag}>`;
     }
     if (p.type === "text") return `<span${attrs(own(p, { dir: s.direction === "ltr" ? "ltr" : undefined, ...statesOn(p.part, sc) }))}>${esc(words(p, s, sc))}</span>`;
-    if (p.type === "icon") return iconSvg(env.icons, sc.glyphs?.[p.part] ?? ((p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph), own(p));
+    if (p.type === "icon") return (look[p.in]?.direction === "inline" ? "&#8288;" : "") + iconSvg(env.icons, sc.glyphs?.[p.part] ?? ((p.part === "icon" || p.part === "glyph") && use.glyph ? use.glyph : s.glyph), own(p));
     if (p.type === "drawing") {
       const text = anatomy.find((x) => x.part === p.draws);
       const { viewBox, shapes } = p.art ? composeIcon(env.wordmark, inputs.tool) : composeWordmark(words(text, lookFor(sc)[text.part] ?? {}, sc), env.wordmark);

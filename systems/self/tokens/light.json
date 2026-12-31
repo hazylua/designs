@@ -45,6 +45,11 @@
     "$value": "{color-palette-accent-hover-light}",
     "$description": "Accent under the pointer."
   },
+  "color-link-line": {
+    "$type": "color",
+    "$value": "{color-palette-link-line-light}",
+    "$description": "The line under a Link, in the wall's own hue. The strip behind the words is this color at 35%, so both step away from whatever they lie on."
+  },
   "color-accent-fill": {
     "$type": "color",
     "$value": "{color-palette-accent-fill-light}",

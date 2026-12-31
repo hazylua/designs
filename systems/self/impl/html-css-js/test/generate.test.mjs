@@ -36,7 +36,7 @@ test("every component rule has no specificity, so the later of two looks wins as
   const selectors = [...layer.matchAll(/^ *([^@\s{}/][^{}\n]*?) *\{$/gm)].map((m) => m[1]);
   assert.ok(selectors.length > 300);
   for (const s of selectors) assert.match(s, /^:where\(.*\)(::after|::backdrop)?$/, s);
-  assert.doesNotMatch(layer, /(?<![a-z-])margin[a-z-]*: (?!0;|-0\.25em;)/);
+  assert.doesNotMatch(layer, /(?<![a-z-])margin[a-z-]*: (?!0;|-0\.25em;|-2px;|4px;)/);
 });
 
 test("a line that scrolls keeps its ink, and still measures 1em", () => {
