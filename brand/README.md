@@ -8,8 +8,8 @@ The design files are made in Claude Design. They are private, so the links open 
 
 | Design file | Copied here | Version | Date |
 |---|---|---|---|
-| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798714650-8877` | 2026-12-31 |
-| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798714631-0d56` | 2026-12-31 |
+| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798822794-3024` | 2027-01-01 |
+| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798822796-71bf` | 2027-01-01 |
 
 The design files are where the brand is changed. These are copies of one version, so when a design file changes, copy it again and update the table.
 
@@ -29,6 +29,7 @@ Some values live in SELF, and SELF wins where a copy differs from it: the wordma
 | <img src="icons/agents.svg" width="48" alt=""> | agents | Robot |
 | <img src="icons/userscripts.svg" width="48" alt=""> | userscripts | Monkey |
 | <img src="icons/python-scripts.svg" width="48" alt=""> | python-scripts | Snake |
+| <img src="icons/poe-tools.svg" width="48" alt=""> | poe-tools | Divine Orb |
 
 A project's icon sits on an uneven pebble. SELF's sits on a cut slab, because it's a system the projects are built on.
 
