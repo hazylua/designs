@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { copyFileSync, cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSelfWeb, SELF_WEB, selfWebHeaders } from "./self-web.mjs";
 
@@ -62,6 +62,16 @@ listing("tools", MESSAGES["tools.title"], [
 ]);
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
+const slashes = (path) => path.split(sep).join("/");
+copyFileSync(join(repo, "brand", "icons", "self.svg"), join(root, "icon.svg"));
+const sources = join(root, "systems", "~");
+const isRepositoryFile = (file) => file.startsWith(sources + sep) && existsSync(join(repo, relative(sources, file)));
+for (const file of walk(root).filter((f) => f.endsWith(".html") && !isRepositoryFile(f))) {
+  const page = readFileSync(file, "utf8");
+  if (/<link[^>]+rel="icon"/.test(page) || !page.includes("</title>")) continue;
+  const icon = posix.relative(slashes(dirname(relative(root, file))), "icon.svg");
+  writeFileSync(file, page.replace("</title>", `</title><link rel="icon" type="image/svg+xml" href="${encodeURI(icon)}">`));
+}
 const bare = walk(dist).filter((f) => !/\.[^/\\]+$/.test(f.split(/[/\\]/).pop()));
 writeFileSync(
   join(dist, "_headers"),
