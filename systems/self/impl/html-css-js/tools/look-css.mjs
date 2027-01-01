@@ -152,7 +152,7 @@ export const DRAWN = {
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "curve", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
   drawing: new Set(["size", "visible"]),
   shape: new Set(["color", "opacity", "transition", "effect"]),
-  component: new Set(["position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "visible", "align-self", "content", "picks", "state", "glyph", "show"]),
+  component: new Set(["position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "visible", "align-self", "grow", "content", "picks", "state", "glyph", "show"]),
 };
 
 export const LATER = new Set(["enter", "reserve"]);
@@ -199,10 +199,10 @@ function placement(s, ctx, put) {
     put("position", "absolute", ...P);
     put("z-index", "10", ...P);
     const beside = s.side === "inline-end";
-    const along = beside ? "inset-inline-start" : "inset-block-start";
+    const along = beside ? "inset-inline-start" : s.side === "block-start" ? "inset-block-end" : "inset-block-start";
     const across = beside ? "inset-block-start" : "inset-inline-start";
     if (s[along] === undefined) put(along, `calc(100% + ${lenCss(s.offset ?? 0, ctx.scope)})`, "position", "offset", "side");
-    if (s[across] === undefined && s[beside ? "inset-block-end" : "inset-inline-end"] === undefined) put(across, "0", "position", "side");
+    if (s[across] === undefined && s[beside ? "inset-block-end" : "inset-inline-end"] === undefined) put(across, "0", "position", ...(s.side === "block-start" ? [] : ["side"]));
   } else if (pos === "page") {
     put("position", "fixed", ...P);
     put("z-index", "100", ...P);
@@ -526,6 +526,7 @@ function lineCss(s, ctx, put) {
 }
 
 function placeCss(s, ctx, put) {
+  if (s.grow) put("flex", "1 1 auto", "grow");
   if (s.position === "overlay") placement(s, ctx, put);
   else {
     if (s["align-self"]) put("align-self", FLEX[s["align-self"]], "align-self");

@@ -1237,6 +1237,7 @@ dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field
 /* A drawing in a tile has no definite height to fill, so a part that fills takes its content's height. */
 .cmp-drawing{display:flex;align-items:flex-start;align-self:stretch;min-inline-size:0;contain:layout;color:var(--color-text,CanvasText)}
 .cmp-drawing--layer{min-block-size:440px}
+.cmp-drawing--layer>[data-scope=dialog][data-part=page]{position:relative;min-block-size:440px}
 [role=table] .cmp-drawing{max-inline-size:min(1040px,80vw)}
 [role=table] .cmp-drawing--wide{min-inline-size:320px}
 .cmp-grid>[role=listitem]{box-shadow:0 0 0 1px var(--color-border,GrayText)}

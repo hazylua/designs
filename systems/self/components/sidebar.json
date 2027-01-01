@@ -1436,12 +1436,12 @@
             },
             "show": [
               "title",
-              "action"
+              "act"
             ],
             "text": {
               "title": "Itaú didn't sync",
               "message": "Last worked at 09:14.",
-              "action": "Try again"
+              "act": "Try again"
             }
           }
         ],

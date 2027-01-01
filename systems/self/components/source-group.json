@@ -37,11 +37,11 @@
       "accepts": {
         "components": [
           "source-status",
-          "link"
+          "button"
         ],
         "text": "line"
       },
-      "description": "Its Source status, and a Link to retry a failed one."
+      "description": "Its Source status, and a small link-variant Button to retry a failed one."
     },
     {
       "part": "items",
@@ -208,7 +208,11 @@
             }
           },
           {
-            "component": "link",
+            "component": "button",
+            "picks": {
+              "variant": "link",
+              "size": "sm"
+            },
             "text": {
               "label": "Retry"
             }

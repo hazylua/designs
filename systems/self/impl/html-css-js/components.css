@@ -1,4 +1,4 @@
-/* SELF 43.0.0: its components and patterns
+/* SELF 44.0.0: its components and patterns
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -2348,6 +2348,9 @@
 
   /* dialog */
   :where([data-scope="dialog"][data-part="page"]) {
+    --dialog-primary-flex: none;
+    --dialog-secondary-flex: none;
+    --dialog-tertiary-flex: none;
     --dialog-tone: var(--color-accent-fill);
     --dialog-on-tone: var(--color-accent-contrast);
     display: flex;
@@ -2490,7 +2493,7 @@
     justify-content: flex-start;
     flex: 1 1 0;
     min-inline-size: 0;
-    gap: 8px;
+    gap: 0;
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
@@ -2514,7 +2517,7 @@
     font-size: var(--size-type-title);
     font-weight: 600;
     color: inherit;
-    line-height: 1;
+    line-height: var(--line-height-type-title);
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -2526,7 +2529,7 @@
     font-size: var(--size-type-small);
     font-weight: 400;
     color: var(--color-text-muted);
-    line-height: 1;
+    line-height: var(--line-height-type-small);
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -6994,6 +6997,10 @@
   /* preview-card */
   :where([data-scope="preview-card"][data-part="container"]) {
     --preview-card-layer-display: none;
+    --preview-card-layer-inset-block-end: auto;
+    --preview-card-layer-inset-block-start: calc(100% + 8px);
+    --preview-card-layer-inset-inline-end: auto;
+    --preview-card-layer-inset-inline-start: 0;
     --preview-card-layer-visibility: initial;
     display: inline;
     position: relative;
@@ -7034,8 +7041,8 @@
     display: var(--preview-card-layer-display);
     position: absolute;
     z-index: 10;
-    inset-block-start: calc(100% + 8px);
-    inset-inline-start: 0;
+    inset-block-start: var(--preview-card-layer-inset-block-start);
+    inset-inline-start: var(--preview-card-layer-inset-inline-start);
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
@@ -7064,6 +7071,8 @@
     border-inline-end-style: solid;
     border-inline-end-color: var(--color-border);
     box-shadow: var(--shadow-pop), 0 0 #0000;
+    inset-inline-end: var(--preview-card-layer-inset-inline-end);
+    inset-block-end: var(--preview-card-layer-inset-block-end);
     visibility: var(--preview-card-layer-visibility);
   }
   :where([data-scope="preview-card"][data-part="title"]) {
@@ -7156,6 +7165,14 @@
     letter-spacing: calc(var(--tracking-type-small) * 1em);
     font-variant-ligatures: normal;
     font-variant-numeric: tabular-nums;
+  }
+  :where([data-scope="preview-card"][data-part="container"][data-edge="end"]) {
+    --preview-card-layer-inset-inline-start: auto;
+    --preview-card-layer-inset-inline-end: 0;
+  }
+  :where([data-scope="preview-card"][data-part="container"][data-side="above"]) {
+    --preview-card-layer-inset-block-end: calc(100% + 8px);
+    --preview-card-layer-inset-block-start: auto;
   }
   :where([data-scope="preview-card"][data-part="container"][data-open]) {
     --preview-card-layer-display: flex;
@@ -16846,11 +16863,32 @@
     font-variant-ligatures: normal;
   }
 
+  /* dialog: where it places what it holds */
+  :where([data-held="dialog.secondary"]) {
+    flex: var(--dialog-secondary-flex);
+  }
+  :where([data-held="dialog.tertiary"]) {
+    flex: var(--dialog-tertiary-flex);
+  }
+  :where([data-held="dialog.primary"]) {
+    flex: var(--dialog-primary-flex);
+  }
+  @media (width < 512px) {
+    :where([data-scope="dialog"][data-part="page"]) {
+      --dialog-secondary-flex: 1 1 auto;
+      --dialog-tertiary-flex: 1 1 auto;
+      --dialog-primary-flex: 1 1 auto;
+    }
+  }
+
   /* notice: where it places what it holds */
   :where([data-held="notice.close"]) {
     position: absolute;
     inset-inline-end: 0;
     align-self: center;
+  }
+  :where([data-held="notice.act"]) {
+    inset-block-end: 2px;
   }
 
   /* panel: where it places what it holds */

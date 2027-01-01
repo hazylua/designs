@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "preview-card",
-  "description": "What is on the other side of a Link, shown before going there: the place's name and two to four facts about it, such as a count, an amount and a next date. It opens when a pointer rests on the link or the keyboard reaches it, under the link and over the page, so nothing moves. It holds nothing to press, repeats only what the link's own page shows, and is never the one place a fact is found: on a touch screen it doesn't open, and a tap follows the link.",
+  "description": "What is on the other side of a Link, shown before going there: the place's name and two to four facts about it, such as a count, an amount and a next date. It opens when a pointer rests on the link or the keyboard reaches it, under the link and over the page, so nothing moves. Near an edge of the page it turns to the link's other end, or opens above it, so it is never cut. It holds nothing to press, repeats only what the link's own page shows, and is never the one place a fact is found: on a touch screen it doesn't open, and a tap follows the link.",
   "semantics": {
     "display": {
       "role": "none",
@@ -181,7 +181,44 @@
       "numeric": "tabular"
     }
   },
-  "axes": [],
+  "axes": [
+    {
+      "axis": "edge",
+      "default": "start",
+      "values": {
+        "start": {
+          "description": "The card's inline-start edge on the link's."
+        },
+        "end": {
+          "description": "The card's inline-end edge on the link's, where it would otherwise cross the page's inline-end.",
+          "look": {
+            "layer": {
+              "inset-inline-start": "auto",
+              "inset-inline-end": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "side",
+      "default": "below",
+      "values": {
+        "below": {
+          "description": "Under the link."
+        },
+        "above": {
+          "description": "Over the link, where there is no room under it and there is over it.",
+          "look": {
+            "layer": {
+              "inset-block-start": "auto",
+              "side": "block-start"
+            }
+          }
+        }
+      }
+    }
+  ],
   "states": [
     {
       "state": "open",

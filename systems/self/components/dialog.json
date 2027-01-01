@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "dialog",
-  "description": "A floating layer that blocks for a decision, over color-scrim. Its head says what it is about, with a glyph in a square, a title and an optional line under it. What it needs comes in one Dialog section per function, each under a hairline, and the actions sit in a row of their own at the foot, at the inline-end, the secondary before the primary. Head and actions stay while a long body scrolls. Opens at the baseline where the platform allows; otherwise it is its own page.",
+  "description": "A floating layer that blocks for a decision, over color-scrim. Its head says what it is about, with a glyph in a square, a title and an optional line under it. What it needs comes in one Dialog section per function, each under a hairline, and the actions sit in a row of their own at the foot, at the inline-end, the secondary before the primary; on a phone they share its width. Head and actions stay while a long body scrolls. Opens at the baseline where the platform allows; otherwise it is its own page.",
   "semantics": { "display": { "role": "dialog", "keys": { "Escape": "close" }, "blocks": true, "returns-focus": true } },
   "name-from": "title",
   "grounds": ["{color-bg}"],
@@ -29,9 +29,9 @@
     "head": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "gap": 12, "padding-block": 16, "padding-inline-start": 24, "padding-inline-end": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "mark": { "direction": "row", "align": "center", "justify": "center", "width": 40, "height": 40, "radius": "{size-radius-ctl}", "fill": "var:tone", "foreground": "var:on-tone", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "glyph": { "size": 20, "color": "current", "mirror": false },
-    "heading": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "grow": true, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "title": { "font": "{font-sans}", "size": "{size-type-title}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
-    "detail": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": true, "overflow": "grow" },
+    "heading": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 0, "grow": true, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "title": { "font": "{font-sans}", "size": "{size-type-title}", "weight": 600, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },
+    "detail": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow" },
     "close": { "content": "message:dialog.close", "glyph": "x" },
     "body": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "gap": 0, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "scroll": "block", "grow": true },
     "content": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },
@@ -48,6 +48,9 @@
         "danger": { "description": "Something failed, or will be destroyed.", "vars": { "tone": "{color-danger}", "on-tone": "{color-surface}" } }
       }
     }
+  ],
+  "conditions": [
+    { "condition": "phone", "when": { "window-below": 512 }, "look": { "secondary": { "grow": true }, "tertiary": { "grow": true }, "primary": { "grow": true } } }
   ],
   "states": [],
   "relations": [
