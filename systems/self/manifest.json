@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "43.0.0",
+  "version": "44.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -479,7 +479,7 @@
     {
       "name": "dialog",
       "file": "components/dialog.json",
-      "description": "A floating layer that blocks for a decision, over color-scrim. Its head says what it is about, with a glyph in a square, a title and an optional line under it. What it needs comes in one Dialog section per function, each under a hairline, and the actions sit in a row of their own at the foot, at the inline-end, the secondary before the primary. Head and actions stay while a long body scrolls. Opens at the baseline where the platform allows; otherwise it is its own page.",
+      "description": "A floating layer that blocks for a decision, over color-scrim. Its head says what it is about, with a glyph in a square, a title and an optional line under it. What it needs comes in one Dialog section per function, each under a hairline, and the actions sit in a row of their own at the foot, at the inline-end, the secondary before the primary; on a phone they share its width. Head and actions stay while a long body scrolls. Opens at the baseline where the platform allows; otherwise it is its own page.",
       "axes": {"tone":{"default":"neutral","values":["neutral","success","warning","danger"]}},
       "states": [],
       "grounds": ["color-bg"],
@@ -739,8 +739,8 @@
     {
       "name": "preview-card",
       "file": "components/preview-card.json",
-      "description": "What is on the other side of a Link, shown before going there: the place's name and two to four facts about it, such as a count, an amount and a next date. It opens when a pointer rests on the link or the keyboard reaches it, under the link and over the page, so nothing moves. It holds nothing to press, repeats only what the link's own page shows, and is never the one place a fact is found: on a touch screen it doesn't open, and a tap follows the link.",
-      "axes": {},
+      "description": "What is on the other side of a Link, shown before going there: the place's name and two to four facts about it, such as a count, an amount and a next date. It opens when a pointer rests on the link or the keyboard reaches it, under the link and over the page, so nothing moves. Near an edge of the page it turns to the link's other end, or opens above it, so it is never cut. It holds nothing to press, repeats only what the link's own page shows, and is never the one place a fact is found: on a touch screen it doesn't open, and a tap follows the link.",
+      "axes": {"edge":{"default":"start","values":["start","end"]},"side":{"default":"below","values":["below","above"]}},
       "states": ["open"],
       "grounds": ["color-bg","color-surface","color-surface-2"],
       "slots": ["trigger"],

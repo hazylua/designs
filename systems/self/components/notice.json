@@ -87,6 +87,18 @@
         "tone": "accent"
       },
       "description": "Where to fix what it says, at the inline-end, on the first line."
+    },
+    {
+      "part": "act",
+      "type": "component",
+      "component": "button",
+      "in": "container",
+      "optional": true,
+      "picks": {
+        "variant": "link",
+        "size": "sm"
+      },
+      "description": "In place of the way onward, what fixes it from here, such as trying again."
     }
   ],
   "messages": {
@@ -122,6 +134,9 @@
       "glyph": "info",
       "color": "var:tone",
       "mirror": false
+    },
+    "act": {
+      "inset-block-end": 2
     },
     "body": {
       "direction": "column",
@@ -357,6 +372,21 @@
         "title": "Could not refresh",
         "message": "The last good values stay on screen.",
         "detail": "metrics.internal:443"
+      }
+    },
+    {
+      "example": "With what fixes it from here",
+      "picks": {
+        "tone": "danger"
+      },
+      "show": [
+        "title",
+        "act"
+      ],
+      "text": {
+        "title": "Itaú didn't sync",
+        "message": "Last worked at 09:14.",
+        "act": "Try again"
       }
     }
   ]

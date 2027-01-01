@@ -848,7 +848,11 @@
                   }
                 },
                 {
-                  "component": "link",
+                  "component": "button",
+                  "picks": {
+                    "variant": "link",
+                    "size": "sm"
+                  },
                   "text": {
                     "label": "Retry"
                   }
@@ -1397,12 +1401,12 @@
             },
             "show": [
               "title",
-              "action"
+              "act"
             ],
             "text": {
               "title": "Organizze didn't answer.",
               "message": "It timed out after 8 seconds. Other sources are fine.",
-              "action": "Retry"
+              "act": "Retry"
             }
           }
         ]
@@ -1741,11 +1745,11 @@
               "frame": "flush"
             },
             "show": [
-              "action"
+              "act"
             ],
             "text": {
               "message": "Organizze import didn't answer, so older matches may be missing.",
-              "action": "Retry"
+              "act": "Retry"
             }
           }
         ]
@@ -1782,12 +1786,12 @@
             },
             "show": [
               "title",
-              "action"
+              "act"
             ],
             "text": {
               "title": "No matches in Categories or Transactions",
               "message": "Organizze import failed, so this may be incomplete.",
-              "action": "Retry"
+              "act": "Retry"
             }
           }
         ]

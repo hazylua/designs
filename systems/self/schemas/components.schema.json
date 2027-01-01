@@ -1244,9 +1244,10 @@
         "side": {
           "enum": [
             "block-end",
+            "block-start",
             "inline-end"
           ],
-          "description": "For an anchored part: the side of its anchor it lies against. `block-end`, the default, below it, its inline-start edge on the anchor's; `inline-end` beside it, its block-start edge on the anchor's, as a submenu opens beside its item. It mirrors."
+          "description": "For an anchored part: the side of its anchor it lies against. `block-end`, the default, below it, its inline-start edge on the anchor's; `block-start` above it, the same way; `inline-end` beside it, its block-start edge on the anchor's, as a submenu opens beside its item. It mirrors."
         },
         "offset": {
           "$ref": "#/$defs/length",
@@ -1948,6 +1949,10 @@
         },
         "visible": {
           "type": "boolean"
+        },
+        "grow": {
+          "type": "boolean",
+          "description": "Takes the space its row leaves over, never narrower than its words."
         },
         "align-self": {
           "enum": [

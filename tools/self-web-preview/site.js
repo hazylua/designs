@@ -60,9 +60,24 @@ const LEFT = 100;
   const link = card.querySelector('[data-scope="link"][data-part="container"]');
   const layer = card.querySelector('[data-part="layer"]');
   let waiting;
+  const place = () => {
+    card.dataset.edge = "start";
+    card.dataset.side = "below";
+    const at = layer.getBoundingClientRect();
+    const words = link.getBoundingClientRect();
+    const rtl = getComputedStyle(card).direction === "rtl";
+    const { clientWidth, clientHeight } = document.documentElement;
+    const past = (left) => Math.max(0, -left, left + at.width - clientWidth);
+    const turned = rtl ? words.left : words.right - at.width;
+    if (past(turned) < past(at.left)) card.dataset.edge = "end";
+    if (at.bottom > clientHeight && words.top - (at.bottom - words.bottom) >= 0) card.dataset.side = "above";
+  };
   const set = (open, after = 0) => {
     clearTimeout(waiting);
-    const apply = () => card.toggleAttribute("data-open", open);
+    const apply = () => {
+      card.toggleAttribute("data-open", open);
+      if (open) place();
+    };
     if (after) waiting = setTimeout(apply, after);
     else apply();
   };

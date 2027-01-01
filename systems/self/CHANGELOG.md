@@ -10,6 +10,25 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [44.0.0] - 2027-01-01
+
+A Dialog fits a phone, a Preview card stays on the page, and trying again looks like an action.
+
+### Breaking
+
+- **Source group:** its state takes a Button where it took a Link, because retrying acts and a highlight means going somewhere. Do: replace the Link that retries a source with a Button, `variant: link`, `size: sm`.
+
+### Added
+
+- **Notice, `act`:** a small link-variant Button in place of the Link, for what fixes the problem from where the reader is, such as trying again.
+- **Preview card, `edge` and `side`:** the card lies along the link's end near the page's edge, and over the link where there is no room under it. The implementation chooses them when it opens the card.
+- **Component files:** `side: block-start` for an anchored part, and `grow` for a held component.
+
+### Changed
+
+- **Dialog:** in a window under 512 the actions share the foot's width. One that doesn't fit takes a row of its own, as wide as the foot, where before it was left alone at the end.
+- **Dialog:** a title or a detail that wraps has its type step's line height. The lines were set solid.
+
 ## [43.0.0] - 2026-12-30
 
 Links are highlighted instead of underlined, and a link can show a card of what is on the other side.
