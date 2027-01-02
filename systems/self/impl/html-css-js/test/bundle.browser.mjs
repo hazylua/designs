@@ -35,8 +35,7 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 6
       }, LAYOUT.source);
       return tab;
     };
-    // The page compares a digest of each element's styles: the styles themselves take gigabytes.
-    const digests = (tab) =>
+    const styleDigests = (tab) =>
       tab.evaluate(async () => {
         const text = new TextEncoder();
         const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -45,7 +44,7 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 6
         return out;
       });
     const tabs = await Promise.all([pathToFileURL(join(pkg, "examples", "components.html")).href, pathToFileURL(join(dir, "examples", "bundled.html")).href].map(open));
-    const [linked, bundled] = await Promise.all(tabs.map(digests));
+    const [linked, bundled] = await Promise.all(tabs.map(styleDigests));
     assert.equal(bundled.length, linked.length);
     const differ = linked.flatMap((d, i) => (bundled[i] === d ? [] : [i]));
     const problems = [];

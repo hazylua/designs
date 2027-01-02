@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { layered } from "../impl/html-css-js/tools/gallery.mjs";
 import { markup } from "../impl/html-css-js/tools/markup.mjs";
 import { definitionFiles } from "./definitions.mjs";
-import { artNames, artVars, loadDrawings } from "./drawings.mjs";
+import { artNames, artRootProperties, loadDrawings } from "./drawings.mjs";
 import { exampleFor, filledIn, gapsOf } from "./example-reader.mjs";
 import { composeWordmark, loadWordmark, wordmarkSvg } from "./wordmark.mjs";
 
@@ -82,7 +82,7 @@ export const rules = [
   { match: "ease-*", html: ({ name, t }) => enter(t, "duration-enter", name) },
 ];
 
-export const css = `${artVars(artNames(loadDrawings(fileURLToPath(new URL("..", import.meta.url)))))}
+export const css = `${artRootProperties(artNames(loadDrawings(fileURLToPath(new URL("..", import.meta.url)))))}
 .ex-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-inline-size:0}
 .ex-row--pad{padding:8px}
 .ex-ground{display:block;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--size-radius-ctl);padding:8px}

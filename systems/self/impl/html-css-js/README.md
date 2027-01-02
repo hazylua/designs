@@ -92,8 +92,8 @@ The Room's lines are in `components.css` as masks over a colored box, so they ta
 </nav>
 ```
 
-- **The focus box.** It is the focused part's `::before`, so leave that pseudo-element to SELF. The five boxes go in turn to the children of one parent, by their position in it. An element inside a parent that clips it loses the strokes past the edge. Forced colors show an outline instead, and so does an `input`, `select` or `textarea` that holds its own ring.
-- **An Index sidebar's drawing** needs `drawings.css`. `data-drawing` on the sidebar's container picks one of the four; a Drawing button's script changes that value and its own, and keeps the reader's choice.
+- **The focus box.** It is the focused part's `::before`, so leave that pseudo-element to SELF. The five boxes go in turn to the children of one parent, by their position in it. An element alone in its parent takes its parent's turn. An element inside a parent that clips it loses the strokes past the edge. Forced colors show an outline instead, and so does an `input`, `select` or `textarea` that holds its own ring.
+- **An Index sidebar's drawing** needs `drawings.css`, linked after SELF's own file, and only on a page that shows one. Without it the places are drawn and the lines aren't. `data-drawing` on the sidebar's container picks one of the four; a Drawing button's script changes that value and its own, and keeps the reader's choice.
 
 ### Theme
 

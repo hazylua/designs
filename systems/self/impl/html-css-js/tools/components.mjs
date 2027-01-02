@@ -1,5 +1,5 @@
 import { lookOf } from "../../../tools/resolve.mjs";
-import { artLayer, px, svgUrl } from "../../../tools/drawings.mjs";
+import { artMaskLayer, px, svgUrl } from "../../../tools/drawings.mjs";
 import { DIRECT, DRAWN, INITIAL, isTerm, LATER, lookCss } from "./look-css.mjs";
 
 const isRef = (v) => typeof v === "string" && /^\{[^{}]+\}$/.test(v);
@@ -362,7 +362,7 @@ export const RESET = `  :where([data-scope]) {
     outline-style: solid;
   }`;
 
-const artBlock = (arts) => [...arts].map(([name, a]) => [`--self-art-${name}`, artLayer(a)]).filter(([, v]) => v);
+const artBlock = (arts) => [...arts].map(([name, a]) => [`--self-art-${name}`, artMaskLayer(a)]).filter(([, v]) => v);
 
 // Each stroke of a focus box is drawn with a fifth of its length to spare at both ends, where it runs past the corner.
 // The box that holds the strokes reaches SPARE past the ring's middle line, and a stroke's own image is 8 across.
@@ -396,7 +396,6 @@ function roomCss(drawings, arts) {
     opacity: var(--self-ring-drawn);
     mask: var(--self-focus-box, var(--self-focus-box-1));
   }
-  /* Neighbors take the boxes in turn. What stands alone in its parent takes the turn of what holds it. */
 ${turns.map((i) => block(`:where([data-scope]:is([data-part="container"], a, button, [tabindex]):nth-child(${count}n + ${i + 1}):not(:only-child))`, [["--self-focus-box", `var(--self-focus-box-${i + 1})`]])).join("\n")}
   @media (forced-colors: active) {
     :where([data-scope][data-part])::before {
@@ -406,7 +405,7 @@ ${turns.map((i) => block(`:where([data-scope]:is([data-part="container"], a, but
 }
 
 export function drawingsCss(arts, header) {
-  return `${header}/* The drawings under an Index sidebar's places. Link this after SELF's own file, only on a page that shows one. */\n@layer self.components {\n${block(":where(:root)", artBlock([...arts].filter(([, a]) => a.sidebar)))}\n}\n`;
+  return `${header}@layer self.components {\n${block(":where(:root)", artBlock([...arts].filter(([, a]) => a.sidebar)))}\n}\n`;
 }
 
 const MOTION = `@keyframes self-pulse {
@@ -433,8 +432,7 @@ const STILL = `  @media (prefers-reduced-motion: reduce) {
     }
   }`;
 
-const NATIVE_RING = `  /* an element that can't hold the drawn box keeps the ruled ring */
-  :where(${NO_BEFORE}[data-scope]) {
+const NATIVE_RING = `  :where(${NO_BEFORE}[data-scope]) {
     outline-color: var(--self-ring-color);
   }`;
 

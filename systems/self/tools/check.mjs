@@ -10,7 +10,7 @@ import { format, groundOf, lookOf, MINIMUM, minimumOf, mixHex, ratio, resolveInt
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
 import { namedSpaceProblems, spaceRule, spaceScale } from "./space.mjs";
 import { trackingSteps } from "./tracking.mjs";
-import { artNames, artProblems, loadDrawings } from "./drawings.mjs";
+import { artNames, loadDrawings, unknownArts } from "./drawings.mjs";
 import { brandFileProblems, composeWordmark, loadWordmark, modeTokens, wordmarkProblems } from "./wordmark.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -296,7 +296,7 @@ for (const [mode, { tokens }] of Object.entries(colorSets)) {
   }
   const glassColor = tokens["color-glass"] ? opaqueHexOf(tokens["color-glass"]) : null;
   const opacity = tokens["opacity-glass"];
-  if (!glassColor || typeof opacity !== "number") fail(`${mode}: color-glass and opacity-glass are needed for the glass`);
+  if (!glassColor || typeof opacity !== "number") fail(said("glass.missing", { mode }));
   else {
     const glass = (o) => mixHex(v.text, glassColor, o);
     const holds = (o) => ratio(v.text, glass(o)) >= 4.5 && ratio(v["text-muted"], glass(o)) >= 4.5;
@@ -304,7 +304,7 @@ for (const [mode, { tokens }] of Object.entries(colorSets)) {
     for (let o = 0.5; o <= 1.0001; o += 0.01) if (holds(o)) { floor = Math.round(o * 100) / 100; break; }
     const worst = glass(opacity);
     pairs.push({ name: "text-muted on the glass over text", of: { fg: "color-text-muted", bg: "color-glass" }, fg: v["text-muted"], bg: worst, r: ratio(v["text-muted"], worst), min: 4.5 });
-    if (opacity < floor) fail(`${mode}: opacity-glass is ${opacity}, under the floor ${floor} that keeps text on the glass at 4.5:1 over text beneath`);
+    if (opacity < floor) fail(said("glass.thin", { mode, opacity, floor }));
     glassFloor[mode] = floor;
   }
   current.ok = (current.ok ?? 0) + pairs.length;
@@ -621,7 +621,7 @@ for (const { name, where, c } of loaded) {
     for (const t of s?.columns?.tracks ?? []) if (typeof t === "object" && "repeat" in t && inputs[t.repeat]?.type !== "list") problem(`${p.part} repeats a column per item of ${t.repeat}, which is not a list input`);
     const holder = p.in && c.base[p.in];
     if (s?.columns === "parent" && !holder?.columns?.tracks) problem(`${p.part} takes its columns from ${p.in ?? "its holder"}, whose columns are not tracks`);
-    if (p.in && s?.span !== undefined && !holder?.columns?.tracks && holder?.columns !== "parent") problem(`${p.part} spans the columns of ${p.in ?? "its holder"}, whose columns are neither tracks nor its holder's`);
+    if (p.in && s?.span !== undefined && !holder?.columns?.tracks && holder?.columns !== "parent") problem(said("span.columns", { part: p.part, holder: p.in }));
   }
   for (const p of c.anatomy) {
     const parent = p.in && c.base[p.in];
@@ -802,7 +802,7 @@ else {
   const shape = validate(schemas["drawings.schema.json"], drawings, "drawings/room.json", [], false, schemas["drawings.schema.json"]);
   for (const e of shape) fail(e);
   const named = [...componentDefs, ...definitionFiles(root, "patterns")].map((d) => ({ where: d.file, def: JSON.parse(read(d.file)) }));
-  if (!shape.length) for (const e of artProblems(artNames(drawings), named)) fail(e);
+  if (!shape.length) for (const unknown of unknownArts(artNames(drawings), named)) fail(said("art.unknown", unknown));
 }
 
 {

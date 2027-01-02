@@ -18,12 +18,10 @@ WIDTH = 1.15
 DRIFT = 0.42
 POINT_SPACING = 1.1
 
-# A sidebar drawing starts where its list of places ends, at y = 0. Its trunk also runs up beside the places.
 TRUNK_X = 32
-TRUNK_TOP = -640
+TRUNK_TOP_BESIDE_PLACES = -640
 BOTTOM = 2000
-# Only this much is kept: more than any sidebar needs under its places.
-KEPT = 1400
+KEPT_UNDER_PLACES = 1400
 
 
 def wobble(rng, waves):
@@ -53,7 +51,7 @@ def curve(start, control, end, steps=40):
 
 
 def svg_path(*shapes, tolerance=0.06):
-    shape = unary_union(shapes).intersection(box(-50, TRUNK_TOP, 300, KEPT)).simplify(tolerance)
+    shape = unary_union(shapes).intersection(box(-50, TRUNK_TOP_BESIDE_PLACES, 300, KEPT_UNDER_PLACES)).simplify(tolerance)
     ring = lambda points: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in list(points)[:-1]) + "Z"
     polygons = [p for p in getattr(shape, "geoms", [shape]) if p.area > 0.2]
     return "".join(ring(p.exterior.coords) + "".join(ring(h.coords) for h in p.interiors) for p in polygons)
@@ -105,7 +103,7 @@ class Pen:
 
 
 def trunk(pen):
-    return pen.line(TRUNK_X, TRUNK_TOP, TRUNK_X, BOTTOM)
+    return pen.line(TRUNK_X, TRUNK_TOP_BESIDE_PLACES, TRUNK_X, BOTTOM)
 
 
 def square_corners():
@@ -165,13 +163,11 @@ def grid_of_crosses():
         (32, 80), (96, 80), (96, 176), (192, 176), (192, 304), (128, 304), (128, 432), (64, 432), (64, 528), (160, 528), (160, 688), (224, 688),
         (224, 784), (96, 784), (96, 912), (160, 912), (160, 1136), (64, 1136), (64, 1296), (192, 1296), (192, 1456), (128, 1456), (128, 1712), (224, 1712),
     ]
-    points = [(32, TRUNK_TOP), *turns, (224, BOTTOM)]
+    points = [(32, TRUNK_TOP_BESIDE_PLACES), *turns, (224, BOTTOM)]
     lines = [pen.line(*a, *b) for a, b in zip(points, points[1:])] + [pen.square(x, y) for x, y in turns]
     return lines, faint
 
 
-# A focus box is four strokes. Each is stretched along its own side only, so the box fits anything and its line stays
-# 2 px wide. For each stroke: how far its ends sit off the side, how far it bows, and where it starts and stops past the corners.
 FOCUS_BOXES = [
     [(-0.6, 0.7, 0.5, -1, 1.6), (0.6, -0.4, 0.5, -2, 3.5), (0.9, -0.2, -0.6, -1.2, 0.6), (-0.5, 0.6, -0.4, -3, 4)],
     [(0.9, -0.9, -0.5, 0.4, 0.8), (-0.7, 0.6, 0.7, -3.5, 1), (-0.8, 0.9, 0.5, 0.5, 2), (0.8, -0.6, 0.5, 0, 4)],
@@ -228,8 +224,8 @@ def drawings():
         "description": "Every line of the Room styling (STYLES.md, Room and Desk), as filled outlines in px. Written by tools/room-drawings/draw.py: change a layout or the pen there and write it again.",
         "pen": {"width": WIDTH, "drift": DRIFT},
         "art": {
-            "edge": art(8, KEPT, svg_path(edge), repeat="block", description="A band's edge, its middle at 3.5: 1.5 wide where a hairline is 1."),
-            "edge-shadow": art(8, KEPT, svg_path(*[translate(edge, i / 2) for i in range(8)]), repeat="block", description="The shadow beside the edge: the edge, moved 3.5 away."),
+            "edge": art(8, KEPT_UNDER_PLACES, svg_path(edge), repeat="block", description="A band's edge, its middle at 3.5: 1.5 wide where a hairline is 1."),
+            "edge-shadow": art(8, KEPT_UNDER_PLACES, svg_path(*[translate(edge, i / 2) for i in range(8)]), repeat="block", description="The shadow beside the edge: the edge, moved 3.5 away."),
             "divider": art(208, 8, strokes(72, [(0.5, 3.8), (207.5, 4.2)], width=1.3), description="A line across, under what heads a list."),
             "frame": art(28, 28, strokes(73, [(1.2, 1.6), (26.8, 1.1)], [(26.6, 0.9), (26.9, 26.8)], [(27, 26.7), (1, 26.9)], [(1.3, 27), (1.1, 1.3)], width=1.3, drift=0.3), description="A square around a small control."),
             "node": art(16, 16, svg_path(square_pen.square(7, 7)), description="Beside a place in the list."),
@@ -245,8 +241,8 @@ def drawings():
         "sidebars": {
             "description": "The drawing under a sidebar's places. Its top, y = 0, is where the places end, and its trunk runs up beside them from `above`.",
             "width": 240,
-            "above": -TRUNK_TOP,
-            "height": KEPT,
+            "above": -TRUNK_TOP_BESIDE_PLACES,
+            "height": KEPT_UNDER_PLACES,
             "drawings": sidebars,
         },
     }

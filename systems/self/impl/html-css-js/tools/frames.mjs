@@ -81,7 +81,6 @@ const MECHANICS = {
     ${hs(":popover-open")} > :where(${part("sidebar", "panel")}) {
       inline-size: 100%;
     }
-    /* A Drawer has its own edge and shadow. */
     ${h("sidebar")} > :where(${part("sidebar", "edge")}, ${part("sidebar", "shadow")}) {
       display: none;
     }
@@ -121,8 +120,7 @@ const MECHANICS = {
     const cut = cutOf(def);
     const p = (n) => `:where(${part(s, n)})`;
     const h = (n) => `:where(${held(s, n)})`;
-    return `  /* index-frame: what its looks cannot say yet */
-  :where(body:has(> ${part(s, "frame")})) {
+    return `  :where(body:has(> ${part(s, "frame")})) {
     margin: 0;
   }
   ${p("frame")} {
@@ -130,7 +128,6 @@ const MECHANICS = {
     block-size: auto;
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
-  /* The page scrolls and the sidebar stays. Its edge lies over the islands' lines. */
   ${h("sidebar")} {
     position: sticky;
     z-index: 1;

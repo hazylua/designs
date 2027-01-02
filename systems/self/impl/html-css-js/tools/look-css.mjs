@@ -168,8 +168,9 @@ export const DRAWN = {
 
 export const LATER = new Set(["enter", "reserve"]);
 
-// An art that isn't loaded draws nothing, rather than a solid block.
-export const artCss = (name) => `var(--self-art-${name}, linear-gradient(#0000, #0000))`;
+const SHOWN_BY_FORCED_COLORS = "transparent";
+const DRAWS_NOTHING = "linear-gradient(#0000, #0000)";
+export const artCss = (name) => `var(--self-art-${name}, ${DRAWS_NOTHING})`;
 
 export function lookCss(s, look) {
   const out = new Map();
@@ -333,10 +334,9 @@ function boxCss(s, ctx, put) {
     const color = colorCss(s.pattern.color, scope);
     const gap = s.pattern.gap === undefined ? "8px" : lenCss(s.pattern.gap, scope);
     if (s.pattern.kind === "hatch") {
-      // Firefox loses most lines of a gradient that repeats over a large box, so the box repeats a tile two lines deep.
-      const side = `calc(${gap} * ${Math.round(Math.SQRT2 * 1e4) / 1e4})`;
+      const twoLinesDeep = `calc(${gap} * ${Math.round(Math.SQRT2 * 1e4) / 1e4})`;
       put("background-image", `linear-gradient(${s.pattern.lean === "end" ? 135 : 45}deg, ${color} 0.5px, transparent 1.5px 50%, ${color} 50% calc(50% + 0.5px), transparent calc(50% + 1.5px))`, "pattern");
-      put("background-size", `${side} ${side}`, "pattern");
+      put("background-size", `${twoLinesDeep} ${twoLinesDeep}`, "pattern");
     } else {
       put("background-image", `radial-gradient(circle, ${color} 0.75px, transparent 1px)`, "pattern");
       put("background-size", "4px 100%", "pattern");
@@ -373,10 +373,9 @@ function boxCss(s, ctx, put) {
     put("outline-width", lenCss(s["ring-width"], scope), "ring-width");
     put("outline-style", "solid", "ring-width");
   }
-  // The drawn box covers the ruled ring, which stays as an outline in no color: forced colors give it one.
   const drawn = s["ring-style"] !== "ruled";
   if (s["ring-color"] !== undefined) {
-    put("outline-color", drawn ? "transparent" : colorCss(s["ring-color"], scope), "ring-color", "ring-style");
+    put("outline-color", drawn ? SHOWN_BY_FORCED_COLORS : colorCss(s["ring-color"], scope), "ring-color", "ring-style");
     put("--self-ring-color", colorCss(s["ring-color"], scope), "ring-color");
   }
   if (s["ring-width"] !== undefined) {
@@ -473,7 +472,6 @@ function textCss(s, ctx, put) {
       const layer = (color) => `linear-gradient(${color}, ${color})`;
       const line = s["decoration-color"] === undefined || s["decoration-color"] === "current" ? "currentColor" : colorCss(s["decoration-color"], scope);
       put("background-image", `${layer(line)}, ${layer(colorCss(s["highlight-color"] ?? "transparent", scope))}`, "decoration", "decoration-color", "highlight-color");
-      // Both layers fill the words along their line. `turn` picks the side and `highlight-share` the depth, in either order.
       const up = s.turn === "up";
       const thick = lenCss(s["decoration-thickness"] ?? 1, scope);
       put("--mark-across", up ? "0%" : "100%", "decoration", "turn");
