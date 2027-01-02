@@ -10,6 +10,16 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [45.1.0] - 2027-01-02
+
+A light and dark switch you pull: a beaded chain that hangs from the top of the page.
+
+### Added
+
+- **Pull chain:** the switch, with four ends (`insulator`, `bell`, `tassel`, `ball`) and two lengths. It is pulled straight down and springs back up with a slight sway, and its end swings by itself.
+- **Motion, Pull**, and in component files `hang` and `pull`: how a hanging part springs back, sways or fans out, and where a state holds it.
+- **`drawings/room.json`:** the chain's beads and its four ends.
+
 ## [45.0.0] - 2027-01-02
 
 Two stylings, Room and Desk: subtle lines drawn by hand, and ruled lines that cross. They bring the index page, a drawn edge on every sidebar and a hand-drawn focus box.

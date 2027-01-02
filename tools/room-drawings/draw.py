@@ -50,11 +50,15 @@ def curve(start, control, end, steps=40):
     return [tuple((1 - u) ** 2 * a + 2 * u * (1 - u) * b + u * u * c for a, b, c in zip(start, control, end)) for u in t]
 
 
-def svg_path(*shapes, tolerance=0.06):
+def svg_path(*shapes, tolerance=0.06, decimals=1):
     shape = unary_union(shapes).intersection(box(-50, TRUNK_TOP_BESIDE_PLACES, 300, KEPT_UNDER_PLACES)).simplify(tolerance)
-    ring = lambda points: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in list(points)[:-1]) + "Z"
+    ring = lambda points: "M" + "L".join(f"{x:.{decimals}f} {y:.{decimals}f}" for x, y in list(points)[:-1]) + "Z"
     polygons = [p for p in getattr(shape, "geoms", [shape]) if p.area > 0.2]
     return "".join(ring(p.exterior.coords) + "".join(ring(h.coords) for h in p.interiors) for p in polygons)
+
+
+def fine_path(*shapes):
+    return svg_path(*shapes, tolerance=0.02, decimals=2)
 
 
 class Pen:
@@ -175,6 +179,97 @@ FOCUS_BOXES = [
     [(-1, 0.1, -0.6, -0.3, 2.2), (-0.2, 1, -0.7, -3, 2), (0.3, 0.8, 0.8, -2, 0.3), (0.3, -1, 0.6, 1, 3)],
     [(0.7, 0.3, -0.9, -1.4, 0.9), (0.4, -0.9, 0.8, -1, 4), (1, -0.6, 0.4, 0.2, 1.9), (-0.3, 0.9, -0.8, -3.5, 0)],
 ]
+CHAIN_WIDTH = 12
+CHAIN_MIDDLE = CHAIN_WIDTH / 2
+BEAD_RADIUS = 1.9
+BEAD_PITCH = 8.2
+BEADS_DRAWN = 10
+LAST_BEAD_ABOVE_END = 3.1
+WIRE = 0.75
+
+
+THREADS = 5
+THREADS_ACROSS = 3.8
+THREADS_FLARE = 1.68
+
+
+class ChainPen:
+    """Draws the small parts of a pull chain, where half a pixel would look like a lump: it strays a tenth of one."""
+
+    def __init__(self, seed):
+        self.rng = random.Random(seed)
+
+    def bead(self, y, radius):
+        edge = wobble(self.rng, [(2, 0.05), (3, 0.035), (5, 0.02)])
+        x, y = CHAIN_MIDDLE + self.rng.uniform(-0.1, 0.1), y + self.rng.uniform(-0.1, 0.1)
+        radius *= self.rng.uniform(0.95, 1.05)
+        angles = [i * math.tau / 40 for i in range(40)]
+        return Polygon([(x + (radius + edge(a)) * math.cos(a), y + (radius + edge(a)) * math.sin(a)) for a in angles])
+
+    def wire(self, top, bottom):
+        half = WIRE / 2
+        return box(CHAIN_MIDDLE - half, top, CHAIN_MIDDLE + half, bottom)
+
+    def turned(self, *right_edge):
+        """A part as a lathe would make it, from its right edge, top to bottom, as (distance from the middle, y)."""
+        off = lambda: self.rng.uniform(-0.09, 0.09)
+        right = [(CHAIN_MIDDLE + x + off(), y + off()) for x, y in right_edge]
+        left = [(CHAIN_MIDDLE - x + off(), y + off()) for x, y in reversed(right_edge)]
+        return Polygon(right + left).buffer(0.35)
+
+
+def chain_beads():
+    pen = ChainPen(91)
+    height = BEAD_PITCH * BEADS_DRAWN
+    beads = [pen.bead(height - LAST_BEAD_ABOVE_END - BEAD_PITCH * i, BEAD_RADIUS) for i in range(BEADS_DRAWN)]
+    return art(CHAIN_WIDTH, round(height), fine_path(pen.wire(0, height), *beads), repeat="block", description="A pull chain's beads, spaced along a wire. The next length of chain follows on from it.")
+
+
+def chain_insulator():
+    pen = ChainPen(92)
+    tube = pen.turned((1.5, 0.4), (1.6, 4), (1.5, 7.8))
+    return art(CHAIN_WIDTH, 15, fine_path(pen.wire(0, 1), tube), description="A chain's end: a small tube, which kept the current from the hand.")
+
+
+def chain_insulator_bead():
+    pen = ChainPen(96)
+    return art(CHAIN_WIDTH, 15, fine_path(pen.wire(8, 11), pen.bead(12.1, 2.6)), description="The bead that hangs under a chain's insulator, in the same box.")
+
+
+def chain_bell():
+    pen = ChainPen(93)
+    bell = pen.turned((1, 0.35), (1.65, 1), (2, 2.6), (2.85, 6.6), (3.6, 9.5), (4.25, 10.5), (4.15, 10.9), (2.6, 10.9), (1.5, 11.4), (0.5, 11))
+    return art(CHAIN_WIDTH, 12, fine_path(pen.wire(0, 1), bell), description="A chain's end: a small bell, narrow at the top, with a lip.")
+
+
+def chain_tassel():
+    pen = ChainPen(94)
+    cap = pen.turned((0.6, 0.3), (1.6, 1), (2.1, 2.6))
+    band = pen.turned((1.5, 3.95), (1.8, 4.5))
+    return art(CHAIN_WIDTH, 14, fine_path(pen.wire(0, 1), cap, band), description="A chain's end: a tassel's cap and the band its threads hang from.")
+
+
+def chain_thread(place):
+    """One of the tassel's threads, from 1 to THREADS, left to right."""
+    pen = ChainPen(96 + place)
+    off = lambda reach=0.07: pen.rng.uniform(-reach, reach)
+    left = -THREADS_ACROSS / 2 + THREADS_ACROSS / THREADS * (place - 1)
+    right = left + THREADS_ACROSS / THREADS
+    gap = 0.3
+    thread = Polygon([
+        (CHAIN_MIDDLE + left + off(), 4.3),
+        (CHAIN_MIDDLE + right + off(), 4.3),
+        (CHAIN_MIDDLE + right * THREADS_FLARE - gap + off(), 13.5 + off(0.35)),
+        (CHAIN_MIDDLE + left * THREADS_FLARE + gap + off(), 13.5 + off(0.35)),
+    ]).buffer(0.16)
+    return art(CHAIN_WIDTH, 14, fine_path(thread), description=f"Thread {place} of {THREADS} in a chain's tassel, left to right, in the tassel's box.")
+
+
+def chain_ball():
+    pen = ChainPen(95)
+    return art(CHAIN_WIDTH, 8, fine_path(pen.wire(0, 1), pen.bead(3.95, 3.7)), description="A chain's end: a ball twice as wide as its beads.")
+
+
 SIDES = ("top", "end", "bottom", "start")
 BOX_LENGTH = (100, 30)
 BOX_MARGIN = 4
@@ -232,6 +327,13 @@ def drawings():
             "node-current": art(16, 16, svg_path(square_pen.open_square(7, 7, 6), square_pen.square(7, 7)), description="Beside the place the reader is at."),
             "dot": art(16, 16, svg_path(dot_pen.disc(7, 7, 2.5)), description="Beside a place in the list, with the ruler."),
             "dot-current": art(16, 16, svg_path(dot_pen.circle(7, 7, 6.5), dot_pen.disc(7, 7, 2.5)), description="Beside the place the reader is at, with the ruler."),
+            "chain": chain_beads(),
+            "chain-insulator": chain_insulator(),
+            "chain-insulator-bead": chain_insulator_bead(),
+            "chain-bell": chain_bell(),
+            "chain-tassel": chain_tassel(),
+            **{f"chain-thread-{place}": chain_thread(place) for place in range(1, THREADS + 1)},
+            "chain-ball": chain_ball(),
         },
         "focus": {
             "description": "The focus box, drawn five ways and taken in turn, so two neighbors never match. Each side is a stroke of its own, in a box 8 across whose middle is the ring's line, stretched along its side and never across it.",

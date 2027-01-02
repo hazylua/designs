@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "45.0.0",
+  "version": "45.1.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -819,6 +819,19 @@
       "axes": {"sensitive":{"default":"yes","values":["yes","no"]}},
       "states": ["hover","focus","invalid","disabled"],
       "grounds": ["color-bg","color-surface"],
+      "slots": []
+    },
+    {
+      "name": "pull-chain",
+      "file": "components/pull-chain.json",
+      "description": "Switches the whole page between light and dark: a beaded chain that hangs from the page's top edge, drawn by hand, with a small end to hold. Pulled, it gives a little and springs back up with a slight sway. One to a page, and it always has a name.",
+      "axes": {
+        "on": {"default":"off","values":["off","on"]},
+        "end": {"default":"insulator","values":["insulator","bell","tassel","ball"]},
+        "length": {"default":"long","values":["long","short"]}
+      },
+      "states": ["hover","pulled","focus"],
+      "grounds": ["color-bg"],
       "slots": []
     },
     {

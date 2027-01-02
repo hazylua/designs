@@ -93,6 +93,17 @@ The Room's lines are in `components.css` as masks over a colored box, so they ta
 ```
 
 - **The focus box.** It is the focused part's `::before`, so leave that pseudo-element to SELF. The five boxes go in turn to the children of one parent, by their position in it. An element alone in its parent takes its parent's turn. An element inside a parent that clips it loses the strokes past the edge. Forced colors show an outline instead, and so does an `input`, `select` or `textarea` that holds its own ring.
+- **A Pull chain** is a `button` with `role="switch"`, placed at the top edge of a part that reaches the page's own. The press and the spring are CSS. The pull takes 110ms, longer than a quick click. So the page's script changes the mode on `click`, sets `data-pulled`, and removes it once the chain has been down for 110ms. For a key or a tap, count from the next paint, since a whole page changing its colors can hold it back:
+
+  ```html
+  <button type="button" role="switch" aria-checked="true" aria-label="Dark mode" data-scope="pull-chain" data-part="container" data-on="on" data-end="insulator">
+    <span data-scope="pull-chain" data-part="opening" aria-hidden="true"><span data-scope="pull-chain" data-part="hanging"><span data-scope="pull-chain" data-part="beads"></span><span data-scope="pull-chain" data-part="end"><span data-scope="pull-chain" data-part="piece"></span><span data-scope="pull-chain" data-part="drop"></span></span><span data-scope="pull-chain" data-part="cord"></span></span></span>
+    <span data-scope="pull-chain" data-part="grip" aria-hidden="true"></span>
+  </button>
+  ```
+
+  Only the insulator has a `drop`. A bell or a ball has just its `piece`, and a tassel has `thread-1` to `thread-5` after it.
+
 - **An Index sidebar's drawing** needs `drawings.css`, linked after SELF's own file, and only on a page that shows one. Without it the places are drawn and the lines aren't. `data-drawing` on the sidebar's container picks one of the four; a Drawing button's script changes that value and its own, and keeps the reader's choice.
 
 ### Theme

@@ -1279,6 +1279,159 @@
         "turn": {
           "const": "up",
           "description": "Its words read from the bottom up, as on a book's spine."
+        },
+        "hang": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "catches": {
+              "type": "object",
+              "required": [
+                "count",
+                "strength"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "How many times it catches on the way."
+                },
+                "strength": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "How much each catch slows it: at 1 it stops for an instant."
+                }
+              },
+              "description": "The friction it is pulled against, down and back up: it starts slowly, and slows again at each catch."
+            },
+            "bounce": {
+              "type": "object",
+              "required": [
+                "period",
+                "damping",
+                "lasts"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "period": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "One swing there and back, in milliseconds."
+                },
+                "damping": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 1,
+                  "description": "How fast it dies down: 1 would stop without passing its place."
+                },
+                "lasts": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "When it is at rest, in milliseconds."
+                }
+              },
+              "description": "How it springs back up."
+            },
+            "sway": {
+              "type": "object",
+              "required": [
+                "reach",
+                "period",
+                "damping",
+                "lasts"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "reach": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "How far to the side it goes at most, in degrees about its top edge."
+                },
+                "period": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "One sway there and back, in milliseconds."
+                },
+                "damping": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 1,
+                  "description": "How fast it dies down."
+                },
+                "lasts": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "When it is at rest, in milliseconds."
+                },
+                "late": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "How long after it is let go it starts, in milliseconds: what hangs lower starts later."
+                },
+                "fan": {
+                  "type": "number",
+                  "description": "For one of several strands: how far it is thrown to its own side before it falls back, in degrees. Negative is towards the right."
+                }
+              },
+              "description": "How it sways once it is let go. It never leans while it is pulled."
+            },
+            "from": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "end"
+                }
+              ],
+              "description": "Where it hangs from and turns about, in px under its own top edge. Above it is negative, `end` is its bottom edge, and the top edge is the default."
+            }
+          },
+          "description": "The box hangs (STYLES.md, Motion, Pull). Let go after a pull, it springs back up (`bounce`, against `catches`), sways (`sway`), or both, each a damped oscillation. Under reduced motion it stays still.",
+          "anyOf": [
+            {
+              "required": [
+                "bounce"
+              ]
+            },
+            {
+              "required": [
+                "sway"
+              ]
+            }
+          ],
+          "dependentRequired": {
+            "bounce": [
+              "catches"
+            ]
+          }
+        },
+        "pull": {
+          "type": "object",
+          "required": [
+            "takes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "down": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far under its place, in px."
+            },
+            "takes": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How long the pull takes, in milliseconds."
+            },
+            "spread": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much longer it gets, as a share of its length, with its bottom edge in place: beads on a wire sit that much further apart."
+            }
+          },
+          "description": "For a box with `hang`: where a state holds it. With only `takes`, it is ready to sway."
         }
       }
     },

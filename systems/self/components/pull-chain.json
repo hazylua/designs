@@ -1,0 +1,82 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "pull-chain",
+  "description": "Switches the whole page between light and dark: a beaded chain that hangs from the page's top edge, drawn by hand, with a small end to hold. Pulled, it gives a little and springs back up with a slight sway. One to a page, and it always has a name.",
+  "semantics": { "action": { "role": "switch", "keys": { "Space": "toggle", "Enter": "toggle" } } },
+  "name-from": "context",
+  "grounds": ["{color-bg}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The switch and its hit area, its top on the page's top edge. It reaches 10 below the chain, the room a pull needs." },
+    { "part": "opening", "type": "box", "in": "container", "silent": true, "description": "What the chain hangs through. It cuts the chain off at the page's edge, so more of it comes out when it is pulled." },
+    { "part": "hanging", "type": "box", "in": "opening", "silent": true, "description": "All that moves: it is pulled straight down, and springs back up with a slight sway." },
+    { "part": "beads", "type": "box", "in": "hanging", "silent": true, "description": "The beads on their wire, longer than what shows." },
+    { "part": "end", "type": "box", "in": "hanging", "silent": true, "description": "What the hand takes hold of. It hangs from the chain and swings by itself once let go." },
+    { "part": "piece", "type": "box", "in": "end", "silent": true, "description": "The end's own shape: the tube, the bell, the tassel's cap or the ball." },
+    { "part": "drop", "type": "box", "in": "end", "silent": true, "description": "The bead under the insulator, which swings from it. Only the insulator has one." },
+    { "part": "thread-1", "type": "box", "in": "end", "silent": true, "description": "The tassel's first thread from the left. Only the tassel has threads: let go, they fan out and fall together." },
+    { "part": "thread-2", "type": "box", "in": "end", "silent": true, "description": "The tassel's second thread from the left. Only the tassel has threads: let go, they fan out and fall together." },
+    { "part": "thread-3", "type": "box", "in": "end", "silent": true, "description": "The tassel's third thread from the left. Only the tassel has threads: let go, they fan out and fall together." },
+    { "part": "thread-4", "type": "box", "in": "end", "silent": true, "description": "The tassel's fourth thread from the left. Only the tassel has threads: let go, they fan out and fall together." },
+    { "part": "thread-5", "type": "box", "in": "end", "silent": true, "description": "The tassel's fifth thread from the left. Only the tassel has threads: let go, they fan out and fall together." },
+    { "part": "cord", "type": "box", "in": "hanging", "silent": true, "description": "A ruled line down the chain's middle, shown only where the platform forces its own colors." },
+    { "part": "grip", "type": "box", "in": "container", "silent": true, "description": "The place around the end, where the focus box is drawn." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": 28, "height": 160, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "cursor": "pointer", "ring-width": 0, "hit-min": "{size-target-min}" },
+    "opening": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": 0, "inset-inline-end": 0, "clip": true },
+    "hanging": { "direction": "column", "align": "center", "justify": "end", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 10, "inset-inline-start": 0, "inset-inline-end": 0, "hang": { "bounce": { "period": 230, "damping": 0.52, "lasts": 450 }, "sway": { "reach": 0.35, "period": 500, "damping": 0.2, "lasts": 1100 }, "catches": { "count": 2, "strength": 0.7 } } },
+    "beads": { "direction": "row", "align": "stretch", "justify": "start", "width": 12, "height": 246, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "art": "chain", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] }, "hang": { "from": "end", "bounce": { "period": 230, "damping": 0.52, "lasts": 450 }, "catches": { "count": 2, "strength": 0.7 } } },
+    "end": { "direction": "row", "align": "stretch", "justify": "start", "width": 12, "height": 15, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "hang": { "sway": { "reach": 5.1, "period": 540, "damping": 0.13, "lasts": 1500, "late": 40 } } },
+    "piece": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "art": "chain-insulator", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } },
+    "drop": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-inline-start": 0, "art": "chain-insulator-bead", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] }, "hang": { "from": 8, "sway": { "reach": 6.9, "period": 360, "damping": 0.12, "lasts": 1500, "late": 90 } } },
+    "thread-1": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-inline-start": 0, "visible": false, "art": "chain-thread-1", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] }, "hang": { "from": 4, "sway": { "reach": 3.6, "period": 420, "damping": 0.13, "lasts": 1500, "late": 60, "fan": 13 } } },
+    "thread-2": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-inline-start": 0, "visible": false, "art": "chain-thread-2", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] }, "hang": { "from": 4, "sway": { "reach": 3.6, "period": 440, "damping": 0.13, "lasts": 1500, "late": 60, "fan": 6.5 } } },
+    "thread-3": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-inline-start": 0, "visible": false, "art": "chain-thread-3", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] }, "hang": { "from": 4, "sway": { "reach": 3.6, "period": 460, "damping": 0.13, "lasts": 1500, "late": 60, "fan": 0 } } },
+    "thread-4": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-inline-start": 0, "visible": false, "art": "chain-thread-4", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] }, "hang": { "from": 4, "sway": { "reach": 3.6, "period": 480, "damping": 0.13, "lasts": 1500, "late": 60, "fan": -6.5 } } },
+    "thread-5": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-inline-start": 0, "visible": false, "art": "chain-thread-5", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] }, "hang": { "from": 4, "sway": { "reach": 3.6, "period": 500, "damping": 0.13, "lasts": 1500, "late": 60, "fan": -13 } } },
+    "cord": { "direction": "row", "align": "stretch", "justify": "start", "width": 1, "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": 13, "border-inline-start-width": 1 },
+    "grip": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": 36, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-end": 0, "inset-inline-start": 0, "inset-inline-end": 0, "ring-width": 0, "ring-offset": 0, "ring-color": "{color-accent}" }
+  },
+  "axes": [
+    {
+      "axis": "on",
+      "default": "off",
+      "values": {
+        "off": { "description": "The page is light." },
+        "on": { "description": "The page is dark. The chain looks the same: the page is what shows it." }
+      }
+    },
+    {
+      "axis": "end",
+      "default": "insulator",
+      "values": {
+        "insulator": { "description": "A small tube with a bead under it." },
+        "bell": { "description": "A small bell with a lip.", "look": { "end": { "height": 12, "hang": { "sway": { "reach": 6.5, "period": 580, "damping": 0.11, "lasts": 1700, "late": 50 } } }, "piece": { "art": "chain-bell" }, "drop": { "visible": false } } },
+        "tassel": { "description": "A tassel: a metal cap over five loose threads.", "look": { "end": { "height": 14, "hang": { "sway": { "reach": 5.5, "period": 540, "damping": 0.13, "lasts": 1500, "late": 40 } } }, "piece": { "art": "chain-tassel" }, "drop": { "visible": false }, "thread-1": { "visible": true }, "thread-2": { "visible": true }, "thread-3": { "visible": true }, "thread-4": { "visible": true }, "thread-5": { "visible": true } } },
+        "ball": { "description": "A ball twice as wide as the beads.", "look": { "end": { "height": 8, "hang": { "from": -3, "sway": { "reach": 7.2, "period": 460, "damping": 0.12, "lasts": 1500, "late": 50 } } }, "piece": { "art": "chain-ball" }, "drop": { "visible": false } } }
+      }
+    },
+    {
+      "axis": "length",
+      "default": "long",
+      "values": {
+        "long": { "description": "150 of chain." },
+        "short": { "description": "88 of chain, for a small window.", "look": { "container": { "height": 98 } } }
+      }
+    }
+  ],
+  "states": [
+    { "state": "hover", "trigger": "pointer-over", "look": { "beads": { "art-color": "{color-text}" }, "piece": { "art-color": "{color-text}" }, "drop": { "art-color": "{color-text}" }, "thread-1": { "art-color": "{color-text}" }, "thread-2": { "art-color": "{color-text}" }, "thread-3": { "art-color": "{color-text}" }, "thread-4": { "art-color": "{color-text}" }, "thread-5": { "art-color": "{color-text}" } } },
+    { "state": "pulled", "trigger": "pointer-down", "look": { "hanging": { "pull": { "down": 10, "takes": 110 } }, "beads": { "pull": { "spread": 0.04, "takes": 110 } }, "end": { "pull": { "takes": 110 } }, "drop": { "pull": { "takes": 110 } }, "thread-1": { "pull": { "takes": 110 } }, "thread-2": { "pull": { "takes": 110 } }, "thread-3": { "pull": { "takes": 110 } }, "thread-4": { "pull": { "takes": 110 } }, "thread-5": { "pull": { "takes": 110 } } } },
+    { "state": "focus", "trigger": "focus-visible", "look": { "grip": { "ring-width": 2 } } }
+  ],
+  "examples": [
+    { "example": "Insulator, dark", "picks": { "on": "on" } },
+    { "example": "Bell", "picks": { "end": "bell" } },
+    { "example": "Tassel", "picks": { "end": "tassel" } },
+    { "example": "Ball", "picks": { "end": "ball" } },
+    { "example": "Short", "picks": { "length": "short" } },
+    { "example": "Pulled", "state": "pulled" },
+    { "example": "From the keyboard", "state": "focus" }
+  ]
+}

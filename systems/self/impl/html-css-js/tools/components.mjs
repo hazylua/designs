@@ -427,7 +427,13 @@ const MOTION = `@keyframes self-pulse {
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
 }`;
-const STILL = `  @media (prefers-reduced-motion: reduce) {
+const STILL = `  :where(:root) {
+    --self-motion: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(:root) {
+      --self-motion: 0;
+    }
     :where([data-scope]) {
       animation: none !important;
     }

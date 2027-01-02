@@ -95,6 +95,9 @@ export const INITIAL = {
   cursor: "auto",
   "transition-property": "none",
   "transition-duration": "0s",
+  "transition-timing-function": "ease",
+  translate: "none",
+  rotate: "none",
   animation: "none",
   visibility: "inherit",
   "clip-path": "none",
@@ -156,7 +159,7 @@ export const DRAWN = {
     "border-block-start-color", "border-block-end-color", "border-inline-start-color", "border-inline-end-color", "ring-width", "ring-offset", "ring-color",
     "inset-ring-width", "inset-ring-color", "opacity", "shadow", "cursor", "hit-min", "transition", "effect", "effect-color", "effect-duration", "effect-spread",
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "collapse", "align-self",
-    "text-size", "clip", "grow", "offset", "side", "span", "ring-style", "art", "art-color", "turn",
+    "text-size", "clip", "grow", "offset", "side", "span", "ring-style", "art", "art-color", "turn", "hang", "pull",
   ]),
   text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "highlight-color", "highlight-share", "transition", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content", "turn"]),
   icon: new Set(["size", "color", "visible", "collapse", "glyph", "mirror"]),
@@ -167,6 +170,60 @@ export const DRAWN = {
 };
 
 export const LATER = new Set(["enter", "reserve"]);
+
+const STEPS_PER_SWING = 12;
+const STEPS_BETWEEN_CATCHES = 10;
+const easeThrough = (stops) => `linear(${stops.map((v) => Math.round(v * 1000) / 1000).join(", ")})`;
+const catching = ({ count, strength }) => {
+  const turns = 2 * Math.PI * count;
+  return (share) => share - (strength / turns) * Math.sin(turns * share);
+};
+function pullEase(catches) {
+  const slowed = catching(catches);
+  const steps = catches.count * STEPS_BETWEEN_CATCHES;
+  return easeThrough(Array.from({ length: steps + 1 }, (_, i) => slowed(1 - (1 - i / steps) ** 1.5)));
+}
+function springEase({ period, damping, lasts }, catches) {
+  const pace = (2 * Math.PI) / period;
+  const damped = pace * Math.sqrt(1 - damping ** 2);
+  const slowed = catching(catches);
+  const count = Math.round((lasts / period) * STEPS_PER_SWING * catches.count);
+  const at = (t) => 1 - Math.exp(-damping * pace * t) * (Math.cos(damped * t) + ((damping * pace) / damped) * Math.sin(damped * t));
+  return easeThrough([...Array.from({ length: count }, (_, i) => slowed(at((lasts * i) / count))), 1]);
+}
+
+const UNSEEN_LEAN = 0.01;
+const FAN_OPENS = 70;
+const FAN_FADES = 200;
+const SWAY_AFTER_FAN = 50;
+const LETS_GO_OF_REST = 0.25;
+function swayEase({ reach, period, damping, lasts, fan }) {
+  const pace = (2 * Math.PI) / period;
+  const count = Math.round((lasts / period) * STEPS_PER_SWING);
+  const sway = (t) => (t <= 0 ? 0 : Math.exp(-damping * pace * t) * Math.sin(pace * t));
+  const furthest = sway(Math.atan(1 / damping) / pace);
+  const fanned = (t) => (fan ?? 0) * Math.exp(-t / FAN_FADES) * Math.min(1, t / FAN_OPENS);
+  const lean = (t) => ((sway(fan !== undefined ? t - SWAY_AFTER_FAN : t) / furthest) * reach + fanned(t)) * Math.min(1, (lasts - t) / (lasts * LETS_GO_OF_REST));
+  return easeThrough([...Array.from({ length: count }, (_, i) => i / count - lean((lasts * i) / count) / UNSEEN_LEAN), 1]);
+}
+function hangCss({ hang, pull }, put) {
+  const { bounce, sway, catches, from } = hang;
+  const why = ["hang", "pull"];
+  const pulling = catches ? pullEase(catches) : "linear";
+  const motions = [
+    ...(bounce ? [["translate", bounce.lasts, 0, springEase(bounce, catches)], ["scale", bounce.lasts, 0, springEase(bounce, catches)]] : []),
+    ...(sway ? [["rotate", sway.lasts, sway.late ?? 0, swayEase(sway)]] : []),
+  ];
+  const each = (pick) => motions.map(pick).join(", ");
+  put("transform-origin", `50% ${from === "end" ? "100%" : `${from ?? 0}px`}`, "hang");
+  put("translate", pull?.down ? `0 calc(${pull.down}px * var(--self-motion))` : "none", ...why);
+  put("scale", pull?.spread ? `1 calc(1 + ${pull.spread} * var(--self-motion))` : "none", ...why);
+  put("rotate", pull && sway ? `calc(${UNSEEN_LEAN}deg * var(--self-motion))` : "none", ...why);
+  put("transition-property", each(([property]) => property), "hang");
+  put("transition-duration", each(([, lasts]) => `${pull ? pull.takes : lasts}ms`), ...why);
+  put("transition-delay", each(([, , late]) => `${pull ? 0 : late}ms`), ...why);
+  put("transition-timing-function", each(([, , , letGo]) => (pull ? pulling : letGo)), ...why);
+}
 
 const SHOWN_BY_FORCED_COLORS = "transparent";
 const DRAWS_NOTHING = "linear-gradient(#0000, #0000)";
@@ -399,6 +456,7 @@ function boxCss(s, ctx, put) {
     put("transition-property", "background-color, border-color, color, outline-color, box-shadow, opacity", "transition");
     put("transition-duration", durationCss(s.transition, scope), "transition");
   }
+  if (s.hang) hangCss(s, put);
   effectCss(s, ctx, put, "box");
 }
 
