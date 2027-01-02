@@ -23,6 +23,7 @@ The index page's lines drawn cleanly: whole hatching, the sidebar's line behind 
 - **Hatch:** its tile is a whole number of pixels, so the lines meet from one tile to the next. In SELF Web they broke into short steps, in Firefox most of all.
 - **Sidebar, `look: index`:** `lines` and `faint` come before `places`, so the drawing lies behind the marks. An app that has the index sidebar moves the two elements.
 - **Island, Island group and Index frame:** every ruled line is one opaque color. The lines were see-through, and added up where one crossed another or the hatching.
+- **Island, `corner`:** it is open, and the ground's hatching runs on through it. It had a hatch of its own, which didn't meet the ground's. The title's box and every Island group now have the sheet's color, and a group fills what is left of a taller row.
 
 ## [45.1.0] - 2027-01-02
 

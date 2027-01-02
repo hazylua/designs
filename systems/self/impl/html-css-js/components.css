@@ -4124,8 +4124,6 @@
   /* island-group */
   :where([data-scope="island-group"][data-part="container"]) {
     --island-group-body-justify-content: center;
-    --island-group-container-flex: none;
-    --island-group-container-min-inline-size: auto;
     --island-group-entries-border-block-start-width: initial;
     --island-group-entries-grid-template-columns: minmax(min-content, 1fr);
     --island-group-spine-background-color: transparent;
@@ -4135,13 +4133,14 @@
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
-    flex: var(--island-group-container-flex);
+    flex: 1 1 0;
+    min-inline-size: 0;
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
-    background-color: transparent;
-    --self-ground: inherit;
-    --self-ground-fill: inherit;
+    background-color: var(--color-surface);
+    --self-ground: color-surface;
+    --self-ground-fill: var(--color-surface);
     color: var(--color-text);
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -4155,7 +4154,6 @@
     border-inline-end-width: 0;
     border-inline-end-style: none;
     border-inline-end-color: transparent;
-    min-inline-size: var(--island-group-container-min-inline-size);
     text-transform: none;
     container: self-island-group / inline-size;
   }
@@ -4287,8 +4285,6 @@
     --island-group-entries-border-block-start-width: 1px;
   }
   :where([data-scope="island-group"][data-part="container"][data-room="rest"]) {
-    --island-group-container-flex: 1 1 0;
-    --island-group-container-min-inline-size: 0;
     --island-group-body-justify-content: flex-start;
   }
   :where([data-scope="island-group"][data-part="container"][data-columns="two"]) {
@@ -4328,9 +4324,9 @@
     inline-size: 100%;
     block-size: 100%;
     border-radius: 0;
-    background-color: var(--color-surface);
-    --self-ground: color-surface;
-    --self-ground-fill: var(--color-surface);
+    background-color: transparent;
+    --self-ground: inherit;
+    --self-ground-fill: inherit;
     color: var(--color-text);
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -4381,9 +4377,7 @@
     inline-size: 40px;
     align-self: stretch;
     border-radius: 0;
-    background-color: var(--color-bg);
-    background-image: linear-gradient(135deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 18%) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 18%) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 18%) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
-    background-size: 8px 8px;
+    background-color: transparent;
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: solid;
@@ -4413,7 +4407,7 @@
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
-    background-color: transparent;
+    background-color: var(--color-surface);
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: solid;

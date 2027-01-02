@@ -8,9 +8,9 @@
   "name-from": "title",
   "grounds": ["{color-bg}"],
   "anatomy": [
-    { "part": "container", "type": "box", "description": "The sheet, square, with no border of its own." },
+    { "part": "container", "type": "box", "description": "The sheet, square, with no border of its own. It is open at the corner, so the ground shows there." },
     { "part": "top", "type": "box", "in": "container", "description": "The hatched square and the title." },
-    { "part": "corner", "type": "box", "in": "top", "silent": true, "description": "The square the two lines cut off, hatched like the ground." },
+    { "part": "corner", "type": "box", "in": "top", "silent": true, "description": "The square the two lines cut off. The ground's hatching runs on through it." },
     { "part": "heading", "type": "box", "in": "top", "description": "The room around the title." },
     { "part": "title", "type": "text", "in": "heading", "description": "The section's name, or the page's." },
     { "part": "groups", "type": "slot", "in": "container", "optional": true, "accepts": { "components": ["island-group"] }, "description": "Its entries, in one or more groups." },
@@ -20,10 +20,10 @@
     { "part": "joint", "type": "box", "in": "lines", "silent": true, "description": "Beside another island: the edge between them, run on to the sheet after." }
   ],
   "base": {
-    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "{color-surface}", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "span": "all" },
+    "container": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "span": "all" },
     "top": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" },
-    "corner": { "direction": "row", "align": "stretch", "justify": "start", "width": 40, "height": "fill", "radius": 0, "fill": "{color-bg}", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": { "mix": ["{color-bg}", "{color-text}", 0.15] }, "pattern": { "kind": "hatch", "color": { "mix": ["{color-bg}", "{color-text}", 0.18] }, "gap": 6, "lean": "end" }, "border-inline-end-width": 1 },
-    "heading": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": { "mix": ["{color-bg}", "{color-text}", 0.15] }, "grow": true, "padding-block": 16, "padding-inline-start": 16, "padding-inline-end": 24 },
+    "corner": { "direction": "row", "align": "stretch", "justify": "start", "width": 40, "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": { "mix": ["{color-bg}", "{color-text}", 0.15] }, "border-inline-end-width": 1 },
+    "heading": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "{color-surface}", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": { "mix": ["{color-bg}", "{color-text}", 0.15] }, "grow": true, "padding-block": 16, "padding-inline-start": 16, "padding-inline-end": 24 },
     "title": { "font": "{font-sans}", "size": "{size-type-title}", "weight": 600, "color": "current", "flow": "line", "wrap": true, "overflow": "grow" },
     "groups": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" },
     "lines": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": 0, "inset-inline-end": 0 },
