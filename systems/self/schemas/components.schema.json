@@ -1284,8 +1284,8 @@
           "type": "object",
           "required": [
             "bounce",
-            "swing",
-            "catches"
+            "catches",
+            "sway"
           ],
           "additionalProperties": false,
           "properties": {
@@ -1339,25 +1339,31 @@
               },
               "description": "How it springs back up."
             },
-            "swing": {
+            "sway": {
               "type": "object",
               "required": [
+                "reach",
                 "period",
                 "damping",
                 "lasts"
               ],
               "additionalProperties": false,
               "properties": {
+                "reach": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "How far to the side it goes at most, in degrees about its top edge."
+                },
                 "period": {
                   "type": "number",
                   "exclusiveMinimum": 0,
-                  "description": "One swing there and back, in milliseconds."
+                  "description": "One sway there and back, in milliseconds."
                 },
                 "damping": {
                   "type": "number",
                   "exclusiveMinimum": 0,
                   "exclusiveMaximum": 1,
-                  "description": "How fast it dies down: 1 would stop without passing its place."
+                  "description": "How fast it dies down."
                 },
                 "lasts": {
                   "type": "number",
@@ -1365,16 +1371,15 @@
                   "description": "When it is at rest, in milliseconds."
                 }
               },
-              "description": "How it swings from its top edge."
+              "description": "How it sways once it is let go. It never leans while it is pulled."
             }
           },
-          "description": "The box hangs by its top edge (STYLES.md, Motion, Pull): let go after a pull, it springs back and swings to rest, each a damped oscillation. Under reduced motion it stays still."
+          "description": "The box hangs by its top edge (STYLES.md, Motion, Pull): let go after a pull, it springs back up and sways a little, each a damped oscillation. Under reduced motion it stays still."
         },
         "pull": {
           "type": "object",
           "required": [
             "down",
-            "lean",
             "takes"
           ],
           "additionalProperties": false,
@@ -1383,11 +1388,6 @@
               "type": "number",
               "minimum": 0,
               "description": "How far under its place, in px."
-            },
-            "lean": {
-              "type": "number",
-              "minimum": 0,
-              "description": "How far to the side, in degrees about its top edge."
             },
             "takes": {
               "type": "number",

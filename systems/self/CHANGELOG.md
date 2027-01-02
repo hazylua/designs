@@ -16,8 +16,8 @@ A light and dark switch you pull: a beaded chain that hangs from the top of the 
 
 ### Added
 
-- **Pull chain:** the switch, with four ends (`insulator`, `bell`, `tassel`, `ball`) and two lengths. It is pulled down, springs back and swings to rest.
-- **Motion, Pull**, and in component files `hang` and `pull`: how a hanging part springs and swings, and where a state holds it.
+- **Pull chain:** the switch, with four ends (`insulator`, `bell`, `tassel`, `ball`) and two lengths. It is pulled straight down and springs back up with a slight sway.
+- **Motion, Pull**, and in component files `hang` and `pull`: how a hanging part springs back and sways, and where a state holds it.
 - **`drawings/room.json`:** the chain's beads and its four ends.
 
 ## [45.0.0] - 2027-01-02

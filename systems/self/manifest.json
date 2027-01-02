@@ -824,7 +824,7 @@
     {
       "name": "pull-chain",
       "file": "components/pull-chain.json",
-      "description": "Switches the whole page between light and dark: a beaded chain that hangs from the page's top edge, drawn by hand, with a small end to hold. Pulled, it gives a little, springs back and swings to rest. One to a page, and it always has a name.",
+      "description": "Switches the whole page between light and dark: a beaded chain that hangs from the page's top edge, drawn by hand, with a small end to hold. Pulled, it gives a little and springs back up with a slight sway. One to a page, and it always has a name.",
       "axes": {
         "on": {"default":"off","values":["off","on"]},
         "end": {"default":"insulator","values":["insulator","bell","tassel","ball"]},

@@ -183,13 +183,22 @@ function pullEase(catches) {
   const steps = catches.count * STEPS_BETWEEN_CATCHES;
   return easeThrough(Array.from({ length: steps + 1 }, (_, i) => slowed(1 - (1 - i / steps) ** 1.5)));
 }
-function swingEase({ period, damping, lasts }, catches) {
+function springEase({ period, damping, lasts }, catches) {
   const pace = (2 * Math.PI) / period;
   const damped = pace * Math.sqrt(1 - damping ** 2);
-  const slowed = catches ? catching(catches) : (share) => share;
-  const count = Math.round((lasts / period) * STEPS_PER_SWING * (catches ? catches.count : 1));
+  const slowed = catching(catches);
+  const count = Math.round((lasts / period) * STEPS_PER_SWING * catches.count);
   const at = (t) => 1 - Math.exp(-damping * pace * t) * (Math.cos(damped * t) + ((damping * pace) / damped) * Math.sin(damped * t));
   return easeThrough([...Array.from({ length: count }, (_, i) => slowed(at((lasts * i) / count))), 1]);
+}
+
+const UNSEEN_LEAN = 0.01;
+function swayEase({ reach, period, damping, lasts }) {
+  const pace = (2 * Math.PI) / period;
+  const count = Math.round((lasts / period) * STEPS_PER_SWING);
+  const sways = Array.from({ length: count }, (_, i) => Math.exp((-damping * pace * lasts * i) / count) * Math.sin((pace * lasts * i) / count));
+  const furthest = Math.max(...sways);
+  return easeThrough([...sways.map((v, i) => i / count - (v / furthest) * (reach / UNSEEN_LEAN)), 1]);
 }
 
 const SHOWN_BY_FORCED_COLORS = "transparent";
@@ -424,15 +433,15 @@ function boxCss(s, ctx, put) {
     put("transition-duration", durationCss(s.transition, scope), "transition");
   }
   if (s.hang) {
-    const { bounce, swing, catches } = s.hang;
+    const { bounce, sway, catches } = s.hang;
     const pull = s.pull;
     const from = ["hang", "pull"];
-    put("transform-origin", "50% 0", "hang");
     put("translate", pull ? `0 calc(${pull.down}px * var(--self-motion))` : "none", ...from);
-    put("rotate", pull ? `calc(${pull.lean}deg * var(--self-motion))` : "none", ...from);
+    put("transform-origin", "50% 0", "hang");
+    put("rotate", pull ? `calc(${UNSEEN_LEAN}deg * var(--self-motion))` : "none", ...from);
     put("transition-property", "translate, rotate", "hang");
-    put("transition-duration", pull ? `${pull.takes}ms` : `${bounce.lasts}ms, ${swing.lasts}ms`, ...from);
-    put("transition-timing-function", pull ? pullEase(catches) : `${swingEase(bounce, catches)}, ${swingEase(swing)}`, ...from);
+    put("transition-duration", pull ? `${pull.takes}ms` : `${bounce.lasts}ms, ${sway.lasts}ms`, ...from);
+    put("transition-timing-function", pull ? pullEase(catches) : `${springEase(bounce, catches)}, ${swayEase(sway)}`, ...from);
   }
   effectCss(s, ctx, put, "box");
 }

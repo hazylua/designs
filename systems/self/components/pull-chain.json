@@ -1,14 +1,14 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "pull-chain",
-  "description": "Switches the whole page between light and dark: a beaded chain that hangs from the page's top edge, drawn by hand, with a small end to hold. Pulled, it gives a little, springs back and swings to rest. One to a page, and it always has a name.",
+  "description": "Switches the whole page between light and dark: a beaded chain that hangs from the page's top edge, drawn by hand, with a small end to hold. Pulled, it gives a little and springs back up with a slight sway. One to a page, and it always has a name.",
   "semantics": { "action": { "role": "switch", "keys": { "Space": "toggle", "Enter": "toggle" } } },
   "name-from": "context",
   "grounds": ["{color-bg}"],
   "anatomy": [
     { "part": "container", "type": "box", "description": "The switch and its hit area, its top on the page's top edge. It reaches 10 below the chain, the room a pull needs." },
     { "part": "opening", "type": "box", "in": "container", "silent": true, "description": "What the chain hangs through. It cuts the chain off at the page's edge, so more of it comes out when it is pulled." },
-    { "part": "hanging", "type": "box", "in": "opening", "silent": true, "description": "All that moves: it is pulled down, and swings from its top." },
+    { "part": "hanging", "type": "box", "in": "opening", "silent": true, "description": "All that moves: it is pulled straight down, and springs back up with a slight sway." },
     { "part": "beads", "type": "box", "in": "hanging", "silent": true, "description": "The beads on their wire, longer than what shows." },
     { "part": "end", "type": "box", "in": "hanging", "silent": true, "description": "What the hand takes hold of." },
     { "part": "cord", "type": "box", "in": "hanging", "silent": true, "description": "A ruled line down the chain's middle, shown only where the platform forces its own colors." },
@@ -17,7 +17,7 @@
   "base": {
     "container": { "direction": "row", "align": "stretch", "justify": "start", "width": 28, "height": 160, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "cursor": "pointer", "ring-width": 0, "hit-min": "{size-target-min}" },
     "opening": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": 0, "inset-inline-end": 0, "clip": true },
-    "hanging": { "direction": "column", "align": "center", "justify": "end", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 10, "inset-inline-start": 0, "inset-inline-end": 0, "hang": { "bounce": { "period": 420, "damping": 0.52, "lasts": 900 }, "swing": { "period": 850, "damping": 0.26, "lasts": 1800 }, "catches": { "count": 2, "strength": 0.7 } } },
+    "hanging": { "direction": "column", "align": "center", "justify": "end", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 10, "inset-inline-start": 0, "inset-inline-end": 0, "hang": { "bounce": { "period": 230, "damping": 0.52, "lasts": 450 }, "sway": { "reach": 0.35, "period": 500, "damping": 0.2, "lasts": 1100 }, "catches": { "count": 2, "strength": 0.7 } } },
     "beads": { "direction": "row", "align": "stretch", "justify": "start", "width": 12, "height": 246, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "art": "chain", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } },
     "end": { "direction": "row", "align": "stretch", "justify": "start", "width": 12, "height": 15, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "art": "chain-insulator", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } },
     "cord": { "direction": "row", "align": "stretch", "justify": "start", "width": 1, "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": 13, "border-inline-start-width": 1 },
@@ -53,7 +53,7 @@
   ],
   "states": [
     { "state": "hover", "trigger": "pointer-over", "look": { "beads": { "art-color": "{color-text}" }, "end": { "art-color": "{color-text}" } } },
-    { "state": "pulled", "trigger": "pointer-down", "look": { "hanging": { "pull": { "down": 10, "lean": 0.7, "takes": 220 } } } },
+    { "state": "pulled", "trigger": "pointer-down", "look": { "hanging": { "pull": { "down": 10, "takes": 110 } } } },
     { "state": "focus", "trigger": "focus-visible", "look": { "grip": { "ring-width": 2 } } }
   ],
   "examples": [

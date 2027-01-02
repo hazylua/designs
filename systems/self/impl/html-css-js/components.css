@@ -8481,8 +8481,8 @@
     --pull-chain-grip-self-ring: none;
     --pull-chain-grip-outline-width: 0;
     --pull-chain-hanging-rotate: none;
-    --pull-chain-hanging-transition-duration: 900ms, 1800ms;
-    --pull-chain-hanging-transition-timing-function: linear(0, 0.01, 0.059, 0.218, 0.421, 0.502, 0.59, 0.784, 0.935, 0.991, 1.013, 1.041, 1.069, 1.089, 1.094, 1.088, 1.074, 1.057, 1.041, 1.028, 1.018, 1.01, 1.005, 1.001, 0.998, 0.996, 0.994, 0.993, 0.993, 0.994, 0.994, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999, 1, 1, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1), linear(0, 0.126, 0.433, 0.803, 1.131, 1.348, 1.428, 1.386, 1.26, 1.102, 0.958, 0.858, 0.817, 0.83, 0.881, 0.948, 1.012, 1.057, 1.078, 1.074, 1.054, 1.025, 0.998, 0.977, 0.967, 1);
+    --pull-chain-hanging-transition-duration: 450ms, 1100ms;
+    --pull-chain-hanging-transition-timing-function: linear(0, 0.01, 0.058, 0.212, 0.416, 0.5, 0.582, 0.771, 0.928, 0.988, 1.011, 1.038, 1.067, 1.087, 1.094, 1.089, 1.077, 1.06, 1.044, 1.03, 1.019, 1.012, 1.006, 1.002, 0.999, 0.996, 0.995, 0.994, 0.993, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 0.998, 0.999, 1, 1, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1), linear(0, -21.916, -33.954, -34.885, -26.586, -12.961, 1.46, 12.808, 18.75, 18.795, 14.072, 6.725, -0.836, -6.606, -9.427, -9.125, -6.367, -2.326, 1.719, 4.731, 6.139, 5.898, 4.395, 2.27, 0.202, -1.276, 1);
     --pull-chain-hanging-translate: none;
     display: inline-flex;
     position: relative;
@@ -8579,8 +8579,8 @@
     border-inline-end-width: 0;
     border-inline-end-style: none;
     border-inline-end-color: transparent;
-    transform-origin: 50% 0;
     translate: var(--pull-chain-hanging-translate);
+    transform-origin: 50% 0;
     rotate: var(--pull-chain-hanging-rotate);
     transition-property: translate, rotate;
     transition-duration: var(--pull-chain-hanging-transition-duration);
@@ -8726,8 +8726,8 @@
   }
   :where([data-scope="pull-chain"][data-part="container"]:is(:active, [data-pulled])) {
     --pull-chain-hanging-translate: 0 calc(10px * var(--self-motion));
-    --pull-chain-hanging-rotate: calc(0.7deg * var(--self-motion));
-    --pull-chain-hanging-transition-duration: 220ms;
+    --pull-chain-hanging-rotate: calc(0.01deg * var(--self-motion));
+    --pull-chain-hanging-transition-duration: 110ms;
     --pull-chain-hanging-transition-timing-function: linear(0, 0.029, 0.092, 0.193, 0.308, 0.404, 0.463, 0.493, 0.511, 0.541, 0.593, 0.664, 0.745, 0.822, 0.885, 0.931, 0.961, 0.979, 0.99, 0.997, 1);
   }
   :where([data-scope="pull-chain"][data-part="container"]:is(:focus-visible, :has(:focus-visible), [data-focus])) {
