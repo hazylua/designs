@@ -1,4 +1,4 @@
-/* SELF 45.1.0: its color themes
+/* SELF 45.2.0: its color themes
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 /* Link this file after self-web.css to offer other colors than plum-and-sky, then set on the page's root:
    data-theme="plum-and-sky" | "walnut-and-sky" | "moss-and-lilac" | "walnut-and-charcoal" | "walnut-and-periwinkle" | "walnut-and-denim" | "black-and-sky" | "midnight-and-mist" (default plum-and-sky)
