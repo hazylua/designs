@@ -8481,8 +8481,8 @@
     --pull-chain-grip-self-ring: none;
     --pull-chain-grip-outline-width: 0;
     --pull-chain-hanging-rotate: none;
-    --pull-chain-hanging-transition-duration: 900ms, 3000ms;
-    --pull-chain-hanging-transition-timing-function: linear(0, 0.119, 0.397, 0.722, 1.008, 1.201, 1.29, 1.285, 1.219, 1.124, 1.032, 0.961, 0.921, 0.912, 0.925, 0.951, 0.979, 1.004, 1.019, 1.026, 1.025, 1.018, 1.01, 1.002, 0.996, 0.993, 0.992, 0.994, 0.996, 0.998, 1.001, 1.002, 1.002, 1.002, 1.002, 1.001, 1), linear(0, 0.13, 0.465, 0.893, 1.293, 1.568, 1.662, 1.576, 1.355, 1.071, 0.806, 0.624, 0.561, 0.618, 0.765, 0.953, 1.128, 1.249, 1.291, 1.253, 1.156, 1.031, 0.915, 0.835, 0.807, 0.832, 0.897, 0.979, 1.056, 1.109, 1.128, 1.111, 1.068, 1.014, 0.963, 0.928, 0.916, 0.926, 0.955, 0.991, 1.025, 1.048, 1);
+    --pull-chain-hanging-transition-duration: 900ms, 1800ms;
+    --pull-chain-hanging-transition-timing-function: linear(0, 0.01, 0.059, 0.218, 0.421, 0.502, 0.59, 0.784, 0.935, 0.991, 1.013, 1.041, 1.069, 1.089, 1.094, 1.088, 1.074, 1.057, 1.041, 1.028, 1.018, 1.01, 1.005, 1.001, 0.998, 0.996, 0.994, 0.993, 0.993, 0.994, 0.994, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999, 1, 1, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1), linear(0, 0.126, 0.433, 0.803, 1.131, 1.348, 1.428, 1.386, 1.26, 1.102, 0.958, 0.858, 0.817, 0.83, 0.881, 0.948, 1.012, 1.057, 1.078, 1.074, 1.054, 1.025, 0.998, 0.977, 0.967, 1);
     --pull-chain-hanging-translate: none;
     display: inline-flex;
     position: relative;
@@ -8727,8 +8727,8 @@
   :where([data-scope="pull-chain"][data-part="container"]:is(:active, [data-pulled])) {
     --pull-chain-hanging-translate: 0 calc(10px * var(--self-motion));
     --pull-chain-hanging-rotate: calc(0.7deg * var(--self-motion));
-    --pull-chain-hanging-transition-duration: 90ms;
-    --pull-chain-hanging-transition-timing-function: ease-out;
+    --pull-chain-hanging-transition-duration: 220ms;
+    --pull-chain-hanging-transition-timing-function: linear(0, 0.029, 0.092, 0.193, 0.308, 0.404, 0.463, 0.493, 0.511, 0.541, 0.593, 0.664, 0.745, 0.822, 0.885, 0.931, 0.961, 0.979, 0.99, 0.997, 1);
   }
   :where([data-scope="pull-chain"][data-part="container"]:is(:focus-visible, :has(:focus-visible), [data-focus])) {
     --pull-chain-grip-outline-width: 2px;

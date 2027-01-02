@@ -93,7 +93,7 @@ The Room's lines are in `components.css` as masks over a colored box, so they ta
 ```
 
 - **The focus box.** It is the focused part's `::before`, so leave that pseudo-element to SELF. The five boxes go in turn to the children of one parent, by their position in it. An element alone in its parent takes its parent's turn. An element inside a parent that clips it loses the strokes past the edge. Forced colors show an outline instead, and so does an `input`, `select` or `textarea` that holds its own ring.
-- **A Pull chain** is a `button` with `role="switch"`, placed at the top edge of a part that reaches the page's own. The press and the spring are CSS. The page's script changes the mode on `click`, and for a click that didn't come from a mouse sets `data-pulled` and removes it 90ms after the next paint, since a key or a tap is too short to see and a whole page changing its colors can hold the paint back:
+- **A Pull chain** is a `button` with `role="switch"`, placed at the top edge of a part that reaches the page's own. The press and the spring are CSS. The pull takes 220ms, longer than most clicks. So the page's script changes the mode on `click`, sets `data-pulled`, and removes it once the chain has been down for 220ms. For a key or a tap, count from the next paint, since a whole page changing its colors can hold it back:
 
   ```html
   <button type="button" role="switch" aria-checked="true" aria-label="Dark mode" data-scope="pull-chain" data-part="container" data-on="on" data-end="insulator">

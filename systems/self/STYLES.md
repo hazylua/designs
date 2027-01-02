@@ -202,7 +202,7 @@ State is exposed to assistive technology, not only drawn.
 ### Motion and accents
 
 - **Durations.** `duration-fast`, 120ms: response to touch and hover. `duration-enter`, 200ms, `ease-enter` (0.2, 0.7, 0.2, 1): an element entering, fading in. A StatusArea's message also changes by its named animation, and a Link's highlight rises and falls behind its words, both in `duration-enter`. Nothing else moves, and nothing but a loop or a Pull exceeds 200ms.
-- **Pull.** What hangs moves the way a real one does. It follows the hand down a little way, and let go it springs back past its place, less each time, and swings to rest from its top edge. It is small enough to miss: a tenth of its length down, a third of that past its place, two pixels to the side. It answers a press and never starts by itself. Only the Pull chain moves this way.
+- **Pull.** What hangs moves the way a real one does. It goes down a little way against some friction, slowly at first and with a catch halfway. Let go, it catches again on its way back up, barely passes its place, and swings to rest from its top edge. It is small enough to miss: 10 pixels down, one past its place, one to the side. It answers a press and never starts by itself. Only the Pull chain moves this way.
 - **Pulse.** A halo expanding from 55% of a mark's color to nothing, while a live state is real; a Dot holds its spread and its times.
 - **Wave.** A highlight crossing a value (`color-text-muted`, `color-text`, `color-text-muted`) or a border (`color-accent`), 2s, only while loading is real.
 - **Blink.** The wordmark's underscore, on and off in equal halves of 1.1s with no fade between them, only while the pointer or focus is on the wordmark. Under reduced motion it stays on.

@@ -1284,10 +1284,33 @@
           "type": "object",
           "required": [
             "bounce",
-            "swing"
+            "swing",
+            "catches"
           ],
           "additionalProperties": false,
           "properties": {
+            "catches": {
+              "type": "object",
+              "required": [
+                "count",
+                "strength"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "How many times it catches on the way."
+                },
+                "strength": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "How much each catch slows it: at 1 it stops for an instant."
+                }
+              },
+              "description": "The friction it is pulled against, down and back up: it starts slowly, and slows again at each catch."
+            },
             "bounce": {
               "type": "object",
               "required": [

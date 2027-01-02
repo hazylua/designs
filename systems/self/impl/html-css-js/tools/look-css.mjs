@@ -172,13 +172,24 @@ export const DRAWN = {
 export const LATER = new Set(["enter", "reserve"]);
 
 const STEPS_PER_SWING = 12;
-function swingEase({ period, damping, lasts }) {
+const STEPS_BETWEEN_CATCHES = 10;
+const easeThrough = (stops) => `linear(${stops.map((v) => Math.round(v * 1000) / 1000).join(", ")})`;
+const catching = ({ count, strength }) => {
+  const turns = 2 * Math.PI * count;
+  return (share) => share - (strength / turns) * Math.sin(turns * share);
+};
+function pullEase(catches) {
+  const slowed = catching(catches);
+  const steps = catches.count * STEPS_BETWEEN_CATCHES;
+  return easeThrough(Array.from({ length: steps + 1 }, (_, i) => slowed(1 - (1 - i / steps) ** 1.5)));
+}
+function swingEase({ period, damping, lasts }, catches) {
   const pace = (2 * Math.PI) / period;
   const damped = pace * Math.sqrt(1 - damping ** 2);
-  const count = Math.round((lasts / period) * STEPS_PER_SWING);
+  const slowed = catches ? catching(catches) : (share) => share;
+  const count = Math.round((lasts / period) * STEPS_PER_SWING * (catches ? catches.count : 1));
   const at = (t) => 1 - Math.exp(-damping * pace * t) * (Math.cos(damped * t) + ((damping * pace) / damped) * Math.sin(damped * t));
-  const stops = Array.from({ length: count }, (_, i) => Math.round(at((lasts * i) / count) * 1000) / 1000);
-  return `linear(${[...stops, 1].join(", ")})`;
+  return easeThrough([...Array.from({ length: count }, (_, i) => slowed(at((lasts * i) / count))), 1]);
 }
 
 const SHOWN_BY_FORCED_COLORS = "transparent";
@@ -413,7 +424,7 @@ function boxCss(s, ctx, put) {
     put("transition-duration", durationCss(s.transition, scope), "transition");
   }
   if (s.hang) {
-    const { bounce, swing } = s.hang;
+    const { bounce, swing, catches } = s.hang;
     const pull = s.pull;
     const from = ["hang", "pull"];
     put("transform-origin", "50% 0", "hang");
@@ -421,7 +432,7 @@ function boxCss(s, ctx, put) {
     put("rotate", pull ? `calc(${pull.lean}deg * var(--self-motion))` : "none", ...from);
     put("transition-property", "translate, rotate", "hang");
     put("transition-duration", pull ? `${pull.takes}ms` : `${bounce.lasts}ms, ${swing.lasts}ms`, ...from);
-    put("transition-timing-function", pull ? "ease-out" : `${swingEase(bounce)}, ${swingEase(swing)}`, ...from);
+    put("transition-timing-function", pull ? pullEase(catches) : `${swingEase(bounce, catches)}, ${swingEase(swing)}`, ...from);
   }
   effectCss(s, ctx, put, "box");
 }
