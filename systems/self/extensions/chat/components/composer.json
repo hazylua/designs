@@ -136,7 +136,8 @@
       "ring-width": 0,
       "ring-offset": 2,
       "ring-color": "{color-accent}",
-      "clip": true
+      "clip": true,
+      "ring-style": "ruled"
     },
     "input": {
       "direction": "row",

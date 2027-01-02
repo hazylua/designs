@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "drawings.schema.json",
+  "title": "The Room's drawings",
+  "description": "Every line of the Room styling as filled outlines: closed paths of straight runs, in px, drawn by a slightly unsteady pen. A platform fills each path in one color, or reads its points and draws them another way.",
+  "type": "object",
+  "required": ["description", "pen", "art", "focus", "sidebars"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "description": { "type": "string" },
+    "pen": {
+      "type": "object",
+      "description": "The pen most lines are drawn with.",
+      "required": ["width", "drift"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number", "minimum": 0, "description": "How wide its line is, before it swells and thins by up to about a fifth." },
+        "drift": { "type": "number", "minimum": 0, "description": "How far it strays from the ruled line." }
+      }
+    },
+    "art": {
+      "type": "object",
+      "description": "Single pieces, by the name a box's `art` gives.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["width", "height", "path", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "width": { "type": "number", "minimum": 1 },
+          "height": { "type": "number", "minimum": 1 },
+          "path": { "$ref": "#/$defs/path" },
+          "repeat": { "enum": ["block"], "description": "It keeps its size and repeats down the box it is drawn in." },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "focus": {
+      "type": "object",
+      "required": ["description", "length", "boxes"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "length": { "type": "array", "items": { "type": "number", "minimum": 1 }, "description": "How long a stroke across and a stroke down are drawn, before they are stretched." },
+        "boxes": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["top", "end", "bottom", "start"],
+            "additionalProperties": false,
+            "properties": { "top": { "$ref": "#/$defs/path" }, "end": { "$ref": "#/$defs/path" }, "bottom": { "$ref": "#/$defs/path" }, "start": { "$ref": "#/$defs/path" } }
+          }
+        }
+      }
+    },
+    "sidebars": {
+      "type": "object",
+      "required": ["description", "width", "above", "height", "drawings"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "width": { "type": "number", "minimum": 1 },
+        "above": { "type": "number", "minimum": 0, "description": "How far the drawing reaches up beside the places, from y = 0." },
+        "height": { "type": "number", "minimum": 1, "description": "How far it reaches down, from y = 0." },
+        "drawings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["description", "lines", "glyph"],
+            "additionalProperties": false,
+            "properties": {
+              "description": { "type": "string" },
+              "lines": { "$ref": "#/$defs/path" },
+              "faint": { "$ref": "#/$defs/path" },
+              "glyph": { "$ref": "#/$defs/path" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": { "type": "string", "pattern": "^M[-0-9. MLZ]+Z$", "description": "An SVG path of absolute M, L and Z only." }
+  }
+}

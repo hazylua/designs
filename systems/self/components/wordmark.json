@@ -18,7 +18,7 @@
     { "part": "name", "type": "text", "in": "container", "content": "://", "description": "The address in words, as data: `://my-tool`, its hyphens kept. Only hazylua's own site puts the word before it: `hazylua://home`." }
   ],
   "base": {
-    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 4, "ring-color": "{color-accent}" },
     "mark": {},
     "hazy": { "color": "{color-brand-haze}" },
     "lua": { "color": "{color-text}" },
@@ -43,7 +43,7 @@
   ],
   "states": [
     { "state": "hover", "trigger": "pointer-over", "look": { "caret": { "opacity": 1, "effect": "blink" } } },
-    { "state": "focus", "trigger": "focus-visible", "look": { "caret": { "opacity": 1, "effect": "blink" } } }
+    { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 }, "caret": { "opacity": 1, "effect": "blink" } } }
   ],
   "examples": [
     { "example": "In a workbench header", "text": { "name": "://ledger" } },

@@ -14,6 +14,7 @@ hazylua's design system for their own tools, one of the systems in the `designs`
 | [tokens/](tokens) | `themes/`, one file per theme with its colors for both modes (`color-palette-<role>-<mode>`); `light.json` and `dark.json` (every color role, pointing at the theme's color for that mode); `compact.json` and `roomy.json` (the density tokens) |
 | [tokens.resolver.json](tokens.resolver.json) | How those files combine, in the [Design Tokens resolver format](https://www.designtokens.org/tr/2025.10/resolver/) |
 | [schemas/](schemas) | The shape of every data file, in JSON Schema 2020-12: `components.schema.json` (and the order a look resolves in), `patterns.schema.json`, `interface.schema.json`, `resolved.schema.json`, `manifest.schema.json`, `rules.schema.json`, and `palettes.schema.json`, which the palette generator writes with the tokens |
+| [drawings/](drawings) | `room.json`, every line of the Room styling as an outline any platform can fill, written by [tools/room-drawings](../../tools/room-drawings) |
 | [components/](components) | One file per component the specification names, from `button.json` to `wordmark.json`, each named for its component |
 | [patterns/](patterns) | One file per pattern, from `workbench-frame.json` to `confirmation.json`: regions, layout, states and relations |
 | [examples/](examples) | Interfaces written with the system, `<name>.interface.json`: one screen each, as a tree of patterns and components; and beside each, `<name>.resolved.json`, what it resolves to |

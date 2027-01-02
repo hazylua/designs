@@ -553,7 +553,7 @@ function componentCatalogue(text) {
 
 const cssVar = (v) => `var(--${v.slice(1, -1)})`;
 const pct = (n) => `${Math.round(n * 10000) / 100}%`;
-const cssLen = (v) => (typeof v === "number" ? `${v}px` : v === "auto" ? "auto" : v && typeof v === "object" && v.unit ? `${v.value}${v.unit}` : cssVar(v));
+const cssLen = (v) => (typeof v === "number" ? `${v}px` : v?.outside !== undefined ? `-${v.outside}px` : v === "auto" ? "auto" : v && typeof v === "object" && v.unit ? `${v.value}${v.unit}` : cssVar(v));
 const cssColor = (v) => {
   if (v === undefined || v === "transparent") return "transparent";
   if (v === "current") return "currentColor";
@@ -590,7 +590,7 @@ function boxCss(s, ground, inputs, lines, parent) {
     else if (c.tracks) d.push(`grid-template-columns:${c.tracks.map((t) => (t === "fill" ? "minmax(min-content,1fr)" : t === "hug" ? "max-content" : `repeat(${Array.isArray(inputs?.[t.repeat]) ? inputs[t.repeat].length || 1 : 3},max-content)`)).join(" ")}`);
     else d.push(count ? `grid-template-columns:repeat(${count},minmax(max-content,1fr))` : `grid-template-columns:repeat(auto-fill,minmax(min(100%,${cssLen(c.min)}),1fr))`);
   }
-  if (s.span) d.push(s.span === "rest" ? "grid-column:2/-1" : "grid-column:1/-1");
+  if (s.span) d.push(`grid-column:${{ rest: "2/-1", all: "1/-1", one: "auto" }[s.span]}`);
   if (s.visible === false) d.push(anchored ? "display:none" : "visibility:hidden");
   if (anchored && s.offset !== undefined) d.push(`margin-block-start:${cssLen(s.offset)}`);
   if (page) d.push("min-block-size:240px", "z-index:0");
@@ -631,9 +631,11 @@ function boxCss(s, ground, inputs, lines, parent) {
   if (s.pattern) {
     const color = cssColor(s.pattern.color);
     const gap = s.pattern.gap === undefined ? "8px" : cssLen(s.pattern.gap);
-    if (s.pattern.kind === "hatch") d.push(`background-image:repeating-linear-gradient(45deg,${color} 0 0.5px,transparent 1.5px ${gap})`);
+    if (s.pattern.kind === "hatch") d.push(`background-image:repeating-linear-gradient(${s.pattern.lean === "end" ? 135 : 45}deg,${color} 0 0.5px,transparent 1.5px ${gap})`);
     else d.push(`background-image:radial-gradient(circle,${color} 0.75px,transparent 1px)`, "background-size:4px 100%", "background-repeat:repeat-x", "background-position:0 50%");
   }
+  if (s.art) d.push(`background-color:${cssColor(s["art-color"] ?? "current")}`, `mask:var(--art-${s.art},linear-gradient(#0000,#0000))`);
+  if (s.turn === "up") d.push("writing-mode:vertical-rl", "transform:rotate(180deg)");
   if (s.foreground) d.push(`color:${cssColor(s.foreground)}`);
   if (s["border-width"] !== undefined) d.push(`border:${cssLen(s["border-width"])} ${s["border-style"] ?? "solid"} ${cssColor(s["border-color"] ?? "transparent")}`);
   for (const side of SIDES) {
@@ -682,7 +684,7 @@ function textCss(s) {
   if (s["align-self"]) d.push(`align-self:${FLEX[s["align-self"]]}`);
   return d.join(";");
 }
-const ROOM_CSS = "[data-surface=room]{-webkit-backdrop-filter:blur(var(--size-room-blur));backdrop-filter:blur(var(--size-room-blur))}@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){[data-surface=room]{background-color:color-mix(in srgb,var(--color-room) calc(var(--opacity-room) * 100%),transparent)!important}}@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),print{[data-surface=room]{background-color:var(--color-room)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}@media (forced-colors:active){[data-surface=room]{background-color:Canvas!important;-webkit-backdrop-filter:none;backdrop-filter:none}}";
+const GLASS_CSS = "[data-surface=glass]{-webkit-backdrop-filter:blur(var(--size-glass-blur));backdrop-filter:blur(var(--size-glass-blur))}@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){[data-surface=glass]{background-color:color-mix(in srgb,var(--color-glass) calc(var(--opacity-glass) * 100%),transparent)!important}}@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),print{[data-surface=glass]{background-color:var(--color-glass)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}@media (forced-colors:active){[data-surface=glass]{background-color:Canvas!important;-webkit-backdrop-filter:none;backdrop-filter:none}}";
 let iconCatalog = null;
 const ICON_STROKE = "var(--size-icon-stroke, 1.25px)";
 const svgAttrs = (a) => Object.entries(a).map(([k, v]) => `${k}="${esc(String(v))}"`).join(" ");
@@ -1274,7 +1276,7 @@ dialog textarea{inline-size:100%;resize:vertical;background:var(--color-bg,Field
 .show-opt{font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText);text-transform:uppercase;letter-spacing:.06em}
 .show-measure{display:block;margin-block-start:2px;font-size:var(--size-type-meta,.75rem);color:var(--color-text-muted,GrayText)}
 body.sample{min-block-size:100vh;box-sizing:border-box;padding:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-${ROOM_CSS}
+${GLASS_CSS}
 @media (prefers-reduced-motion:reduce){.dot{transition-duration:1ms!important}}
 ${examples.css ?? ""}
 `;
@@ -1630,7 +1632,7 @@ function serve(dirs, port) {
 
 /* ---------------------------------------------------------------- run */
 // Imported (by the HTML adapter and other tools), it only lends what it defines; run, it builds, serves or writes a site.
-export { ROOM_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, writeImplementations, commitStatus, commitChanges, boxCss, textCss, glyph, drawingSvg, cssColor };
+export { GLASS_CSS, S, shared, LOCALE, DIRECTION, esc, repo, repoPath, resolveSystem, render, saveChanges, writeImplementations, commitStatus, commitChanges, boxCss, textCss, glyph, drawingSvg, cssColor };
 const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (main) {
   const args = process.argv.slice(2);

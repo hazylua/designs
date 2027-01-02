@@ -3,7 +3,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { definitionFiles } from "../../../tools/definitions.mjs";
 import { spaceRule } from "../../../tools/space.mjs";
-import { componentsCss, patternAsDef } from "./components.mjs";
+import { artNames, loadDrawings } from "../../../tools/drawings.mjs";
+import { componentsCss, drawingsCss, patternAsDef } from "./components.mjs";
 import { frameMechanics } from "./frames.mjs";
 import { galleryHtml } from "./gallery.mjs";
 import { composeWordmark, loadWordmark } from "../../../tools/wordmark.mjs";
@@ -257,7 +258,7 @@ function fontsPreloadHtml(root, version) {
 function componentsFile(root, version) {
   const defs = definitionFiles(root, "components").map((d) => read(root, d.file));
   const patterns = definitionFiles(root, "patterns").map((d) => read(root, d.file)).filter((p) => p.anatomy);
-  return componentsCss([...defs, ...patterns.map(patternAsDef)], header("its components and patterns", version), frameMechanics(patterns));
+  return componentsCss([...defs, ...patterns.map(patternAsDef)], header("its components and patterns", version), frameMechanics(patterns), loadDrawings(root), artNames(loadDrawings(root)));
 }
 
 function selfWebCss(version) {
@@ -288,6 +289,7 @@ export function generatedFiles(root = systemRoot) {
     "themes.css": themesCss(root, version),
     "base.css": baseCss(root, version),
     "components.css": componentsFile(root, version),
+    "drawings.css": drawingsCss(artNames(loadDrawings(root)), header("the drawings of an Index sidebar", version)),
     "utilities.css": utilitiesCss(root, version),
     "fonts.css": fontsCss(root, version),
     "fonts-preload.html": fontsPreloadHtml(root, version),

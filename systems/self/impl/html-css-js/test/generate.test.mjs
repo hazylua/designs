@@ -27,7 +27,7 @@ test("dark mode, a system mode and roomy density are scopes, each with its own v
   for (const scope of ['[data-mode="dark"]', '[data-mode="system"]', '[data-density="roomy"]']) assert.ok(css.includes(`  ${scope} {`), scope);
   assert.match(css, /@media \(prefers-color-scheme: dark\)/);
   const dark = css.slice(css.indexOf('[data-mode="dark"] {'));
-  assert.match(dark.slice(0, dark.indexOf("}")), /--color-room: var\(--color-bg\);/);
+  assert.match(dark.slice(0, dark.indexOf("}")), /--color-glass: var\(--color-bg\);/);
 });
 
 test("every component rule has no specificity, so the later of two looks wins as it does in the resolver", () => {
@@ -35,7 +35,7 @@ test("every component rule has no specificity, so the later of two looks wins as
   const layer = css.slice(css.indexOf("@layer self.components {"));
   const selectors = [...layer.matchAll(/^ *([^@\s{}/][^{}\n]*?) *\{$/gm)].map((m) => m[1]);
   assert.ok(selectors.length > 300);
-  for (const s of selectors) assert.match(s, /^:where\(.*\)(::after|::backdrop)?$/, s);
+  for (const s of selectors) assert.match(s, /^:where\(.*\)(::before|::after|::backdrop)?$/, s);
   assert.doesNotMatch(layer, /(?<![a-z-])margin[a-z-]*: (?!0;|-0\.25em;|-2px;|4px;)/);
 });
 

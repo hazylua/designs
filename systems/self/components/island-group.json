@@ -1,0 +1,69 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "island-group",
+  "description": "Some of an Island's entries, kept together, with a strip down their start. Where they share a repository, the strip is a spine with its name, as on a book. An empty strip says that each has its own.",
+  "semantics": {
+    "display": { "role": "group" }
+  },
+  "name-from": "context",
+  "grounds": ["{color-surface}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The strip and the entries beside it." },
+    { "part": "spine", "type": "box", "in": "container", "description": "The strip, as wide as the hatched corner over it, with a line down its end." },
+    { "part": "spine-name", "type": "slot", "in": "spine", "optional": true, "max": 1, "accepts": { "components": ["link"] }, "description": "The repository's name, a Link that reads from the bottom up, at least 16 from the strip's ends." },
+    { "part": "body", "type": "box", "in": "container", "description": "The room around the entries." },
+    { "part": "entries", "type": "box", "in": "body", "description": "The grid the entries lie on, a hairline over it when another group comes before." },
+    { "part": "items", "type": "slot", "in": "entries", "accepts": { "components": ["entry"] }, "description": "The entries, in reading order." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
+    "spine": { "direction": "row", "align": "center", "justify": "center", "width": 40, "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": { "mix": ["{color-surface}", "{color-text}", 0.15] }, "border-inline-end-width": 1, "padding-block": 16 },
+    "spine-name": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": false, "overflow": "grow" },
+    "body": { "direction": "column", "align": "stretch", "justify": "center", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "grow": true, "padding-inline-start": 16, "padding-inline-end": 24 },
+    "entries": { "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "columns": { "tracks": ["fill"] }, "gap": 24, "padding-block": 24 },
+    "items": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow" }
+  },
+  "axes": [
+    {
+      "axis": "spine",
+      "default": "empty",
+      "values": {
+        "empty": { "description": "Each entry has its own repository." },
+        "named": { "description": "They share the repository it names: the strip takes the wall's color, quietly.", "look": { "spine": { "fill": { "mix": ["{color-surface}", "{color-brand-tint}", 0.45] } } }, "requires": ["spine-name"] }
+      }
+    },
+    {
+      "axis": "place",
+      "default": "first",
+      "values": {
+        "first": { "description": "The first in its Island." },
+        "later": { "description": "After another: a line over the strip and a hairline over the entries.", "look": { "spine": { "border-block-start-width": 1 }, "entries": { "border-block-start-width": 1 } } }
+      }
+    },
+    {
+      "axis": "room",
+      "default": "own",
+      "values": {
+        "own": { "description": "As high as its entries, or as its spine's name, with the entries in the middle." },
+        "rest": { "description": "The last in its Island: it takes the room left, and its entries stay at its top.", "look": { "container": { "grow": true }, "body": { "justify": "start" } } }
+      }
+    },
+    {
+      "axis": "columns",
+      "default": "one",
+      "values": {
+        "one": { "description": "One under the other." },
+        "two": { "description": "Two side by side.", "look": { "entries": { "columns": { "tracks": ["fill", "fill"] } } } },
+        "three": { "description": "Three side by side.", "look": { "entries": { "columns": { "tracks": ["fill", "fill", "fill"] } } } }
+      }
+    }
+  ],
+  "conditions": [
+    { "condition": "narrow", "when": { "container-below": 512 }, "look": { "entries": { "columns": { "tracks": ["fill"] } } } }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "A repository with two projects", "picks": { "spine": "named", "columns": "two", "room": "rest" }, "show": ["spine-name"], "fill": { "spine-name": [{ "component": "link", "picks": { "tone": "quiet", "lines": "up" }, "text": { "label": "widgets" } }], "items": [{ "component": "entry", "picks": { "name": "repository" }, "show": ["icon"], "fill": { "icon": [{ "component": "tool-icon", "picks": { "ink": "plain" }, "inputs": { "tool": "finances" } }], "name": [{ "component": "link", "picks": { "tone": "quiet", "lines": "one" }, "text": { "label": "finances" } }], "about": ["A personal finance tracker that works on data from providers."] } }, { "component": "entry", "picks": { "name": "repository" }, "show": ["icon"], "fill": { "icon": [{ "component": "tool-icon", "picks": { "ink": "plain" }, "inputs": { "tool": "finances" } }], "name": [{ "component": "link", "picks": { "tone": "quiet", "lines": "one" }, "text": { "label": "finances" } }], "about": ["A personal finance tracker that works on data from providers."] } }] } },
+    { "example": "Each with its own repository", "picks": { "columns": "two" }, "fill": { "items": [{ "component": "entry", "picks": { "name": "repository" }, "show": ["icon"], "fill": { "icon": [{ "component": "tool-icon", "picks": { "ink": "plain" }, "inputs": { "tool": "finances" } }], "name": [{ "component": "link", "picks": { "tone": "quiet", "lines": "one" }, "text": { "label": "finances" } }], "about": ["A personal finance tracker that works on data from providers."] } }, { "component": "entry", "picks": { "name": "repository" }, "show": ["icon"], "fill": { "icon": [{ "component": "tool-icon", "picks": { "ink": "plain" }, "inputs": { "tool": "finances" } }], "name": [{ "component": "link", "picks": { "tone": "quiet", "lines": "one" }, "text": { "label": "finances" } }], "about": ["A personal finance tracker that works on data from providers."] } }] } }
+  ]
+}

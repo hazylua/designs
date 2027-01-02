@@ -3,8 +3,8 @@
   "name": "alert-settings",
   "description": "A workbench tool screen for setting when a service raises a latency alert: the threshold and who is told, saved as a form. Written by an agent from the request \"a settings screen for a latency alert: the threshold in milliseconds, who gets notified, a switch to turn the alert on, a color picker for the alert's color, and Save\", through the MCP server's tools.",
   "system": "self",
-  "version": "44.0.0",
-  "written": "44.0.0",
+  "version": "45.0.0",
+  "written": "45.0.0",
   "context": {"theme":"plum-and-sky","mode":"light","density":"compact"},
   "root": {
     "pattern": "workbench-frame",
@@ -53,7 +53,7 @@
       "sidebar": {
         "component": "sidebar",
         "file": "components/sidebar.json",
-        "picks": {"look":"list","width":"open"},
+        "picks": {"look":"list","width":"open","drawing":"square-corners"},
         "ground": {"value":"#ced8e5","token":"color-bg","via":["color-palette-bg-light"]},
         "parts": {
           "container": {
@@ -63,11 +63,11 @@
             "width": {"value":"hug","from":"base"},
             "height": {"value":"fill","from":"base"},
             "radius": {"value":0,"from":"base"},
-            "fill": {"value":"#ced8e5","token":"color-room","via":["color-bg","color-palette-bg-light"],"from":"base"},
+            "fill": {"value":"#ced8e5","token":"color-glass","via":["color-bg","color-palette-bg-light"],"from":"base"},
             "foreground": {"value":"#2f1b2b","token":"color-text","via":["color-palette-text-light"],"from":"base"},
             "border-width": {"value":0,"from":"base"},
             "border-style": {"value":"solid","from":"base"},
-            "border-color": {"value":"#c7ccd5","token":"color-border","via":["color-palette-border-light"],"from":"base"},
+            "border-color": {"value":"transparent","from":"base"},
             "border-inline-end-width": {"value":1,"from":"base"}
           },
           "panel": {
@@ -107,6 +107,25 @@
             "wrap": {"value":false,"from":"base"},
             "overflow": {"value":"grow","from":"base"}
           },
+          "divider": {
+            "direction": {"value":"row","from":"base"},
+            "align": {"value":"stretch","from":"base"},
+            "justify": {"value":"start","from":"base"},
+            "width": {"value":"fill","from":"base"},
+            "height": {"value":8,"from":"base"},
+            "radius": {"value":0,"from":"base"},
+            "fill": {"value":"transparent","from":"base"},
+            "foreground": {"value":"#2f1b2b","current":"color-text","from":"base"},
+            "border-width": {"value":0,"from":"base"},
+            "border-style": {"value":"none","from":"base"},
+            "border-color": {"value":"transparent","from":"base"},
+            "position": {"value":"overlay","from":"base"},
+            "inset-inline-start": {"value":16,"from":"base"},
+            "inset-inline-end": {"value":16,"from":"base"},
+            "inset-block-end": {"value":{"outside":4},"from":"base"},
+            "art": {"value":"divider","from":"base"},
+            "art-color": {"value":{"mix":["#ced8e5","#2f1b2b",0.32]},"tokens":["color-bg","color-text"],"from":"base"}
+          },
           "navigation": {
             "direction": {"value":"column","from":"base"},
             "align": {"value":"stretch","from":"base"},
@@ -120,7 +139,7 @@
             "border-style": {"value":"none","from":"base"},
             "border-color": {"value":"transparent","from":"base"},
             "gap": {"value":2,"from":"base"},
-            "padding-block": {"value":4,"from":"base"},
+            "padding-block": {"value":12,"from":"base"},
             "padding-inline": {"value":8,"from":"base"},
             "scroll": {"value":"block","from":"base"},
             "grow": {"value":true,"from":"base"}
@@ -135,6 +154,44 @@
             "overflow": {"value":"truncate","from":"base"},
             "case": {"value":"upper","from":"base"},
             "tracking": {"value":0.06,"from":"base"}
+          },
+          "shadow": {
+            "direction": {"value":"row","from":"base"},
+            "align": {"value":"stretch","from":"base"},
+            "justify": {"value":"start","from":"base"},
+            "width": {"value":8,"from":"base"},
+            "height": {"value":"hug","from":"base"},
+            "radius": {"value":0,"from":"base"},
+            "fill": {"value":"transparent","from":"base"},
+            "foreground": {"value":"#2f1b2b","current":"color-text","from":"base"},
+            "border-width": {"value":0,"from":"base"},
+            "border-style": {"value":"none","from":"base"},
+            "border-color": {"value":"transparent","from":"base"},
+            "position": {"value":"overlay","from":"base"},
+            "inset-block-start": {"value":0,"from":"base"},
+            "inset-block-end": {"value":0,"from":"base"},
+            "inset-inline-end": {"value":{"outside":5},"from":"base"},
+            "art": {"value":"edge-shadow","from":"base"},
+            "art-color": {"value":"#00000012","token":"color-shadow-edge","from":"base"}
+          },
+          "edge": {
+            "direction": {"value":"row","from":"base"},
+            "align": {"value":"stretch","from":"base"},
+            "justify": {"value":"start","from":"base"},
+            "width": {"value":8,"from":"base"},
+            "height": {"value":"hug","from":"base"},
+            "radius": {"value":0,"from":"base"},
+            "fill": {"value":"transparent","from":"base"},
+            "foreground": {"value":"#2f1b2b","current":"color-text","from":"base"},
+            "border-width": {"value":0,"from":"base"},
+            "border-style": {"value":"none","from":"base"},
+            "border-color": {"value":"transparent","from":"base"},
+            "position": {"value":"overlay","from":"base"},
+            "inset-block-start": {"value":0,"from":"base"},
+            "inset-block-end": {"value":0,"from":"base"},
+            "inset-inline-end": {"value":{"outside":5},"from":"base"},
+            "art": {"value":"edge","from":"base"},
+            "art-color": {"value":{"mix":["#ced8e5","#2f1b2b",0.32]},"tokens":["color-bg","color-text"],"from":"base"}
           }
         },
         "conditions": {

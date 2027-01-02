@@ -2,7 +2,9 @@
   "$schema": "../schemas/components.schema.json",
   "name": "output",
   "description": "Generated text to take away, selected whole with one click. It does not wrap, because a line broken at a hyphen misreads; it scrolls inside itself and can take focus.",
-  "semantics": { "display": { "role": "region", "focusable": true } },
+  "semantics": {
+    "display": { "role": "region", "focusable": true }
+  },
   "name-from": "context",
   "grounds": ["{color-bg}", "{color-surface}"],
   "anatomy": [
@@ -10,7 +12,7 @@
     { "part": "text", "type": "text", "in": "container", "description": "The generated text." }
   ],
   "base": {
-    "container": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "padding-block": 8, "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text}", "border-width": 1, "border-style": "dotted", "border-color": "{color-border-strong}", "scroll": "inline", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}" },
+    "container": { "direction": "row", "align": "center", "justify": "start", "width": "fill", "height": "hug", "padding-block": 8, "padding-inline": 12, "radius": "{size-radius-ctl}", "fill": "transparent", "foreground": "{color-text}", "border-width": 1, "border-style": "dotted", "border-color": "{color-border-strong}", "scroll": "inline", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "ring-style": "ruled" },
     "text": { "font": "{font-mono}", "size": "{size-type-small}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "scroll", "numeric": "tabular", "direction": "ltr" }
   },
   "axes": [
@@ -19,14 +21,13 @@
       "default": "dotted",
       "values": {
         "dotted": { "description": "In a dotted box." },
-        "bare": {
-          "description": "No box, where the section around it holds nothing else.",
-          "look": { "container": { "padding-block": 0, "padding-inline": 0, "radius": 2, "border-width": 0, "border-style": "none", "border-color": "transparent" } }
-        }
+        "bare": { "description": "No box, where the section around it holds nothing else.", "look": { "container": { "padding-block": 0, "padding-inline": 0, "radius": 2, "border-width": 0, "border-style": "none", "border-color": "transparent" } } }
       }
     }
   ],
-  "states": [{ "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } }],
+  "states": [
+    { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 } } }
+  ],
   "examples": [
     { "example": "A command", "text": { "text": "node systems/self/tools/check.mjs --json > resolved.json" } },
     { "example": "A link, with no box", "picks": { "frame": "bare" }, "text": { "text": "https://youtu.be/dQ7mK2xV9sA" } }

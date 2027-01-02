@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "sidebar",
-  "description": "The Room at a tool's inline-start: its head, an optional search, its places and, at its foot, the status. Three looks: a Grouped list of Nav items, an App rail beside a tree of the app's places, and a Workspace sidebar with a switcher at its head and larger rows. Each can shrink to a rail of icons.",
+  "description": "The band at a tool's or a page's inline-start: its head, an optional search, its places and, at its foot, the status. It is drawn in the Room styling: its edge, the soft shadow beside it and the line under its head are lines drawn by hand, so slightly that they look straight from a normal distance. Four looks: a Grouped list of Nav items, an App rail beside a tree of the app's places, a Workspace sidebar with a switcher at its head and larger rows, and an Index, a few places with a drawing that runs beside them and into the empty space under them. Each can shrink to a rail of icons, except an Index.",
   "semantics": {
     "destination": {
       "role": "navigation"
@@ -15,7 +15,7 @@
     {
       "part": "container",
       "type": "box",
-      "description": "The sidebar, a hairline facing the Desk."
+      "description": "The sidebar. Its hairline keeps its place and shows only where the platform forces its own colors; the drawn edge lies over it."
     },
     {
       "part": "rail",
@@ -83,11 +83,19 @@
           "chip",
           "workspace-switcher",
           "button",
-          "avatar"
+          "avatar",
+          "drawing-button"
         ],
         "text": "line"
       },
       "description": "The Wordmark and a version Chip, a Workspace switcher, or the panel's title and its buttons."
+    },
+    {
+      "part": "divider",
+      "type": "box",
+      "in": "head",
+      "silent": true,
+      "description": "The line under the head, drawn by hand."
     },
     {
       "part": "search",
@@ -128,6 +136,22 @@
         "text": "line"
       },
       "description": "Nav items or Tree items; a line of text between them heads a group, in capitals."
+    },
+    {
+      "part": "lines",
+      "type": "box",
+      "in": "navigation",
+      "optional": true,
+      "silent": true,
+      "description": "An Index's drawing: a line down beside the places, and what it turns into under the last one."
+    },
+    {
+      "part": "faint",
+      "type": "box",
+      "in": "navigation",
+      "optional": true,
+      "silent": true,
+      "description": "The drawing's lighter lines: hatching, short marks, small crosses."
     },
     {
       "part": "foot",
@@ -173,6 +197,20 @@
         "text": "line"
       },
       "description": "The Avatar, the name and the button."
+    },
+    {
+      "part": "shadow",
+      "type": "box",
+      "in": "container",
+      "silent": true,
+      "description": "The soft shadow beside the edge."
+    },
+    {
+      "part": "edge",
+      "type": "box",
+      "in": "container",
+      "silent": true,
+      "description": "The sidebar's edge, drawn by hand and half a pixel thicker than a hairline."
     }
   ],
   "base": {
@@ -183,11 +221,11 @@
       "width": "hug",
       "height": "fill",
       "radius": 0,
-      "fill": "{color-room}",
+      "fill": "{color-glass}",
       "foreground": "{color-text}",
       "border-width": 0,
       "border-style": "solid",
-      "border-color": "{color-border}",
+      "border-color": "transparent",
       "border-inline-end-width": 1
     },
     "rail": {
@@ -273,7 +311,8 @@
       "border-style": "none",
       "border-color": "transparent",
       "padding-inline": 4,
-      "padding-block-end": 4
+      "padding-block-end": 4,
+      "padding-block-start": 12
     },
     "search-control": {
       "font": "{font-sans}",
@@ -297,7 +336,7 @@
       "border-style": "none",
       "border-color": "transparent",
       "gap": 2,
-      "padding-block": 4,
+      "padding-block": 12,
       "padding-inline": 8,
       "scroll": "block",
       "grow": true
@@ -390,6 +429,137 @@
       "border-style": "none",
       "border-color": "transparent",
       "gap": 4
+    },
+    "divider": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": "fill",
+      "height": 8,
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-inline-start": 16,
+      "inset-inline-end": 16,
+      "inset-block-end": {
+        "outside": 4
+      },
+      "art": "divider",
+      "art-color": {
+        "mix": [
+          "{color-bg}",
+          "{color-text}",
+          0.32
+        ]
+      }
+    },
+    "lines": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": 240,
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-inline-start": 0,
+      "inset-block-start": 28,
+      "inset-block-end": {
+        "outside": 1400
+      },
+      "art": "lines-square-corners",
+      "art-color": {
+        "mix": [
+          "{color-bg}",
+          "{color-text}",
+          0.32
+        ]
+      },
+      "visible": false
+    },
+    "faint": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": 240,
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-inline-start": 0,
+      "inset-block-start": 28,
+      "inset-block-end": {
+        "outside": 1400
+      },
+      "art": "faint-square-corners",
+      "art-color": {
+        "mix": [
+          "{color-bg}",
+          "{color-text}",
+          0.18
+        ]
+      },
+      "visible": false
+    },
+    "shadow": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": 8,
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-end": {
+        "outside": 5
+      },
+      "art": "edge-shadow",
+      "art-color": "{color-shadow-edge}"
+    },
+    "edge": {
+      "direction": "row",
+      "align": "stretch",
+      "justify": "start",
+      "width": 8,
+      "height": "hug",
+      "radius": 0,
+      "fill": "transparent",
+      "foreground": "current",
+      "border-width": 0,
+      "border-style": "none",
+      "border-color": "transparent",
+      "position": "overlay",
+      "inset-block-start": 0,
+      "inset-block-end": 0,
+      "inset-inline-end": {
+        "outside": 5
+      },
+      "art": "edge",
+      "art-color": {
+        "mix": [
+          "{color-bg}",
+          "{color-text}",
+          0.32
+        ]
+      }
     }
   },
   "axes": [
@@ -415,15 +585,20 @@
             },
             "search": {
               "padding-block": 8,
-              "padding-inline": 8
+              "padding-inline": 8,
+              "padding-block-start": 8
             },
             "navigation": {
               "padding-inline": 4,
-              "gap": 0
+              "gap": 0,
+              "padding-block": 4
             },
             "foot": {
               "padding-block": 8,
               "gap": 6
+            },
+            "divider": {
+              "visible": false
             }
           },
           "requires": [
@@ -444,17 +619,53 @@
             },
             "search": {
               "padding-inline": 0,
-              "padding-block": 8
+              "padding-block": 8,
+              "padding-block-start": 8
             },
             "navigation": {
-              "padding-inline": 0
+              "padding-inline": 0,
+              "padding-block": 4
             },
             "foot": {
               "border-block-start-width": 0,
               "padding-inline": 0,
               "padding-block-end": 0
+            },
+            "divider": {
+              "visible": false
             }
           }
+        },
+        "index": {
+          "description": "Index: for a page that lists and explains things. A few Nav items with the `node` mark, each beside the line of a drawing that goes on into the empty space under them. Its head holds the wordmark and a Drawing button.",
+          "look": {
+            "panel": {
+              "clip": true
+            },
+            "head": {
+              "height": 68,
+              "justify": "space-between"
+            },
+            "navigation": {
+              "padding-inline-start": "{size-lane}",
+              "padding-inline-end": 12,
+              "gap": 0,
+              "scroll": "none",
+              "grow": false,
+              "padding-block-start": 12,
+              "padding-block-end": 0
+            },
+            "lines": {
+              "visible": true
+            },
+            "faint": {
+              "visible": true
+            }
+          },
+          "requires": [
+            "lines",
+            "faint"
+          ]
         }
       }
     },
@@ -486,6 +697,9 @@
             "foot": {
               "padding-inline": 8,
               "align": "center"
+            },
+            "divider": {
+              "visible": false
             }
           }
         },
@@ -496,7 +710,50 @@
               "visible": false,
               "width": 0,
               "padding-inline": 0,
-              "border-inline-end-width": 0
+              "border-inline-end-width": 0,
+              "clip": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "drawing",
+      "default": "square-corners",
+      "values": {
+        "square-corners": {
+          "description": "Square corners: lines that branch off at right angles."
+        },
+        "hatched-strips": {
+          "description": "Hatched strips between long lines.",
+          "look": {
+            "lines": {
+              "art": "lines-hatched-strips"
+            },
+            "faint": {
+              "art": "faint-hatched-strips"
+            }
+          }
+        },
+        "ruler": {
+          "description": "A ruler, with measurements taken off it.",
+          "look": {
+            "lines": {
+              "art": "lines-ruler"
+            },
+            "faint": {
+              "art": "faint-ruler"
+            }
+          }
+        },
+        "grid-of-crosses": {
+          "description": "A grid of small crosses, and one line that goes from cross to cross.",
+          "look": {
+            "lines": {
+              "art": "lines-grid-of-crosses"
+            },
+            "faint": {
+              "art": "faint-grid-of-crosses"
             }
           }
         }
@@ -1470,6 +1727,191 @@
         ]
       },
       "window": 1024
+    },
+    {
+      "example": "Index, with square corners",
+      "picks": {
+        "look": "index"
+      },
+      "show": [
+        "lines",
+        "faint"
+      ],
+      "fill": {
+        "head-content": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "title"
+            },
+            "text": {
+              "name": "hazylua://me"
+            }
+          },
+          {
+            "component": "drawing-button",
+            "picks": {
+              "drawing": "square-corners"
+            }
+          }
+        ],
+        "places": [
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "node"
+            },
+            "text": {
+              "name": "Apps"
+            },
+            "show": [
+              "node"
+            ],
+            "state": "selected"
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "node"
+            },
+            "text": {
+              "name": "Browser"
+            },
+            "show": [
+              "node"
+            ]
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "node"
+            },
+            "text": {
+              "name": "Stylings"
+            },
+            "show": [
+              "node"
+            ]
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "node"
+            },
+            "text": {
+              "name": "Scripting"
+            },
+            "show": [
+              "node"
+            ]
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "node"
+            },
+            "text": {
+              "name": "Guidelines"
+            },
+            "show": [
+              "node"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "example": "Index, with the ruler",
+      "picks": {
+        "look": "index",
+        "drawing": "ruler"
+      },
+      "show": [
+        "lines",
+        "faint"
+      ],
+      "fill": {
+        "head-content": [
+          {
+            "component": "wordmark",
+            "picks": {
+              "size": "title"
+            },
+            "text": {
+              "name": "hazylua://me"
+            }
+          },
+          {
+            "component": "drawing-button",
+            "picks": {
+              "drawing": "ruler"
+            }
+          }
+        ],
+        "places": [
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "dot"
+            },
+            "text": {
+              "name": "Apps"
+            },
+            "show": [
+              "node"
+            ],
+            "state": "selected"
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "dot"
+            },
+            "text": {
+              "name": "Browser"
+            },
+            "show": [
+              "node"
+            ]
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "dot"
+            },
+            "text": {
+              "name": "Stylings"
+            },
+            "show": [
+              "node"
+            ]
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "dot"
+            },
+            "text": {
+              "name": "Scripting"
+            },
+            "show": [
+              "node"
+            ]
+          },
+          {
+            "component": "nav-item",
+            "picks": {
+              "mark": "dot"
+            },
+            "text": {
+              "name": "Guidelines"
+            },
+            "show": [
+              "node"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

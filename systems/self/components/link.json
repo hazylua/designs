@@ -2,7 +2,9 @@
   "$schema": "../schemas/components.schema.json",
   "name": "link",
   "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words break across lines as that text does. It is highlighted in every state, so it never depends on its color alone: a thin line under the words with a pale strip of the same hue standing on it. Pointed at, the strip rises to cover the words, which moves nothing. A link that leaves the tool ends with a glyph that says so.",
-  "semantics": { "destination": { "role": "link", "keys": { "Enter": "activate" } } },
+  "semantics": {
+    "destination": { "role": "link", "keys": { "Enter": "activate" } }
+  },
   "name-from": "label",
   "grounds": ["{color-bg}", "{color-surface}", "{color-surface-2}"],
   "anatomy": [
@@ -11,7 +13,7 @@
     { "part": "icon", "type": "icon", "in": "container", "optional": true, "description": "external-link after the words, on the last word's line, only where the link leaves the tool." }
   ],
   "base": {
-    "container": { "direction": "inline", "align": "baseline", "justify": "start", "width": "hug", "height": "hug", "gap": 4, "radius": 0, "fill": "transparent", "foreground": "{color-accent}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 4, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
+    "container": { "direction": "inline", "align": "baseline", "justify": "start", "width": "hug", "height": "hug", "gap": 4, "radius": 0, "fill": "transparent", "foreground": "{color-accent}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 4, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}", "ring-style": "ruled" },
     "label": { "font": "inherit", "size": "inherit", "weight": "inherit", "color": "current", "flow": "paragraph", "wrap": true, "overflow": "grow", "decoration": "highlight", "decoration-thickness": 1, "decoration-color": "{color-link-line}", "highlight-color": { "alpha": ["{color-link-line}", 0.35] }, "highlight-share": 0.38, "transition": "{duration-enter}" },
     "icon": { "size": 12, "glyph": "external-link", "color": "current", "mirror": false }
   },
@@ -21,11 +23,16 @@
       "default": "accent",
       "values": {
         "accent": { "description": "In running text: the accent.", "on-ground": { "{color-bg}": { "look": { "label": { "decoration-color": { "mix": ["{color-link-line}", "{color-text}", 0.25] } } } } } },
-        "quiet": {
-          "description": "Naming a row, a cell's figure or a place in a list: the text's own color and weight, turning to the accent when pointed at, so a column of names stays one column of text.",
-          "look": { "container": { "foreground": "{color-text}" } },
-          "on-ground": { "{color-bg}": { "look": { "label": { "decoration-color": { "mix": ["{color-link-line}", "{color-text}", 0.25] } } } } }
-        }
+        "quiet": { "description": "Naming a row, a cell's figure or a place in a list: the text's own color and weight, turning to the accent when pointed at, so a column of names stays one column of text.", "look": { "container": { "foreground": "{color-text}" } }, "on-ground": { "{color-bg}": { "look": { "label": { "decoration-color": { "mix": ["{color-link-line}", "{color-text}", 0.25] } } } } } }
+      }
+    },
+    {
+      "axis": "lines",
+      "default": "break",
+      "values": {
+        "break": { "description": "Its words break across lines with the text around it. Its ring is ruled, since a drawn box can't follow them." },
+        "one": { "description": "A name of its own, such as a project's: it stays on one line, and its ring is the drawn box.", "look": { "container": { "ring-style": "drawn" }, "label": { "wrap": false } } },
+        "up": { "description": "On a spine: one line that reads from the bottom up.", "look": { "container": { "direction": "row", "turn": "up", "ring-style": "drawn" }, "label": { "wrap": false, "turn": "up" } } }
       }
     }
   ],
@@ -42,6 +49,8 @@
     { "example": "Naming a row", "picks": { "tone": "quiet" }, "text": { "label": "Conta Corrente" } },
     { "example": "Pointed at", "state": "hover", "text": { "label": "Recurring payments" } },
     { "example": "From the keyboard", "state": "focus", "text": { "label": "Recurring payments" } },
-    { "example": "Leaving the tool", "show": ["icon"], "text": { "label": "Organizze API" } }
+    { "example": "Leaving the tool", "show": ["icon"], "text": { "label": "Organizze API" } },
+    { "example": "A project's name", "picks": { "tone": "quiet", "lines": "one" }, "state": "focus", "text": { "label": "rewind" } },
+    { "example": "On a spine", "picks": { "tone": "quiet", "lines": "up" }, "text": { "label": "widgets" } }
   ]
 }

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { layered } from "../impl/html-css-js/tools/gallery.mjs";
 import { markup } from "../impl/html-css-js/tools/markup.mjs";
 import { definitionFiles } from "./definitions.mjs";
+import { artNames, artVars, loadDrawings } from "./drawings.mjs";
 import { exampleFor, filledIn, gapsOf } from "./example-reader.mjs";
 import { composeWordmark, loadWordmark, wordmarkSvg } from "./wordmark.mjs";
 
@@ -81,7 +82,7 @@ export const rules = [
   { match: "ease-*", html: ({ name, t }) => enter(t, "duration-enter", name) },
 ];
 
-export const css = `
+export const css = `${artVars(artNames(loadDrawings(fileURLToPath(new URL("..", import.meta.url)))))}
 .ex-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-inline-size:0}
 .ex-row--pad{padding:8px}
 .ex-ground{display:block;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--size-radius-ctl);padding:8px}
@@ -133,7 +134,7 @@ const defs = new Map(definitionFiles(root, "components").map((d) => [d.name, rea
 const env = { defs, icons: read("icons/catalog.json"), wordmark: drawing };
 
 export const component = {
-  stylesheets: ["impl/html-css-js/fonts.css", "impl/html-css-js/components.css"],
+  stylesheets: ["impl/html-css-js/fonts.css", "impl/html-css-js/components.css", "impl/html-css-js/drawings.css"],
   fonts: [...readFileSync(join(root, "impl/html-css-js/fonts.css"), "utf8").matchAll(/url\("([^"]+-latin-[^"]+)"\)/g)].map((m) => `impl/html-css-js/${m[1]}`).filter((file) => !file.includes("-latin-ext-")),
   html: (name, use) => markup(name, use, env),
   showing(name, choice) {

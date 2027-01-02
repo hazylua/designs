@@ -2,7 +2,9 @@
   "$schema": "../schemas/components.schema.json",
   "name": "segmented",
   "description": "Self's toggle: an exclusive choice among two or more, a well with its options in their own order, the chosen one raised. It changes at once, with no animation. Its options are form choices or links, each with its own address; language names are written in their own language.",
-  "semantics": { "action": { "role": "radiogroup", "keys": { "ArrowRight": "next", "ArrowLeft": "previous", "ArrowDown": "next", "ArrowUp": "previous", "Home": "first", "End": "last", "Space": "select" } } },
+  "semantics": {
+    "action": { "role": "radiogroup", "keys": { "ArrowRight": "next", "ArrowLeft": "previous", "ArrowDown": "next", "ArrowUp": "previous", "Home": "first", "End": "last", "Space": "select" } }
+  },
   "name-from": "context",
   "grounds": ["{color-bg}", "{color-surface}"],
   "inputs": {
@@ -54,11 +56,7 @@
       "per": "option",
       "values": {
         "no": { "description": "Not chosen: muted, on the well." },
-        "yes": {
-          "description": "The chosen option, raised on color-surface with a hairline ring, its name in full text.",
-          "look": { "option": { "fill": "{color-surface}", "foreground": "{color-text}", "ring-width": 1, "ring-color": "{color-border}" }, "option-count": { "fill": { "mix": ["{color-surface}", "{color-accent}", 0.14] }, "foreground": "{color-accent}" } },
-          "states": { "focus": { "option": { "ring-width": 2, "ring-offset": 2, "ring-color": "{color-accent}" } } }
-        }
+        "yes": { "description": "The chosen option, raised on color-surface with a hairline ring, its name in full text.", "look": { "option": { "fill": "{color-surface}", "foreground": "{color-text}", "ring-width": 1, "ring-color": "{color-border}", "ring-style": "ruled" }, "option-count": { "fill": { "mix": ["{color-surface}", "{color-accent}", 0.14] }, "foreground": "{color-accent}" } }, "states": { "focus": { "option": { "ring-width": 2, "ring-offset": 2, "ring-color": "{color-accent}", "ring-style": "drawn" } } } }
       }
     }
   ],

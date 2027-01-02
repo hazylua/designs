@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { composeWordmark, loadWordmark } from "../../systems/self/tools/wordmark.mjs";
-import { ROOM_CSS, S, boxCss, drawingSvg, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
+import { artNames, artVars, loadDrawings } from "../../systems/self/tools/drawings.mjs";
+import { GLASS_CSS, S, boxCss, drawingSvg, esc, glyph, resolveSystem, textCss } from "../preview.mjs";
 
 const lookOf = (props = {}) => Object.fromEntries(Object.entries(props).filter(([k]) => k !== "text").map(([k, p]) => [k, p.token ? `{${p.token}}` : p.current ? "current" : p.value]));
 
@@ -71,7 +72,7 @@ export function resolvedToHtml(spec, systemDir) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(spec.name)}</title>
 ${notes.length ? `<!-- Not drawn:\n${notes.map((n) => `  ${esc(n)}`).join("\n")}\n-->` : ""}
-<style>:root{${vars}}body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--size-type-body)}body>span{min-block-size:100vh}${ROOM_CSS}</style>
+<style>:root{${vars}}body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--size-type-body)}body>span{min-block-size:100vh}${GLASS_CSS}${artVars(artNames(loadDrawings(systemDir)))}</style>
 </head>
 <body>${body}</body>
 </html>

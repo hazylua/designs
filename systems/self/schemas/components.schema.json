@@ -296,10 +296,10 @@
         },
         "surface": {
           "enum": [
-            "desk",
-            "room"
+            "sheet",
+            "glass"
           ],
-          "description": "Which of the two surfaces this region is (STYLES.md, Desk and Room). Desk: where the work is read and changed, opaque, on the sheet or the ground. Room: the frame around the work (top bar, sidebar, footer, a menu), drawn as glass of color-room at opacity-room with a size-room-blur blur where the platform can, and as color-room, opaque, where it cannot or the reader asks for less transparency. Declared only on a pattern's box or slot and on a floating layer's root; everything inside takes the surface of what holds it."
+          "description": "Which of the two surfaces this region is (STYLES.md, Sheet and Glass). Sheet: where things are read and changed, opaque, on color-surface or the ground. Glass: a band or a menu (a top bar, a sidebar, a footer), drawn in color-glass at opacity-glass with a size-glass-blur blur where the platform can, and as color-glass, opaque, where it cannot or the reader asks for less transparency. Declared only on a pattern's box or slot and on a floating layer's root; everything inside takes the surface of what holds it."
         },
         "description": {
           "type": "string"
@@ -977,9 +977,10 @@
         "span": {
           "enum": [
             "all",
-            "rest"
+            "rest",
+            "one"
           ],
-          "description": "In a box whose columns are tracks, or a row of such a box: `all` takes a whole row across every column, as a caption or a group's heading does; `rest` takes the columns after the first, as an open row's detail starts under the name, past the lead."
+          "description": "In a box whose columns are tracks, or a row of such a box: `all` takes a whole row across every column, as a caption or a group's heading does; `rest` takes the columns after the first, as an open row's detail starts under the name, past the lead; `one` takes its own column, the default."
         },
         "rule-width": {
           "$ref": "#/$defs/length",
@@ -1187,6 +1188,13 @@
             },
             "width": {
               "$ref": "#/$defs/length"
+            },
+            "lean": {
+              "enum": [
+                "start",
+                "end"
+              ],
+              "description": "For a hatch: which way its lines lean as they rise. `start` when absent."
             }
           }
         },
@@ -1252,6 +1260,25 @@
         "offset": {
           "$ref": "#/$defs/length",
           "description": "For an anchored part: the gap between it and its anchor."
+        },
+        "ring-style": {
+          "enum": [
+            "drawn",
+            "ruled"
+          ],
+          "description": "How the ring is drawn. `drawn`, when absent: the Room's box, one of the five in drawings/room.json, in place of a ruled line, with its middle where the line would be. `ruled`: an even line that follows the box's corners, for what a drawn box can't follow (words that break across lines, a region that scrolls or clips) and for a ring that is not the focus."
+        },
+        "art": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The box is drawn as this art of drawings/room.json, in `art-color`, in place of a fill: a name in `art`, or `glyph-`, `lines-` or `faint-` and the name of a sidebar drawing. It takes the box's size, except an edge, which repeats along it, and a sidebar drawing, which keeps its own."
+        },
+        "art-color": {
+          "$ref": "#/$defs/color"
+        },
+        "turn": {
+          "const": "up",
+          "description": "Its words read from the bottom up, as on a book's spine."
         }
       }
     },
@@ -1411,6 +1438,10 @@
         "content": {
           "type": "string",
           "description": "What the text says when the caller does not supply it as a message: an input in braces, `{count} / {limit}`, or a catalog message's identifier after `message:`."
+        },
+        "turn": {
+          "const": "up",
+          "description": "The text's box reads from the bottom up, so a highlight's line runs along its inline-end side, under the words."
         }
       }
     },
@@ -1576,7 +1607,7 @@
             },
             "reduced-transparency": {
               "type": "boolean",
-              "description": "The reader asked for less transparency: a Room is drawn opaque, in color-room, with no blur."
+              "description": "The reader asked for less transparency: a glass region is drawn opaque, in color-glass, with no blur."
             },
             "forced-colors": {
               "type": "boolean"
@@ -1730,6 +1761,20 @@
             }
           },
           "description": "Along the parent's inner size at a fixed share: where a tick sits."
+        },
+        {
+          "type": "object",
+          "required": [
+            "outside"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "outside": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Past the parent's edge by that many pixels: how far a line runs on, or a hand-drawn edge reaches."
         }
       ]
     },

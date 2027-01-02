@@ -10,6 +10,7 @@ import { format, groundOf, lookOf, MINIMUM, minimumOf, mixHex, ratio, resolveInt
 import { agrees, asStated, contexts, statements } from "./stated-values.mjs";
 import { namedSpaceProblems, spaceRule, spaceScale } from "./space.mjs";
 import { trackingSteps } from "./tracking.mjs";
+import { artNames, artProblems, loadDrawings } from "./drawings.mjs";
 import { brandFileProblems, composeWordmark, loadWordmark, modeTokens, wordmarkProblems } from "./wordmark.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,8 +22,8 @@ const CHECKS = {
   "tokens.space": "the space rule in tokens.json lists multiples of size-space, and each size-space-<role> token is one of those used between components",
   "contrast.pairs": "the contrast pairs STYLES.md asks for, in each theme and mode",
   "contrast.series": "neighboring chart series stay apart, also for color-blind readers, and a series apart from the states",
-  "contrast.room": "opacity-room is at least the floor that keeps color-text and color-text-muted at 4.5:1 on the Room's glass over any content beneath",
-  "composition.surfaces": "a surface is declared only on a pattern's box or slot and on a floating layer's root, and a Room's fill is color-room or transparent",
+  "contrast.glass": "opacity-glass is at least the floor that keeps color-text and color-text-muted at 4.5:1 on the glass over any content beneath",
+  "composition.surfaces": "a surface is declared only on a pattern's box or slot and on a floating layer's root, and a glass region's fill is color-glass or transparent",
   "components.schema": "each component file has the shape components.schema.json gives, and names only tokens, parts, states and components that exist",
   "components.resolve": "every choice, state, condition and ground of a component resolves to a complete look",
   "components.keeps": "what an axis keeps is equal across its values",
@@ -36,6 +37,7 @@ const CHECKS = {
   "components.placement": "a part sharing a row grows rather than fills, and layers are placed where they can be",
   "components.contrast": "every text, icon, line and shape of a component meets its contrast minimum on what lies under it, except a shape that only echoes another",
   "components.icons": "every glyph a component, pattern or interface names is in icons/catalog.json",
+  "components.drawings": "drawings/room.json has the shape drawings.schema.json gives, and every art a box names is in it",
   "components.examples": "every example of a component or pattern, and each choice and state shown on one, gives the words, glyphs and lists its drawing needs, and gives nothing it does not show",
   "components.wordmark": "brand/wordmark.json draws every letter and digit, every address a wordmark is given can be drawn, and the brand's SVG files are what tools/wordmark.mjs writes now",
   "parity.values": "the values STYLES.md states equal the tokens",
@@ -234,7 +236,7 @@ const SERIES_FROM_STATES = 3.5;
 const checkMessages = JSON.parse(readFileSync(new URL("check-messages.json", import.meta.url), "utf8"));
 const said = (id, values) => checkMessages[id].replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const contrast = {};
-const roomFloor = {};
+const glassFloor = {};
 const defaultContexts = Object.fromEntries(Object.entries(resolver.modifiers ?? {}).map(([name, m]) => [name, m.default]));
 const COLOR_MODIFIERS = ["theme", "mode"];
 const colorLabel = (combo) => [combo.theme === defaultContexts.theme ? null : combo.theme, combo.mode ?? "default"].filter(Boolean).join(" ");
@@ -292,18 +294,18 @@ for (const [mode, { tokens }] of Object.entries(colorSets)) {
   for (const s of SERIES) {
     for (const other of ["success", "warning", "danger"]) if (distance(v[s], v[other]) < SERIES_FROM_STATES) fail(said("series.states", { mode, series: s, state: other, distance: distance(v[s], v[other]).toFixed(1), min: SERIES_FROM_STATES }));
   }
-  const room = tokens["color-room"] ? opaqueHexOf(tokens["color-room"]) : null;
-  const opacity = tokens["opacity-room"];
-  if (!room || typeof opacity !== "number") fail(`${mode}: color-room and opacity-room are needed for the Room's glass`);
+  const glassColor = tokens["color-glass"] ? opaqueHexOf(tokens["color-glass"]) : null;
+  const opacity = tokens["opacity-glass"];
+  if (!glassColor || typeof opacity !== "number") fail(`${mode}: color-glass and opacity-glass are needed for the glass`);
   else {
-    const glass = (o) => mixHex(v.text, room, o);
+    const glass = (o) => mixHex(v.text, glassColor, o);
     const holds = (o) => ratio(v.text, glass(o)) >= 4.5 && ratio(v["text-muted"], glass(o)) >= 4.5;
     let floor = 1;
     for (let o = 0.5; o <= 1.0001; o += 0.01) if (holds(o)) { floor = Math.round(o * 100) / 100; break; }
     const worst = glass(opacity);
-    pairs.push({ name: "text-muted on the Room's glass over text", of: { fg: "color-text-muted", bg: "color-room" }, fg: v["text-muted"], bg: worst, r: ratio(v["text-muted"], worst), min: 4.5 });
-    if (opacity < floor) fail(`${mode}: opacity-room is ${opacity}, under the floor ${floor} that keeps text on the Room's glass at 4.5:1 over text beneath`);
-    roomFloor[mode] = floor;
+    pairs.push({ name: "text-muted on the glass over text", of: { fg: "color-text-muted", bg: "color-glass" }, fg: v["text-muted"], bg: worst, r: ratio(v["text-muted"], worst), min: 4.5 });
+    if (opacity < floor) fail(`${mode}: opacity-glass is ${opacity}, under the floor ${floor} that keeps text on the glass at 4.5:1 over text beneath`);
+    glassFloor[mode] = floor;
   }
   current.ok = (current.ok ?? 0) + pairs.length;
   contrast[mode] = pairs;
@@ -619,7 +621,7 @@ for (const { name, where, c } of loaded) {
     for (const t of s?.columns?.tracks ?? []) if (typeof t === "object" && "repeat" in t && inputs[t.repeat]?.type !== "list") problem(`${p.part} repeats a column per item of ${t.repeat}, which is not a list input`);
     const holder = p.in && c.base[p.in];
     if (s?.columns === "parent" && !holder?.columns?.tracks) problem(`${p.part} takes its columns from ${p.in ?? "its holder"}, whose columns are not tracks`);
-    if (s?.span !== undefined && !holder?.columns?.tracks && holder?.columns !== "parent") problem(`${p.part} spans the columns of ${p.in ?? "its holder"}, whose columns are neither tracks nor its holder's`);
+    if (p.in && s?.span !== undefined && !holder?.columns?.tracks && holder?.columns !== "parent") problem(`${p.part} spans the columns of ${p.in ?? "its holder"}, whose columns are neither tracks nor its holder's`);
   }
   for (const p of c.anatomy) {
     const parent = p.in && c.base[p.in];
@@ -793,6 +795,14 @@ else {
     ...readdirSync(join(root, "examples")).filter((f) => f.endsWith(".interface.json")).map((f) => `examples/${f}`),
   ];
   for (const file of named) for (const g of glyphsIn(JSON.parse(read(file)))) if (!catalog.glyphs[g]) fail(`${file}: the glyph ${g} is not in icons/catalog.json`);
+}
+
+{
+  const drawings = loadDrawings(root);
+  const shape = validate(schemas["drawings.schema.json"], drawings, "drawings/room.json", [], false, schemas["drawings.schema.json"]);
+  for (const e of shape) fail(e);
+  const named = [...componentDefs, ...definitionFiles(root, "patterns")].map((d) => ({ where: d.file, def: JSON.parse(read(d.file)) }));
+  if (!shape.length) for (const e of artProblems(artNames(drawings), named)) fail(e);
 }
 
 {
@@ -1002,7 +1012,7 @@ for (const { where, c } of loaded) for (const ex of c.examples ?? []) for (const
   else items.forEach((x, i) => placedProblems(x, s.accepts, `${where}: example "${ex.example}" > ${slot}[${i}]`, false).forEach(fail));
 }
 
-const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-room}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
+const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-glass}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
 const PATTERN_INKS = new Set(["current", "{color-text}", "{color-text-muted}", "{color-success}", "{color-warning}", "{color-danger}", "{color-border}", "{color-border-strong}"]);
 const BRAND_PATTERN_PARTS = { "sign-in-prompt": ["command-mark"] };
 for (const { where, p } of patterns.values()) {
@@ -1166,7 +1176,7 @@ current.ok = patterns.size + interfaceFiles.length;
       if (!["box", "slot"].includes(a.type)) fail(`${where}: ${a.part} declares a surface, but only a box or a slot can`);
       if (layered && !(isLayer(a.part) || (a.in && isLayer(a.in)))) fail(`${where}: ${a.part} declares a surface; in a component only a floating layer's root can`);
       const fill = base[a.part]?.fill;
-      if (a.surface === "room" && a.type === "box" && fill !== "{color-room}" && fill !== "transparent") fail(`${where}: ${a.part} is a Room, so its fill is {color-room} or transparent, not ${JSON.stringify(fill)}`);
+      if (a.surface === "glass" && a.type === "box" && fill !== "{color-glass}" && fill !== "transparent") fail(`${where}: ${a.part} is glass, so its fill is {color-glass} or transparent, not ${JSON.stringify(fill)}`);
     }
   }
 }
@@ -1376,7 +1386,7 @@ if (!isMain) {
     rules,
     icons: catalog,
     checks: CHECKS,
-    room: Object.fromEntries(Object.keys(resolver.modifiers.mode.contexts).map((mode) => [mode, roomFloor[mode]])),
+    glass: Object.fromEntries(Object.keys(resolver.modifiers.mode.contexts).map((mode) => [mode, glassFloor[mode]])),
     results,
   };
   process.stdout.write(JSON.stringify(out) + "\n");

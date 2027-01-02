@@ -40,9 +40,9 @@ export function buildSelfWeb(repo, root) {
     versions.push(current);
   }
   const page = readFileSync(join(repo, SELF_WEB, "examples", "components.html"), "utf8");
-  for (const file of ["self-web.css", "themes.css"]) if (!page.includes(`href="../${file}"`)) throw new Error(`${SELF_WEB}/examples/components.html no longer links ../${file}`);
+  for (const file of ["self-web.css", "themes.css", "drawings.css"]) if (!page.includes(`href="../${file}"`)) throw new Error(`${SELF_WEB}/examples/components.html no longer links ../${file}`);
   mkdirSync(join(out, "examples"), { recursive: true });
-  writeFileSync(join(out, "examples", "components.html"), page.replace('href="../self-web.css"', 'href="../self-web.min.css"').replace('href="../themes.css"', 'href="../themes.min.css"'));
+  writeFileSync(join(out, "examples", "components.html"), page.replace('href="../self-web.css"', 'href="../self-web.min.css"').replace('href="../themes.css"', 'href="../themes.min.css"').replace('href="../drawings.css"', 'href="../drawings.min.css"'));
   return { current, versions: versions.sort(newestFirst) };
 }
 

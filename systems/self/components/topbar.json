@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "topbar",
-  "description": "The band across the top of a tool, in the Room: the wordmark, where the reader is, a search, and what applies everywhere at the inline-end. Three looks: a Breadcrumb bar, a Command bar with a row of open views under it, and Two tiers, the sections on top and the page's own head under them.",
+  "description": "The band across the top of a tool, on glass: the wordmark, where the reader is, a search, and what applies everywhere at the inline-end. Three looks: a Breadcrumb bar, a Command bar with a row of open views under it, and Two tiers, the sections on top and the page's own head under them.",
   "semantics": {
     "display": {
       "role": "group"
@@ -162,7 +162,7 @@
       "width": "fill",
       "height": "hug",
       "radius": 0,
-      "fill": "{color-room}",
+      "fill": "{color-glass}",
       "foreground": "{color-text}",
       "border-width": 0,
       "border-style": "solid",

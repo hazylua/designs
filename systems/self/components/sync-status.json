@@ -4,7 +4,7 @@
   "description": "Where a tool's data comes from and how fresh it is, at the foot of its sidebar: a Dot for the source's state, the source's name, when it last synced, which keeps counting, and a button that syncs now. While a sync runs, the button is busy and the line says so; a failed sync takes the danger tone and says when it last worked, and the data keeps showing.",
   "semantics": { "display": { "role": "status", "live": "polite" } },
   "name-from": "source",
-  "grounds": ["{color-bg}", "{color-room}"],
+  "grounds": ["{color-bg}", "{color-glass}"],
   "anatomy": [
     { "part": "container", "type": "box", "description": "The block, in its own frame on color-surface." },
     { "part": "state", "type": "component", "component": "dot", "in": "container", "picks": { "word": "hidden" }, "description": "The source's state, its word read and not shown." },

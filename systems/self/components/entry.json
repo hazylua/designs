@@ -1,0 +1,38 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "entry",
+  "description": "One thing in a list that explains things, such as a project or a guideline: its icon, its name, which is the link to it, and a sentence or two about it. It has no frame; the space around it sets it apart.",
+  "semantics": {
+    "display": { "role": "none" }
+  },
+  "grounds": ["{color-surface}", "{color-bg}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The icon beside the words, both from the top." },
+    { "part": "icon", "type": "slot", "in": "container", "optional": true, "max": 1, "accepts": { "components": ["tool-icon"] }, "description": "The project's icon, black and white." },
+    { "part": "words", "type": "box", "in": "container", "description": "The name over what is said about it." },
+    { "part": "name", "type": "slot", "in": "words", "max": 1, "accepts": { "components": ["link", "preview-card"] }, "description": "The Link to it, alone or in a Preview card with two to four facts." },
+    { "part": "about", "type": "slot", "in": "words", "accepts": { "components": ["link"], "text": "paragraph" }, "description": "A sentence or two. A Link may sit in it." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "gap": 12 },
+    "icon": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" },
+    "words": { "direction": "column", "align": "stretch", "justify": "start", "width": "fill", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "grow": true, "gap": 6 },
+    "name": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 600, "color": "current", "flow": "paragraph", "wrap": false, "overflow": "grow" },
+    "about": { "font": "{font-sans}", "size": "{size-type-small}", "weight": 400, "color": "{color-text-muted}", "flow": "paragraph", "wrap": true, "overflow": "grow" }
+  },
+  "axes": [
+    {
+      "axis": "name",
+      "default": "words",
+      "values": {
+        "words": { "description": "Its name is a name: in the sans." },
+        "repository": { "description": "Its name is spelled exactly as its folder or repository is: in the mono, as data.", "look": { "name": { "font": "{font-mono}" } } }
+      }
+    }
+  ],
+  "states": [],
+  "examples": [
+    { "example": "A project, named as its repository is", "picks": { "name": "repository" }, "show": ["icon"], "fill": { "icon": [{ "component": "tool-icon", "picks": { "ink": "plain" }, "inputs": { "tool": "finances" } }], "name": [{ "component": "link", "picks": { "tone": "quiet", "lines": "one" }, "text": { "label": "finances" } }], "about": ["A personal finance tracker that works on data from providers."] } },
+    { "example": "A guideline", "fill": { "name": [{ "component": "link", "picks": { "tone": "quiet", "lines": "one" }, "text": { "label": "Writing" } }], "about": ["Text that sounds like a person wrote it."] } }
+  ]
+}

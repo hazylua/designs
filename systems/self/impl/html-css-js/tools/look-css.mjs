@@ -8,6 +8,7 @@ const pct = (n) => `${Math.round(n * 10000) / 100}%`;
 
 export function lenCss(v, scope) {
   if (typeof v === "number") return v === 0 ? "0" : `${v}px`;
+  if (v?.outside !== undefined) return `-${v.outside}px`;
   if (v === "auto") return "auto";
   if (v && typeof v === "object" && v.unit) return `${v.value}${v.unit}`;
   if (isRef(v)) return refCss(v, scope);
@@ -121,6 +122,9 @@ export const INITIAL = {
   "--padding-block": "0",
   "--padding-inline": "0",
   "--size-tracking": "normal",
+  "--mark-across": "100%",
+  "--mark-down": "0%",
+  "--mark-share": "0%",
   "--fx-color": "transparent",
   "--fx-spread": "6px",
   "--fx-duration": "2.4s",
@@ -129,11 +133,18 @@ export const INITIAL = {
   "--self-shadow": "0 0 #0000",
   "--self-inset-ring": "0 0 #0000",
   "--self-mirror": "none",
+  "--self-ring": "none",
+  "--self-ring-drawn": "0",
+  "--self-ring-color": "currentColor",
+  "--self-ring-gap": "0px",
+  mask: "none",
+  "writing-mode": "horizontal-tb",
+  transform: "none",
 };
 
 export const DIRECT = new Set(["--self-ground", "--self-ground-fill"]);
 
-const CARRIED = new Set([...DIRECT, "--fx-color", "--fx-spread", "--fx-duration", "--self-mirror"]);
+const CARRIED = new Set([...DIRECT, "--fx-color", "--fx-spread", "--fx-duration", "--self-mirror", "--self-ring", "--self-ring-drawn", "--self-ring-color", "--self-ring-gap"]);
 
 export const isTerm = (prop) => prop.startsWith("--") && !CARRIED.has(prop);
 
@@ -145,9 +156,9 @@ export const DRAWN = {
     "border-block-start-color", "border-block-end-color", "border-inline-start-color", "border-inline-end-color", "ring-width", "ring-offset", "ring-color",
     "inset-ring-width", "inset-ring-color", "opacity", "shadow", "cursor", "hit-min", "transition", "effect", "effect-color", "effect-duration", "effect-spread",
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "collapse", "align-self",
-    "text-size", "clip", "grow", "offset", "side", "span",
+    "text-size", "clip", "grow", "offset", "side", "span", "ring-style", "art", "art-color", "turn",
   ]),
-  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "highlight-color", "highlight-share", "transition", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content"]),
+  text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "highlight-color", "highlight-share", "transition", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content", "turn"]),
   icon: new Set(["size", "color", "visible", "collapse", "glyph", "mirror"]),
   line: new Set(["width", "height", "stroke", "stroke-width", "join", "cap", "dash", "curve", "wash", "end-dot", "end-ring", "end-ring-color", "mirror", "visible", "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end"]),
   drawing: new Set(["size", "visible"]),
@@ -156,6 +167,9 @@ export const DRAWN = {
 };
 
 export const LATER = new Set(["enter", "reserve"]);
+
+// An art that isn't loaded draws nothing, rather than a solid block.
+export const artCss = (name) => `var(--self-art-${name}, linear-gradient(#0000, #0000))`;
 
 export function lookCss(s, look) {
   const out = new Map();
@@ -255,7 +269,7 @@ function boxCss(s, ctx, put) {
       "columns",
     );
   }
-  if (s.span) put("grid-column", s.span === "rest" ? "2 / -1" : "1 / -1", "span");
+  if (s.span) put("grid-column", { rest: "2 / -1", all: "1 / -1", one: "auto" }[s.span], "span");
   if (s.visible === false && s.position !== "anchored") put("visibility", "hidden", "visible");
   else if (s.visible === true) put("visibility", "inherit", "visible");
   if (s.direction && !inline) put("flex-direction", s.direction, "direction");
@@ -303,6 +317,14 @@ function boxCss(s, ctx, put) {
       put("--self-ground-fill", ground ? refCss(s.fill, scope) : "inherit", "fill");
     }
   }
+  if (s.art !== undefined) {
+    put("background-color", colorCss(s["art-color"] ?? "current", scope), "art-color");
+    put("mask", artCss(s.art), "art");
+  }
+  if (s.turn === "up") {
+    put("writing-mode", "vertical-rl", "turn");
+    put("transform", "rotate(180deg)", "turn");
+  }
   if (s["rule-width"] !== undefined) {
     put("gap", lenCss(s["rule-width"], scope), "rule-width");
     put("background-color", colorCss(s["rule-color"] ?? "transparent", scope), "rule-color", "rule-width");
@@ -310,8 +332,12 @@ function boxCss(s, ctx, put) {
   if (s.pattern) {
     const color = colorCss(s.pattern.color, scope);
     const gap = s.pattern.gap === undefined ? "8px" : lenCss(s.pattern.gap, scope);
-    if (s.pattern.kind === "hatch") put("background-image", `repeating-linear-gradient(45deg, ${color} 0 0.5px, transparent 1.5px ${gap})`, "pattern");
-    else {
+    if (s.pattern.kind === "hatch") {
+      // Firefox loses most lines of a gradient that repeats over a large box, so the box repeats a tile two lines deep.
+      const side = `calc(${gap} * ${Math.round(Math.SQRT2 * 1e4) / 1e4})`;
+      put("background-image", `linear-gradient(${s.pattern.lean === "end" ? 135 : 45}deg, ${color} 0.5px, transparent 1.5px 50%, ${color} 50% calc(50% + 0.5px), transparent calc(50% + 1.5px))`, "pattern");
+      put("background-size", `${side} ${side}`, "pattern");
+    } else {
       put("background-image", `radial-gradient(circle, ${color} 0.75px, transparent 1px)`, "pattern");
       put("background-size", "4px 100%", "pattern");
       put("background-repeat", "repeat-x", "pattern");
@@ -347,7 +373,17 @@ function boxCss(s, ctx, put) {
     put("outline-width", lenCss(s["ring-width"], scope), "ring-width");
     put("outline-style", "solid", "ring-width");
   }
-  if (s["ring-color"] !== undefined) put("outline-color", colorCss(s["ring-color"], scope), "ring-color");
+  // The drawn box covers the ruled ring, which stays as an outline in no color: forced colors give it one.
+  const drawn = s["ring-style"] !== "ruled";
+  if (s["ring-color"] !== undefined) {
+    put("outline-color", drawn ? "transparent" : colorCss(s["ring-color"], scope), "ring-color", "ring-style");
+    put("--self-ring-color", colorCss(s["ring-color"], scope), "ring-color");
+  }
+  if (s["ring-width"] !== undefined) {
+    put("--self-ring", s["ring-width"] !== 0 ? '""' : "none", "ring-width");
+    put("--self-ring-drawn", drawn ? "1" : "0", "ring-style");
+  }
+  if (s["ring-offset"] !== undefined) put("--self-ring-gap", typeof s["ring-offset"] === "number" ? `${s["ring-offset"]}px` : lenCss(s["ring-offset"], scope), "ring-offset");
   if (s["ring-offset"] !== undefined) put("outline-offset", lenCss(s["ring-offset"], scope), "ring-offset");
   if (s.opacity !== undefined) put("opacity", typeof s.opacity === "number" ? String(s.opacity) : refCss(s.opacity, scope), "opacity");
   if (s.shadow !== undefined) put("--self-shadow", s.shadow === "none" ? "0 0 #0000" : refCss(s.shadow, scope), "shadow");
@@ -358,6 +394,7 @@ function boxCss(s, ctx, put) {
   if (s.cursor) put("cursor", s.cursor, "cursor");
   if (s.scroll === "inline") put("overflow-x", "auto", "scroll");
   if (s.scroll === "block") put("overflow-y", "auto", "scroll");
+  if (s.scroll === "none") put("overflow-y", "visible", "scroll");
   if (s.transition !== undefined) {
     put("transition-property", "background-color, border-color, color, outline-color, box-shadow, opacity", "transition");
     put("transition-duration", durationCss(s.transition, scope), "transition");
@@ -436,10 +473,17 @@ function textCss(s, ctx, put) {
       const layer = (color) => `linear-gradient(${color}, ${color})`;
       const line = s["decoration-color"] === undefined || s["decoration-color"] === "current" ? "currentColor" : colorCss(s["decoration-color"], scope);
       put("background-image", `${layer(line)}, ${layer(colorCss(s["highlight-color"] ?? "transparent", scope))}`, "decoration", "decoration-color", "highlight-color");
-      put("background-size", `100% ${lenCss(s["decoration-thickness"] ?? 1, scope)}, 100% ${pct(s["highlight-share"] ?? 0)}`, "decoration", "decoration-thickness", "highlight-share");
-      put("background-position", "0 100%", "decoration");
+      // Both layers fill the words along their line. `turn` picks the side and `highlight-share` the depth, in either order.
+      const up = s.turn === "up";
+      const thick = lenCss(s["decoration-thickness"] ?? 1, scope);
+      put("--mark-across", up ? "0%" : "100%", "decoration", "turn");
+      put("--mark-down", up ? "100%" : "0%", "decoration", "turn");
+      put("--mark-share", pct(s["highlight-share"] ?? 0), "decoration", "highlight-share");
+      const deep = (d) => `max(${d}, @{--mark-across}) max(${d}, @{--mark-down})`;
+      put("background-size", `${deep(thick)}, ${deep("@{--mark-share}")}`, "decoration", "decoration-thickness");
+      put("background-position", up ? "0 0" : "0 100%", "decoration", "turn");
       put("background-repeat", "no-repeat", "decoration");
-      put("padding", "1px 2px", "decoration");
+      put("padding", up ? "2px 1px" : "1px 2px", "decoration", "turn");
       put("margin-inline", "-2px", "decoration");
       if (s.transition !== undefined) {
         put("transition-property", "background-size", "transition");

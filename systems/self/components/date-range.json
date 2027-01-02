@@ -8,7 +8,7 @@
   "anatomy": [
     { "part": "container", "type": "box", "description": "The button and its layer." },
     { "part": "trigger", "type": "component", "component": "button", "in": "container", "picks": { "variant": "secondary" }, "description": "The range in words, after a calendar glyph." },
-    { "part": "layer", "type": "box", "surface": "room", "in": "container", "description": "The ranges and the dates, anchored under the button." },
+    { "part": "layer", "type": "box", "surface": "glass", "in": "container", "description": "The ranges and the dates, anchored under the button." },
     { "part": "presets", "type": "slot", "in": "layer", "accepts": { "components": ["menu-item"] }, "description": "The common ranges: this month, the month before, the last three months, this year." },
     { "part": "dates", "type": "box", "in": "layer", "description": "From and to, side by side, above a hairline." },
     { "part": "from", "type": "component", "component": "field", "in": "dates", "description": "The first day." },
@@ -19,7 +19,7 @@
   "base": {
     "container": { "direction": "column", "align": "start", "justify": "start", "width": "hug", "height": "hug", "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent" },
     "trigger": { "glyph": "calendar", "show": ["icon"] },
-    "layer": { "position": "anchored", "offset": 4, "direction": "column", "align": "stretch", "justify": "start", "width": 320, "max-width": "fill", "height": "hug", "gap": 4, "padding-block": 4, "padding-inline": 4, "radius": "{size-radius-card}", "fill": "{color-room}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "shadow": "{shadow-pop}", "visible": false },
+    "layer": { "position": "anchored", "offset": 4, "direction": "column", "align": "stretch", "justify": "start", "width": 320, "max-width": "fill", "height": "hug", "gap": 4, "padding-block": 4, "padding-inline": 4, "radius": "{size-radius-card}", "fill": "{color-glass}", "foreground": "{color-text}", "border-width": 1, "border-style": "solid", "border-color": "{color-border-strong}", "shadow": "{shadow-pop}", "visible": false },
     "presets": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
     "dates": { "columns": 2, "direction": "row", "align": "start", "justify": "start", "width": "fill", "height": "hug", "gap": 8, "padding-block-start": 12, "padding-block-end": 4, "padding-inline": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "{color-border}", "border-block-start-width": 1 },
     "footer": { "direction": "row", "align": "center", "justify": "end", "width": "fill", "height": "hug", "gap": 8, "padding-block-start": 4, "padding-block-end": 4, "padding-inline": 8, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent" }
