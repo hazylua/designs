@@ -1013,6 +1013,7 @@ for (const { where, c } of loaded) for (const ex of c.examples ?? []) for (const
 }
 
 const PATTERN_FILLS = new Set(["transparent", "{color-bg}", "{color-glass}", "{color-surface}", "{color-surface-2}", "{color-border}", "{color-border-strong}"]);
+const wrongInk = (at, prop, color) => said("pattern.ink", { at, prop, color: JSON.stringify(color) });
 const isDeskLine = (color) => JSON.stringify(color) === JSON.stringify({ mix: ["{color-bg}", "{color-text}", 0.15] });
 const PATTERN_INKS = new Set(["current", "{color-text}", "{color-text-muted}", "{color-success}", "{color-warning}", "{color-danger}", "{color-border}", "{color-border-strong}"]);
 const BRAND_PATTERN_PARTS = { "sign-in-prompt": ["command-mark"] };
@@ -1048,7 +1049,7 @@ for (const { where, p } of patterns.values()) {
     for (const prop of SPACE_PROPS) if (typeof style[prop] === "number" && !SPACE.includes(style[prop])) problem(`${label}, ${name}: ${prop} ${style[prop]} is not on the space scale (${SPACE.join(", ")})`);
     if (typeof style.gap === "number" && style.gap !== 0 && !BETWEEN.includes(style.gap)) problem(`${label}, ${name}: gap ${style.gap} lies between components, which sit ${BETWEEN.join(", ")} apart`);
     for (const prop of ["fill"]) if (style[prop] !== undefined && !PATTERN_FILLS.has(style[prop])) problem(`${label}, ${name}: fill ${JSON.stringify(style[prop])} is not a surface; a pattern lays out on surfaces and leaves other colors to its components`);
-    for (const prop of ["foreground", "color", "border-color", "border-block-start-color", "border-block-end-color"]) if (style[prop] !== undefined && style[prop] !== "transparent" && !PATTERN_INKS.has(style[prop]) && !(x.silent && isDeskLine(style[prop])) && !(style[prop] === "{color-brand}" && BRAND_PATTERN_PARTS[p.name]?.includes(name))) problem(said("pattern.ink", { at: `${label}, ${name}`, prop, color: JSON.stringify(style[prop]) }));
+    for (const prop of ["foreground", "color", "border-color", "border-block-start-color", "border-block-end-color"]) if (style[prop] !== undefined && style[prop] !== "transparent" && !PATTERN_INKS.has(style[prop]) && !(x.silent && isDeskLine(style[prop])) && !(style[prop] === "{color-brand}" && BRAND_PATTERN_PARTS[p.name]?.includes(name))) problem(wrongInk(`${label}, ${name}`, prop, style[prop]));
     const said = String(style.content ?? "").match(/^message:(.+)$/)?.[1];
     if (said && !(p.messages ?? {})[said]) problem(`${label}, ${name} says message ${said}, which messages does not hold`);
     const held = x.type === "component" ? byName.get(x.component) : null;
