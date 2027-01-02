@@ -1,0 +1,68 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "pull-chain",
+  "description": "Switches the whole page between light and dark: a beaded chain that hangs from the page's top edge, drawn by hand, with a small end to hold. Pulled, it gives a little, springs back and swings to rest. One to a page, and it always has a name.",
+  "semantics": { "action": { "role": "switch", "keys": { "Space": "toggle", "Enter": "toggle" } } },
+  "name-from": "context",
+  "grounds": ["{color-bg}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The switch and its hit area, its top on the page's top edge. It reaches 10 below the chain, the room a pull needs." },
+    { "part": "opening", "type": "box", "in": "container", "silent": true, "description": "What the chain hangs through. It cuts the chain off at the page's edge, so more of it comes out when it is pulled." },
+    { "part": "hanging", "type": "box", "in": "opening", "silent": true, "description": "All that moves: it is pulled down, and swings from its top." },
+    { "part": "beads", "type": "box", "in": "hanging", "silent": true, "description": "The beads on their wire, longer than what shows." },
+    { "part": "end", "type": "box", "in": "hanging", "silent": true, "description": "What the hand takes hold of." },
+    { "part": "cord", "type": "box", "in": "hanging", "silent": true, "description": "A ruled line down the chain's middle, shown only where the platform forces its own colors." },
+    { "part": "grip", "type": "box", "in": "container", "silent": true, "description": "The place around the end, where the focus box is drawn." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "stretch", "justify": "start", "width": 28, "height": 160, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "cursor": "pointer", "ring-width": 0, "hit-min": "{size-target-min}" },
+    "opening": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": 0, "inset-inline-end": 0, "clip": true },
+    "hanging": { "direction": "column", "align": "center", "justify": "end", "width": "fill", "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 10, "inset-inline-start": 0, "inset-inline-end": 0, "hang": { "bounce": { "period": 300, "damping": 0.36, "lasts": 900 }, "swing": { "period": 850, "damping": 0.13, "lasts": 3000 } } },
+    "beads": { "direction": "row", "align": "stretch", "justify": "start", "width": 12, "height": 246, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "art": "chain", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } },
+    "end": { "direction": "row", "align": "stretch", "justify": "start", "width": 12, "height": 15, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "art": "chain-insulator", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } },
+    "cord": { "direction": "row", "align": "stretch", "justify": "start", "width": 1, "height": "fill", "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "solid", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-block-end": 0, "inset-inline-start": 13, "border-inline-start-width": 1 },
+    "grip": { "direction": "row", "align": "stretch", "justify": "start", "width": "fill", "height": 36, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-end": 0, "inset-inline-start": 0, "inset-inline-end": 0, "ring-width": 0, "ring-offset": 0, "ring-color": "{color-accent}" }
+  },
+  "axes": [
+    {
+      "axis": "on",
+      "default": "off",
+      "values": {
+        "off": { "description": "The page is light." },
+        "on": { "description": "The page is dark. The chain looks the same: the page is what shows it." }
+      }
+    },
+    {
+      "axis": "end",
+      "default": "insulator",
+      "values": {
+        "insulator": { "description": "A small tube with a bead under it." },
+        "bell": { "description": "A small bell with a lip.", "look": { "end": { "height": 12, "art": "chain-bell" } } },
+        "tassel": { "description": "A metal tassel: a cap over a folded skirt.", "look": { "end": { "height": 14, "art": "chain-tassel" } } },
+        "ball": { "description": "A ball twice as wide as the beads.", "look": { "end": { "height": 8, "art": "chain-ball" } } }
+      }
+    },
+    {
+      "axis": "length",
+      "default": "long",
+      "values": {
+        "long": { "description": "150 of chain." },
+        "short": { "description": "88 of chain, for a small window.", "look": { "container": { "height": 98 } } }
+      }
+    }
+  ],
+  "states": [
+    { "state": "hover", "trigger": "pointer-over", "look": { "beads": { "art-color": "{color-text}" }, "end": { "art-color": "{color-text}" } } },
+    { "state": "pulled", "trigger": "pointer-down", "look": { "hanging": { "pull": { "down": 10, "lean": 0.7, "takes": 90 } } } },
+    { "state": "focus", "trigger": "focus-visible", "look": { "grip": { "ring-width": 2 } } }
+  ],
+  "examples": [
+    { "example": "Insulator, dark", "picks": { "on": "on" } },
+    { "example": "Bell", "picks": { "end": "bell" } },
+    { "example": "Tassel", "picks": { "end": "tassel" } },
+    { "example": "Ball", "picks": { "end": "ball" } },
+    { "example": "Short", "picks": { "length": "short" } },
+    { "example": "Pulled", "state": "pulled" },
+    { "example": "From the keyboard", "state": "focus" }
+  ]
+}

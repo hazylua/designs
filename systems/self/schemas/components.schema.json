@@ -1279,6 +1279,100 @@
         "turn": {
           "const": "up",
           "description": "Its words read from the bottom up, as on a book's spine."
+        },
+        "hang": {
+          "type": "object",
+          "required": [
+            "bounce",
+            "swing"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bounce": {
+              "type": "object",
+              "required": [
+                "period",
+                "damping",
+                "lasts"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "period": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "One swing there and back, in milliseconds."
+                },
+                "damping": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 1,
+                  "description": "How fast it dies down: 1 would stop without passing its place."
+                },
+                "lasts": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "When it is at rest, in milliseconds."
+                }
+              },
+              "description": "How it springs back up."
+            },
+            "swing": {
+              "type": "object",
+              "required": [
+                "period",
+                "damping",
+                "lasts"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "period": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "One swing there and back, in milliseconds."
+                },
+                "damping": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 1,
+                  "description": "How fast it dies down: 1 would stop without passing its place."
+                },
+                "lasts": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "When it is at rest, in milliseconds."
+                }
+              },
+              "description": "How it swings from its top edge."
+            }
+          },
+          "description": "The box hangs by its top edge (STYLES.md, Motion, Pull): let go after a pull, it springs back and swings to rest, each a damped oscillation. Under reduced motion it stays still."
+        },
+        "pull": {
+          "type": "object",
+          "required": [
+            "down",
+            "lean",
+            "takes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "down": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far under its place, in px."
+            },
+            "lean": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far to the side, in degrees about its top edge."
+            },
+            "takes": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How long the pull takes, in milliseconds."
+            }
+          },
+          "description": "For a box with `hang`: where a state holds it."
         }
       }
     },

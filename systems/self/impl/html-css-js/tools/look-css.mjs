@@ -95,6 +95,9 @@ export const INITIAL = {
   cursor: "auto",
   "transition-property": "none",
   "transition-duration": "0s",
+  "transition-timing-function": "ease",
+  translate: "none",
+  rotate: "none",
   animation: "none",
   visibility: "inherit",
   "clip-path": "none",
@@ -156,7 +159,7 @@ export const DRAWN = {
     "border-block-start-color", "border-block-end-color", "border-inline-start-color", "border-inline-end-color", "ring-width", "ring-offset", "ring-color",
     "inset-ring-width", "inset-ring-color", "opacity", "shadow", "cursor", "hit-min", "transition", "effect", "effect-color", "effect-duration", "effect-spread",
     "position", "inset-block-start", "inset-block-end", "inset-inline-start", "inset-inline-end", "pattern", "scroll", "wrap", "visible", "collapse", "align-self",
-    "text-size", "clip", "grow", "offset", "side", "span", "ring-style", "art", "art-color", "turn",
+    "text-size", "clip", "grow", "offset", "side", "span", "ring-style", "art", "art-color", "turn", "hang", "pull",
   ]),
   text: new Set(["font", "size", "weight", "color", "flow", "wrap", "decoration", "decoration-offset", "decoration-thickness", "decoration-color", "highlight-color", "highlight-share", "transition", "visible", "overflow", "effect", "case", "tracking", "numeric", "align", "direction", "align-self", "content", "turn"]),
   icon: new Set(["size", "color", "visible", "collapse", "glyph", "mirror"]),
@@ -167,6 +170,16 @@ export const DRAWN = {
 };
 
 export const LATER = new Set(["enter", "reserve"]);
+
+const STEPS_PER_SWING = 12;
+function swingEase({ period, damping, lasts }) {
+  const pace = (2 * Math.PI) / period;
+  const damped = pace * Math.sqrt(1 - damping ** 2);
+  const count = Math.round((lasts / period) * STEPS_PER_SWING);
+  const at = (t) => 1 - Math.exp(-damping * pace * t) * (Math.cos(damped * t) + ((damping * pace) / damped) * Math.sin(damped * t));
+  const stops = Array.from({ length: count }, (_, i) => Math.round(at((lasts * i) / count) * 1000) / 1000);
+  return `linear(${[...stops, 1].join(", ")})`;
+}
 
 const SHOWN_BY_FORCED_COLORS = "transparent";
 const DRAWS_NOTHING = "linear-gradient(#0000, #0000)";
@@ -398,6 +411,17 @@ function boxCss(s, ctx, put) {
   if (s.transition !== undefined) {
     put("transition-property", "background-color, border-color, color, outline-color, box-shadow, opacity", "transition");
     put("transition-duration", durationCss(s.transition, scope), "transition");
+  }
+  if (s.hang) {
+    const { bounce, swing } = s.hang;
+    const pull = s.pull;
+    const from = ["hang", "pull"];
+    put("transform-origin", "50% 0", "hang");
+    put("translate", pull ? `0 calc(${pull.down}px * var(--self-motion))` : "none", ...from);
+    put("rotate", pull ? `calc(${pull.lean}deg * var(--self-motion))` : "none", ...from);
+    put("transition-property", "translate, rotate", "hang");
+    put("transition-duration", pull ? `${pull.takes}ms` : `${bounce.lasts}ms, ${swing.lasts}ms`, ...from);
+    put("transition-timing-function", pull ? "ease-out" : `${swingEase(bounce)}, ${swingEase(swing)}`, ...from);
   }
   effectCss(s, ctx, put, "box");
 }
