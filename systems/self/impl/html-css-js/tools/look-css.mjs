@@ -193,12 +193,36 @@ function springEase({ period, damping, lasts }, catches) {
 }
 
 const UNSEEN_LEAN = 0.01;
-function swayEase({ reach, period, damping, lasts }) {
+const FAN_OPENS = 70;
+const FAN_FADES = 200;
+const SWAY_AFTER_FAN = 50;
+const LETS_GO_OF_REST = 0.25;
+function swayEase({ reach, period, damping, lasts, fan }) {
   const pace = (2 * Math.PI) / period;
   const count = Math.round((lasts / period) * STEPS_PER_SWING);
-  const sways = Array.from({ length: count }, (_, i) => Math.exp((-damping * pace * lasts * i) / count) * Math.sin((pace * lasts * i) / count));
-  const furthest = Math.max(...sways);
-  return easeThrough([...sways.map((v, i) => i / count - (v / furthest) * (reach / UNSEEN_LEAN)), 1]);
+  const sway = (t) => (t <= 0 ? 0 : Math.exp(-damping * pace * t) * Math.sin(pace * t));
+  const furthest = sway(Math.atan(1 / damping) / pace);
+  const fanned = (t) => (fan ?? 0) * Math.exp(-t / FAN_FADES) * Math.min(1, t / FAN_OPENS);
+  const lean = (t) => ((sway(fan !== undefined ? t - SWAY_AFTER_FAN : t) / furthest) * reach + fanned(t)) * Math.min(1, (lasts - t) / (lasts * LETS_GO_OF_REST));
+  return easeThrough([...Array.from({ length: count }, (_, i) => i / count - lean((lasts * i) / count) / UNSEEN_LEAN), 1]);
+}
+function hangCss({ hang, pull }, put) {
+  const { bounce, sway, catches, from } = hang;
+  const why = ["hang", "pull"];
+  const pulling = catches ? pullEase(catches) : "linear";
+  const motions = [
+    ...(bounce ? [["translate", bounce.lasts, 0, springEase(bounce, catches)], ["scale", bounce.lasts, 0, springEase(bounce, catches)]] : []),
+    ...(sway ? [["rotate", sway.lasts, sway.late ?? 0, swayEase(sway)]] : []),
+  ];
+  const each = (pick) => motions.map(pick).join(", ");
+  put("transform-origin", `50% ${from === "end" ? "100%" : `${from ?? 0}px`}`, "hang");
+  put("translate", pull?.down ? `0 calc(${pull.down}px * var(--self-motion))` : "none", ...why);
+  put("scale", pull?.spread ? `1 calc(1 + ${pull.spread} * var(--self-motion))` : "none", ...why);
+  put("rotate", pull && sway ? `calc(${UNSEEN_LEAN}deg * var(--self-motion))` : "none", ...why);
+  put("transition-property", each(([property]) => property), "hang");
+  put("transition-duration", each(([, lasts]) => `${pull ? pull.takes : lasts}ms`), ...why);
+  put("transition-delay", each(([, , late]) => `${pull ? 0 : late}ms`), ...why);
+  put("transition-timing-function", each(([, , , letGo]) => (pull ? pulling : letGo)), ...why);
 }
 
 const SHOWN_BY_FORCED_COLORS = "transparent";
@@ -432,17 +456,7 @@ function boxCss(s, ctx, put) {
     put("transition-property", "background-color, border-color, color, outline-color, box-shadow, opacity", "transition");
     put("transition-duration", durationCss(s.transition, scope), "transition");
   }
-  if (s.hang) {
-    const { bounce, sway, catches } = s.hang;
-    const pull = s.pull;
-    const from = ["hang", "pull"];
-    put("translate", pull ? `0 calc(${pull.down}px * var(--self-motion))` : "none", ...from);
-    put("transform-origin", "50% 0", "hang");
-    put("rotate", pull ? `calc(${UNSEEN_LEAN}deg * var(--self-motion))` : "none", ...from);
-    put("transition-property", "translate, rotate", "hang");
-    put("transition-duration", pull ? `${pull.takes}ms` : `${bounce.lasts}ms, ${sway.lasts}ms`, ...from);
-    put("transition-timing-function", pull ? pullEase(catches) : `${springEase(bounce, catches)}, ${swayEase(sway)}`, ...from);
-  }
+  if (s.hang) hangCss(s, put);
   effectCss(s, ctx, put, "box");
 }
 

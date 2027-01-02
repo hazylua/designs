@@ -188,6 +188,11 @@ LAST_BEAD_ABOVE_END = 3.1
 WIRE = 0.75
 
 
+THREADS = 5
+THREADS_ACROSS = 3.8
+THREADS_FLARE = 1.68
+
+
 class ChainPen:
     """Draws the small parts of a pull chain, where half a pixel would look like a lump: it strays a tenth of one."""
 
@@ -223,7 +228,12 @@ def chain_beads():
 def chain_insulator():
     pen = ChainPen(92)
     tube = pen.turned((1.5, 0.4), (1.6, 4), (1.5, 7.8))
-    return art(CHAIN_WIDTH, 15, fine_path(pen.wire(0, 11), tube, pen.bead(12.1, 2.6)), description="A chain's end: a small tube with a bead under it, which kept the current from the hand.")
+    return art(CHAIN_WIDTH, 15, fine_path(pen.wire(0, 1), tube), description="A chain's end: a small tube, which kept the current from the hand.")
+
+
+def chain_insulator_bead():
+    pen = ChainPen(96)
+    return art(CHAIN_WIDTH, 15, fine_path(pen.wire(8, 11), pen.bead(12.1, 2.6)), description="The bead that hangs under a chain's insulator, in the same box.")
 
 
 def chain_bell():
@@ -235,9 +245,24 @@ def chain_bell():
 def chain_tassel():
     pen = ChainPen(94)
     cap = pen.turned((0.6, 0.3), (1.6, 1), (2.1, 2.6))
-    skirt = pen.turned((1.9, 4.3), (2.3, 7), (2.8, 10), (3.2, 13.3))
-    folds = [pen_line(pen.rng, [(CHAIN_MIDDLE + x, 6.4), (CHAIN_MIDDLE + x * 1.75, 14.5)], 0.5, 0.06) for x in (-0.85, 0.85)]
-    return art(CHAIN_WIDTH, 14, fine_path(pen.wire(0, 1), cap, skirt.difference(unary_union(folds))), description="A chain's end: a small metal tassel, a cap over a skirt with two folds.")
+    band = pen.turned((1.5, 3.95), (1.8, 4.5))
+    return art(CHAIN_WIDTH, 14, fine_path(pen.wire(0, 1), cap, band), description="A chain's end: a tassel's cap and the band its threads hang from.")
+
+
+def chain_thread(place):
+    """One of the tassel's threads, from 1 to THREADS, left to right."""
+    pen = ChainPen(96 + place)
+    off = lambda reach=0.07: pen.rng.uniform(-reach, reach)
+    left = -THREADS_ACROSS / 2 + THREADS_ACROSS / THREADS * (place - 1)
+    right = left + THREADS_ACROSS / THREADS
+    gap = 0.3
+    thread = Polygon([
+        (CHAIN_MIDDLE + left + off(), 4.3),
+        (CHAIN_MIDDLE + right + off(), 4.3),
+        (CHAIN_MIDDLE + right * THREADS_FLARE - gap + off(), 13.5 + off(0.35)),
+        (CHAIN_MIDDLE + left * THREADS_FLARE + gap + off(), 13.5 + off(0.35)),
+    ]).buffer(0.16)
+    return art(CHAIN_WIDTH, 14, fine_path(thread), description=f"Thread {place} of {THREADS} in a chain's tassel, left to right, in the tassel's box.")
 
 
 def chain_ball():
@@ -304,8 +329,10 @@ def drawings():
             "dot-current": art(16, 16, svg_path(dot_pen.circle(7, 7, 6.5), dot_pen.disc(7, 7, 2.5)), description="Beside the place the reader is at, with the ruler."),
             "chain": chain_beads(),
             "chain-insulator": chain_insulator(),
+            "chain-insulator-bead": chain_insulator_bead(),
             "chain-bell": chain_bell(),
             "chain-tassel": chain_tassel(),
+            **{f"chain-thread-{place}": chain_thread(place) for place in range(1, THREADS + 1)},
             "chain-ball": chain_ball(),
         },
         "focus": {

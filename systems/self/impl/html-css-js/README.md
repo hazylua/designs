@@ -97,10 +97,12 @@ The Room's lines are in `components.css` as masks over a colored box, so they ta
 
   ```html
   <button type="button" role="switch" aria-checked="true" aria-label="Dark mode" data-scope="pull-chain" data-part="container" data-on="on" data-end="insulator">
-    <span data-scope="pull-chain" data-part="opening" aria-hidden="true"><span data-scope="pull-chain" data-part="hanging"><span data-scope="pull-chain" data-part="beads"></span><span data-scope="pull-chain" data-part="end"></span><span data-scope="pull-chain" data-part="cord"></span></span></span>
+    <span data-scope="pull-chain" data-part="opening" aria-hidden="true"><span data-scope="pull-chain" data-part="hanging"><span data-scope="pull-chain" data-part="beads"></span><span data-scope="pull-chain" data-part="end"><span data-scope="pull-chain" data-part="piece"></span><span data-scope="pull-chain" data-part="drop"></span></span><span data-scope="pull-chain" data-part="cord"></span></span></span>
     <span data-scope="pull-chain" data-part="grip" aria-hidden="true"></span>
   </button>
   ```
+
+  Only the insulator has a `drop`. A bell or a ball has just its `piece`, and a tassel has `thread-1` to `thread-5` after it.
 
 - **An Index sidebar's drawing** needs `drawings.css`, linked after SELF's own file, and only on a page that shows one. Without it the places are drawn and the lines aren't. `data-drawing` on the sidebar's container picks one of the four; a Drawing button's script changes that value and its own, and keeps the reader's choice.
 
