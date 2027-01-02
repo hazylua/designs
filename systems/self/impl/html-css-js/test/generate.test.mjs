@@ -61,3 +61,11 @@ test("truncated text clips only along its line, so the ink past a 1em line shows
   assert.match(css, /overflow: clip visible;\n\s*text-overflow: ellipsis;/);
   assert.doesNotMatch(css, /overflow: hidden;\n\s*text-overflow: ellipsis;/);
 });
+
+test("a flourish over other parts never takes their clicks", () => {
+  const css = files["components.css"];
+  for (const part of ["lines", "faint"]) {
+    const rule = css.split(`:where([data-scope="sidebar"][data-part="${part}"]) {`)[1].split("}")[0];
+    assert.match(rule, /pointer-events: none;/);
+  }
+});

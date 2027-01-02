@@ -115,6 +115,7 @@ export function componentRules(source, { grounds }) {
     return lookCss(look[part] ?? {}, {
       scope,
       type: p.type,
+      silent: p.silent ?? false,
       root: part === root,
       parent: p.in ? look[p.in] : undefined,
       inputs,

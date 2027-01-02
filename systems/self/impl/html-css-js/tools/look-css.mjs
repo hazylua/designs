@@ -208,6 +208,7 @@ function extentCss(v, ctx, axis) {
 function placement(s, ctx, put) {
   const pos = s.position ?? "flow";
   const P = ["position"];
+  if (pos === "overlay" && ctx.silent) put("pointer-events", "none", ...P);
   if (pos === "overlay") put("position", "absolute", ...P);
   else if (pos === "sticky") put("position", "sticky", ...P);
   else if (pos === "anchored") {

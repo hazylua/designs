@@ -318,7 +318,7 @@
         },
         "silent": {
           "type": "boolean",
-          "description": "A flourish assistive technology skips, with everything in it, held to a mark's contrast rather than text's. An icon is always one."
+          "description": "A flourish assistive technology skips, with everything in it, held to a mark's contrast rather than text's. Laid over other parts, it leaves their clicks to them. An icon is always one."
         },
         "draws": {
           "$ref": "#/$defs/partName",
