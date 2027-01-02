@@ -16,7 +16,7 @@
       "part": "card",
       "type": "box",
       "in": "screen",
-      "surface": "desk",
+      "surface": "sheet",
       "description": "The sheet, 760 wide at most: one frame around both sides."
     },
     {

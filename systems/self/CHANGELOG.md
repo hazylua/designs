@@ -10,6 +10,38 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [45.0.0] - 2027-01-02
+
+Two stylings, Room and Desk: subtle lines drawn by hand, and ruled lines that cross. They bring the index page, a drawn edge on every sidebar and a hand-drawn focus box.
+
+### Breaking
+
+- **Room and Desk** are stylings now: how a line is drawn. The two surfaces that had those names are **Glass** and **Sheet**, with the same looks. Do: in your own text and code names, write Glass for the frosted surface and Sheet for the opaque one.
+- **Tokens:** `color-room`, `opacity-room` and `size-room-blur` are `color-glass`, `opacity-glass` and `size-glass-blur`, with the same values. Do: rename them where you use them.
+- **`surface`:** a region's two values are `sheet` and `glass`, in place of `desk` and `room`. Do: rename them in your screens, and `data-surface="desk"` and `data-surface="room"` in markup.
+- **Sidebar:** its edge is drawn by hand with a soft shadow beside it, and a hand-drawn divider lies under its head, in place of two ruled hairlines. They are three new parts. Do: add `divider` at the end of the sidebar's head, and `shadow` and `edge` at the end of its container (SELF Web's README, "The hand-drawn lines"), and drop any border of your own there.
+- **Focus:** the ring is a box drawn by hand in four strokes, one of five taken in turn. It stays ruled on fields, on links in running text and on what scrolls or clips. In SELF Web it is the part's `::before`. Do: move any `::before` of your own off a part of SELF's that takes focus, and check that what holds a focusable part leaves 6px around it or doesn't clip.
+- **Rules:** `desk-and-room` is now `sheet-and-glass`. Do: rename it where you apply it.
+
+### Added
+
+- **Index frame**, for a page that lists things and says what each one is: a sidebar with a drawing under its places, and every section on a sheet of its own.
+- **Island, Island group and Entry:** a section, its entries grouped by the repository they share, and one thing with its icon, name and sentence.
+- **Sidebar, `look: index` and `drawing`:** a line beside the places that turns into one of four drawings: Square corners, Hatched strips, Ruler, Grid of crosses. **Drawing button** goes from one to the next.
+- **Nav item, `mark`:** `node` and `dot`, a place marked on the sidebar's line.
+- **Link, `lines`:** `one`, a name that stays on one line and takes the drawn box, and `up`, a name on a spine.
+- **Tool icon, `ink: plain`:** the icon in black on light and white on dark, where it stands for a project in a list.
+- **Tokens:** `color-shadow-edge`, `color-icon-ground`, `color-icon-figure` and `size-lane`.
+- **`drawings/room.json`:** every hand-drawn line as an outline, drawn by `tools/room-drawings`.
+- **SELF Web, `drawings.css`:** the four sidebar drawings, 180 KB, linked only by a page that shows one.
+- **Rule `room-and-desk`**, and in "Data is set as data": a name spelled exactly as its folder or repository is set in the mono.
+- **Component files:** `ring-style`, `art` and `art-color`, `turn`, a hatch's `lean`, an inset `outside` its parent, and `span: one`.
+
+### Changed
+
+- **Wordmark:** it shows the focus box. It had only the browser's own outline.
+- **SELF Web:** a hatch is a small tile that repeats. Firefox dropped most of the lines over a large area.
+
 ## [44.0.0] - 2027-01-01
 
 A Dialog fits a phone, a Preview card stays on the page, and trying again looks like an action.

@@ -93,12 +93,12 @@
   "color-brand": {
     "$type": "color",
     "$value": "{color-palette-brand-dark}",
-    "$description": "The theme's one spark of color, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a Room's navigation, a top-edge stripe. Never a state, never text."
+    "$description": "The theme's one spark of color, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a sidebar's navigation, a top-edge stripe. Never a state, never text."
   },
   "color-brand-tint": {
     "$type": "color",
     "$value": "{color-palette-brand-tint-dark}",
-    "$description": "The fill of the current item of a Room's navigation: the wall, one step deeper. Never behind anything else."
+    "$description": "The fill of the current item of a sidebar's navigation: the wall, one step deeper. Never behind anything else."
   },
   "color-swatch-ink": {
     "$type": "color",
@@ -164,9 +164,49 @@
     "$value": "{color-palette-surface-2-dark}",
     "$description": "The color of shadow-modal, under a dialog, where it lies on the scrim."
   },
-  "opacity-room": {
+  "color-shadow-edge": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.4,
+      "hex": "#000000"
+    },
+    "$description": "The shadow beside a sidebar's hand-drawn edge, 3 wide and with no blur."
+  },
+  "color-icon-ground": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "$description": "A project's icon where it stands for the project: its pebble or slab, black in light mode and white in dark, in every theme."
+  },
+  "color-icon-figure": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "hex": "#000000"
+    },
+    "$description": "The drawing on a project's icon, the reverse of color-icon-ground."
+  },
+  "opacity-glass": {
     "$type": "number",
     "$value": 0.85,
-    "$description": "How opaque the Room's glass is: enough that text on it keeps its contrast over any content beneath (the check derives the floor)."
+    "$description": "How opaque the glass is: enough that text on it keeps its contrast over any content beneath (the check derives the floor)."
   }
 }

@@ -57,7 +57,7 @@
       "part": "detail",
       "type": "box",
       "in": "area",
-      "surface": "desk",
+      "surface": "sheet",
       "description": "The picked item, taking the width left; it scrolls alone."
     },
     {

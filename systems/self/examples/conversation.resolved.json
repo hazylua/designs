@@ -3,8 +3,8 @@
   "name": "conversation",
   "description": "A reading-frame tool for a conversation with a model: the conversation and its composer, and on a large screen the session's cost beside it.",
   "system": "self",
-  "version": "44.0.0",
-  "written": "44.0.0",
+  "version": "45.0.0",
+  "written": "45.0.0",
   "context": {"theme":"plum-and-sky","mode":"dark","density":"roomy"},
   "root": {
     "pattern": "reading-frame",
@@ -31,7 +31,7 @@
         "width": {"value":"fill","from":"base"},
         "height": {"value":56,"from":"base"},
         "radius": {"value":0,"from":"base"},
-        "fill": {"value":"#131016","token":"color-room","via":["color-bg","color-palette-bg-dark"],"from":"base"},
+        "fill": {"value":"#131016","token":"color-glass","via":["color-bg","color-palette-bg-dark"],"from":"base"},
         "foreground": {"value":"#ebe3e6","current":"color-text","from":"base"},
         "border-width": {"value":0,"from":"base"},
         "border-style": {"value":"none","from":"base"},
@@ -211,7 +211,10 @@
             "foreground": {"value":"#ebe3e6","token":"color-text","via":["color-palette-text-dark"],"from":"base"},
             "border-width": {"value":0,"from":"base"},
             "border-style": {"value":"none","from":"base"},
-            "border-color": {"value":"transparent","from":"base"}
+            "border-color": {"value":"transparent","from":"base"},
+            "ring-width": {"value":0,"from":"base"},
+            "ring-offset": {"value":4,"from":"base"},
+            "ring-color": {"value":"#dce3ed","token":"color-accent","via":["color-palette-accent-dark"],"from":"base"}
           },
           "mark": {"size":{"value":{"value":0.8125,"unit":"rem"},"token":"size-wordmark-meta","from":"size meta"}},
           "hazy": {"color":{"value":"#a2a6ad","token":"color-brand-haze","via":["color-palette-brand-haze-dark"],"from":"base"}},
@@ -240,7 +243,10 @@
         },
         "states": {
           "hover": {"caret":{"opacity":{"value":1,"from":"state hover"},"effect":{"value":"blink","from":"state hover"}}},
-          "focus": {"caret":{"opacity":{"value":1,"from":"state focus"},"effect":{"value":"blink","from":"state focus"}}}
+          "focus": {
+            "container": {"ring-width":{"value":2,"from":"state focus"}},
+            "caret": {"opacity":{"value":1,"from":"state focus"},"effect":{"value":"blink","from":"state focus"}}
+          }
         }
       },
       "context": {
@@ -515,7 +521,8 @@
               "ring-width": {"value":0,"from":"base"},
               "ring-offset": {"value":2,"from":"base"},
               "ring-color": {"value":"#dce3ed","token":"color-accent","via":["color-palette-accent-dark"],"from":"base"},
-              "clip": {"value":true,"from":"base"}
+              "clip": {"value":true,"from":"base"},
+              "ring-style": {"value":"ruled","from":"base"}
             },
             "input": {
               "direction": {"value":"row","from":"base"},

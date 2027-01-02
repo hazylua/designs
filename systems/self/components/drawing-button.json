@@ -1,0 +1,42 @@
+{
+  "$schema": "../schemas/components.schema.json",
+  "name": "drawing-button",
+  "description": "Goes to the next of a sidebar's drawings. It shows the one there now as a small glyph in a frame, both drawn by hand, at the end of an Index's head. The choice is the reader's and stays with them; it changes nothing else.",
+  "semantics": {
+    "action": { "role": "button", "keys": { "Enter": "activate", "Space": "activate" } }
+  },
+  "name-from": "label",
+  "grounds": ["{color-bg}"],
+  "anatomy": [
+    { "part": "container", "type": "box", "description": "The button and its hit area." },
+    { "part": "frame", "type": "box", "in": "container", "silent": true, "description": "A square drawn by hand. The focus box takes its place." },
+    { "part": "glyph", "type": "box", "in": "container", "silent": true, "description": "The drawing there now, made small." },
+    { "part": "label", "type": "text", "in": "container", "description": "What pressing it does and which drawing is there now. Read, and shown in a tooltip." }
+  ],
+  "base": {
+    "container": { "direction": "row", "align": "center", "justify": "center", "width": 28, "height": 28, "radius": 0, "fill": "transparent", "foreground": "{color-text}", "border-width": 0, "border-style": "none", "border-color": "transparent", "ring-width": 0, "ring-offset": 0, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
+    "frame": { "direction": "row", "align": "stretch", "justify": "start", "width": 28, "height": 28, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-block-start": 0, "inset-inline-start": 0, "art": "frame", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.32] } },
+    "glyph": { "direction": "row", "align": "stretch", "justify": "start", "width": 18, "height": 18, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "art": "glyph-square-corners", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } },
+    "label": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow", "visible": false }
+  },
+  "axes": [
+    {
+      "axis": "drawing",
+      "default": "square-corners",
+      "values": {
+        "square-corners": { "description": "Square corners: lines that branch off at right angles." },
+        "hatched-strips": { "description": "Hatched strips between long lines.", "look": { "glyph": { "art": "glyph-hatched-strips" } } },
+        "ruler": { "description": "A ruler, with measurements taken off it.", "look": { "glyph": { "art": "glyph-ruler" } } },
+        "grid-of-crosses": { "description": "A grid of small crosses, and one line that goes from cross to cross.", "look": { "glyph": { "art": "glyph-grid-of-crosses" } } }
+      }
+    }
+  ],
+  "states": [
+    { "state": "hover", "trigger": "pointer-over", "look": { "glyph": { "art-color": "{color-text}" } } },
+    { "state": "focus", "trigger": "focus-visible", "look": { "container": { "ring-width": 2 }, "frame": { "visible": false } } }
+  ],
+  "examples": [
+    { "example": "Square corners", "text": { "label": "Change the sidebar drawing. Now: square corners" } },
+    { "example": "From the keyboard", "picks": { "drawing": "ruler" }, "state": "focus", "text": { "label": "Change the sidebar drawing. Now: ruler" } }
+  ]
+}

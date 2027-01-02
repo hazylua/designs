@@ -173,13 +173,13 @@
       }
     },
     {
-      "id": "desk-and-room",
-      "title": "Desk and Room",
+      "id": "sheet-and-glass",
+      "title": "Sheet and Glass",
       "section": "principles",
       "idea": "exact",
       "level": "must",
       "scope": "self",
-      "quote": "**Desk and Room.**",
+      "quote": "**Sheet and Glass.**",
       "verified": {
         "checks": [
           "tokens.shadows",
@@ -418,15 +418,15 @@
       }
     },
     {
-      "id": "room-fallback",
-      "title": "The Room is opaque wherever glass is not drawn",
+      "id": "glass-fallback",
+      "title": "Glass is opaque wherever it cannot be drawn",
       "section": "foundations",
       "level": "must",
       "scope": "self",
-      "quote": "The Room is opaque `color-room` wherever glass is not drawn",
+      "quote": "Glass is opaque `color-glass` wherever it can't be drawn",
       "verified": {
         "checks": [
-          "contrast.room"
+          "contrast.glass"
         ],
         "review": true
       }
@@ -558,6 +558,21 @@
         "review": true
       },
       "idea": "exact"
+    },
+    {
+      "id": "room-and-desk",
+      "title": "Drawn lightly, ruled exactly",
+      "section": "principles",
+      "idea": "exact",
+      "level": "must",
+      "scope": "self",
+      "quote": "**Drawn lightly, ruled exactly.**",
+      "verified": {
+        "checks": [
+          "components.drawings"
+        ],
+        "review": true
+      }
     },
     {
       "id": "every-key-shown",

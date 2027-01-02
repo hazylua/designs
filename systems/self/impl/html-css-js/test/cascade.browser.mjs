@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -49,69 +49,74 @@ test("components.css draws every component as its resolved look", { timeout: 900
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const problems = [];
   try {
-    for (const [name, def] of defs) for (const condition of [null, ...(def.conditions ?? [])]) {
-      const built = componentRules(def, { grounds });
-      const cases = uses(def);
-      const when = condition?.when ?? {};
-      const roomy = Math.max(600, ...(def.conditions ?? []).map((x) => x.when["container-below"] ?? 0));
-      for (let from = 0; from < cases.length; from += BATCH) {
-        const batch = cases.slice(from, from + BATCH);
-        const html = batch
-          .map((u, i) => {
-            const wrap = u.ground ? ` style="--self-ground: ${u.ground.slice(1, -1)}; --self-ground-fill: var(--${u.ground.slice(1, -1)})"` : "";
-            const drawn = markup(name, u, env);
-            const look = lookOf(def, { picks: { ...picksOf(def, u.picks, u.inputs).picks, ...u.per }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null });
-            const inline = (part) => {
-              const css = built.cssOf(look, part);
-              const own = (v) => v.replace(/@\{([a-z-]+)\}/g, (_, p) => own(css.get(p)?.value ?? INITIAL[p]));
-              return `style="${escAttr([...css].filter(([k]) => !isTerm(k)).map(([k, v]) => `${k}: ${own(v.value)}`).join("; "))}"`;
-            };
-            const bare = drawn
-              .replace(new RegExp(`data-scope="${name}" data-part="([a-z0-9-]+)"`, "g"), (_, part) => `data-ref="${name}" data-part="${part}" ${inline(part)}`)
-              .replace(new RegExp(`data-held="${name}\\.([a-z0-9-]+)"`, "g"), (_, part) => `data-ref-held="${part}" ${inline(part)}`);
-            return `<div class="case" data-case="${i}"${wrap}><div class="a">${drawn}</div><div class="b">${bare}</div></div>`;
-          })
-          .join("\n");
-        const page = join(dir, `${name}-${condition?.condition ?? "rest"}-${from}.html`);
-        const reset = RESET.replaceAll("[data-scope]", `[data-ref]`);
-        const width = when["container-below"] !== undefined ? when["container-below"] - 100 : roomy;
-        writeFileSync(page, `<!doctype html><html lang="en"><head><link rel="stylesheet" href="${pathToFileURL(join(pkg, "self-web.css")).href}"><style>@layer self.components {${reset}} .case{display:grid;gap:8px;inline-size:${width}px}</style></head><body>${html}</body></html>`);
-        const viewport = when["window-below"] !== undefined ? { viewport: { width: when["window-below"] - 100, height: 800 } } : {};
-        const context = await browser.newContext({ ...viewport, ...(when.pointer === "coarse" ? { hasTouch: true, isMobile: true } : {}) });
-        const tab = await context.newPage();
-        await tab.emulateMedia({ reducedMotion: when["reduced-motion"] ? "reduce" : "no-preference", forcedColors: when["forced-colors"] ? "active" : "none" });
-        await tab.goto(pathToFileURL(page).href);
-        const looks = batch.map((u) => lookOf(def, { picks: { ...picksOf(def, u.picks, u.inputs).picks, ...u.per }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null }));
-        const props = [...new Set(looks.flatMap((look) => def.anatomy.flatMap((p) => [...built.cssOf(look, p.part).keys()])))].filter((k) => !k.startsWith("--") && !LAYOUT.has(k));
-        const found = await tab.evaluate(
-          ([scope, count, props]) => {
-            const read = (el) => {
-              const s = getComputedStyle(el);
-              const longhands = new Set([...s]);
-              return Object.fromEntries(props.filter((k) => longhands.has(k)).map((k) => [k, s.getPropertyValue(k)]));
-            };
-            return Array.from({ length: count }, (_, i) => {
-              const c = document.querySelector(`.case[data-case="${i}"]`);
-              return {
-                a: [...c.querySelectorAll(`.a :is([data-scope="${scope}"][data-part], [data-held^="${scope}."])`)].map((el) => ({ part: el.dataset.held?.startsWith(`${scope}.`) ? el.dataset.held.slice(scope.length + 1) : el.dataset.part, style: read(el) })),
-                b: [...c.querySelectorAll(`.b :is([data-ref="${scope}"][data-part], [data-ref-held])`)].map((el) => ({ part: el.dataset.refHeld ?? el.dataset.part, style: read(el) })),
+    const queue = [...defs].flatMap(([name, def]) => [null, ...(def.conditions ?? [])].map((condition) => [name, def, condition]));
+    const work = async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        const [name, def, condition] = next;
+        const built = componentRules(def, { grounds });
+        const cases = uses(def);
+        const when = condition?.when ?? {};
+        const roomy = Math.max(600, ...(def.conditions ?? []).map((x) => x.when["container-below"] ?? 0));
+        for (let from = 0; from < cases.length; from += BATCH) {
+          const batch = cases.slice(from, from + BATCH);
+          const html = batch
+            .map((u, i) => {
+              const wrap = u.ground ? ` style="--self-ground: ${u.ground.slice(1, -1)}; --self-ground-fill: var(--${u.ground.slice(1, -1)})"` : "";
+              const drawn = markup(name, u, env);
+              const look = lookOf(def, { picks: { ...picksOf(def, u.picks, u.inputs).picks, ...u.per }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null });
+              const inline = (part) => {
+                const css = built.cssOf(look, part);
+                const own = (v) => v.replace(/@\{([a-z-]+)\}/g, (_, p) => own(css.get(p)?.value ?? INITIAL[p]));
+                return `style="${escAttr([...css].filter(([k]) => !isTerm(k)).map(([k, v]) => `${k}: ${own(v.value)}`).join("; "))}"`;
               };
+              const bare = drawn
+                .replace(new RegExp(`data-scope="${name}" data-part="([a-z0-9-]+)"`, "g"), (_, part) => `data-ref="${name}" data-part="${part}" ${inline(part)}`)
+                .replace(new RegExp(`data-held="${name}\\.([a-z0-9-]+)"`, "g"), (_, part) => `data-ref-held="${part}" ${inline(part)}`);
+              return `<div class="case" data-case="${i}"${wrap}><div class="a">${drawn}</div><div class="b">${bare}</div></div>`;
+            })
+            .join("\n");
+          const page = join(dir, `${name}-${condition?.condition ?? "rest"}-${from}.html`);
+          const reset = RESET.replaceAll("[data-scope]", `[data-ref]`);
+          const width = when["container-below"] !== undefined ? when["container-below"] - 100 : roomy;
+          writeFileSync(page, `<!doctype html><html lang="en"><head><link rel="stylesheet" href="${pathToFileURL(join(pkg, "self-web.css")).href}"><link rel="stylesheet" href="${pathToFileURL(join(pkg, "drawings.css")).href}"><style>@layer self.components {${reset}} .case{display:grid;gap:8px;inline-size:${width}px}</style></head><body>${html}</body></html>`);
+          const viewport = when["window-below"] !== undefined ? { viewport: { width: when["window-below"] - 100, height: 800 } } : {};
+          const context = await browser.newContext({ ...viewport, ...(when.pointer === "coarse" ? { hasTouch: true, isMobile: true } : {}) });
+          const tab = await context.newPage();
+          await tab.emulateMedia({ reducedMotion: when["reduced-motion"] ? "reduce" : "no-preference", forcedColors: when["forced-colors"] ? "active" : "none" });
+          await tab.goto(pathToFileURL(page).href);
+          const looks = batch.map((u) => lookOf(def, { picks: { ...picksOf(def, u.picks, u.inputs).picks, ...u.per }, states: u.states, ground: u.ground ?? "{self-ground-fill}", condition: condition?.condition ?? null }));
+          const props = [...new Set(looks.flatMap((look) => def.anatomy.flatMap((p) => [...built.cssOf(look, p.part).keys()])))].filter((k) => !k.startsWith("--") && !LAYOUT.has(k));
+          const found = await tab.evaluate(
+            ([scope, count, props]) => {
+              const read = (el) => {
+                const s = getComputedStyle(el);
+                const longhands = new Set([...s]);
+                return Object.fromEntries(props.filter((k) => longhands.has(k)).map((k) => [k, s.getPropertyValue(k)]));
+              };
+              return Array.from({ length: count }, (_, i) => {
+                const c = document.querySelector(`.case[data-case="${i}"]`);
+                return {
+                  a: [...c.querySelectorAll(`.a :is([data-scope="${scope}"][data-part], [data-held^="${scope}."])`)].map((el) => ({ part: el.dataset.held?.startsWith(`${scope}.`) ? el.dataset.held.slice(scope.length + 1) : el.dataset.part, style: read(el) })),
+                  b: [...c.querySelectorAll(`.b :is([data-ref="${scope}"][data-part], [data-ref-held])`)].map((el) => ({ part: el.dataset.refHeld ?? el.dataset.part, style: read(el) })),
+                };
+              });
+            },
+            [name, batch.length, props],
+          );
+          found.forEach(({ a, b }, i) => {
+            assert.equal(a.length, b.length, `${name}: both copies have the same parts`);
+            a.forEach((el, j) => {
+              for (const [prop] of built.cssOf(looks[i], el.part)) {
+                if (prop.startsWith("--") || LAYOUT.has(prop)) continue;
+                if (el.style[prop] !== b[j].style[prop]) problems.push(`${name}${condition ? ` (${condition.condition})` : ""} ${JSON.stringify(batch[i])} ${el.part} ${prop}: ${el.style[prop]} ≠ ${b[j].style[prop]}`);
+              }
             });
-          },
-          [name, batch.length, props],
-        );
-        found.forEach(({ a, b }, i) => {
-          assert.equal(a.length, b.length, `${name}: both copies have the same parts`);
-          a.forEach((el, j) => {
-            for (const [prop] of built.cssOf(looks[i], el.part)) {
-              if (prop.startsWith("--") || LAYOUT.has(prop)) continue;
-              if (el.style[prop] !== b[j].style[prop]) problems.push(`${name}${condition ? ` (${condition.condition})` : ""} ${JSON.stringify(batch[i])} ${el.part} ${prop}: ${el.style[prop]} ≠ ${b[j].style[prop]}`);
-            }
           });
-        });
-        await context.close();
+          await context.close();
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: availableParallelism() }, work));
   } finally {
     await browser.close();
     rmSync(dir, { recursive: true, force: true });

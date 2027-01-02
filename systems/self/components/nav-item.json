@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "nav-item",
-  "description": "One item in a Room's navigation, full width at the control height: an optional icon, its name and an optional count at the inline-end, a rail at the start. The current item takes the brand's mark, its rail and icon in color-brand (Brand). Hover and selection change its fill, rail and text color, never its size or weight.",
+  "description": "One item in a sidebar's navigation, full width at the control height: an optional icon, its name and an optional count at the inline-end, a rail at the start. The current item takes the brand's mark, its rail and icon in color-brand (Brand). Hover and selection change its fill, rail and text color, never its size or weight.",
   "semantics": {
     "action": { "role": "button", "keys": { "Enter": "activate", "Space": "activate" } },
     "destination": { "role": "link", "keys": { "Enter": "activate" } }
@@ -17,7 +17,8 @@
     { "part": "icon", "type": "icon", "in": "lead", "optional": true, "description": "What it is, from the catalog." },
     { "part": "mark", "type": "slot", "in": "lead", "optional": true, "max": 1, "accepts": { "components": ["category"] }, "description": "A mark in place of the icon, such as a pinned view's category dot." },
     { "part": "name", "type": "text", "in": "lead", "description": "What it is." },
-    { "part": "count", "type": "text", "in": "container", "optional": true, "description": "How many things it holds, at the inline-end." }
+    { "part": "count", "type": "text", "in": "container", "optional": true, "description": "How many things it holds, at the inline-end." },
+    { "part": "node", "type": "box", "in": "container", "optional": true, "silent": true, "description": "A small mark on the line of an Index's drawing, drawn by hand; an open square or a ring around it at the current place." }
   ],
   "base": {
     "container": { "direction": "row", "align": "center", "justify": "space-between", "width": "fill", "height": "{size-control-h}", "gap": 8, "padding-block": 0, "padding-inline-start": 8, "padding-inline-end": 8, "radius": { "start-end": "{size-radius-ctl}", "end-end": "{size-radius-ctl}" }, "fill": "transparent", "foreground": "{color-text-muted}", "border-width": 0, "border-style": "solid", "border-color": "transparent", "border-inline-start-width": "{size-rail}", "ring-width": 0, "ring-offset": 2, "ring-color": "{color-accent}", "cursor": "pointer", "hit-min": "{size-target-min}", "transition": "{duration-fast}" },
@@ -25,7 +26,8 @@
     "icon": { "size": 16, "color": "current", "mirror": false },
     "mark": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" },
     "name": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
-    "count": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{count}" }
+    "count": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{count}" },
+    "node": { "direction": "row", "align": "stretch", "justify": "start", "width": 16, "height": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-inline-start": { "outside": 31 }, "inset-block-start": 8, "art": "node", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } }
   },
   "axes": [
     {
@@ -43,6 +45,15 @@
         "shown": { "description": "Its name shown beside its icon." },
         "hidden": { "description": "In a sidebar shrunk to a rail: its icon alone, centered, its name read and not shown, and shown in a tooltip under the pointer or focus; its count goes.", "look": { "container": { "justify": "center", "padding-inline-start": 0, "padding-inline-end": 0 }, "lead": { "justify": "center", "width": "hug" }, "name": { "visible": false }, "count": { "visible": false } } }
       }
+    },
+    {
+      "axis": "mark",
+      "default": "rail",
+      "values": {
+        "rail": { "description": "A rail at its start, in the brand's color at the current place." },
+        "node": { "description": "In an Index: a small square on the drawing's line in place of the rail.", "look": { "container": { "radius": "{size-radius-ctl}", "border-inline-start-width": 0 } }, "requires": ["node"], "states": { "selected": { "node": { "art": "node-current", "art-color": "{color-brand}" } } } },
+        "dot": { "description": "The same as a dot, for the ruler.", "look": { "container": { "radius": "{size-radius-ctl}", "border-inline-start-width": 0 }, "node": { "art": "dot" } }, "requires": ["node"], "states": { "selected": { "node": { "art": "dot-current", "art-color": "{color-brand}" } } } }
+      }
     }
   ],
   "states": [
@@ -54,6 +65,7 @@
     { "example": "Current, with an icon and a count", "state": "selected", "show": ["icon", "count"], "inputs": { "count": "1.284" }, "glyph": "arrow-left-right", "text": { "name": "Transactions" } },
     { "example": "With an icon", "show": ["icon"], "glyph": "chart-column", "text": { "name": "Reports" } },
     { "example": "Larger, in a Workspace sidebar", "picks": { "size": "lg" }, "show": ["icon"], "glyph": "layout-dashboard", "text": { "name": "Overview" } },
-    { "example": "In a sidebar shrunk to a rail", "picks": { "word": "hidden" }, "state": "selected", "show": ["icon"], "glyph": "arrow-left-right", "text": { "name": "Transactions" } }
+    { "example": "In a sidebar shrunk to a rail", "picks": { "word": "hidden" }, "state": "selected", "show": ["icon"], "glyph": "arrow-left-right", "text": { "name": "Transactions" } },
+    { "example": "In an Index, the current place", "picks": { "mark": "node" }, "state": "selected", "show": ["node"], "text": { "name": "Apps" } }
   ]
 }

@@ -17,43 +17,43 @@ test("self-web.min.css draws every component as self-web.css does", { timeout: 6
     execFileSync(process.execPath, [join(pkg, "tools", "build.mjs"), join(dir, "dist")]);
     const page = readFileSync(join(pkg, "examples", "components.html"), "utf8");
     mkdirSync(join(dir, "examples"));
-    writeFileSync(join(dir, "examples", "bundled.html"), page.replace('href="../self-web.css"', 'href="../dist/self-web.min.css"').replace('href="../themes.css"', 'href="../dist/themes.min.css"'));
-    const styles = async (url) => {
+    writeFileSync(join(dir, "examples", "bundled.html"), page.replace('href="../self-web.css"', 'href="../dist/self-web.min.css"').replace('href="../themes.css"', 'href="../dist/themes.min.css"').replace('href="../drawings.css"', 'href="../dist/drawings.min.css"'));
+    const open = async (url) => {
       const tab = await browser.newPage();
       await tab.goto(url);
-      const count = await tab.evaluate(() => {
+      await tab.evaluate((layout) => {
         for (const a of document.getAnimations()) {
           a.pause();
           a.currentTime = 0;
         }
-        return document.querySelectorAll("main *").length;
-      });
-      const keys = await tab.evaluate(() => [...getComputedStyle(document.body)]);
-      const out = [];
-      for (let from = 0; from < count; from += 2000)
-        out.push(
-          ...(await tab.evaluate(
-            ([from, keys]) => {
-              const known = new Set(keys);
-              return [...document.querySelectorAll("main *")].slice(from, from + 2000).map((el) => {
-                const s = getComputedStyle(el);
-                return [keys.map((k) => s.getPropertyValue(k)), [...s].filter((k) => !known.has(k)).map((k) => [k, s.getPropertyValue(k)])];
-              });
-            },
-            [from, keys],
-          )).map(([values, own]) => ({ ...Object.fromEntries(keys.map((k, i) => [k, values[i]])), ...Object.fromEntries(own) })),
-        );
-      await tab.close();
-      return out;
+        window.all = [...document.querySelectorAll("main *")];
+        const skip = new RegExp(layout);
+        window.look = (el) => {
+          const s = getComputedStyle(el);
+          return [...s].filter((k) => !skip.test(k)).sort().map((k) => [k, s.getPropertyValue(k)]);
+        };
+      }, LAYOUT.source);
+      return tab;
     };
-    const linked = await styles(pathToFileURL(join(pkg, "examples", "components.html")).href);
-    const bundled = await styles(pathToFileURL(join(dir, "examples", "bundled.html")).href);
+    const styleDigests = (tab) =>
+      tab.evaluate(async () => {
+        const text = new TextEncoder();
+        const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+        const out = [];
+        for (const el of window.all) out.push(hex(await crypto.subtle.digest("SHA-256", text.encode(JSON.stringify(window.look(el))))));
+        return out;
+      });
+    const tabs = await Promise.all([pathToFileURL(join(pkg, "examples", "components.html")).href, pathToFileURL(join(dir, "examples", "bundled.html")).href].map(open));
+    const [linked, bundled] = await Promise.all(tabs.map(styleDigests));
     assert.equal(bundled.length, linked.length);
+    const differ = linked.flatMap((d, i) => (bundled[i] === d ? [] : [i]));
     const problems = [];
-    linked.forEach((s, i) => {
-      for (const [k, v] of Object.entries(s)) if (!LAYOUT.test(k) && bundled[i][k] !== v) problems.push(`element ${i} ${k}: ${bundled[i][k]} ≠ ${v}`);
-    });
-    assert.deepEqual(problems.slice(0, 20), [], `${problems.length} differences`);
+    for (const i of differ.slice(0, 20)) {
+      const [want, got] = await Promise.all(tabs.map((t) => t.evaluate((i) => window.look(window.all[i]), i)));
+      const found = Object.fromEntries(got);
+      for (const [k, v] of want) if (found[k] !== v) problems.push(`element ${i} ${k}: ${found[k]} ≠ ${v}`);
+    }
+    assert.equal(differ.length, 0, `${differ.length} elements differ:\n${problems.slice(0, 20).join("\n")}`);
   } finally {
     await browser.close();
     rmSync(dir, { recursive: true, force: true });

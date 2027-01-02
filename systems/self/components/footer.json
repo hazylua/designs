@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "footer",
-  "description": "The band at the foot of a tool or a page, in the Room. Three looks: a Status line of Status items pinned to a tool's window, Columns of links at the foot of a site's page, and One line under the content.",
+  "description": "The band at the foot of a tool or a page, on glass. Three looks: a Status line of Status items pinned to a tool's window, Columns of links at the foot of a site's page, and One line under the content.",
   "semantics": {
     "display": {
       "role": "group"
@@ -144,7 +144,7 @@
       "width": "fill",
       "height": "hug",
       "radius": 0,
-      "fill": "{color-room}",
+      "fill": "{color-glass}",
       "foreground": "{color-text-muted}",
       "border-width": 0,
       "border-style": "solid",

@@ -92,7 +92,7 @@
       "part": "layer",
       "type": "box",
       "in": "container",
-      "surface": "room",
+      "surface": "glass",
       "description": "The list, anchored under the field."
     },
     {
@@ -202,7 +202,8 @@
       "ring-color": "{color-accent}",
       "cursor": "text",
       "transition": "{duration-fast}",
-      "clip": true
+      "clip": true,
+      "ring-style": "ruled"
     },
     "field-icon": {
       "size": 16,
@@ -286,7 +287,7 @@
       "width": "fill",
       "height": "hug",
       "radius": "{size-radius-card}",
-      "fill": "{color-room}",
+      "fill": "{color-glass}",
       "foreground": "{color-text}",
       "border-width": 1,
       "border-style": "solid",

@@ -1,4 +1,5 @@
 import { lookOf } from "../../../tools/resolve.mjs";
+import { artMaskLayer, px, svgUrl } from "../../../tools/drawings.mjs";
 import { DIRECT, DRAWN, INITIAL, isTerm, LATER, lookCss } from "./look-css.mjs";
 
 const isRef = (v) => typeof v === "string" && /^\{[^{}]+\}$/.test(v);
@@ -114,6 +115,7 @@ export function componentRules(source, { grounds }) {
     return lookCss(look[part] ?? {}, {
       scope,
       type: p.type,
+      silent: p.silent ?? false,
       root: part === root,
       parent: p.in ? look[p.in] : undefined,
       inputs,
@@ -264,6 +266,9 @@ export function componentCss(def, built) {
     }
   }
 
+  const ringed = def.anatomy.filter((p) => p.type === "box" && valuesOf.get(`${p.part}|--self-ring`)?.has('""'));
+  for (const p of ringed) out.push(block(`:where(${sel(p.part)})::before`, [["content", "var(--self-ring, none)"]]));
+
   const setAt = new Map();
   const stateRules = [];
   const heldRules = [];
@@ -358,6 +363,52 @@ export const RESET = `  :where([data-scope]) {
     outline-style: solid;
   }`;
 
+const artBlock = (arts) => [...arts].map(([name, a]) => [`--self-art-${name}`, artMaskLayer(a)]).filter(([, v]) => v);
+
+// Each stroke of a focus box is drawn with a fifth of its length to spare at both ends, where it runs past the corner.
+// The box that holds the strokes reaches SPARE past the ring's middle line, and a stroke's own image is 8 across.
+const SPARE = 12;
+function focusBoxes({ focus }) {
+  const [across, down] = focus.length;
+  const long = `calc(140% - ${px(2 * SPARE * 1.4)}px)`;
+  const near = `${SPARE - 4}px`;
+  const far = `calc(100% - ${SPARE - 4}px)`;
+  return focus.boxes.map((b, i) => [
+    `--self-focus-box-${i + 1}`,
+    [
+      `${svgUrl([-across / 5, 0, across * 1.4, 8], b.top, true)} 50% ${near} / ${long} 8px no-repeat`,
+      `${svgUrl([0, -down / 5, 8, down * 1.4], b.end, true)} ${far} 50% / 8px ${long} no-repeat`,
+      `${svgUrl([-across / 5, 0, across * 1.4, 8], b.bottom, true)} 50% ${far} / ${long} 8px no-repeat`,
+      `${svgUrl([0, -down / 5, 8, down * 1.4], b.start, true)} ${near} 50% / 8px ${long} no-repeat`,
+    ].join(", "),
+  ]);
+}
+
+const NO_BEFORE = ":is(input, select, textarea, img, svg)";
+function roomCss(drawings, arts) {
+  const count = drawings.focus.boxes.length;
+  const turns = Array.from({ length: count }, (_, i) => i);
+  return `${block(":where(:root)", [...artBlock([...arts].filter(([, a]) => !a.sidebar)), ...focusBoxes(drawings)])}
+  :where([data-scope][data-part])::before {
+    position: absolute;
+    inset: calc(-1px - ${SPARE}px - var(--self-ring-gap, 0px));
+    pointer-events: none;
+    background-color: var(--self-ring-color);
+    opacity: var(--self-ring-drawn);
+    mask: var(--self-focus-box, var(--self-focus-box-1));
+  }
+${turns.map((i) => block(`:where([data-scope]:is([data-part="container"], a, button, [tabindex]):nth-child(${count}n + ${i + 1}):not(:only-child))`, [["--self-focus-box", `var(--self-focus-box-${i + 1})`]])).join("\n")}
+  @media (forced-colors: active) {
+    :where([data-scope][data-part])::before {
+      display: none;
+    }
+  }`;
+}
+
+export function drawingsCss(arts, header) {
+  return `${header}@layer self.components {\n${block(":where(:root)", artBlock([...arts].filter(([, a]) => a.sidebar)))}\n}\n`;
+}
+
 const MOTION = `@keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
   to { box-shadow: 0 0 0 var(--fx-spread, 6px) transparent; }
@@ -382,6 +433,10 @@ const STILL = `  @media (prefers-reduced-motion: reduce) {
     }
   }`;
 
+const NATIVE_RING = `  :where(${NO_BEFORE}[data-scope]) {
+    outline-color: var(--self-ring-color);
+  }`;
+
 const NATIVE_TEXT = `  /* native controls that draw their own text */
   :where(select[data-scope]) {
     line-height: normal;
@@ -392,7 +447,7 @@ export function patternAsDef(pattern) {
   return { name: pattern.name, description: pattern.description, grounds: pattern.grounds, anatomy: pattern.anatomy, base: pattern.base ?? {}, conditions: pattern.conditions, states, examples: pattern.examples, pattern: true };
 }
 
-export function componentsCss(defs, header, after = "") {
+export function componentsCss(defs, header, after, drawings, arts) {
   const grounds = new Set(defs.flatMap((d) => d.grounds ?? []));
   const bodies = [];
   const held = [];
@@ -401,5 +456,5 @@ export function componentsCss(defs, header, after = "") {
     bodies.push(`  /* ${def.name} */\n${css}`);
     if (h) held.push(`  /* ${def.name}: where it places what it holds */\n${h}`);
   }
-  return `${header}${MOTION}\n\n@layer self.components {\n${RESET}\n${STILL}\n\n${bodies.join("\n\n")}\n\n${held.join("\n\n")}\n\n${after ? `${after}\n\n` : ""}${NATIVE_TEXT}\n}\n`;
+  return `${header}${MOTION}\n\n@layer self.components {\n${RESET}\n${STILL}\n\n  /* Room: the lines drawn by hand */\n${roomCss(drawings, arts)}\n\n${bodies.join("\n\n")}\n\n${held.join("\n\n")}\n\n${after ? `${after}\n\n` : ""}${NATIVE_RING}\n${NATIVE_TEXT}\n}\n`;
 }

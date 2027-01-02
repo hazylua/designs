@@ -64,6 +64,7 @@ const MESSAGES = {
   "files.utilities.css": "Spacing and layout classes",
   "files.self-web.min.css": "All of the above in one file",
   "files.themes.css": "The other palettes, linked on its own",
+  "files.drawings.css": "An Index sidebar's drawings, linked on its own",
   "scope.theme": "one of the palettes, beside data-mode; needs themes.css",
   "scope.mode": "light (default), dark or system",
   "scope.density": "compact (default) for tools, roomy for conversation",
@@ -277,16 +278,18 @@ function page({ path, view, title, eyebrow, lead, content, sidebar }) {
   for (const name of ["theme", "mode", "density"]) { const v = localStorage.getItem("self-web-preview." + name); if (v) document.documentElement.setAttribute("data-" + name, v); }
 </script>
 ${fontPreloads(prefix)}
-<link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css">
+<link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css"><link rel="stylesheet" href="${prefix}self-web/drawings.min.css">
 <link rel="stylesheet" href="${prefix}site.css">
 </head>
 <body>
 <div class="frame">
 <aside class="frame-sidebar">
+<div class="frame-side-scroll">
   <div class="frame-side-top">
     <div class="frame-side-head row gap-2 px-2">
       <a ${part("wordmark", "container")} href="${prefix}index.html">${wordmarkMarkup(text("site.address"), drawing)}</a>
       ${chip(version, { technical: true })}
+      <div ${part("sidebar", "divider")} aria-hidden="true"></div>
     </div>
     ${views}
 ${sidebar ? `    ${sidebar}\n` : ""}  </div>
@@ -295,6 +298,9 @@ ${sidebar ? `    ${sidebar}\n` : ""}  </div>
     ${segmented("density", ["compact", "roomy"], "compact")}
     <p class="frame-status"><a href="https://github.com/hazylua/designs/tree/main/systems/self/impl/html-css-js">${esc(text("site.source"))}</a></p>
   </div>
+</div>
+<div ${part("sidebar", "shadow")} aria-hidden="true"></div>
+<div ${part("sidebar", "edge")} aria-hidden="true"></div>
 </aside>
 <main class="frame-main stack gap-6">
   <header class="stack gap-2">
@@ -322,7 +328,7 @@ function overview() {
     [text("overview.themes"), Object.keys(palettes.themes).length],
     [text("overview.icons"), Object.keys(icons.glyphs).length],
   ];
-  const files = ["self-web.css", "tokens.css", "fonts.css", "base.css", "components.css", "utilities.css", "self-web.min.css", "themes.css"];
+  const files = ["self-web.css", "tokens.css", "fonts.css", "base.css", "components.css", "utilities.css", "self-web.min.css", "themes.css", "drawings.css"];
   const content = [
     `<div class="grid cols-4 gap-4 stats">${stats.map(([l, v]) => stat(l, formatCount.format(v))).join("")}</div>`,
     panel(
@@ -571,7 +577,7 @@ function fontPreloads(prefix) {
  * page's mode and density.
  */
 function atWidth(width, html, prefix, caption) {
-  const doc = `<!doctype html><html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact"><head><meta charset="utf-8">${fontPreloads(prefix)}<link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css"><link rel="stylesheet" href="${prefix}site.css"></head><body class="at-width">${html}</body></html>`;
+  const doc = `<!doctype html><html lang="${LOCALE}" dir="ltr" data-mode="system" data-density="compact"><head><meta charset="utf-8">${fontPreloads(prefix)}<link rel="stylesheet" href="${prefix}self-web/self-web.min.css"><link rel="stylesheet" href="${prefix}self-web/themes.min.css"><link rel="stylesheet" href="${prefix}self-web/drawings.min.css"><link rel="stylesheet" href="${prefix}site.css"></head><body class="at-width">${html}</body></html>`;
   return `<div class="at-width-scroll"><iframe class="at-width-frame" style="inline-size: ${width}px" title="${esc(caption)}" srcdoc="${esc(doc)}"></iframe></div>`;
 }
 

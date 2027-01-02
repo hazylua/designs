@@ -7,7 +7,7 @@
   "grounds": ["{color-bg}"],
   "anatomy": [
     { "part": "page", "type": "box", "description": "The scrim over the page, which it centers the dialog on." },
-    { "part": "container", "type": "box", "in": "page", "surface": "desk", "description": "The dialog: one sheet, every row its full width." },
+    { "part": "container", "type": "box", "in": "page", "surface": "sheet", "description": "The dialog: one sheet, every row its full width." },
     { "part": "head", "type": "box", "in": "container", "description": "What it is about, and the close button." },
     { "part": "mark", "type": "box", "in": "head", "silent": true, "description": "The square its glyph sits in, filled with its tone." },
     { "part": "glyph", "type": "icon", "in": "mark", "description": "What it is about, from the catalog." },

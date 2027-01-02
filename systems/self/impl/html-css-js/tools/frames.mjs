@@ -36,7 +36,8 @@ const MECHANICS = {
   /* The Sidebar is a popover, so the Tab bar's More opens it as a Drawer with no script: Escape and a press outside
      close it. Above the cut it sits in the frame. */
   ${h("sidebar")} {
-    position: static;
+    position: relative;
+    z-index: 1;
     inset: auto;
     margin: 0;
     overflow: visible;
@@ -80,6 +81,9 @@ const MECHANICS = {
     ${hs(":popover-open")} > :where(${part("sidebar", "panel")}) {
       inline-size: 100%;
     }
+    ${h("sidebar")} > :where(${part("sidebar", "edge")}, ${part("sidebar", "shadow")}) {
+      display: none;
+    }
     ${h("sidebar")}::backdrop {
       background-color: var(--color-scrim);
     }
@@ -108,6 +112,35 @@ const MECHANICS = {
       z-index: 1;
       padding-block-end: env(safe-area-inset-bottom);
       padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+  }`;
+  },
+  "index-frame": (def) => {
+    const s = def.name;
+    const cut = cutOf(def);
+    const p = (n) => `:where(${part(s, n)})`;
+    const h = (n) => `:where(${held(s, n)})`;
+    return `  :where(body:has(> ${part(s, "frame")})) {
+    margin: 0;
+  }
+  ${p("frame")} {
+    min-block-size: 100dvh;
+    block-size: auto;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  ${h("sidebar")} {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    align-self: flex-start;
+    block-size: 100dvh;
+  }
+  ${p("phone-bar")} {
+    display: none;
+  }
+  @media (width < ${cut}px) {
+    ${p("phone-bar")} {
+      display: flex;
     }
   }`;
   },

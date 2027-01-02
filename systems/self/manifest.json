@@ -2,7 +2,7 @@
   "$schema": "schemas/manifest.schema.json",
   "name": "self",
   "title": "Self",
-  "version": "44.0.0",
+  "version": "45.0.0",
   "read": {"specification":"STYLES.md","guide":"README.md","rules":"rules.json","changelog":"CHANGELOG.md"},
   "contexts": {
     "theme": {
@@ -102,7 +102,7 @@
       "color-border-strong": {"type":"color","description":"Control outlines, dotted edges, the scrollbar thumb.","in":["tokens/light.json","tokens/dark.json"]},
       "color-brand": {
         "type": "color",
-        "description": "The theme's one spark of color, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a Room's navigation, a top-edge stripe. Never a state, never text.",
+        "description": "The theme's one spark of color, on about one percent of a screen: the wordmark's \"://\" and underscore, the active item of a sidebar's navigation, a top-edge stripe. Never a state, never text.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-brand-haze": {
@@ -117,19 +117,29 @@
       },
       "color-brand-tint": {
         "type": "color",
-        "description": "The fill of the current item of a Room's navigation: the wall, one step deeper. Never behind anything else.",
+        "description": "The fill of the current item of a sidebar's navigation: the wall, one step deeper. Never behind anything else.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-danger": {"type":"color","description":"Bad; destructive.","in":["tokens/light.json","tokens/dark.json"]},
+      "color-glass": {
+        "type": "color",
+        "description": "Glass's tint: its opaque fill wherever glass is not drawn, and the color its glass is laid in.",
+        "in": ["tokens.json"]
+      },
+      "color-icon-figure": {
+        "type": "color",
+        "description": "The drawing on a project's icon, the reverse of color-icon-ground.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-icon-ground": {
+        "type": "color",
+        "description": "A project's icon where it stands for the project: its pebble or slab, black in light mode and white in dark, in every theme.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
       "color-link-line": {
         "type": "color",
         "description": "The line under a Link, in the wall's own hue. The strip behind the words is this color at 35%, so both step away from whatever they lie on.",
         "in": ["tokens/light.json","tokens/dark.json"]
-      },
-      "color-room": {
-        "type": "color",
-        "description": "The Room's tint: its opaque fill wherever glass is not drawn, and the color its glass is laid in.",
-        "in": ["tokens.json"]
       },
       "color-scrim": {"type":"color","description":"Behind a modal layer, in both modes.","in":["tokens.json"]},
       "color-series-1": {
@@ -160,6 +170,11 @@
       "color-series-6": {
         "type": "color",
         "description": "Chart identity 6 of 6, in this fixed order. Identity, never state.",
+        "in": ["tokens/light.json","tokens/dark.json"]
+      },
+      "color-shadow-edge": {
+        "type": "color",
+        "description": "The shadow beside a sidebar's hand-drawn edge, 3 wide and with no blur.",
         "in": ["tokens/light.json","tokens/dark.json"]
       },
       "color-shadow-modal": {
@@ -226,9 +241,9 @@
     "opacity": {
       "opacity-disabled": {"type":"number","description":"A disabled control.","in":["tokens.json"]},
       "opacity-faded": {"type":"number","description":"Stale values, and rows left out of a trial selection.","in":["tokens.json"]},
-      "opacity-room": {
+      "opacity-glass": {
         "type": "number",
-        "description": "How opaque the Room's glass is: enough that text on it keeps its contrast over any content beneath (the check derives the floor).",
+        "description": "How opaque the glass is: enough that text on it keeps its contrast over any content beneath (the check derives the floor).",
         "in": ["tokens/light.json","tokens/dark.json"]
       }
     },
@@ -253,11 +268,13 @@
     "size": {
       "size-control-h": {"type":"dimension","description":"32px. The height of a button or control in a form or a bar.","in":["tokens.json"]},
       "size-control-h-sm": {"type":"dimension","description":"24px. The height of a button or control in a row, a table or a panel's head.","in":["tokens.json"]},
+      "size-glass-blur": {"type":"dimension","description":"How far the glass blurs what lies under it; 8 on a control-sized layer.","in":["tokens.json"]},
       "size-icon-stroke": {
         "type": "dimension",
         "description": "The stroke of every drawn icon, at any icon size: it does not scale with the glyph.",
         "in": ["tokens.json"]
       },
+      "size-lane": {"type":"dimension","description":"Where a sidebar's places start when a drawing runs beside them.","in":["tokens.json"]},
       "size-notice-start": {
         "type": "dimension",
         "description": "Inline-start padding of a Notice, which makes room for an inset bar.",
@@ -276,11 +293,6 @@
         "type": "dimension",
         "description": "Width of a toned rail drawn as the inline-start edge. Zero where the rail is an inset bar instead.",
         "in": ["tokens/compact.json","tokens/roomy.json"]
-      },
-      "size-room-blur": {
-        "type": "dimension",
-        "description": "How far the Room's glass blurs what lies under it; 8 on a control-sized Room layer.",
-        "in": ["tokens.json"]
       },
       "size-space": {
         "type": "dimension",
@@ -345,7 +357,7 @@
       "states": ["hover","focus","open"],
       "grounds": ["color-bg","color-surface"],
       "slots": ["field-status","tab-items","shown-content","results","foot-content"],
-      "surfaces": {"layer":"room"}
+      "surfaces": {"layer":"glass"}
     },
     {
       "name": "avatar",
@@ -447,7 +459,7 @@
       "states": ["open"],
       "grounds": ["color-bg","color-surface"],
       "slots": ["presets"],
-      "surfaces": {"layer":"room"}
+      "surfaces": {"layer":"glass"}
     },
     {
       "name": "delta",
@@ -484,7 +496,7 @@
       "states": [],
       "grounds": ["color-bg"],
       "slots": ["content"],
-      "surfaces": {"container":"desk"}
+      "surfaces": {"container":"sheet"}
     },
     {
       "name": "dot",
@@ -507,7 +519,16 @@
       "states": [],
       "grounds": ["color-bg"],
       "slots": [],
-      "surfaces": {"container":"desk"}
+      "surfaces": {"container":"sheet"}
+    },
+    {
+      "name": "drawing-button",
+      "file": "components/drawing-button.json",
+      "description": "Goes to the next of a sidebar's drawings. It shows the one there now as a small glyph in a frame, both drawn by hand, at the end of an Index's head. The choice is the reader's and stays with them; it changes nothing else.",
+      "axes": {"drawing":{"default":"square-corners","values":["square-corners","hatched-strips","ruler","grid-of-crosses"]}},
+      "states": ["hover","focus"],
+      "grounds": ["color-bg"],
+      "slots": []
     },
     {
       "name": "empty-state",
@@ -517,6 +538,15 @@
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []
+    },
+    {
+      "name": "entry",
+      "file": "components/entry.json",
+      "description": "One thing in a list that explains things, such as a project or a guideline: its icon, its name, which is the link to it, and a sentence or two about it. It has no frame; the space around it sets it apart.",
+      "axes": {"name":{"default":"words","values":["words","repository"]}},
+      "states": [],
+      "grounds": ["color-surface","color-bg"],
+      "slots": ["icon","name","about"]
     },
     {
       "name": "field",
@@ -558,22 +588,45 @@
       "states": ["open"],
       "grounds": ["color-bg","color-surface"],
       "slots": ["options"],
-      "surfaces": {"layer":"room"}
+      "surfaces": {"layer":"glass"}
     },
     {
       "name": "footer",
       "file": "components/footer.json",
-      "description": "The band at the foot of a tool or a page, in the Room. Three looks: a Status line of Status items pinned to a tool's window, Columns of links at the foot of a site's page, and One line under the content.",
+      "description": "The band at the foot of a tool or a page, on glass. Three looks: a Status line of Status items pinned to a tool's window, Columns of links at the foot of a site's page, and One line under the content.",
       "axes": {"look":{"default":"status","values":["status","columns","line"]}},
       "states": [],
       "grounds": ["color-bg"],
       "slots": ["brand","about-control","column-links","start","end-content"]
     },
     {
+      "name": "island-group",
+      "file": "components/island-group.json",
+      "description": "Some of an Island's entries, kept together, with a strip down their start. Where they share a repository, the strip is a spine with its name, as on a book. An empty strip says that each has its own.",
+      "axes": {
+        "spine": {"default":"empty","values":["empty","named"]},
+        "place": {"default":"first","values":["first","later"]},
+        "room": {"default":"own","values":["own","rest"]},
+        "columns": {"default":"one","values":["one","two","three"]}
+      },
+      "states": [],
+      "grounds": ["color-surface"],
+      "slots": ["spine-name","items"]
+    },
+    {
+      "name": "island",
+      "file": "components/island.json",
+      "description": "One section of an index page on a sheet of its own, drawn in the Desk styling: ruled and exact. A hatched square lies beside its title, one line runs across under the title and one down beside the entries, and the sheet's own edges run on across the gaps to the next one, as lines on a drawing board cross.",
+      "axes": {"level":{"default":"section","values":["section","page"]},"place":{"default":"row","values":["row","start","end"]}},
+      "states": [],
+      "grounds": ["color-bg"],
+      "slots": ["groups"]
+    },
+    {
       "name": "link",
       "file": "components/link.json",
       "description": "Goes somewhere, named in a few words: in running text, or naming a row, a cell's figure or a place. It takes the type and line height of the text around it, and its words break across lines as that text does. It is highlighted in every state, so it never depends on its color alone: a thin line under the words with a pale strip of the same hue standing on it. Pointed at, the strip rises to cover the words, which moves nothing. A link that leaves the tool ends with a glyph that says so.",
-      "axes": {"tone":{"default":"accent","values":["accent","quiet"]}},
+      "axes": {"tone":{"default":"accent","values":["accent","quiet"]},"lines":{"default":"break","values":["break","one","up"]}},
       "states": ["hover","pressed","focus"],
       "grounds": ["color-bg","color-surface","color-surface-2"],
       "slots": []
@@ -604,7 +657,7 @@
       "states": ["back-hover","back-focus","open"],
       "grounds": ["color-bg","color-surface"],
       "slots": ["trigger","close-control","filter-control","items","pager-control"],
-      "surfaces": {"layer":"room"}
+      "surfaces": {"layer":"glass"}
     },
     {
       "name": "meter",
@@ -622,8 +675,12 @@
     {
       "name": "nav-item",
       "file": "components/nav-item.json",
-      "description": "One item in a Room's navigation, full width at the control height: an optional icon, its name and an optional count at the inline-end, a rail at the start. The current item takes the brand's mark, its rail and icon in color-brand (Brand). Hover and selection change its fill, rail and text color, never its size or weight.",
-      "axes": {"size":{"default":"md","values":["md","lg"]},"word":{"default":"shown","values":["shown","hidden"]}},
+      "description": "One item in a sidebar's navigation, full width at the control height: an optional icon, its name and an optional count at the inline-end, a rail at the start. The current item takes the brand's mark, its rail and icon in color-brand (Brand). Hover and selection change its fill, rail and text color, never its size or weight.",
+      "axes": {
+        "size": {"default":"md","values":["md","lg"]},
+        "word": {"default":"shown","values":["shown","hidden"]},
+        "mark": {"default":"rail","values":["rail","node","dot"]}
+      },
       "states": ["hover","focus","selected"],
       "grounds": ["color-bg","color-surface"],
       "slots": ["mark"]
@@ -734,7 +791,7 @@
       "states": ["hover","focus","open"],
       "grounds": ["color-bg","color-surface"],
       "slots": [],
-      "surfaces": {"layer":"room"}
+      "surfaces": {"layer":"glass"}
     },
     {
       "name": "preview-card",
@@ -744,7 +801,7 @@
       "states": ["open"],
       "grounds": ["color-bg","color-surface","color-surface-2"],
       "slots": ["trigger"],
-      "surfaces": {"layer":"desk"}
+      "surfaces": {"layer":"sheet"}
     },
     {
       "name": "progress",
@@ -817,8 +874,12 @@
     {
       "name": "sidebar",
       "file": "components/sidebar.json",
-      "description": "The Room at a tool's inline-start: its head, an optional search, its places and, at its foot, the status. Three looks: a Grouped list of Nav items, an App rail beside a tree of the app's places, and a Workspace sidebar with a switcher at its head and larger rows. Each can shrink to a rail of icons.",
-      "axes": {"look":{"default":"list","values":["list","tree","workspace"]},"width":{"default":"open","values":["open","rail","closed"]}},
+      "description": "The band at a tool's or a page's inline-start: its head, an optional search, its places and, at its foot, the status. It is drawn in the Room styling: its edge, the soft shadow beside it and the line under its head are lines drawn by hand, so slightly that they look straight from a normal distance. Four looks: a Grouped list of Nav items, an App rail beside a tree of the app's places, a Workspace sidebar with a switcher at its head and larger rows, and an Index, a few places with a drawing that runs beside them and into the empty space under them. Each can shrink to a rail of icons, except an Index.",
+      "axes": {
+        "look": {"default":"list","values":["list","tree","workspace","index"]},
+        "width": {"default":"open","values":["open","rail","closed"]},
+        "drawing": {"default":"square-corners","values":["square-corners","hatched-strips","ruler","grid-of-crosses"]}
+      },
       "states": [],
       "grounds": ["color-bg"],
       "slots": ["rail-items","rail-end","head-content","search-control","places","foot-content","account-content"]
@@ -926,7 +987,7 @@
       "description": "Where a tool's data comes from and how fresh it is, at the foot of its sidebar: a Dot for the source's state, the source's name, when it last synced, which keeps counting, and a button that syncs now. While a sync runs, the button is busy and the line says so; a failed sync takes the danger tone and says when it last worked, and the data keeps showing.",
       "axes": {"health":{"default":"synced","values":["synced","syncing","failed"]}},
       "states": [],
-      "grounds": ["color-bg","color-room"],
+      "grounds": ["color-bg","color-glass"],
       "slots": []
     },
     {
@@ -935,13 +996,13 @@
       "description": "One place in a Tab bar: its icon above its name, as a link with its own address. The current place takes the brand's mark, its icon in color-brand and a bar along its top edge (Brand); nothing changes its size or weight.",
       "axes": {},
       "states": ["focus","current"],
-      "grounds": ["color-room","color-bg"],
+      "grounds": ["color-glass","color-bg"],
       "slots": []
     },
     {
       "name": "tab-bar",
       "file": "components/tab-bar.json",
-      "description": "A tool's places on a phone, along the bottom edge in the Room: two to five Tab bar items sharing the width, the current one marked by the brand. It takes the place of the sidebar below the window cut; what does not fit is reached from the last item, More, which opens the sidebar as a Drawer. It stays in view while the content scrolls, and keeps clear of the device's own bottom edge.",
+      "description": "A tool's places on a phone, along the bottom edge on glass: two to five Tab bar items sharing the width, the current one marked by the brand. It takes the place of the sidebar below the window cut; what does not fit is reached from the last item, More, which opens the sidebar as a Drawer. It stays in view while the content scrolls, and keeps clear of the device's own bottom edge.",
       "axes": {},
       "states": [],
       "grounds": ["color-bg"],
@@ -1045,8 +1106,8 @@
     {
       "name": "tool-icon",
       "file": "components/tool-icon.json",
-      "description": "The tool's own icon in the brand color, at the inline-end of a sidebar's head, across from the wordmark. It is the tool's icon file redrawn in two colors: the pebble, or a system's cut slab, in color-brand and the drawing on it in color-surface. The wordmark beside it already names the tool and is its link home, so the icon is silent and does nothing.",
-      "axes": {},
+      "description": "A tool's own icon: the pebble, or a system's cut slab, and the drawing on it, redrawn from the tool's icon file in two colors. At the inline-end of a sidebar's head, across from the wordmark, it takes the theme's colors. Beside a project's name in an Entry it is black and white. The name stands beside it, so the icon is silent and does nothing.",
+      "axes": {"ink":{"default":"brand","values":["brand","plain"]}},
       "states": [],
       "grounds": ["color-bg","color-surface"],
       "slots": []
@@ -1054,7 +1115,7 @@
     {
       "name": "topbar",
       "file": "components/topbar.json",
-      "description": "The band across the top of a tool, in the Room: the wordmark, where the reader is, a search, and what applies everywhere at the inline-end. Three looks: a Breadcrumb bar, a Command bar with a row of open views under it, and Two tiers, the sections on top and the page's own head under them.",
+      "description": "The band across the top of a tool, on glass: the wordmark, where the reader is, a search, and what applies everywhere at the inline-end. Three looks: a Breadcrumb bar, a Command bar with a row of open views under it, and Two tiers, the sections on top and the page's own head under them.",
       "axes": {"look":{"default":"crumbs","values":["crumbs","command","tiers"]}},
       "states": [],
       "grounds": ["color-bg"],
@@ -1210,6 +1271,16 @@
       "states": ["editing","submitting","failed"]
     },
     {
+      "name": "index-frame",
+      "file": "patterns/index-frame.json",
+      "kind": "frame",
+      "description": "A page that lists what someone made or wrote and says what each thing is: a sidebar with its sections, and every section on an Island of its own. It uses both stylings, Room for the sidebar and Desk for the islands.",
+      "grounds": ["color-bg"],
+      "regions": ["islands"],
+      "states": [],
+      "surfaces": {"main":"sheet"}
+    },
+    {
       "name": "inner-navigation",
       "file": "patterns/inner-navigation.json",
       "kind": "composition",
@@ -1217,7 +1288,7 @@
       "grounds": ["color-bg","color-surface"],
       "regions": ["main","content"],
       "states": ["closed","open"],
-      "surfaces": {"detail":"desk"}
+      "surfaces": {"detail":"sheet"}
     },
     {
       "name": "list-detail",
@@ -1227,7 +1298,7 @@
       "grounds": ["color-bg"],
       "regions": ["list-tools","items","bar-start-content","bar-end-content","figure","content"],
       "states": ["empty","picked"],
-      "surfaces": {"detail":"desk"}
+      "surfaces": {"detail":"sheet"}
     },
     {
       "name": "live-data",
@@ -1318,7 +1389,7 @@
       "grounds": ["color-bg"],
       "regions": ["fields"],
       "states": [],
-      "surfaces": {"card":"desk"}
+      "surfaces": {"card":"sheet"}
     },
     {
       "name": "threshold",
@@ -1337,7 +1408,7 @@
       "grounds": ["color-bg"],
       "regions": ["content"],
       "states": [],
-      "surfaces": {"main":"desk"}
+      "surfaces": {"main":"sheet"}
     },
     {
       "name": "verdict-table",
@@ -1356,7 +1427,7 @@
       "grounds": ["color-bg"],
       "regions": ["phone-status","page"],
       "states": [],
-      "surfaces": {"main":"desk"}
+      "surfaces": {"main":"sheet"}
     },
     {
       "name": "reading-frame",
@@ -1367,7 +1438,7 @@
       "grounds": ["color-bg"],
       "regions": ["stream","aside"],
       "states": [],
-      "surfaces": {"header":"room","stream":"desk","aside":"room"}
+      "surfaces": {"header":"glass","stream":"sheet","aside":"glass"}
     }
   ],
   "rules": [
@@ -1383,7 +1454,7 @@
     {"id":"no-language-is-the-default","title":"No language is the default","level":"must","scope":"universal"},
     {"id":"everyone-reaches-everything","title":"Everyone reaches everything","level":"must","scope":"universal"},
     {"id":"quiet-surfaces","title":"Quiet ground, clear signals","level":"must","scope":"self"},
-    {"id":"desk-and-room","title":"Desk and Room","level":"must","scope":"self"},
+    {"id":"sheet-and-glass","title":"Sheet and Glass","level":"must","scope":"self"},
     {"id":"compact-and-exact","title":"Compact and exact","level":"must","scope":"self"},
     {"id":"data-is-set-as-data","title":"Data is set as data","level":"must","scope":"self"},
     {"id":"proximity","title":"Space says what belongs together","level":"must","scope":"self"},
@@ -1401,7 +1472,7 @@
     {"id":"flair","title":"Small flair","level":"may","scope":"self"},
     {"id":"icons-from-catalog","title":"Icons come from the catalog","level":"must","scope":"self"},
     {"id":"layer-surface","title":"A layer takes the surface of what it holds","level":"must","scope":"self"},
-    {"id":"room-fallback","title":"The Room is opaque wherever glass is not drawn","level":"must","scope":"self"},
+    {"id":"glass-fallback","title":"Glass is opaque wherever it cannot be drawn","level":"must","scope":"self"},
     {"id":"decorative-italics","title":"No decorative italics","level":"should","scope":"self"},
     {"id":"glow-opt-in","title":"Glow is opt-in","level":"may","scope":"self"},
     {"id":"glow-breathes","title":"Glow may breathe","level":"may","scope":"self"},
@@ -1413,11 +1484,13 @@
     {"id":"rows-wrap-text-grows","title":"Rows wrap and text grows its box","level":"must","scope":"self"},
     {"id":"rounding-never-nests","title":"Rounded frames never nest","level":"must","scope":"self"},
     {"id":"hairline-under-head","title":"The same hairline parts the first item from the head","level":"must","scope":"self"},
+    {"id":"room-and-desk","title":"Drawn lightly, ruled exactly","level":"must","scope":"self"},
     {"id":"every-key-shown","title":"Shown keys are all the keys","level":"must","scope":"universal"},
     {"id":"one-inset","title":"One inset","level":"must","scope":"self"}
   ],
   "schemas": {
     "components": "schemas/components.schema.json",
+    "drawings": "schemas/drawings.schema.json",
     "interface": "schemas/interface.schema.json",
     "manifest": "schemas/manifest.schema.json",
     "palettes": "schemas/palettes.schema.json",

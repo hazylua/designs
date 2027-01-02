@@ -42,7 +42,7 @@
     {
       "part": "layer",
       "type": "box",
-      "surface": "desk",
+      "surface": "sheet",
       "in": "container",
       "description": "The card, anchored to the link. It is read as the link's description."
     },

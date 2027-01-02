@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/components.schema.json",
   "name": "tool-icon",
-  "description": "The tool's own icon in the brand color, at the inline-end of a sidebar's head, across from the wordmark. It is the tool's icon file redrawn in two colors: the pebble, or a system's cut slab, in color-brand and the drawing on it in color-surface. The wordmark beside it already names the tool and is its link home, so the icon is silent and does nothing.",
+  "description": "A tool's own icon: the pebble, or a system's cut slab, and the drawing on it, redrawn from the tool's icon file in two colors. At the inline-end of a sidebar's head, across from the wordmark, it takes the theme's colors. Beside a project's name in an Entry it is black and white. The name stands beside it, so the icon is silent and does nothing.",
   "semantics": {
     "display": {
       "role": "none"
@@ -75,7 +75,28 @@
       "color": "{color-surface}"
     }
   },
-  "axes": [],
+  "axes": [
+    {
+      "axis": "ink",
+      "default": "brand",
+      "values": {
+        "brand": {
+          "description": "At a sidebar's head: color-brand under color-surface."
+        },
+        "plain": {
+          "description": "Standing for a project in a list: black and white, the reverse in dark mode, in every theme.",
+          "look": {
+            "ground": {
+              "color": "{color-icon-ground}"
+            },
+            "figure": {
+              "color": "{color-icon-figure}"
+            }
+          }
+        }
+      }
+    }
+  ],
   "states": [],
   "examples": [
     {
@@ -86,6 +107,15 @@
     },
     {
       "example": "A tool with no icon of its own"
+    },
+    {
+      "example": "Beside a project's name",
+      "picks": {
+        "ink": "plain"
+      },
+      "inputs": {
+        "tool": "finances"
+      }
     }
   ]
 }

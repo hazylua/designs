@@ -153,7 +153,7 @@
           }
         },
         "secondary": {
-          "description": "Every other action: color-surface inside a hairline, so it reads as a control on the Desk and on a panel alike.",
+          "description": "Every other action: color-surface inside a hairline, so it reads as a control on a sheet and on a panel alike.",
           "look": {
             "container": {
               "fill": "{color-surface}",

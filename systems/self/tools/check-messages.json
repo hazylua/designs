@@ -8,5 +8,9 @@
   "examples.words": "{path} gives no words for {part}",
   "examples.values": "{path} gives no {name}, which {part} draws",
   "examples.glyph": "{path} gives no glyph for {part}",
-  "examples.unknownGlyph": "{path} gives {part} the glyph {glyph}, which the catalog does not have"
+  "examples.unknownGlyph": "{path} gives {part} the glyph {glyph}, which the catalog does not have",
+  "art.unknown": "{where}: the art \"{art}\" is not in {file}",
+  "glass.missing": "{mode}: color-glass and opacity-glass are needed for the glass",
+  "glass.thin": "{mode}: opacity-glass is {opacity}, under the floor {floor} that keeps text on the glass at 4.5:1 over text beneath",
+  "span.columns": "{part} spans the columns of {holder}, whose columns are neither tracks nor its holder's"
 }

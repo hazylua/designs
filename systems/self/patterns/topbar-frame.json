@@ -37,7 +37,7 @@
       "part": "main",
       "type": "box",
       "in": "body",
-      "surface": "desk",
+      "surface": "sheet",
       "description": "The content area. It scrolls alone; the top bar, the sidebar and a status footer stay."
     },
     {

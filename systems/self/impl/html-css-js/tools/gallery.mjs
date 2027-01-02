@@ -120,6 +120,7 @@ export function galleryHtml(root, version) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(message("title"))}</title>
 <link rel="stylesheet" href="../self-web.css">
+<link rel="stylesheet" href="../drawings.css">
 <link rel="stylesheet" href="../themes.css">
 <style>
 ${STYLE}

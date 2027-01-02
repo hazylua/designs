@@ -14,7 +14,7 @@
     },
     {
       "part": "header",
-      "type": "box", "surface": "room",
+      "type": "box", "surface": "glass",
       "in": "frame",
       "description": "The header: menu, centered titles, context and a new item."
     },
@@ -85,7 +85,7 @@
     },
     {
       "part": "stream",
-      "type": "slot", "surface": "desk",
+      "type": "slot", "surface": "sheet",
       "in": "column",
       "accepts": {
         "components": [
@@ -101,7 +101,7 @@
     },
     {
       "part": "aside",
-      "type": "slot", "surface": "room",
+      "type": "slot", "surface": "glass",
       "in": "body",
       "optional": true,
       "accepts": {
@@ -139,7 +139,7 @@
       "width": "fill",
       "height": 56,
       "radius": 0,
-      "fill": "{color-room}",
+      "fill": "{color-glass}",
       "foreground": "current",
       "border-width": 0,
       "border-style": "none",

@@ -21,7 +21,7 @@ Link one file. An app's own styles, written outside any cascade layer, come afte
 
 ### The package
 
-Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the five files it loads, `fonts/`, `themes.css`, `dist/self-web.min.css` with its fonts, `dist/themes.min.css`, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
+Each release is published to GitHub's npm registry as `@hazylua/self-web`, at SELF's version, by the Publish SELF Web workflow ([.github/workflows/publish-self-web.yml](../../../../.github/workflows/publish-self-web.yml)) when the version reaches main. It carries `self-web.css` and the five files it loads, `fonts/`, `themes.css`, `drawings.css`, `dist/self-web.min.css` with its fonts, `dist/themes.min.css`, `dist/drawings.min.css`, and the repository's two licenses. `@hazylua/self-web` is `self-web.css`, for a bundler that follows `@import`; every file is exported by its name, and `@hazylua/self-web/self-web.min.css` is the bundle.
 
 The package takes this repository's visibility, so it is private, and GitHub's registry asks for a token even to install a public package. In the app, an `.npmrc` sends the scope to GitHub with a token from the environment:
 
@@ -44,6 +44,7 @@ On a machine, `NODE_AUTH_TOKEN` is a personal access token (classic) with `read:
 | [base.css](base.css) | The page's text and ground: `color-text` on `color-bg` in `font-sans` at the density's base size |
 | [components.css](components.css) | Every component in SELF, core and extensions, on the markup below |
 | [utilities.css](utilities.css) | Spacing and layout classes |
+| [drawings.css](drawings.css) | The four drawings under the places of an Index sidebar, 180 KB. `self-web.css` does not load it: link it after, only on a page with that sidebar |
 | [wordmark.js](wordmark.js) | The wordmark's drawing for any address, below, under the license in [wordmark-LICENSE.txt](wordmark-LICENSE.txt) |
 
 ### The wordmark
@@ -70,6 +71,29 @@ At the head of a sidebar the tool's icon stands across from the wordmark. Take t
   </svg>
 </div>
 ```
+
+### The hand-drawn lines
+
+The Room's lines are in `components.css` as masks over a colored box, so they take the theme's colors. A component's markup draws them once it has the parts for them:
+
+- **A sidebar's edge, shadow and divider.** Put `divider` last in the sidebar's head, and `shadow` and `edge` last in its container:
+
+```html
+<nav data-scope="sidebar" data-part="container" data-look="list">
+  <div data-scope="sidebar" data-part="panel">
+    <div data-scope="sidebar" data-part="head">
+      …
+      <div data-scope="sidebar" data-part="divider" aria-hidden="true"></div>
+    </div>
+    …
+  </div>
+  <div data-scope="sidebar" data-part="shadow" aria-hidden="true"></div>
+  <div data-scope="sidebar" data-part="edge" aria-hidden="true"></div>
+</nav>
+```
+
+- **The focus box.** It is the focused part's `::before`, so leave that pseudo-element to SELF. The five boxes go in turn to the children of one parent, by their position in it. An element alone in its parent takes its parent's turn. An element inside a parent that clips it loses the strokes past the edge. Forced colors show an outline instead, and so does an `input`, `select` or `textarea` that holds its own ring.
+- **An Index sidebar's drawing** needs `drawings.css`, linked after SELF's own file, and only on a page that shows one. Without it the places are drawn and the lines aren't. `data-drawing` on the sidebar's container picks one of the four; a Drawing button's script changes that value and its own, and keeps the reader's choice.
 
 ### Theme
 
@@ -238,7 +262,7 @@ Sign in:
 
 ```html
 <main data-scope="sign-in" data-part="screen">
-  <div data-scope="sign-in" data-part="card" data-surface="desk">
+  <div data-scope="sign-in" data-part="card" data-surface="sheet">
     <div data-scope="sign-in" data-part="sides">
       <div data-scope="sign-in" data-part="identity">
         <h1><a data-scope="wordmark" data-part="container" data-size="display" data-held="sign-in.wordmark" href="/">…</a></h1>

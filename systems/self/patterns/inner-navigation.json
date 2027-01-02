@@ -31,7 +31,7 @@
     },
     {
       "part": "detail",
-      "type": "box", "surface": "desk",
+      "type": "box", "surface": "sheet",
       "in": "area",
       "optional": true,
       "description": "The detail layer, exactly the region's size."

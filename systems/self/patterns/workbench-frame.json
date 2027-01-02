@@ -20,7 +20,7 @@
       "picks": {
         "look": "list"
       },
-      "description": "The Room at the inline-start, full height: the wordmark in its head, the places in groups under overline names, the status at its foot. A Drawer below the window cut, opened from the Tab bar's last item; its head then holds a close button."
+      "description": "The sidebar at the inline-start, full height, drawn in the Room styling: the wordmark in its head, the places in groups under overline names, the status at its foot. A Drawer below the window cut, opened from the Tab bar's last item; its head then holds a close button."
     },
     {
       "part": "phone-bar",
@@ -62,7 +62,7 @@
     {
       "part": "main",
       "type": "box",
-      "surface": "desk",
+      "surface": "sheet",
       "in": "frame",
       "description": "The content area. It scrolls alone; the sidebar stays. Below the window cut the page scrolls instead."
     },
