@@ -10,6 +10,21 @@ How an app uses this file: it records the version it follows in a `DESIGN_SYSTEM
 
 Entry format: `## [x.y.z] - date`, then optional `### Breaking` (each item ends with "Do: …"), `### Added`, `### Changed`, `### Removed`.
 
+## [45.2.0] - 2027-01-02
+
+The index page's lines drawn cleanly: whole hatching, the sidebar's line behind its marks, and crossings no darker than the lines.
+
+### Added
+
+- **Nav item, `clearing`:** an optional part behind the node at the current place, which hides the sidebar's line inside the open square or ring. In SELF Web, put it before `node`.
+
+### Changed
+
+- **Hatch:** its tile is a whole number of pixels, so the lines meet from one tile to the next. In SELF Web they broke into short steps, in Firefox most of all.
+- **Sidebar, `look: index`:** `lines` and `faint` come before `places`, so the drawing lies behind the marks. An app that has the index sidebar moves the two elements.
+- **Island, Island group and Index frame:** every ruled line is one opaque color. The lines were see-through, and added up where one crossed another or the hatching.
+- **Island, `corner`:** it is open, and the ground's hatching runs on through it. It had a hatch of its own, which didn't meet the ground's. The title's box and every Island group now have the sheet's color, and a group fills what is left of a taller row.
+
 ## [45.1.0] - 2027-01-02
 
 A light and dark switch you pull: a beaded chain that hangs from the top of the page.

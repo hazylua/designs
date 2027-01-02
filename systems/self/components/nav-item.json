@@ -18,6 +18,7 @@
     { "part": "mark", "type": "slot", "in": "lead", "optional": true, "max": 1, "accepts": { "components": ["category"] }, "description": "A mark in place of the icon, such as a pinned view's category dot." },
     { "part": "name", "type": "text", "in": "lead", "description": "What it is." },
     { "part": "count", "type": "text", "in": "container", "optional": true, "description": "How many things it holds, at the inline-end." },
+    { "part": "clearing", "type": "box", "in": "container", "optional": true, "silent": true, "description": "Behind the node at the current place: it hides the drawing's line inside the open square or ring." },
     { "part": "node", "type": "box", "in": "container", "optional": true, "silent": true, "description": "A small mark on the line of an Index's drawing, drawn by hand; an open square or a ring around it at the current place." }
   ],
   "base": {
@@ -27,6 +28,7 @@
     "mark": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 400, "color": "current", "flow": "line", "wrap": false, "overflow": "grow" },
     "name": { "font": "{font-sans}", "size": "{size-type-body}", "weight": 500, "color": "current", "flow": "line", "wrap": false, "overflow": "truncate" },
     "count": { "font": "{font-sans}", "size": "{size-type-meta}", "weight": 400, "color": "{color-text-muted}", "flow": "line", "wrap": false, "overflow": "grow", "numeric": "tabular", "direction": "ltr", "content": "{count}" },
+    "clearing": { "direction": "row", "align": "stretch", "justify": "start", "width": 12, "height": 12, "radius": 0, "fill": "ground", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-inline-start": { "outside": 29 }, "inset-block-start": 10, "visible": false },
     "node": { "direction": "row", "align": "stretch", "justify": "start", "width": 16, "height": 16, "radius": 0, "fill": "transparent", "foreground": "current", "border-width": 0, "border-style": "none", "border-color": "transparent", "position": "overlay", "inset-inline-start": { "outside": 31 }, "inset-block-start": 8, "art": "node", "art-color": { "mix": ["{color-bg}", "{color-text}", 0.62] } }
   },
   "axes": [
@@ -51,8 +53,8 @@
       "default": "rail",
       "values": {
         "rail": { "description": "A rail at its start, in the brand's color at the current place." },
-        "node": { "description": "In an Index: a small square on the drawing's line in place of the rail.", "look": { "container": { "radius": "{size-radius-ctl}", "border-inline-start-width": 0 } }, "requires": ["node"], "states": { "selected": { "node": { "art": "node-current", "art-color": "{color-brand}" } } } },
-        "dot": { "description": "The same as a dot, for the ruler.", "look": { "container": { "radius": "{size-radius-ctl}", "border-inline-start-width": 0 }, "node": { "art": "dot" } }, "requires": ["node"], "states": { "selected": { "node": { "art": "dot-current", "art-color": "{color-brand}" } } } }
+        "node": { "description": "In an Index: a small square on the drawing's line in place of the rail.", "look": { "container": { "radius": "{size-radius-ctl}", "border-inline-start-width": 0 } }, "requires": ["node"], "states": { "selected": { "clearing": { "visible": true }, "node": { "art": "node-current", "art-color": "{color-brand}" } } } },
+        "dot": { "description": "The same as a dot, for the ruler.", "look": { "container": { "radius": "{size-radius-ctl}", "border-inline-start-width": 0 }, "node": { "art": "dot" }, "clearing": { "radius": 6 } }, "requires": ["node"], "states": { "selected": { "clearing": { "visible": true }, "node": { "art": "dot-current", "art-color": "{color-brand}" } } } }
       }
     }
   ],
@@ -66,6 +68,6 @@
     { "example": "With an icon", "show": ["icon"], "glyph": "chart-column", "text": { "name": "Reports" } },
     { "example": "Larger, in a Workspace sidebar", "picks": { "size": "lg" }, "show": ["icon"], "glyph": "layout-dashboard", "text": { "name": "Overview" } },
     { "example": "In a sidebar shrunk to a rail", "picks": { "word": "hidden" }, "state": "selected", "show": ["icon"], "glyph": "arrow-left-right", "text": { "name": "Transactions" } },
-    { "example": "In an Index, the current place", "picks": { "mark": "node" }, "state": "selected", "show": ["node"], "text": { "name": "Apps" } }
+    { "example": "In an Index, the current place", "picks": { "mark": "node" }, "state": "selected", "show": ["clearing", "node"], "text": { "name": "Apps" } }
   ]
 }

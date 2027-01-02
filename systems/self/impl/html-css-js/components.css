@@ -1,4 +1,4 @@
-/* SELF 45.1.0: its components and patterns
+/* SELF 45.2.0: its components and patterns
    Written by tools/generate.mjs from SELF's definition. Do not edit: change the definition and write it again. */
 @keyframes self-pulse {
   from { box-shadow: 0 0 0 0 var(--fx-color); }
@@ -4124,8 +4124,6 @@
   /* island-group */
   :where([data-scope="island-group"][data-part="container"]) {
     --island-group-body-justify-content: center;
-    --island-group-container-flex: none;
-    --island-group-container-min-inline-size: auto;
     --island-group-entries-border-block-start-width: initial;
     --island-group-entries-grid-template-columns: minmax(min-content, 1fr);
     --island-group-spine-background-color: transparent;
@@ -4135,13 +4133,14 @@
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
-    flex: var(--island-group-container-flex);
+    flex: 1 1 0;
+    min-inline-size: 0;
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
-    background-color: transparent;
-    --self-ground: inherit;
-    --self-ground-fill: inherit;
+    background-color: var(--color-surface);
+    --self-ground: color-surface;
+    --self-ground-fill: var(--color-surface);
     color: var(--color-text);
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -4155,7 +4154,6 @@
     border-inline-end-width: 0;
     border-inline-end-style: none;
     border-inline-end-color: transparent;
-    min-inline-size: var(--island-group-container-min-inline-size);
     text-transform: none;
     container: self-island-group / inline-size;
   }
@@ -4177,16 +4175,16 @@
     color: inherit;
     border-block-start-width: var(--island-group-spine-border-block-start-width, 0);
     border-block-start-style: solid;
-    border-block-start-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-block-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-block-end-width: 0;
     border-block-end-style: solid;
-    border-block-end-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-block-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-start-width: 0;
     border-inline-start-style: solid;
-    border-inline-start-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-inline-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-end-width: 1px;
     border-inline-end-style: solid;
-    border-inline-end-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-inline-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
   }
   :where([data-scope="island-group"][data-part="spine-name"]) {
     display: contents;
@@ -4287,8 +4285,6 @@
     --island-group-entries-border-block-start-width: 1px;
   }
   :where([data-scope="island-group"][data-part="container"][data-room="rest"]) {
-    --island-group-container-flex: 1 1 0;
-    --island-group-container-min-inline-size: 0;
     --island-group-body-justify-content: flex-start;
   }
   :where([data-scope="island-group"][data-part="container"][data-columns="two"]) {
@@ -4328,9 +4324,9 @@
     inline-size: 100%;
     block-size: 100%;
     border-radius: 0;
-    background-color: var(--color-surface);
-    --self-ground: color-surface;
-    --self-ground-fill: var(--color-surface);
+    background-color: transparent;
+    --self-ground: inherit;
+    --self-ground-fill: inherit;
     color: var(--color-text);
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -4381,22 +4377,20 @@
     inline-size: 40px;
     align-self: stretch;
     border-radius: 0;
-    background-color: var(--color-bg);
-    background-image: linear-gradient(135deg, color-mix(in srgb, var(--color-bg), var(--color-text) 18%) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--color-bg), var(--color-text) 18%) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    background-size: calc(6px * 1.4142) calc(6px * 1.4142);
+    background-color: transparent;
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: solid;
-    border-block-start-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-block-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-block-end-width: var(--island-corner-border-block-end-width, 0);
     border-block-end-style: solid;
-    border-block-end-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-block-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-start-width: 0;
     border-inline-start-style: solid;
-    border-inline-start-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-inline-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-end-width: 1px;
     border-inline-end-style: solid;
-    border-inline-end-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-inline-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
   }
   :where([data-scope="island"][data-part="heading"]) {
     display: flex;
@@ -4413,20 +4407,20 @@
     inline-size: 100%;
     block-size: auto;
     border-radius: 0;
-    background-color: transparent;
+    background-color: var(--color-surface);
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: solid;
-    border-block-start-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-block-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-block-end-width: var(--island-heading-border-block-end-width, 0);
     border-block-end-style: solid;
-    border-block-end-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-block-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-start-width: 0;
     border-inline-start-style: solid;
-    border-inline-start-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-inline-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-end-width: 0;
     border-inline-end-style: solid;
-    border-inline-end-color: color-mix(in srgb, var(--color-surface), var(--color-text) 15%);
+    border-inline-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
   }
   :where([data-scope="island"][data-part="title"]) {
     font-family: var(--island-title-font-family);
@@ -4481,7 +4475,6 @@
     border-inline-end-width: 0;
     border-inline-end-style: none;
     border-inline-end-color: transparent;
-    opacity: 0.15;
   }
   :where([data-scope="island"][data-part="down"]) {
     display: flex;
@@ -4501,16 +4494,16 @@
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: solid;
-    border-block-start-color: var(--color-text);
+    border-block-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-block-end-width: 0;
     border-block-end-style: solid;
-    border-block-end-color: var(--color-text);
+    border-block-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-start-width: 1px;
     border-inline-start-style: solid;
-    border-inline-start-color: var(--color-text);
+    border-inline-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-end-width: 1px;
     border-inline-end-style: solid;
-    border-inline-end-color: var(--color-text);
+    border-inline-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
   }
   :where([data-scope="island"][data-part="across"]) {
     display: flex;
@@ -4530,16 +4523,16 @@
     color: inherit;
     border-block-start-width: 1px;
     border-block-start-style: solid;
-    border-block-start-color: var(--color-text);
+    border-block-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-block-end-width: 1px;
     border-block-end-style: solid;
-    border-block-end-color: var(--color-text);
+    border-block-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-start-width: 0;
     border-inline-start-style: solid;
-    border-inline-start-color: var(--color-text);
+    border-inline-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-end-width: 0;
     border-inline-end-style: solid;
-    border-inline-end-color: var(--color-text);
+    border-inline-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
   }
   :where([data-scope="island"][data-part="joint"]) {
     display: flex;
@@ -4555,7 +4548,7 @@
     inline-size: 1px;
     block-size: 16px;
     border-radius: 0;
-    background-color: var(--color-text);
+    background-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -5617,8 +5610,8 @@
     align-self: stretch;
     border-radius: 4px;
     background-color: var(--meter-tone);
-    background-image: linear-gradient(45deg, color-mix(in srgb, var(--meter-tone), var(--color-surface) 16%) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--meter-tone), var(--color-surface) 16%) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    background-size: calc(4px * 1.4142) calc(4px * 1.4142);
+    background-image: linear-gradient(45deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--meter-tone), var(--color-surface) 16%) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--meter-tone), var(--color-surface) 16%) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--meter-tone), var(--color-surface) 16%) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
+    background-size: 6px 6px;
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -5756,6 +5749,8 @@
 
   /* nav-item */
   :where([data-scope="nav-item"][data-part="container"]) {
+    --nav-item-clearing-border-radius: 0;
+    --nav-item-clearing-visibility: hidden;
     --nav-item-container-self-ring: none;
     --nav-item-container-background-color: transparent;
     --nav-item-container-block-size: var(--size-control-h);
@@ -5925,6 +5920,35 @@
     block-size: var(--nav-item-count-block-size);
     clip-path: var(--nav-item-count-clip-path);
   }
+  :where([data-scope="nav-item"][data-part="clearing"]) {
+    display: flex;
+    pointer-events: none;
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-start: -29px;
+    visibility: var(--nav-item-clearing-visibility);
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex: none;
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: var(--nav-item-clearing-border-radius);
+    background-color: var(--self-ground-fill);
+    color: inherit;
+    border-block-start-width: 0;
+    border-block-start-style: none;
+    border-block-start-color: transparent;
+    border-block-end-width: 0;
+    border-block-end-style: none;
+    border-block-end-color: transparent;
+    border-inline-start-width: 0;
+    border-inline-start-style: none;
+    border-inline-start-color: transparent;
+    border-inline-end-width: 0;
+    border-inline-end-style: none;
+    border-inline-end-color: transparent;
+  }
   :where([data-scope="nav-item"][data-part="node"]) {
     display: flex;
     pointer-events: none;
@@ -5995,6 +6019,7 @@
     --nav-item-container-border-end-end-radius: var(--size-radius-ctl);
     --nav-item-container-border-inline-start-width: 0;
     --nav-item-node-mask: var(--self-art-dot, linear-gradient(#0000, #0000));
+    --nav-item-clearing-border-radius: 6px;
   }
   :where([data-scope="nav-item"][data-part="container"]:is(:hover, [data-hover])) {
     --nav-item-container-background-color: var(--color-surface-2);
@@ -6015,10 +6040,12 @@
     --nav-item-icon-color: var(--color-brand);
   }
   :where([data-scope="nav-item"][data-part="container"][data-mark="node"]:is([data-selected], [aria-pressed="true"], [aria-current]:not([aria-current="false"]), :has(:is([data-scope="nav-item"], [data-held^="nav-item."]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"]))))) {
+    --nav-item-clearing-visibility: initial;
     --nav-item-node-background-color: var(--color-brand);
     --nav-item-node-mask: var(--self-art-node-current, linear-gradient(#0000, #0000));
   }
   :where([data-scope="nav-item"][data-part="container"][data-mark="dot"]:is([data-selected], [aria-pressed="true"], [aria-current]:not([aria-current="false"]), :has(:is([data-scope="nav-item"], [data-held^="nav-item."]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"]))))) {
+    --nav-item-clearing-visibility: initial;
     --nav-item-node-background-color: var(--color-brand);
     --nav-item-node-mask: var(--self-art-dot-current, linear-gradient(#0000, #0000));
   }
@@ -8329,8 +8356,8 @@
     align-self: stretch;
     border-radius: 0;
     background-color: var(--color-accent-fill);
-    background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-accent-fill), var(--color-surface) 16%) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--color-accent-fill), var(--color-surface) 16%) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    background-size: calc(4px * 1.4142) calc(4px * 1.4142);
+    background-image: linear-gradient(45deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--color-accent-fill), var(--color-surface) 16%) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--color-accent-fill), var(--color-surface) 16%) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--color-accent-fill), var(--color-surface) 16%) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
+    background-size: 6px 6px;
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -10250,21 +10277,6 @@
     border-inline-end-color: transparent;
     overflow-y: var(--sidebar-navigation-overflow-y);
   }
-  :where([data-scope="sidebar"][data-part="places"]) {
-    display: contents;
-    font-family: var(--font-mono);
-    font-size: var(--size-type-overline);
-    font-weight: 500;
-    color: var(--color-text-muted);
-    line-height: 1;
-    white-space: nowrap;
-    overflow: clip visible;
-    text-overflow: ellipsis;
-    min-inline-size: 0;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-variant-ligatures: none;
-  }
   :where([data-scope="sidebar"][data-part="lines"]) {
     display: flex;
     pointer-events: none;
@@ -10326,6 +10338,21 @@
     border-inline-end-width: 0;
     border-inline-end-style: none;
     border-inline-end-color: transparent;
+  }
+  :where([data-scope="sidebar"][data-part="places"]) {
+    display: contents;
+    font-family: var(--font-mono);
+    font-size: var(--size-type-overline);
+    font-weight: 500;
+    color: var(--color-text-muted);
+    line-height: 1;
+    white-space: nowrap;
+    overflow: clip visible;
+    text-overflow: ellipsis;
+    min-inline-size: 0;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-variant-ligatures: none;
   }
   :where([data-scope="sidebar"][data-part="foot"]) {
     display: flex;
@@ -11528,8 +11555,8 @@
     background-color: transparent;
     --self-ground: inherit;
     --self-ground-fill: inherit;
-    background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-text) 5%, transparent) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--color-text) 5%, transparent) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    background-size: calc(8px * 1.4142) calc(8px * 1.4142);
+    background-image: linear-gradient(45deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--color-text) 5%, transparent) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--color-text) 5%, transparent) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--color-text) 5%, transparent) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
+    background-size: 12px 12px;
     color: var(--color-text);
     border-block-start-width: 1px;
     border-block-start-style: solid;
@@ -15830,8 +15857,8 @@
     --work-area-container-justify-content: center;
     --work-area-container-padding-block: 16px;
     --work-area-container-padding-inline: 16px;
-    --work-area-container-background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-bg), var(--color-text) 12%) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--color-bg), var(--color-text) 12%) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    --work-area-container-background-size: calc(8px * 1.4142) calc(8px * 1.4142);
+    --work-area-container-background-image: linear-gradient(45deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 12%) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 12%) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 12%) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
+    --work-area-container-background-size: 12px 12px;
   }
   :where([data-scope="work-area"][data-part="container"][data-frame="in-panel"]) {
     --work-area-container-border-radius: 0;
@@ -15978,8 +16005,8 @@
     --work-grid-container-overflow: visible;
     --work-grid-container-gap: 0;
     --work-grid-container-border-radius: 0;
-    --work-grid-container-background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-bg), var(--color-text) 6%) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--color-bg), var(--color-text) 6%) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    --work-grid-container-background-size: calc(6px * 1.4142) calc(6px * 1.4142);
+    --work-grid-container-background-image: linear-gradient(45deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 6%) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 6%) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 6%) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
+    --work-grid-container-background-size: 8px 8px;
     --work-grid-container-border-width: 0;
   }
   :where([data-scope="work-grid"][data-part="container"][data-flow="fit"]) {
@@ -16877,8 +16904,8 @@
     background-color: transparent;
     --self-ground: inherit;
     --self-ground-fill: inherit;
-    background-image: linear-gradient(135deg, color-mix(in srgb, var(--color-bg), var(--color-text) 18%) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--color-bg), var(--color-text) 18%) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    background-size: calc(6px * 1.4142) calc(6px * 1.4142);
+    background-image: linear-gradient(135deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 18%) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 18%) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 18%) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
+    background-size: 8px 8px;
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: none;
@@ -16951,17 +16978,16 @@
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: solid;
-    border-block-start-color: currentColor;
+    border-block-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-block-end-width: 0;
     border-block-end-style: solid;
-    border-block-end-color: currentColor;
+    border-block-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-start-width: 1px;
     border-inline-start-style: solid;
-    border-inline-start-color: currentColor;
+    border-inline-start-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
     border-inline-end-width: 1px;
     border-inline-end-style: solid;
-    border-inline-end-color: currentColor;
-    opacity: 0.15;
+    border-inline-end-color: color-mix(in srgb, var(--color-bg), var(--color-text) 15%);
   }
   @media (width < 1024px) {
     :where([data-scope="index-frame"][data-part="frame"]) {
@@ -18432,8 +18458,8 @@
     background-color: var(--color-bg);
     --self-ground: color-bg;
     --self-ground-fill: var(--color-bg);
-    background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-bg), var(--color-text) 6%) 0.5px, transparent 1.5px 50%, color-mix(in srgb, var(--color-bg), var(--color-text) 6%) 50% calc(50% + 0.5px), transparent calc(50% + 1.5px));
-    background-size: calc(6px * 1.4142) calc(6px * 1.4142);
+    background-image: linear-gradient(45deg, transparent calc(0% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 6%) calc(0% - 0.1px) calc(0% + 0.1px), transparent calc(0% + 0.9px), transparent calc(50% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 6%) calc(50% - 0.1px) calc(50% + 0.1px), transparent calc(50% + 0.9px), transparent calc(100% - 0.9px), color-mix(in srgb, var(--color-bg), var(--color-text) 6%) calc(100% - 0.1px) calc(100% + 0.1px), transparent calc(100% + 0.9px));
+    background-size: 8px 8px;
     color: inherit;
     border-block-start-width: 0;
     border-block-start-style: solid;

@@ -392,9 +392,11 @@ function boxCss(s, ctx, put) {
     const color = colorCss(s.pattern.color, scope);
     const gap = s.pattern.gap === undefined ? "8px" : lenCss(s.pattern.gap, scope);
     if (s.pattern.kind === "hatch") {
-      const twoLinesDeep = `calc(${gap} * ${Math.round(Math.SQRT2 * 1e4) / 1e4})`;
-      put("background-image", `linear-gradient(${s.pattern.lean === "end" ? 135 : 45}deg, ${color} 0.5px, transparent 1.5px 50%, ${color} 50% calc(50% + 0.5px), transparent calc(50% + 1.5px))`, "pattern");
-      put("background-size", `${twoLinesDeep} ${twoLinesDeep}`, "pattern");
+      const wholePixels = 2;
+      const tile = `${wholePixels * Math.round((parseFloat(gap) * Math.SQRT2) / wholePixels)}px`;
+      const line = (at) => [`transparent calc(${at} - 0.9px)`, `${color} calc(${at} - 0.1px) calc(${at} + 0.1px)`, `transparent calc(${at} + 0.9px)`].join(", ");
+      put("background-image", `linear-gradient(${s.pattern.lean === "end" ? 135 : 45}deg, ${["0%", "50%", "100%"].map(line).join(", ")})`, "pattern");
+      put("background-size", `${tile} ${tile}`, "pattern");
     } else {
       put("background-image", `radial-gradient(circle, ${color} 0.75px, transparent 1px)`, "pattern");
       put("background-size", "4px 100%", "pattern");

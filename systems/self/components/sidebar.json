@@ -124,6 +124,22 @@
       "description": "The places, which scroll when they outgrow the sidebar."
     },
     {
+      "part": "lines",
+      "type": "box",
+      "in": "navigation",
+      "optional": true,
+      "silent": true,
+      "description": "An Index's drawing, behind the places: a line down beside them, and what it turns into under the last one."
+    },
+    {
+      "part": "faint",
+      "type": "box",
+      "in": "navigation",
+      "optional": true,
+      "silent": true,
+      "description": "The drawing's lighter lines: hatching, short marks, small crosses."
+    },
+    {
       "part": "places",
       "type": "slot",
       "in": "navigation",
@@ -136,22 +152,6 @@
         "text": "line"
       },
       "description": "Nav items or Tree items; a line of text between them heads a group, in capitals."
-    },
-    {
-      "part": "lines",
-      "type": "box",
-      "in": "navigation",
-      "optional": true,
-      "silent": true,
-      "description": "An Index's drawing: a line down beside the places, and what it turns into under the last one."
-    },
-    {
-      "part": "faint",
-      "type": "box",
-      "in": "navigation",
-      "optional": true,
-      "silent": true,
-      "description": "The drawing's lighter lines: hatching, short marks, small crosses."
     },
     {
       "part": "foot",

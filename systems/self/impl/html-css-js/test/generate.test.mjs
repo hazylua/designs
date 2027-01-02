@@ -69,3 +69,9 @@ test("a flourish over other parts never takes their clicks", () => {
     assert.match(rule, /pointer-events: none;/);
   }
 });
+
+test("a hatch repeats in whole pixels, so its lines meet from tile to tile", () => {
+  const tiles = [...files["components.css"].matchAll(/linear-gradient\((?:45|135)deg,[^;]*;\s*(?:--[a-z-]*)?background-size: ([^;]+);/g)].map((m) => m[1]);
+  for (const tile of tiles) assert.match(tile, /^(\d+)px \1px$/);
+  assert.ok(tiles.length > 0);
+});
