@@ -8,8 +8,8 @@ The design files are made in Claude Design. They are private, so the links open 
 
 | Design file | Copied here | Version | Date |
 |---|---|---|---|
-| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798905341-d012` | 2027-01-02 |
-| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798905324-9dba` | 2027-01-02 |
+| [Brand Guidelines](https://claude.ai/artifact/1EFSTK8a78wAXNE1gM4JDy) | [design-files/guidelines/](design-files/guidelines) | `1798908128-961d` | 2027-01-02 |
+| [Brand Iconography](https://claude.ai/artifact/4w2Wz7wPCPxMgogjZmj77P) | [design-files/iconography/](design-files/iconography) | `1798908129-827d` | 2027-01-02 |
 
 The design files are where the brand is changed. These are copies of one version, so when a design file changes, copy it again and update the table.
 
@@ -25,14 +25,14 @@ Some values live in SELF, and SELF wins where a copy differs from it: the wordma
 | <img src="icons/undertone.svg" width="48" alt=""> | undertone | Low wave |
 | <img src="icons/my-history.svg" width="48" alt=""> | my-history | Snail |
 | <img src="icons/finances.svg" width="48" alt=""> | finances | Sprout |
-| <img src="icons/self.svg" width="48" alt=""> | SELF | Fingerprint in one line |
+| <img src="icons/self.svg" width="48" alt=""> | self | Fingerprint in one line |
 | <img src="icons/agents.svg" width="48" alt=""> | agents | Robot |
 | <img src="icons/userscripts.svg" width="48" alt=""> | userscripts | Monkey |
 | <img src="icons/python-scripts.svg" width="48" alt=""> | python-scripts | Snake |
 | <img src="icons/poe-tools.svg" width="48" alt=""> | poe-tools | Divine Orb |
 | <img src="icons/palette-generator.svg" width="48" alt=""> | palette-generator | Palette |
 
-A project's icon sits on an uneven pebble. SELF's sits on a cut slab, because it's a system the projects are built on.
+A project's icon sits on an uneven pebble. self sits on a cut slab, because it's a system the projects are built on.
 
 [tools/brand-icons/](../tools/brand-icons) draws the icons above, except the moon, from a small data file. How an icon should look is on the "Drawing an icon" and "Icon backgrounds" boards of the Brand Guidelines.
 
